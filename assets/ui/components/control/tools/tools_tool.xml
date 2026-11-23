@@ -22,12 +22,13 @@
 		<bind_flag_if_eq subject="row.exists" flag="hidden" ref_value="0"/>
 		<bind_state_if_eq subject="row.state|eq:active" state="checked" ref_value="1"/>
 
-		<lv_obj name="header" height="content" flex_flow="row" scrollable="false"
+		<!-- The name keeps at least 100: on a narrow card, "In use" and the button go under it rather than squeeze it -->
+		<lv_obj name="header" height="content" flex_flow="row_wrap" scrollable="false"
 				style_flex_cross_place="center" style_flex_track_place="center">
 			<style name="setting_row"/>
 			<bind_style_if name="setting_row_compact" cond="${compact}"/>
 			<lv_label name="name" bind_text="row.name|default:tr.temperature.default_tool_name:{row.index}"
-					  flex_grow="1" long_mode="dots">
+					  flex_grow="1" style_min_width="100" long_mode="dots">
 				<style name="text_header"/>
 			</lv_label>
 			<lv_label name="in_use" translation_tag="tr.tools.in_use">

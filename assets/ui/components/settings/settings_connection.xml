@@ -14,10 +14,19 @@
 		<style name="setting_page"/>
 
 		<ds_setting_group name="duet" title_tag="tr.settings.groups.duet">
-			<!-- One of a few, in the order of `connection_methods`: the chosen one is checked -->
+			<!-- One of a few, in the order of `connection_methods`: the chosen one is checked. Where the page is too narrow
+				 for them side by side (under 480: a portrait screen at a larger UI size), a list instead -->
 			<ds_setting name="connection_method" title_tag="tr.settings.duet_connection_method">
+				<ds_choice name="choice" title_tag="tr.settings.duet_connection_method"
+						   bind_options="source.settings.connection_method_options"
+						   bind_selected="source.settings.connection_method">
+					<style name="setting_value"/>
+					<bind_flag_if cond="size.width ge 480" flag="hidden"/>
+					<action trigger="value_confirmed" name="actions.settings.set" arg="connection_method"/>
+				</ds_choice>
 				<lv_obj name="options">
 					<style name="setting_options"/>
+					<bind_flag_if cond="size.width lt 480" flag="hidden"/>
 					<settings_option name="usb" translation_tag="tr.connection_method.usb"
 									 setting="connection_method" value="0"/>
 					<settings_option name="network" translation_tag="tr.connection_method.network"
@@ -65,7 +74,8 @@
 				<bind_flag_if_eq subject="source.settings.advanced_settings" flag="hidden" ref_value="0"/>
 				<ds_slider name="slider" label_tag="tr.settings.duet_poll_interval" label_shown="false" numberpad="true"
 						   min="100" max="2000" increment="50" decimals="0" unit="ms" out_of_range="upper"
-						   bind_value="source.settings.poll_interval" width="55%" height="content">
+						   bind_value="source.settings.poll_interval" height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="actions.settings.set" arg="poll_interval"/>
 				</ds_slider>
 			</ds_setting>

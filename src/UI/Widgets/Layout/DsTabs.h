@@ -23,6 +23,9 @@ namespace UI::Xml
 		static void registerXml();
 
 	  private:
+		/** `top_if` changed: the tab bar goes over the content while it holds, else to `side` */
+		static void topIfChanged(void* tabs, bool holds);
+
 		/** Which tab a `bind_disabled` or `select_on` observer acts on */
 		struct TabRef
 		{
@@ -52,5 +55,7 @@ namespace UI::Xml
 
 		/** `select_on` observer */
 		static void selectObserverCb(lv_observer_t* observer, lv_subject_t* subject);
+
+		lv_dir_t m_side = LV_DIR_TOP; // Where `side` puts the tab bar; over the content instead while `top_if` holds
 	};
 } // namespace UI::Xml

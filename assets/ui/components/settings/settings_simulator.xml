@@ -49,14 +49,16 @@
 			<ds_setting name="reply_delay" title_tag="tr.simulator.reply_delay">
 				<ds_slider name="slider" label_tag="tr.simulator.reply_delay" label_shown="false" numberpad="true"
 						   min="0" max="5000" increment="50" decimals="0" unit="ms" out_of_range="upper"
-						   bind_value="source.settings.simulator_reply_delay" width="55%" height="content">
+						   bind_value="source.settings.simulator_reply_delay" height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="actions.settings.set" arg="simulator_reply_delay"/>
 				</ds_slider>
 			</ds_setting>
 			<ds_setting name="noise" title_tag="tr.simulator.noise">
 				<ds_slider name="slider" label_tag="tr.simulator.noise" label_shown="false" numberpad="true" min="0"
 						   max="5" increment="0.1" decimals="1" unit="°C" bind_value="source.settings.simulator_noise"
-						   value_scale="10" width="55%" height="content">
+						   value_scale="10" height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="actions.settings.set" arg="simulator_noise"/>
 				</ds_slider>
 			</ds_setting>

@@ -149,6 +149,8 @@ From [BabystepSource.cpp](../src/UI/Xml/Data/BabystepSource.cpp).
 | `source.babystep.step.value` | text | The value, e.g. "0.1" (actions.selector.* with arg `babystep.step`) |
 | `source.babystep.step.unit` | text | The value's unit, e.g. "mm"; empty if it has none |
 | `source.babystep.step.choices` | list | The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice) |
+| `source.babystep.step.options` | text | The presets with their unit, one per line, e.g. "0.1 mm": for a <ds_choice> where a row of them doesn't fit (actions.selector.pick with arg `babystep.step`) |
+| `source.babystep.step.selected` | int | The index of the preset chosen in `options`, or -1 if none is |
 
 Each row of `source.babystep.step.choices`:
 
@@ -214,10 +216,14 @@ From [ExtruderSource.cpp](../src/UI/Xml/Data/ExtruderSource.cpp).
 | `source.extruder.distance.value` | text | The value, e.g. "0.1" (actions.selector.* with arg `extruder.distance`) |
 | `source.extruder.distance.unit` | text | The value's unit, e.g. "mm"; empty if it has none |
 | `source.extruder.distance.choices` | list | The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice) |
+| `source.extruder.distance.options` | text | The presets with their unit, one per line, e.g. "0.1 mm": for a <ds_choice> where a row of them doesn't fit (actions.selector.pick with arg `extruder.distance`) |
+| `source.extruder.distance.selected` | int | The index of the preset chosen in `options`, or -1 if none is |
 | `source.extruder.feedrate.title` | text | The title, e.g. "Feed Distance (mm)" |
 | `source.extruder.feedrate.value` | text | The value, e.g. "0.1" (actions.selector.* with arg `extruder.feedrate`) |
 | `source.extruder.feedrate.unit` | text | The value's unit, e.g. "mm"; empty if it has none |
 | `source.extruder.feedrate.choices` | list | The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice) |
+| `source.extruder.feedrate.options` | text | The presets with their unit, one per line, e.g. "0.1 mm": for a <ds_choice> where a row of them doesn't fit (actions.selector.pick with arg `extruder.feedrate`) |
+| `source.extruder.feedrate.selected` | int | The index of the preset chosen in `options`, or -1 if none is |
 
 Each row of `source.extruder.distance.choices`:
 
@@ -399,10 +405,14 @@ From [JogSource.cpp](../src/UI/Xml/Data/JogSource.cpp).
 | `source.jog.distance.value` | text | The value, e.g. "0.1" (actions.selector.* with arg `jog.distance`) |
 | `source.jog.distance.unit` | text | The value's unit, e.g. "mm"; empty if it has none |
 | `source.jog.distance.choices` | list | The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice) |
+| `source.jog.distance.options` | text | The presets with their unit, one per line, e.g. "0.1 mm": for a <ds_choice> where a row of them doesn't fit (actions.selector.pick with arg `jog.distance`) |
+| `source.jog.distance.selected` | int | The index of the preset chosen in `options`, or -1 if none is |
 | `source.jog.feedrate.title` | text | The title, e.g. "Feed Distance (mm)" |
 | `source.jog.feedrate.value` | text | The value, e.g. "0.1" (actions.selector.* with arg `jog.feedrate`) |
 | `source.jog.feedrate.unit` | text | The value's unit, e.g. "mm"; empty if it has none |
 | `source.jog.feedrate.choices` | list | The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice) |
+| `source.jog.feedrate.options` | text | The presets with their unit, one per line, e.g. "0.1 mm": for a <ds_choice> where a row of them doesn't fit (actions.selector.pick with arg `jog.feedrate`) |
+| `source.jog.feedrate.selected` | int | The index of the preset chosen in `options`, or -1 if none is |
 
 Each row of `source.jog.distance.choices`:
 
@@ -534,6 +544,7 @@ From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
 | `source.settings.simulator_reply_delay` | int | ms the simulated Duet takes to answer each request (actions.settings.set) |
 | `source.settings.simulator_noise` | int | Noise on the simulated Duet's temperatures, tenths of °C (edited in °C) (actions.settings.set) |
 | `source.settings.machine_position_mode` | int | 1 if positions are shown in, and moves to a position use, machine coordinates (G53), ignoring the workplace's offsets (actions.settings.set) |
+| `source.settings.machine_position_mode_options` | text | What `source.settings.machine_position_mode` can be, one per line, translated |
 | `source.settings.duet_ip` | text | The Duet's IP address (actions.settings.set, actions.settings.ask) |
 | `source.settings.duet_password` | text | The Duet's password (actions.settings.set) |
 | `source.settings.simulator_name` | text | The simulated Duet's name (network.name) (actions.settings.set) |
@@ -817,7 +828,7 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.selector.edit` | Ask for a value for the selector named by `arg` (its id) with a number pad | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.selector.edit_choice` | Ask for a new value for the preset with a number pad, and use it. From a row of a selector's `choices`. | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.selector.increment` | Step the selector named by `arg` (its id) up | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
-| `actions.selector.pick` | Use the preset. From a row of a selector's `choices`. | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
+| `actions.selector.pick` | Use the preset: from a row of a selector's `choices`; or, with `arg` the selector's id, the preset at the index picked (a <ds_choice> of its `options`) | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.settings.ask` | Ask for the text setting `arg` names on the number keys, e.g. the Duet's IP address | [SettingsActions.cpp](../src/UI/Presenters/Settings/SettingsActions.cpp) |
 | `actions.settings.set` | Change the setting `arg` names (source.settings.<name>) to the edited value: a switch's 0 or 1, a choice's index, a slider's value, or a text area's text. `arg="<name>=<value>"` sets it to that value instead, e.g. from a row of buttons. | [SettingsActions.cpp](../src/UI/Presenters/Settings/SettingsActions.cpp) |
 | `actions.simulator.add` | Add a part to the simulated Duet, with values to start from: `arg` names its list in source.simulator, e.g. `heaters` | [SimulatorActions.cpp](../src/UI/Presenters/Settings/SimulatorActions.cpp) |
@@ -2036,6 +2047,7 @@ Also takes every `lv_obj` attribute.
 | Attribute | Description |
 | --- | --- |
 | `side` | Where the tab buttons are: top (the default), bottom, left or right. Down a side, each tab is a row as wide as the column, its icon before its title |
+| `top_if` | A condition, as `cond=` is: while it holds, the tab buttons are over the content instead of at `side`, e.g. `top_if="size.width lt 700"` for a page too narrow to share with a column of tabs |
 | `tab_max_width` | The widest a tab may be, in pixels; a title too long for it ends in "…". Down a side, the column is as wide as its widest tab, so no wider than this |
 
 ### ds_tabs-tab
@@ -3293,6 +3305,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`move`](#control) |  |  | `control`, `move` | [move.xml](../assets/ui/components/control/move/move.xml) |
 | `move_axis` |  | `letter`, `axis`, `plus`, `minus` | `move`, `move_z_card` | [move_axis.xml](../assets/ui/components/control/move/move_axis.xml) |
 | `move_axis_choice` |  |  | `move` | [move_axis_choice.xml](../assets/ui/components/control/move/move_axis_choice.xml) |
+| `move_compact_settings` |  |  | `move` | [move_compact_settings.xml](../assets/ui/components/control/move/move_compact_settings.xml) |
 | `move_coordinates` |  |  | `move` | [move_coordinates.xml](../assets/ui/components/control/move/move_coordinates.xml) |
 | `move_home_axis` |  |  | `move_homing` | [move_home_axis.xml](../assets/ui/components/control/move/move_home_axis.xml) |
 | `move_homing` |  |  | `move` | [move_homing.xml](../assets/ui/components/control/move/move_homing.xml) |
@@ -3659,7 +3672,7 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `tab_button` | ![tab_button](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/tab_button.png) | merge=tab_btn |
 | `tab_bar_side` | ![tab_bar_side](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/tab_bar_side.png) | bg_color=#bg bg_opa=100% radius=#radius pad_all=8 pad_row=4 border_color=#border_muted border_width=#border_width border_opa=100% |
 | `tab_button_side` | ![tab_button_side](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/tab_button_side.png) | width=100% height=content min_width=content min_height=52 pad_hor=12 pad_ver=8 pad_column=12 bg_opa=0 border_width=0 shadow_width=0 text_color=#text text_font=font_title |
-| `tab_button_top` | ![tab_button_top](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/tab_button_top.png) | merge=text_header width=15% height=100% min_width=content min_height=content |
+| `tab_button_top` | ![tab_button_top](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/tab_button_top.png) | width=1 flex_grow=1 height=100% min_height=content text_color=#text text_font=font_title |
 | `slider_buttons` |  | width=40 height=40 |
 | `list_header` |  | *(not set)* |
 | `list_title` | ![list_title](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/list_title.png) | merge=text_emphasis |
@@ -3706,6 +3719,7 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `setting_control` |  | min_height=40 min_width=64 pad_hor=12 |
 | `setting_value` | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_value.png) | min_height=40 pad_hor=4 pad_column=8 bg_opa=0 border_width=0 shadow_width=0 outline_width=0 text_color=#text_muted |
 | `setting_controls` | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_controls.png) | width=70% height=content layout=flex flex_flow=row_wrap flex_main_place=end flex_cross_place=center flex_track_place=end pad_all=0 pad_row=8 pad_column=8 bg_opa=0 border_width=0 |
+| `setting_slider` | ![setting_slider](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_slider.png) | width=55% min_width=300 |
 | `setting_options` | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_options.png) | width=content height=content layout=flex flex_flow=row pad_all=0 pad_column=#border_width bg_color=#border_muted bg_opa=100% radius=#radius clip_corner=true border_color=#border_muted border_width=#border_width border_opa=100% |
 | `setting_option` |  | min_height=40 min_width=64 pad_hor=14 radius=0 border_width=0 shadow_width=0 |
 | `numpad` |  | pad_row=8 pad_column=8 |

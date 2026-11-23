@@ -18,8 +18,9 @@
 		<ds_setting_group name="screen" title_tag="tr.settings.groups.screen">
 			<ds_setting name="brightness" title_tag="tr.settings.brightness">
 				<ds_slider name="slider" label_tag="tr.settings.brightness" label_shown="false" numberpad="true" min="0"
-						   max="100" decimals="0" unit="%" bind_value="source.settings.brightness" send="change" width="55%"
+						   max="100" decimals="0" unit="%" bind_value="source.settings.brightness" send="change"
 						   height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="actions.settings.set" arg="brightness"/>
 				</ds_slider>
 			</ds_setting>
@@ -27,7 +28,8 @@
 						hint_tag="tr.settings.hints.screensaver">
 				<ds_slider name="slider" label_tag="tr.settings.screensaver_timeout" label_shown="false" numberpad="true"
 						   min="0" max="300" increment="10" decimals="0" unit="s" out_of_range="upper"
-						   bind_value="source.settings.screensaver_timeout" width="55%" height="content">
+						   bind_value="source.settings.screensaver_timeout" height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="actions.settings.set" arg="screensaver_timeout"/>
 				</ds_slider>
 			</ds_setting>

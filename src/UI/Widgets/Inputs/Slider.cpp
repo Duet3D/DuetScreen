@@ -20,6 +20,13 @@ namespace UI
 	{
 		/** The gap between the value and its unit, at the Standard size (see UiSize::px()) */
 		constexpr lv_coord_t UNIT_GAP = 4;
+
+		/**
+		 * The least the track is, at the Standard size, however little room the slider is given: so it can always be
+		 * dragged. A slider in a row that can be narrow (a setting, a fan) has a minimum width of its own, so the row
+		 * puts it on a line of its own rather than shrinking it to this.
+		 */
+		constexpr lv_coord_t TRACK_MIN_WIDTH = 60;
 	} // namespace
 
 	Slider::Slider(const std::string& name, LvObj& parent)
@@ -78,8 +85,8 @@ namespace UI
 		m_unit.hide();
 
 		m_slider.setMinHeight(LV_SIZE_CONTENT);
+		m_slider.setMinWidth(UiSize::px(TRACK_MIN_WIDTH));
 		m_slider.setFlexGrow(1);
-		// m_slider.setStylePad(2);
 
 		m_sliderCont.addEventCallback([this](lv_event_t*) { m_slider.setExtClickArea(m_sliderCont.getHeight() / 4); },
 									  LV_EVENT_SIZE_CHANGED);

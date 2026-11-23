@@ -127,6 +127,9 @@
 		<style name="setting_controls" width="70%" height="content" layout="flex" flex_flow="row_wrap"
 			   flex_main_place="end" flex_cross_place="center" flex_track_place="end" pad_all="0" pad_row="8"
 			   pad_column="8" bg_opa="0" border_width="0"/>
+		<!-- A slider in a setting's row: most of the row, but never so little that its track is hard to drag, so a
+			 row too narrow for it puts it under the setting's title (ds_setting wraps) -->
+		<style name="setting_slider" width="55%" min_width="300"/>
 		<!-- One of a few options: buttons joined in a box, the chosen one checked -->
 		<style name="setting_options" width="content" height="content" layout="flex" flex_flow="row" pad_all="0"
 			   pad_column="#border_width" bg_color="#border_muted" bg_opa="100%" radius="#radius" clip_corner="true"
@@ -313,7 +316,11 @@
 		<style name="tab_button" merge="tab_btn"/>
 		<style name="tab_bar_side" bg_color="#bg" bg_opa="100%" radius="#radius" pad_all="8" pad_row="4"
 			   border_color="#border_muted" border_width="#border_width" border_opa="100%"/>
-		<style name="tab_button_top" merge="text_header" width="15%" height="100%" min_width="content" min_height="content"/>
+		<!-- A tab of a bar over (or under) the content: the tabs share the bar's width, a title too long for its share
+			 ending in "…". Its title is as a side tab's, so a bar that moves from the side to the top (on a narrow page)
+			 looks the same. -->
+		<style name="tab_button_top" width="1" flex_grow="1" height="100%" min_height="content" text_color="#text"
+			   text_font="font_title"/>
 		<style name="tab_button_side" width="100%" height="content" min_width="content" min_height="52" pad_hor="12" pad_ver="8" pad_column="12" bg_opa="0"
 			   border_width="0" shadow_width="0" text_color="#text" text_font="font_title"/>
 		<style name="tab_bg_focus" outline_pad="-#border_width"/>

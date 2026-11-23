@@ -389,6 +389,7 @@ namespace UI::Themes
 		{"setting_control", &ComponentStyles::setting_control},
 		{"setting_value", &ComponentStyles::setting_value},
 		{"setting_controls", &ComponentStyles::setting_controls},
+		{"setting_slider", &ComponentStyles::setting_slider},
 		{"setting_options", &ComponentStyles::setting_options},
 		{"setting_option", &ComponentStyles::setting_option},
 		{"numpad", &ComponentStyles::numpad},

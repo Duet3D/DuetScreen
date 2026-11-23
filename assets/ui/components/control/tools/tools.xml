@@ -15,7 +15,8 @@
 			<tools_list name="list"/>
 		</lv_obj>
 
-		<lv_obj name="side" width="30%" height="100%" flex_flow="column" scroll_dir="ver">
+		<!-- At least 220 wide, the room its presets and titles need: on a narrow tab the list gives way -->
+		<lv_obj name="side" width="30%" style_min_width="220" height="100%" flex_flow="column" scroll_dir="ver">
 			<style name="card"/>
 			<ds_scope name="in_use" path="om.tools[{om.state.currentTool}]" item="tools_current" width="100%"
 					  height="content"/>

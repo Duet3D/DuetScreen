@@ -1,7 +1,8 @@
 <!--
   The Move tab. On the left: every axis' position (tap one to move to a position), X and Y on a pad, Z in a column,
-  and one more column for any other axis (chosen beside it, if there are two or more), then the jog step and speed, and whether positions are the
-  workplace's or the machine's (G53). On the right: homing; the Z offset on a printer, or work zero on a CNC; and the
+  and one more column for any other axis (chosen beside it, if there are two or more), then the jog step and speed, and
+  whether positions are the workplace's or the machine's (G53): a row each, or one row of choices where the tab is short
+  or narrow (move_compact_settings.xml). On the right: homing; the Z offset on a printer, or work zero on a CNC; and the
   speed factor, which scales jogging too.
 
   Data:     source.axes.* (src/UI/Xml/Data/AxesSource.h), source.jog.* (src/UI/Xml/Data/JogSource.h),
@@ -9,10 +10,29 @@
   Actions:  actions.move.* (src/UI/Presenters/Control/Move/MoveActions.h); the pieces' own
 -->
 <component>
-	<view extends="lv_obj" width="100%" height="100%" flex_flow="row" scrollable="false">
-		<style name="bg_dark"/>
+	<styles>
+		<!-- Side by side: the jog card takes the width the side column leaves; the side column is 30%, at least 220,
+			 the room its buttons and titles need, so on a narrow tab the jog card gives way. Styles rather than
+			 attributes, which a style added for a narrow tab couldn't change. -->
+		<style name="side_by_side" layout="flex" flex_flow="row"/>
+		<style name="jog_card" width="content" height="100%" flex_grow="1"/>
+		<style name="side" width="30%" min_width="220" height="100%" flex_grow="0"/>
+		<!-- Narrower than 500, they can't share the width: the side column goes under the jog card, across the tab, and
+			 scrolls in the height left -->
+		<style name="stacked" flex_flow="column"/>
+		<style name="jog_card_stacked" width="100%" height="content" flex_grow="0"/>
+		<style name="side_stacked" width="100%" min_width="0" height="content" min_height="160" flex_grow="1"/>
+	</styles>
 
-		<lv_obj name="jog_card" height="100%" flex_grow="1" flex_flow="column" scrollable="false">
+	<view extends="lv_obj" width="100%" height="100%" scrollable="false">
+		<style name="bg_dark"/>
+		<style name="side_by_side"/>
+		<bind_style_if name="stacked" cond="size.width lt 500"/>
+
+		<!-- Scrolls only if its rows leave the jog buttons less than their least (a short tab, at a larger UI size) -->
+		<lv_obj name="jog_card" flex_flow="column" scroll_dir="ver">
+			<style name="jog_card"/>
+			<bind_style_if name="jog_card_stacked" cond="size.width lt 500"/>
 			<style name="card"/>
 			<bind_state_if_eq subject="source.machine.connected" state="disabled" ref_value="0"/>
 
@@ -21,7 +41,7 @@
 			<!-- X and Y on a pad, Z in a column, then any other axes. The pad narrows (to 168 at least) before
 				 anything scrolls, so every axis' column fits beside it; the spacers centre them while there is room
 				 over. On a narrow screen they take no room, so the row starts at its left and scrolls sideways -->
-			<lv_obj name="jog" width="100%" flex_grow="1" flex_flow="row" scroll_dir="hor"
+			<lv_obj name="jog" width="100%" flex_grow="1" style_min_height="160" flex_flow="row" scroll_dir="hor"
 					style_flex_cross_place="center" style_flex_track_place="center">
 				<style name="pad_zero"/>
 				<style name="pad_gap"/>
@@ -59,11 +79,22 @@
 				<flex_pad grow="1"/>
 			</lv_obj>
 
-			<move_jog_choices name="jog_choices" width="100%"/>
-			<move_coordinates name="coordinates" width="100%"/>
+			<!-- Where the tab is narrower than 640 or shorter than 520 (a portrait screen, a larger UI size, a small Move
+				 widget), one row of choices instead of their rows: the jog buttons keep their room, and nothing wraps -->
+			<move_jog_choices name="jog_choices" width="100%">
+				<bind_flag_if cond="size.width lt 640 or size.height lt 520" flag="hidden"/>
+			</move_jog_choices>
+			<move_coordinates name="coordinates" width="100%">
+				<bind_flag_if cond="size.width lt 640 or size.height lt 520" flag="hidden"/>
+			</move_coordinates>
+			<move_compact_settings name="compact_settings">
+				<bind_flag_if cond="size.width ge 640 and size.height ge 520" flag="hidden"/>
+			</move_compact_settings>
 		</lv_obj>
 
-		<lv_obj name="side" width="30%" height="100%" flex_flow="column" scroll_dir="ver">
+		<lv_obj name="side" flex_flow="column" scroll_dir="ver">
+			<style name="side"/>
+			<bind_style_if name="side_stacked" cond="size.width lt 500"/>
 			<style name="card"/>
 			<style name="pad_gap"/>
 			<move_homing name="homing"/>

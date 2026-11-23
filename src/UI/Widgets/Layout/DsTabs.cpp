@@ -44,12 +44,13 @@ namespace UI::Xml
 
 	void DsTabs::registerXml()
 	{
-		Widgets::add({.name = "ds_tabs",
-					  .extends = "lv_obj",
-					  .description = "Tab buttons beside the selected tab's content: a row over it, or a column down "
-									 "its side (`side`). Each tab is a `<ds_tabs-tab>` inside it; the first starts "
-									 "selected.",
-					  .example = R"(<ds_tabs width="100%" height="200">
+		Widgets::add(
+			{.name = "ds_tabs",
+			 .extends = "lv_obj",
+			 .description = "Tab buttons beside the selected tab's content: a row over it, or a column down "
+							"its side (`side`). Each tab is a `<ds_tabs-tab>` inside it; the first starts "
+							"selected.",
+			 .example = R"(<ds_tabs width="100%" height="200">
 	<ds_tabs-tab name="macros" title_tag="tr.file.macros">
 		<lv_label text="The first tab's content"/>
 	</ds_tabs-tab>
@@ -57,14 +58,19 @@ namespace UI::Xml
 		<lv_label text="The second tab's content"/>
 	</ds_tabs-tab>
 </ds_tabs>)",
-					  .attributes = {{"side",
-									  "Where the tab buttons are: top (the default), bottom, left or right. Down a "
-									  "side, each tab is a row as wide as the column, its icon before its title"},
-									 {"tab_max_width",
-									  "The widest a tab may be, in pixels; a title too long for it ends in \"…\". Down "
-									  "a side, the column is as wide as its widest tab, so no wider than this"}}},
-					 xmlCreate,
-					 xmlApply);
+			 .attributes = {{"side",
+							 "Where the tab buttons are: top (the default), bottom, left or right. Down a "
+							 "side, each tab is a row as wide as the column, its icon before its title"},
+							{"top_if",
+							 "A condition, as `cond=` is: while it holds, the tab buttons are over the content "
+							 "instead of at `side`, e.g. `top_if=\"size.width lt 700\"` for a page too narrow "
+							 "to share with a column of tabs",
+							 AttributeKind::Condition},
+							{"tab_max_width",
+							 "The widest a tab may be, in pixels; a title too long for it ends in \"…\". Down "
+							 "a side, the column is as wide as its widest tab, so no wider than this"}}},
+			xmlCreate,
+			xmlApply);
 		Widgets::add(
 			{.name = "ds_tabs-tab",
 			 .extends = "lv_obj",
@@ -105,34 +111,42 @@ namespace UI::Xml
 		lv_xml_obj_apply(state, attrs);
 
 		// Before the tabs are added, so each tab's button is styled for the side as it is added
+		auto* tabs = static_cast<DsTabs*>(LvObj::fromPtr(itemOf(state)));
 		if (const char* side = lv_xml_get_value_of(attrs, "side"))
 		{
-			auto* tabs = static_cast<DsTabs*>(LvObj::fromPtr(itemOf(state)));
 			if (lv_streq(side, "top"))
 			{
-				tabs->setTabBarPosition(LV_DIR_TOP);
+				tabs->m_side = LV_DIR_TOP;
 			}
 			else if (lv_streq(side, "bottom"))
 			{
-				tabs->setTabBarPosition(LV_DIR_BOTTOM);
+				tabs->m_side = LV_DIR_BOTTOM;
 			}
 			else if (lv_streq(side, "left"))
 			{
-				tabs->setTabBarPosition(LV_DIR_LEFT);
+				tabs->m_side = LV_DIR_LEFT;
 			}
 			else if (lv_streq(side, "right"))
 			{
-				tabs->setTabBarPosition(LV_DIR_RIGHT);
+				tabs->m_side = LV_DIR_RIGHT;
 			}
 			else
 			{
 				LOG_WARN("<ds_tabs side=\"{:s}\">: not top, bottom, left or right", side);
 			}
+			tabs->setTabBarPosition(tabs->m_side);
 		}
+		followCondition(state, attrs, "top_if", tabs->getRootPtr(), topIfChanged, tabs);
 		if (const char* width = lv_xml_get_value_of(attrs, "tab_max_width"))
 		{
-			static_cast<DsTabs*>(LvObj::fromPtr(itemOf(state)))->setTabMaxWidth(lv_xml_to_length(width));
+			tabs->setTabMaxWidth(lv_xml_to_length(width));
 		}
+	}
+
+	void DsTabs::topIfChanged(void* tabs, bool holds)
+	{
+		auto* self = static_cast<DsTabs*>(tabs);
+		self->setTabBarPosition(holds ? LV_DIR_TOP : self->m_side);
 	}
 
 	void* DsTabs::xmlCreateTab(lv_xml_parser_state_t* state, const char** attrs)

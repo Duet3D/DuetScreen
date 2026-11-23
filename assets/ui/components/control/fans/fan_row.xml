@@ -39,7 +39,7 @@
 			</lv_label>
 		</lv_obj>
 
-		<!-- Set by hand -->
+		<!-- Set by hand: room for the slider's buttons, value and a track to drag, else under the name -->
 		<lv_obj name="controls" width="62%" height="content" flex_grow="1" style_min_width="280" flex_flow="row"
 				scrollable="false"
 				style_flex_cross_place="center" style_flex_track_place="center">

@@ -223,11 +223,14 @@ namespace UI
 
 	void TabView::fitTabTitle(TabButton& button)
 	{
+		const bool side = m_barSide == LV_DIR_LEFT || m_barSide == LV_DIR_RIGHT;
 		if (m_tabMaxWidth == LV_COORD_MAX)
 		{
 			button.removeLocalStyleProp(LV_STYLE_MAX_WIDTH);
 			button.getLabel().removeLocalStyleProp(LV_STYLE_MAX_WIDTH);
-			button.setOneLine(false);
+			// Over the content, the tabs share the bar (the theme's tab_button_top): a title on one line ends in "…"
+			// when its share is too small for it; down a side, the column is as wide as its titles
+			button.setOneLine(!side);
 			return;
 		}
 		button.setMaxWidth(m_tabMaxWidth);
@@ -238,7 +241,6 @@ namespace UI
 		lv_obj_t* obj = button.getRootPtr();
 		lv_coord_t room = m_tabMaxWidth - lv_obj_get_style_space_left(obj, LV_PART_MAIN) -
 						  lv_obj_get_style_space_right(obj, LV_PART_MAIN);
-		const bool side = m_barSide == LV_DIR_LEFT || m_barSide == LV_DIR_RIGHT;
 		if (side && !button.getIcon().hasFlag(LV_OBJ_FLAG_HIDDEN))
 		{
 			room -= UiSize::px(SIDE_TAB_ICON_SIZE) + lv_obj_get_style_pad_column(obj, LV_PART_MAIN);
@@ -307,7 +309,6 @@ namespace UI
 		const int32_t gap = UiSize::px(side ? SIDE_TAB_GAP : -TOP_TAB_OVERLAP);
 		setStylePad(gap, LV_PART_MAIN, Padding::ROW);
 		setStylePad(gap, LV_PART_MAIN, Padding::COLUMN);
-		m_tabButtons.iterateListItems([this](size_t, TabButton& button) { styleTabButton(button); });
 		m_tabButtons.setFlag(LV_OBJ_FLAG_FLOATING, false);
 		m_tabButtons.setState(LV_STATE_USER_1, dir == LV_DIR_TOP || dir == LV_DIR_BOTTOM);
 		m_tabButtons.setState(LV_STATE_USER_2, dir == LV_DIR_LEFT || dir == LV_DIR_RIGHT);
@@ -341,7 +342,8 @@ namespace UI
 			LOG_ERROR("Invalid tab bar direction");
 			return;
 		}
-		return;
+		// Once the bar is laid out its new way: a button fits its title to how the bar sizes it
+		m_tabButtons.iterateListItems([this](size_t, TabButton& button) { styleTabButton(button); });
 	}
 
 	bool TabView::isTabDisabled(size_t index)

@@ -689,6 +689,9 @@ namespace UI::Xml::Api
 				case AttributeKind::Subject:
 					checkSubject(value, element, context);
 					return;
+				case AttributeKind::Condition:
+					checkExpression(value, element, context);
+					return;
 				case AttributeKind::List:
 					if (const Field* field = findField(value, context); !field || field->rowFields.empty())
 					{

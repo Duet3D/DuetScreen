@@ -41,6 +41,7 @@
 #include "utils/StorageHelper.h"
 #include "utils/UpgradeHelper.h"
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <filesystem>
 #include <fmt/format.h>
@@ -116,6 +117,61 @@ class TestHomeView : public UiTestSuite
 
 	/** Show the job's status on the dashboard, as a job starting does */
 	static void showJobStatus() { dashboardJobPages().open("status"); }
+
+	/**
+	 * The list of WiFi networks on Settings > Connection, once the scan (on a thread of its own) has found some, or
+	 * after a second if it finds none; nullptr if there is no list
+	 */
+	lv_obj_t* waitForWifiNetworks()
+	{
+		lv_obj_t* networks = lv_obj_find_by_name(UI::findView("settings_wifi")->getRootPtr(), "list");
+		for (int i = 0; networks != nullptr && i < 50 && lv_obj_get_child_count(networks) == 0; i++)
+		{
+			std::this_thread::sleep_for(std::chrono::milliseconds(20));
+			deliverModelEvents();
+		}
+		return networks;
+	}
+
+	/**
+	 * Picture every page, and every tab of each, into `folder` (under tests/ref_imgs/): for checking the UI fits a
+	 * screen of another shape or size. Every picture must show everything, cut off nowhere.
+	 */
+	void pictureEveryPage(std::string_view folder)
+	{
+		auto picture = [folder](std::string_view name)
+		{ EXPECT_EQUAL_PICTURE(fmt::format("{:s}/{:s}.png", folder, name).c_str()); };
+		UI::Xml::DataSources::find<UI::Xml::TemperatureSource>()->sample();
+		picture("dashboard");
+
+		const std::array controlTabs = {"move", "tools", "heightmap", "object_cancel", "fans"};
+		for (size_t tab = 0; tab < controlTabs.size(); tab++)
+		{
+			openControlTab(tab);
+			picture(fmt::format("control_{:s}", controlTabs[tab]));
+		}
+		EXPECT_EQ(lv_obj_get_scroll_right(lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "jog")), 0)
+			<< "every column fits";
+
+		openFilesTab(1);
+		picture("files_jobs");
+
+		UI::openScreen(std::string_view("console"), true);
+		picture("console");
+
+		const std::array settingsCategories = {
+			"general", "display", "notifications", "connection", "system", "developer"};
+		UI::openScreen(std::string_view("settings"), true);
+		for (size_t category = 0; category < settingsCategories.size(); category++)
+		{
+			settingsPage().setActiveTab(category);
+			if (category == SETTINGS_CONNECTION)
+			{
+				waitForWifiNetworks(); // Pictured with them, whenever the scan finishes
+			}
+			picture(fmt::format("settings_{:s}", settingsCategories[category]));
+		}
+	}
 
 	/** The dashboard's tool list: the widget the dashboard's layout places as `tools` */
 	static lv_obj_t* dashboardToolList()
@@ -1917,6 +1973,32 @@ TEST_F(TestHomeViewWithData, ControlView)
 	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_10_axes.png");
 }
 
+TEST_F(TestHomeViewWithData, EveryPageFitsAPortraitScreen)
+{
+	// Rotated a quarter turn (see PortraitScreenPutsTheSidebarAlongTheBottom)
+	lv_display_set_resolution(nullptr, 600, 1024);
+	pictureEveryPage("home_view/portrait");
+}
+
+TEST_F(TestHomeViewWithData, EveryPageFitsAtTheLargeSize)
+{
+	UI::UiSize::set("large");
+	runTimers();
+	pictureEveryPage("home_view/large");
+	UI::UiSize::set("standard"); // For the tests after this one in the same process
+	runTimers();
+}
+
+TEST_F(TestHomeViewWithData, EveryPageFitsAPortraitScreenAtTheLargeSize)
+{
+	lv_display_set_resolution(nullptr, 600, 1024);
+	UI::UiSize::set("large");
+	runTimers();
+	pictureEveryPage("home_view/large_portrait");
+	UI::UiSize::set("standard");
+	runTimers();
+}
+
 TEST_F(TestHomeViewWithData, LargeSizeDrawsEverythingLarger)
 {
 	ZoneScoped;
@@ -2203,13 +2285,8 @@ TEST_F(TestHomeViewWithData, WifiAsksForANewNetworksPassword)
 	UI::openScreen(std::string_view("settings"));
 	settingsPage().setActiveTab(SETTINGS_CONNECTION);
 	lv_obj_t* wifi = UI::findView("settings_wifi")->getRootPtr();
-	lv_obj_t* networks = lv_obj_find_by_name(wifi, "list");
+	lv_obj_t* networks = waitForWifiNetworks();
 	ASSERT_NE(networks, nullptr);
-	for (int i = 0; i < 50 && lv_obj_get_child_count(networks) == 0; i++) // Scanned on a thread of its own
-	{
-		std::this_thread::sleep_for(std::chrono::milliseconds(20));
-		deliverModelEvents();
-	}
 	ASSERT_GT(lv_obj_get_child_count(networks), 0u);
 
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/wifi_networks.png")

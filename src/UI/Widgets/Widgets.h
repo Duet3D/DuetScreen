@@ -29,6 +29,7 @@ namespace UI::Xml
 		ActionArg,	 // An action's argument: `{name}` placeholders name subjects
 		Trigger,	 // An event that runs an action (see Actions::triggers())
 		Items,		 // `item.<attribute>`: any attribute so written, given to every item built (Layout/ItemAttributes.h)
+		Condition,	 // A condition, written as `cond=` is: names and numbers compared, e.g. "size.width lt 700"
 	};
 
 	/** One attribute a widget takes */

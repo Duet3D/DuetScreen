@@ -13,7 +13,12 @@
  *
  * A selector's id is `<source>.<name>`: its fields are `source.<source>.<name>.title`, `.value` and `.choices`, and the
  * id is the `arg` of the global actions that change it, `actions.selector.*` (SelectorActions.h). Actions raised from a
- * row of its `choices` find it through the row.
+ * row of its `choices` find it through the row. Where there is no room for a row of presets, `.options` and
+ * `.selected` show them as a `<ds_choice>`, which picks one with `actions.selector.pick`:
+ *
+ *     <ds_choice bind_options="source.jog.distance.options" bind_selected="source.jog.distance.selected">
+ *         <action trigger="value_confirmed" name="actions.selector.pick" arg="jog.distance"/>
+ *     </ds_choice>
  *
  * The presets are kept in storage under their set's storage key, so they survive a restart; so is the value, if
  * the selector keeps it. A selector whose values have a unit has a set of presets for each unit, and its source picks
@@ -85,7 +90,10 @@ namespace UI::Xml
 		/** Its id, `<source>.<name>` */
 		const std::string& id() const { return m_settings.id; }
 
-		/** Declare `<name>.title`, `<name>.value` and `<name>.choices`, for its source to publish */
+		/**
+		 * Declare `<name>.title`, `<name>.value`, `<name>.unit`, `<name>.choices`, `<name>.options` and
+		 * `<name>.selected`, for its source to publish
+		 */
 		void fields(FieldVisitor& f) override;
 
 		/**
@@ -137,5 +145,7 @@ namespace UI::Xml
 		StringSubject<16> m_valueText;	// `<name>.value`
 		StringSubject<16> m_unitText;	// `<name>.unit`
 		List<ValueChoiceRow> m_choices; // `<name>.choices`
+		StringSubject<256> m_options;	// `<name>.options`: the presets with their unit, one per line
+		IntSubject m_selected;			// `<name>.selected`: the index of the preset chosen, or -1
 	};
 } // namespace UI::Xml

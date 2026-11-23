@@ -29,8 +29,9 @@
 			</ds_setting>
 			<ds_setting name="chroma" title_tag="tr.theme.chroma">
 				<ds_slider name="slider" label_tag="tr.theme.chroma" label_shown="false" numberpad="true" min="0"
-						   max="0.4" increment="0.01" bind_value="presenter.chroma" value_scale="100" width="60%"
+						   max="0.4" increment="0.01" bind_value="presenter.chroma" value_scale="100"
 						   height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="presenter.preview.chroma"/>
 				</ds_slider>
 			</ds_setting>

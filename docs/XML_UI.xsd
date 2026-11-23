@@ -244,6 +244,8 @@
 			<xs:enumeration value="source.axes.z.plus_usable"/>
 			<xs:enumeration value="source.babystep.dialog_open"/>
 			<xs:enumeration value="source.babystep.step.choices"/>
+			<xs:enumeration value="source.babystep.step.options"/>
+			<xs:enumeration value="source.babystep.step.selected"/>
 			<xs:enumeration value="source.babystep.step.title"/>
 			<xs:enumeration value="source.babystep.step.unit"/>
 			<xs:enumeration value="source.babystep.step.value"/>
@@ -263,11 +265,15 @@
 			<xs:enumeration value="source.customise.snap"/>
 			<xs:enumeration value="source.customise.title"/>
 			<xs:enumeration value="source.extruder.distance.choices"/>
+			<xs:enumeration value="source.extruder.distance.options"/>
+			<xs:enumeration value="source.extruder.distance.selected"/>
 			<xs:enumeration value="source.extruder.distance.title"/>
 			<xs:enumeration value="source.extruder.distance.unit"/>
 			<xs:enumeration value="source.extruder.distance.value"/>
 			<xs:enumeration value="source.extruder.extrude_usable"/>
 			<xs:enumeration value="source.extruder.feedrate.choices"/>
+			<xs:enumeration value="source.extruder.feedrate.options"/>
+			<xs:enumeration value="source.extruder.feedrate.selected"/>
 			<xs:enumeration value="source.extruder.feedrate.title"/>
 			<xs:enumeration value="source.extruder.feedrate.unit"/>
 			<xs:enumeration value="source.extruder.feedrate.value"/>
@@ -321,10 +327,14 @@
 			<xs:enumeration value="source.job.state"/>
 			<xs:enumeration value="source.job.thumbnail"/>
 			<xs:enumeration value="source.jog.distance.choices"/>
+			<xs:enumeration value="source.jog.distance.options"/>
+			<xs:enumeration value="source.jog.distance.selected"/>
 			<xs:enumeration value="source.jog.distance.title"/>
 			<xs:enumeration value="source.jog.distance.unit"/>
 			<xs:enumeration value="source.jog.distance.value"/>
 			<xs:enumeration value="source.jog.feedrate.choices"/>
+			<xs:enumeration value="source.jog.feedrate.options"/>
+			<xs:enumeration value="source.jog.feedrate.selected"/>
 			<xs:enumeration value="source.jog.feedrate.title"/>
 			<xs:enumeration value="source.jog.feedrate.unit"/>
 			<xs:enumeration value="source.jog.feedrate.value"/>
@@ -371,6 +381,7 @@
 			<xs:enumeration value="source.settings.language"/>
 			<xs:enumeration value="source.settings.language_options"/>
 			<xs:enumeration value="source.settings.machine_position_mode"/>
+			<xs:enumeration value="source.settings.machine_position_mode_options"/>
 			<xs:enumeration value="source.settings.network_shown"/>
 			<xs:enumeration value="source.settings.notification_level"/>
 			<xs:enumeration value="source.settings.notification_level_options"/>
@@ -893,6 +904,7 @@
 			<xs:enumeration value="move"/>
 			<xs:enumeration value="move_axis"/>
 			<xs:enumeration value="move_axis_choice"/>
+			<xs:enumeration value="move_compact_settings"/>
 			<xs:enumeration value="move_coordinates"/>
 			<xs:enumeration value="move_home_axis"/>
 			<xs:enumeration value="move_homing"/>
@@ -1073,6 +1085,7 @@
 			<xs:enumeration value="move"/>
 			<xs:enumeration value="move_axis"/>
 			<xs:enumeration value="move_axis_choice"/>
+			<xs:enumeration value="move_compact_settings"/>
 			<xs:enumeration value="move_coordinates"/>
 			<xs:enumeration value="move_home_axis"/>
 			<xs:enumeration value="move_homing"/>
@@ -1313,6 +1326,7 @@
 			<xs:enumeration value="move"/>
 			<xs:enumeration value="move_axis"/>
 			<xs:enumeration value="move_axis_choice"/>
+			<xs:enumeration value="move_compact_settings"/>
 			<xs:enumeration value="move_coordinates"/>
 			<xs:enumeration value="move_home_axis"/>
 			<xs:enumeration value="move_homing"/>
@@ -1588,6 +1602,7 @@
 			<xs:enumeration value="setting_row"/>
 			<xs:enumeration value="setting_row_compact"/>
 			<xs:enumeration value="setting_section"/>
+			<xs:enumeration value="setting_slider"/>
 			<xs:enumeration value="setting_title"/>
 			<xs:enumeration value="setting_value"/>
 			<xs:enumeration value="sidebar"/>
@@ -4078,6 +4093,9 @@
 	<xs:attributeGroup name="ds_tabs.attributes">
 		<xs:attribute name="side" type="xs:string">
 			<xs:annotation><xs:documentation>Where the tab buttons are: top (the default), bottom, left or right. Down a side, each tab is a row as wide as the column, its icon before its title</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="top_if" type="xs:string">
+			<xs:annotation><xs:documentation>A condition, as `cond=` is: while it holds, the tab buttons are over the content instead of at `side`, e.g. `top_if=&quot;size.width lt 700&quot;` for a page too narrow to share with a column of tabs</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="tab_max_width" type="xs:string">
 			<xs:annotation><xs:documentation>The widest a tab may be, in pixels; a title too long for it ends in &quot;…&quot;. Down a side, the column is as wide as its widest tab, so no wider than this</xs:documentation></xs:annotation>
@@ -13623,6 +13641,14 @@
 			<xs:attribute name="moves_machine" type="bool">
 				<xs:annotation><xs:documentation>true: disabled while the `machine_motion_blocked` subject is 1, for controls that move the machine</xs:documentation></xs:annotation>
 			</xs:attribute>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="move_compact_settings">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/move/move_compact_settings.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>

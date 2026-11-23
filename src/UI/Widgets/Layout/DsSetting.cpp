@@ -19,6 +19,13 @@ namespace UI::Xml
 	{
 		/** The gap between the title and its badge, at the Standard size (see UiSize::px()) */
 		constexpr lv_coord_t BADGE_GAP = 8;
+
+		/**
+		 * The least room the title and hint keep, at the Standard size, a short word or two a line: a control that
+		 * would leave them less goes on a line of its own, under them, rather than squeezing them (on a narrow page,
+		 * or at a larger UI size)
+		 */
+		constexpr lv_coord_t TEXT_MIN_WIDTH = 72;
 	} // namespace
 
 	DsSetting::DsSetting(const std::string& name, lv_obj_t* parent)
@@ -27,13 +34,15 @@ namespace UI::Xml
 		addStyle(Themes::getComponentStyles().setting_row);
 		addStyle(Themes::getLvglStyles().pressed, LV_STATE_PRESSED);
 		setHeight(LV_SIZE_CONTENT);
-		setFlexFlow(LV_FLEX_FLOW_ROW);
+		// The control beside the text, or under it if they don't fit side by side (see TEXT_MIN_WIDTH)
+		setFlexFlow(LV_FLEX_FLOW_ROW_WRAP);
 		setFlexAlign(LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 		setFlag(LV_OBJ_FLAG_SCROLLABLE, false);
 
 		// The text passes taps on to the row
 		m_text.setSize(LV_SIZE_CONTENT, LV_SIZE_CONTENT);
 		m_text.setFlexGrow(1);
+		m_text.setMinWidth(UiSize::px(TEXT_MIN_WIDTH));
 		m_text.setStylePad(0);
 		m_text.setFlexFlow(LV_FLEX_FLOW_COLUMN);
 		m_text.setFlag(LV_OBJ_FLAG_CLICKABLE, false);

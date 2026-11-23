@@ -32,8 +32,9 @@
 			<ds_setting name="notification_timeout" title_tag="tr.settings.notification_timeout">
 				<ds_slider name="slider" label_tag="tr.settings.notification_timeout" label_shown="false"
 						   numberpad="true" min="0" max="10" increment="0.5" decimals="1" value_scale="1000" unit="s"
-						   out_of_range="upper" bind_value="source.settings.notification_timeout" width="55%"
+						   out_of_range="upper" bind_value="source.settings.notification_timeout"
 						   height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="actions.settings.set" arg="notification_timeout"/>
 				</ds_slider>
 			</ds_setting>

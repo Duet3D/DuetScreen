@@ -210,6 +210,13 @@ namespace UI::MoveActions
 							{
 								StorageHelper::setData(ID_MOVE_MACHINE_POSITION_MODE, on != 0);
 								Xml::DataSources::updateAll(); // The positions shown change
+							},
+							// For a choice where there is no room for both buttons (move_compact_settings.xml)
+							.options =
+								[]
+							{
+								return Xml::Settings::lines(
+									{_("move.coordinates_options.workplace"), _("move.coordinates_options.machine")});
 							}});
 
 		Xml::Actions::addGlobal("move.jog",
