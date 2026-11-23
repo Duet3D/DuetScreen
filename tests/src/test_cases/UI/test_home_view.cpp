@@ -2141,8 +2141,8 @@ TEST_F(TestHomeViewWithData, MoveTabChoosesWorkplaceOrMachineCoordinates)
 	// The workplace's coordinates at first: the position shown is the workplace's, and a move to one has no G53
 	lv_obj_t* coordinates = lv_obj_find_by_name(move, "coordinates");
 	ASSERT_NE(coordinates, nullptr);
-	lv_obj_t* workplace = lv_obj_find_by_name(coordinates, "workplace");
-	lv_obj_t* machine = lv_obj_find_by_name(coordinates, "machine");
+	lv_obj_t* workplace = lv_obj_find_by_name(coordinates, "option_0"); // Its options' buttons, side by side
+	lv_obj_t* machine = lv_obj_find_by_name(coordinates, "option_1");
 	EXPECT_TRUE(lv_obj_has_state(workplace, LV_STATE_CHECKED));
 	EXPECT_FALSE(lv_obj_has_state(machine, LV_STATE_CHECKED));
 	EXPECT_EQ(firstPosition(), "5.00");

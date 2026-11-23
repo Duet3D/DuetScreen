@@ -1,6 +1,6 @@
 <!--
   One of a few options, joined side by side in a box styled setting_options: checked while what it chooses is chosen.
-  Tap it to choose it. The settings' choices (settings_option.xml), the bed mesh's colours and a spindle's direction
+  Tap it to choose it. The bed mesh's colours and a spindle's direction
   are rows of them; a preset of a value (value_selector_choice.xml) or a factor (factors_preset.xml) is one in a list.
 
       <lv_obj name="options">

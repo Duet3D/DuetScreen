@@ -496,6 +496,7 @@ From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
 | `source.settings.keyboard_layout_options` | text | What `source.settings.keyboard_layout` can be, one per line, translated |
 | `source.settings.confirmations` | int | 1 if actions on the machine are confirmed first (actions.settings.set) |
 | `source.settings.units` | int | The unit the screen shows distances and speeds in: 0 millimetres, 1 inches. The Duet's own (G20/G21) is unaffected: moves are converted to it (actions.settings.set) |
+| `source.settings.units_options` | text | What `source.settings.units` can be, one per line, translated |
 | `source.settings.progress_source` | int | Index of how a job's progress is worked out (actions.settings.set) |
 | `source.settings.progress_source_options` | text | What `source.settings.progress_source` can be, one per line, translated |
 | `source.settings.theme` | int | Index of the theme in use (actions.settings.set) |
@@ -1527,6 +1528,7 @@ Also takes every `lv_obj` attribute.
 | `bind_options` | Follow a text subject holding the options, one per line |
 | `bind_selected` | Follow an int subject for the index of the option chosen; -1 for none |
 | `bind_text` | Follow a text subject shown instead of the option chosen, e.g. the filament loaded |
+| `side_by_side` | "true" to show the options as buttons joined side by side, the chosen one checked, wherever they fit the room the parent gives them; else the option chosen and a chevron (default false) |
 | `title` | The choice dialog's title, if there is no `title_tag` |
 | `title_tag` | Translation key for the choice dialog's title |
 
@@ -3331,16 +3333,15 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `object_cancel_key` |  | `title_tag`, `current`, `cancelled` | `object_cancel` | [object_cancel_key.xml](../assets/ui/components/control/object_cancel/object_cancel_key.xml) |
 | `object_cancel_outline` |  |  | `object_cancel` | [object_cancel_outline.xml](../assets/ui/components/control/object_cancel/object_cancel_outline.xml) |
 | `object_cancel_row` |  |  | `object_cancel` | [object_cancel_row.xml](../assets/ui/components/control/object_cancel/object_cancel_row.xml) |
-| `option_button` |  | `subject`, `value`, `action`, `arg` | `factors_dialog`, `factors_preset`, `file_browser`, `heightmap`, `settings_option`, `settings_simulator`, `settings_simulator_choice`, `settings_simulator_fan`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_spindle`, `tools_current`, `tools_spindle_preset`, `usb_dialog`, `value_selector_choice` | [option_button.xml](../assets/ui/components/common/option_button.xml) |
+| `option_button` |  | `subject`, `value`, `action`, `arg` | `factors_dialog`, `factors_preset`, `file_browser`, `heightmap`, `settings_simulator`, `settings_simulator_choice`, `settings_simulator_fan`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_spindle`, `tools_current`, `tools_spindle_preset`, `usb_dialog`, `value_selector_choice` | [option_button.xml](../assets/ui/components/common/option_button.xml) |
 | [`settings`](#settings) |  |  | `home` | [settings.xml](../assets/ui/components/settings/settings.xml) |
 | `settings_button` |  | `label_tag`, `action`, `arg`, `danger` | `settings_developer`, `settings_display`, `settings_simulator`, `settings_system`, `settings_wifi` | [settings_button.xml](../assets/ui/components/settings/settings_button.xml) |
-| `settings_choice` |  | `title_tag`, `setting` | `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |
+| `settings_choice` |  | `title_tag`, `setting`, `side_by_side` | `move_coordinates`, `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |
 | [`settings_connection`](#settings_connection) |  |  | `settings` | [settings_connection.xml](../assets/ui/components/settings/settings_connection.xml) |
 | [`settings_developer`](#settings_developer) |  |  | `settings` | [settings_developer.xml](../assets/ui/components/settings/settings_developer.xml) |
 | [`settings_display`](#settings_display) |  |  | `settings` | [settings_display.xml](../assets/ui/components/settings/settings_display.xml) |
 | [`settings_general`](#settings) |  |  | `settings` | [settings_general.xml](../assets/ui/components/settings/settings_general.xml) |
 | [`settings_notifications`](#settings_notifications) |  |  | `settings` | [settings_notifications.xml](../assets/ui/components/settings/settings_notifications.xml) |
-| `settings_option` |  | `setting`, `value` | `move_coordinates`, `settings_connection`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_option.xml](../assets/ui/components/settings/settings_option.xml) |
 | [`settings_simulator`](#settings_simulator) |  |  | `settings` | [settings_simulator.xml](../assets/ui/components/settings/settings_simulator.xml) |
 | `settings_simulator_axis` |  |  | `settings_simulator` | [settings_simulator_axis.xml](../assets/ui/components/settings/settings_simulator_axis.xml) |
 | `settings_simulator_choice` |  |  | `settings_simulator_tool` | [settings_simulator_choice.xml](../assets/ui/components/settings/settings_simulator_choice.xml) |
@@ -3719,7 +3720,7 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `setting_control` |  | min_height=40 min_width=64 pad_hor=12 |
 | `setting_value` | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_value.png) | min_height=40 pad_hor=4 pad_column=8 bg_opa=0 border_width=0 shadow_width=0 outline_width=0 text_color=#text_muted |
 | `setting_controls` | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_controls.png) | width=70% height=content layout=flex flex_flow=row_wrap flex_main_place=end flex_cross_place=center flex_track_place=end pad_all=0 pad_row=8 pad_column=8 bg_opa=0 border_width=0 |
-| `setting_slider` | ![setting_slider](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_slider.png) | width=55% min_width=300 |
+| `setting_slider` |  | width=55% |
 | `setting_options` | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_options.png) | width=content height=content layout=flex flex_flow=row pad_all=0 pad_column=#border_width bg_color=#border_muted bg_opa=100% radius=#radius clip_corner=true border_color=#border_muted border_width=#border_width border_opa=100% |
 | `setting_option` |  | min_height=40 min_width=64 pad_hor=14 radius=0 border_width=0 shadow_width=0 |
 | `numpad` |  | pad_row=8 pad_column=8 |

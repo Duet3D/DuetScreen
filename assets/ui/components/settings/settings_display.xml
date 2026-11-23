@@ -33,20 +33,9 @@
 					<action trigger="value_confirmed" name="actions.settings.set" arg="screensaver_timeout"/>
 				</ds_slider>
 			</ds_setting>
-			<!-- One of a few: the chosen one is checked -->
-			<ds_setting name="screen_rotation" title_tag="tr.settings.screen_rotation">
-				<lv_obj name="options">
-					<style name="setting_options"/>
-					<settings_option name="rotation_0" translation_tag="tr.settings.screen_rotation_options.rotation_0"
-									 setting="rotation" value="0"/>
-					<settings_option name="rotation_90" translation_tag="tr.settings.screen_rotation_options.rotation_90"
-									 setting="rotation" value="1"/>
-					<settings_option name="rotation_180" translation_tag="tr.settings.screen_rotation_options.rotation_180"
-									 setting="rotation" value="2"/>
-					<settings_option name="rotation_270" translation_tag="tr.settings.screen_rotation_options.rotation_270"
-									 setting="rotation" value="3"/>
-				</lv_obj>
-			</ds_setting>
+			<!-- One of a few: buttons side by side where they fit, else a list -->
+			<settings_choice name="screen_rotation" title_tag="tr.settings.screen_rotation"
+							 setting="rotation" side_by_side="true"/>
 			<!-- One of UiSize::SIZES (src/UI/Styles/UiSize.h): a list, so a size added there is offered too -->
 			<settings_choice name="ui_size" title_tag="tr.settings.ui_size" hint_tag="tr.settings.hints.ui_size"
 							 setting="ui_size"/>

@@ -49,6 +49,11 @@ namespace UI::ConnectionSettings
 								{
 									names.push_back(_(method.data()));
 								}
+								// The simulated Duet, last, only in builds that have it
+								if (!DUET_SIMULATOR)
+								{
+									names.pop_back();
+								}
 								return Xml::Settings::lines(names);
 							}});
 		Xml::Settings::add(

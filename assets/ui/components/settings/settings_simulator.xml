@@ -25,18 +25,9 @@
 					<action trigger="ready" name="actions.settings.set" arg="simulator_name"/>
 				</ds_textarea>
 			</ds_setting>
-			<!-- One of a few, in the order of Sim::MachineMode: the chosen one is checked -->
-			<ds_setting name="mode" title_tag="tr.simulator.mode">
-				<lv_obj name="options">
-					<style name="setting_options"/>
-					<settings_option name="fff" translation_tag="tr.simulator.modes.fff" setting="simulator_mode"
-									 value="0"/>
-					<settings_option name="cnc" translation_tag="tr.simulator.modes.cnc" setting="simulator_mode"
-									 value="1"/>
-					<settings_option name="laser" translation_tag="tr.simulator.modes.laser" setting="simulator_mode"
-									 value="2"/>
-				</lv_obj>
-			</ds_setting>
+			<!-- One of a few, in the order of Sim::MachineMode: buttons side by side where they fit, else a list -->
+			<settings_choice name="mode" title_tag="tr.simulator.mode"
+							 setting="simulator_mode" side_by_side="true"/>
 			<settings_choice name="status" title_tag="tr.simulator.status" hint_tag="tr.simulator.hints.status"
 							 setting="simulator_status"/>
 		</ds_setting_group>

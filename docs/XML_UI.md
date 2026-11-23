@@ -228,7 +228,7 @@ what several places show is one component there, which they all use. Each file s
 | `transfer_progress` | how writing a file to the printer is going: its name over a bar with its percentage |
 | `card_view` | a view filling a card, for a placed widget showing a piece of a page |
 | `heater_row`, `heater_bar` | a heater as a row with its state and targets; its temperature as a thin bar (a `gauge_track`) |
-| `settings_toggle`, `settings_choice`, `settings_option`, `settings_button`, `settings_value` | a setting's row: a switch, a choice from a list, one of a few values, an action, a value shown |
+| `settings_toggle`, `settings_choice`, `settings_button`, `settings_value` | a setting's row: a switch, a choice from a list (or, `side_by_side`, one of a few values as buttons where they fit), an action, a value shown |
 
 ### Lists
 
@@ -326,7 +326,7 @@ Xml::Prompts::askQuestion({.title = _("file.delete_title"), .text = _("file.dele
 
 A page opened from another in the same place, such as Settings › Display › Colours, is a page of a `<ds_pages>`, not a dialog: `actions.navigation.open_page` from inside the stack slides the page it names in, under a header with its title and a button back to the page it came from, and the back key goes back through the stack while it is on screen ([DsPages.h](../src/UI/Widgets/Layout/DsPages.h)).
 
-A value chosen from a row of presets, such as the extruder's feed distance, the jog distance or the babystep size, is a `ValueSelector` a data source owns ([ValueSelector.h](../src/UI/Xml/View/ValueSelector.h)), which also stores the presets; `value_selector.xml` shows it with - and +, `value_selector_presets` its presets in a row, and `value_selector_choice` is one preset, checked while it is in use. The global `actions.selector.*` change it. A preset is an `option_button`, as every one of a few options is (a setting's, the bed mesh's colours, a spindle's direction): checked while its `subject` has its `value`, and running its `action` when tapped; a setting's is a `settings_option`.
+A value chosen from a row of presets, such as the extruder's feed distance, the jog distance or the babystep size, is a `ValueSelector` a data source owns ([ValueSelector.h](../src/UI/Xml/View/ValueSelector.h)), which also stores the presets; `value_selector.xml` shows it with - and +, `value_selector_presets` its presets in a row, and `value_selector_choice` is one preset, checked while it is in use. The global `actions.selector.*` change it. A preset is an `option_button`, as every one of a few options is (a setting's, the bed mesh's colours, a spindle's direction): checked while its `subject` has its `value`, and running its `action` when tapped. A setting's few values are a `settings_choice` with `side_by_side`, whose `<ds_choice>` shows them as such buttons wherever they fit, and as a list where they don't.
 
 A dialog the whole UI shares is hosted once by the home screen, from `modals/`, and opened with a global action, so any view, and any widget the user places, can open it: the speed and extrusion factors (`actions.factors.speed`, `actions.factors.extrusion`) and babystepping (`actions.babystep.open`). The file browser opens the file dialog for a job or macro, and the USB dialog (`source.usb.*`) for a file on a USB drive, to upload it or update the screen with it. Cancelling the job asks first (`actions.job.ask_cancel`).
 

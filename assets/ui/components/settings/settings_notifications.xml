@@ -14,21 +14,10 @@
 		<ds_setting_group name="messages" title_tag="tr.settings.groups.messages">
 			<settings_toggle name="display_connected_message" title_tag="tr.settings.display_connected_message"
 							 setting="connected_message"/>
-			<!-- One of a few, in the order of `notification_levels`: the chosen one is checked -->
-			<ds_setting name="notification_level" title_tag="tr.settings.notification_level"
-						hint_tag="tr.settings.hints.notification_level">
-				<lv_obj name="options">
-					<style name="setting_options"/>
-					<settings_option name="info" translation_tag="tr.settings.severity.info"
-									 setting="notification_level" value="0"/>
-					<settings_option name="success" translation_tag="tr.settings.severity.success"
-									 setting="notification_level" value="1"/>
-					<settings_option name="warn" translation_tag="tr.settings.severity.warn"
-									 setting="notification_level" value="2"/>
-					<settings_option name="error" translation_tag="tr.settings.severity.error"
-									 setting="notification_level" value="3"/>
-				</lv_obj>
-			</ds_setting>
+			<!-- One of a few, in the order of `notification_levels`: buttons side by side where they fit, else a list -->
+			<settings_choice name="notification_level" title_tag="tr.settings.notification_level"
+							 hint_tag="tr.settings.hints.notification_level" setting="notification_level"
+							 side_by_side="true"/>
 			<ds_setting name="notification_timeout" title_tag="tr.settings.notification_timeout">
 				<ds_slider name="slider" label_tag="tr.settings.notification_timeout" label_shown="false"
 						   numberpad="true" min="0" max="10" increment="0.5" decimals="1" value_scale="1000" unit="s"
