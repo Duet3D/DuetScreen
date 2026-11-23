@@ -5,6 +5,7 @@
 #include "ListPages.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/Theme.h"
+#include "UI/Styles/UiSize.h"
 #include <algorithm>
 #include <cmath>
 
@@ -12,7 +13,7 @@ namespace UI::Xml
 {
 	namespace
 	{
-		/** How far beyond a dot a tap still hits it, pixels: dots are small */
+		/** How far beyond a dot a tap still hits it, pixels at the Standard size (see UiSize::px()): dots are small */
 		constexpr int32_t DOT_TAP_MARGIN = 8;
 	} // namespace
 
@@ -117,7 +118,7 @@ namespace UI::Xml
 			lv_obj_add_style(dot, styles.list_page_dot, LV_PART_MAIN);
 			lv_obj_add_style(dot, styles.list_page_dot_current, LV_STATE_CHECKED);
 			lv_obj_remove_flag(dot, LV_OBJ_FLAG_SCROLLABLE);
-			lv_obj_set_ext_click_area(dot, DOT_TAP_MARGIN);
+			lv_obj_set_ext_click_area(dot, UiSize::px(DOT_TAP_MARGIN));
 			lv_obj_add_event_cb(dot, dotClickedCb, LV_EVENT_CLICKED, this);
 		}
 		for (uint32_t i = 0; i < dots; i++)

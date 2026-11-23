@@ -9,6 +9,7 @@
 #include "UI/Styles/Font.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/Theme.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Xml/Data/SettingsSource.h"
 #include "i18n/i18n.h"
 #include "utils/DisplayHelper.h"
@@ -143,6 +144,29 @@ namespace UI::DisplaySettings
 								for (const auto& rotation : ROTATIONS)
 								{
 									names.push_back(_(rotation.name));
+								}
+								return Xml::Settings::lines(names);
+							}});
+		Xml::Settings::add({.name = "ui_size",
+							.description =
+								"Index of the size the UI is drawn at, in UiSize::SIZES (0 Standard, 1 Large); "
+								"changing it builds the UI again",
+							.read = [] { return static_cast<int32_t>(UiSize::currentIndex()); },
+							.write =
+								[](int32_t index)
+							{
+								if (index >= 0 && static_cast<size_t>(index) < UiSize::SIZES.size())
+								{
+									UiSize::set(UiSize::SIZES[static_cast<size_t>(index)].id);
+								}
+							},
+							.options =
+								[]
+							{
+								std::vector<std::string> names;
+								for (const auto& size : UiSize::SIZES)
+								{
+									names.push_back(_(size.nameKey));
 								}
 								return Xml::Settings::lines(names);
 							}});

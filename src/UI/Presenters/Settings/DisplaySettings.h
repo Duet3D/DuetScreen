@@ -1,7 +1,8 @@
 /*
  * DisplaySettings.h
  *
- * The settings of the Display page (settings_display.xml): theme, typeface, icons, rotation, brightness and dimming. Each is declared once, in registerAll(), and published as source.settings.<name>
+ * The settings of the Display page (settings_display.xml): theme, typeface, icons, rotation, size, brightness and
+ * dimming. Each is declared once, in registerAll(), and published as source.settings.<name>
  * (src/UI/Xml/Data/SettingsSource.h); actions.settings.set changes it.
  */
 

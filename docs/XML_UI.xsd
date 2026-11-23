@@ -399,6 +399,8 @@
 			<xs:enumeration value="source.settings.system_monitor"/>
 			<xs:enumeration value="source.settings.theme"/>
 			<xs:enumeration value="source.settings.theme_options"/>
+			<xs:enumeration value="source.settings.ui_size"/>
+			<xs:enumeration value="source.settings.ui_size_options"/>
 			<xs:enumeration value="source.settings.units"/>
 			<xs:enumeration value="source.settings.usb_mode"/>
 			<xs:enumeration value="source.settings.usb_mode_options"/>
@@ -2270,6 +2272,7 @@
 			<xs:enumeration value="tr.settings.hints.restart"/>
 			<xs:enumeration value="tr.settings.hints.screensaver"/>
 			<xs:enumeration value="tr.settings.hints.system_logging"/>
+			<xs:enumeration value="tr.settings.hints.ui_size"/>
 			<xs:enumeration value="tr.settings.hints.units"/>
 			<xs:enumeration value="tr.settings.hints.upgrade"/>
 			<xs:enumeration value="tr.settings.icons"/>
@@ -2371,6 +2374,9 @@
 			<xs:enumeration value="tr.settings.tabs.notifications"/>
 			<xs:enumeration value="tr.settings.tabs.system"/>
 			<xs:enumeration value="tr.settings.theme"/>
+			<xs:enumeration value="tr.settings.ui_size"/>
+			<xs:enumeration value="tr.settings.ui_size_options.large"/>
+			<xs:enumeration value="tr.settings.ui_size_options.standard"/>
 			<xs:enumeration value="tr.settings.units"/>
 			<xs:enumeration value="tr.settings.units_options.inches"/>
 			<xs:enumeration value="tr.settings.units_options.mm"/>

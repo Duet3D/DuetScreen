@@ -496,6 +496,8 @@ From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
 | `source.settings.icon_set_options` | text | What `source.settings.icon_set` can be, one per line, translated |
 | `source.settings.rotation` | int | The screen's rotation, clockwise: 0 none, 1 90°, 2 180°, 3 270° (actions.settings.set) |
 | `source.settings.rotation_options` | text | What `source.settings.rotation` can be, one per line, translated |
+| `source.settings.ui_size` | int | Index of the size the UI is drawn at, in UiSize::SIZES (0 Standard, 1 Large); changing it builds the UI again (actions.settings.set) |
+| `source.settings.ui_size_options` | text | What `source.settings.ui_size` can be, one per line, translated |
 | `source.settings.animations` | int | 1 if the UI animates (actions.settings.set) |
 | `source.settings.dark` | int | 1 if the theme in use is in dark mode; it changes only if its palette can (source.theme.customisable) (actions.settings.set) |
 | `source.settings.brightness` | int | The screen's brightness, 0-100 (actions.settings.set) |

@@ -10,6 +10,7 @@
 #include "UI/Styles/Color.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/Theme.h"
+#include "UI/Styles/UiSize.h"
 #include "helix_xml.h"
 #include <algorithm>
 #include <cmath>
@@ -50,7 +51,7 @@ namespace UI
 		m_canvas.setFlexGrow(1);
 		m_canvas.setHeight(LV_PCT(100));
 		m_colorBar.setSize(LV_SIZE_CONTENT, LV_PCT(100));
-		m_colorBar.getCanvas().setMinWidth(50);
+		m_colorBar.getCanvas().setMinWidth(UiSize::px(50));
 
 		addStyle(Themes::getLvglStyles().pad_zero);
 

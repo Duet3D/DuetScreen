@@ -239,7 +239,7 @@ namespace UI::Xml
 		if (lv_xml_to_bool(attrOr(attrs, "windowed", "false")))
 		{
 			window = Window{.itemWidth = std::nullopt,
-							.itemHeight = lv_xml_atoi(attrOr(attrs, "item_height", "0")),
+							.itemHeight = lv_xml_to_length(attrOr(attrs, "item_height", "0")),
 							.wrap = lv_streq(attrOr(attrs, "flow", "column"), "row_wrap")};
 			if (const char* width = lv_xml_get_value_of(attrs, "item_width"))
 			{
@@ -249,7 +249,7 @@ namespace UI::Xml
 				}
 				else
 				{
-					window->itemWidth = lv_xml_atoi(width);
+					window->itemWidth = lv_xml_to_length(width);
 				}
 			}
 			if (window->itemHeight <= 0)

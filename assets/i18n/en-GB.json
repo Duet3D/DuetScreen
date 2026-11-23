@@ -414,6 +414,11 @@
         "rotation_270": "270°"
       },
       "screensaver_timeout": "Screensaver after",
+      "ui_size": "Size",
+      "ui_size_options": {
+        "standard": "Standard",
+        "large": "Large"
+      },
       "send_config_to_duet": "Back up settings to the Duet",
       "show_confirmation_dialogs": "Confirm before acting",
       "units": "Units",
@@ -510,6 +515,7 @@
         "units": "How the screen shows distances and speeds. Moves are converted to the Duet's own units (G20/G21)",
         "job_progress": "What the progress bar measures",
         "screensaver": "Seconds without a touch before the screen dims; 0 for never",
+        "ui_size": "How large buttons and text are; larger shows less at once",
         "colours": "The accent hues and chroma",
         "customise": "Add, move and resize the dashboard's widgets",
         "notification_level": "Messages below this level are not shown",

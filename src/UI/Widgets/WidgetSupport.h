@@ -1,13 +1,15 @@
 /*
  * WidgetSupport.h
  *
- * Helpers shared by the C++ widgets made available to XML.
+ * Helpers shared by the C++ widgets made available to XML. An attribute that is a length in pixels is read with
+ * lv_xml_to_length(), so it is drawn at the UI's size like every other length (see UI/Styles/UiSize.h).
  */
 
 #pragma once
 
 #include "Debug.h"
 #include "helix_xml.h"
+#include "src/xml/lv_xml_base_types.h"
 #include "src/xml/lv_xml_parser.h"
 #include "src/xml/lv_xml_utils.h"
 

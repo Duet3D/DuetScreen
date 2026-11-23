@@ -9,6 +9,7 @@
 #include "Debug.h"
 #include "UI/Core/Navigation.h"
 #include "UI/Styles/Styles.h"
+#include "UI/Styles/UiSize.h"
 #include "i18n/i18n.h"
 
 #define BUTTON_SIZE 50
@@ -17,7 +18,7 @@ namespace UI
 {
 	namespace
 	{
-		/** The gap between the value and its unit */
+		/** The gap between the value and its unit, at the Standard size (see UiSize::px()) */
 		constexpr lv_coord_t UNIT_GAP = 4;
 	} // namespace
 
@@ -64,13 +65,13 @@ namespace UI
 
 		m_valueCont.setSize(LV_SIZE_CONTENT, LV_SIZE_CONTENT);
 		m_valueCont.setStylePad(0);
-		m_valueCont.setStylePad(UNIT_GAP, 0, Padding::COLUMN);
+		m_valueCont.setStylePad(UiSize::px(UNIT_GAP), 0, Padding::COLUMN);
 		m_valueCont.setFlexFlow(LV_FLEX_FLOW_ROW);
 		m_valueCont.setFlexAlign(LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 		m_valueCont.setFlag(LV_OBJ_FLAG_SCROLLABLE, false);
 
 		m_input.setSize(LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-		m_input.setMinWidth(50);
+		m_input.setMinWidth(UiSize::px(50));
 
 		m_unit.addStyle(Themes::getLvglStyles().text_muted);
 		m_unit.setText(""); // A label starts as "Text"
@@ -82,7 +83,7 @@ namespace UI
 
 		m_sliderCont.addEventCallback([this](lv_event_t*) { m_slider.setExtClickArea(m_sliderCont.getHeight() / 4); },
 									  LV_EVENT_SIZE_CHANGED);
-		m_sliderCont.setStylePad(20, 0, Padding::COLUMN);
+		m_sliderCont.setStylePad(UiSize::px(20), 0, Padding::COLUMN);
 
 		m_decrement.addEventCallback(
 			[](lv_event_t* e)

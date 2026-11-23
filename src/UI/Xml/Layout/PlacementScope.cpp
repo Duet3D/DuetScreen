@@ -4,6 +4,7 @@
 
 #include "PlacementScope.h"
 #include "UI/Styles/Theme.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Xml/Binding/Names.h"
 #include <algorithm>
 #include <charconv>
@@ -15,7 +16,10 @@ namespace UI::Xml
 {
 	namespace
 	{
-		/** The theme const `name` as a whole number of pixels, or nullopt if the theme has none (or it isn't one) */
+		/**
+		 * The theme const `name`, a whole number of pixels at the Standard size, as long as it is at the size in use
+		 * (see UiSize.h): a larger UI needs more room to show as much. nullopt if the theme has none (or it isn't one).
+		 */
 		std::optional<int32_t> breakpoint(const char* name)
 		{
 			const char* text = lv_xml_get_const_silent(nullptr, name);
@@ -30,7 +34,7 @@ namespace UI::Xml
 			{
 				return std::nullopt;
 			}
-			return pixels;
+			return UiSize::px(pixels);
 		}
 	} // namespace
 

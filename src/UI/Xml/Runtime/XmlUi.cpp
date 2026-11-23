@@ -14,6 +14,7 @@
 #include "UI/Core/Model.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/Theme.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/Binding/Constants.h"
 #include "UI/Xml/Binding/Globals.h"
@@ -128,6 +129,8 @@ namespace UI::Xml
 
 		s_paths = paths;
 		lv_xml_init();
+		// Everything read from here on is drawn at the size the user chose
+		UiSize::apply();
 		Translations::init();
 		Globals::init();
 		ThemeStyles::registerAll();

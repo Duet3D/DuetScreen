@@ -8,6 +8,7 @@
 #include "Storage.h"
 #include "Styles.h"
 #include "UI/Lvgl/LvObj.h"
+#include "UI/Styles/UiSize.h"
 #include "helix_xml.h"
 #include "src/xml/lv_xml_base_types.h"
 #include "utils/StorageHelper.h"
@@ -843,7 +844,9 @@ namespace UI::Themes
 		{
 			const FontConfig& config = s_fontConfig.at(std::string(role.name));
 			FontManager::Font& font = s_activeFonts[role.name];
-			font = FontManager::createFont(typeface, config.size, config.style);
+			// The theme says how large each font is at the Standard size
+			const auto size = static_cast<uint32_t>(UiSize::px(static_cast<int32_t>(config.size)));
+			font = FontManager::createFont(typeface, size, config.style);
 			fonts.*role.member = *font.get();
 		}
 

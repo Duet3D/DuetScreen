@@ -9,12 +9,14 @@
 #include "Debug.h"
 #include "UI/Core/Navigation.h"
 #include "UI/Lvgl/Transitions.h"
+#include "UI/Styles/UiSize.h"
 
 namespace UI
 {
 	namespace
 	{
-		/** The size of a tab's icon in a tab bar down a side, where it goes before the text */
+		/** The size of a tab's icon in a tab bar down a side, where it goes before the text, at the Standard size (see
+		 * UiSize::px(), as the other lengths here) */
 		constexpr lv_coord_t SIDE_TAB_ICON_SIZE = 28;
 
 		/** The gap between a tab bar down a side and the content; a bar over or under the content touches it */
@@ -207,7 +209,7 @@ namespace UI
 			button.removeStyle(base, LV_STATE_CHECKED);
 			button.removeStyle(top);
 			button.addStyle(side);
-			button.setIconBeforeText(true, SIDE_TAB_ICON_SIZE);
+			button.setIconBeforeText(true, UiSize::px(SIDE_TAB_ICON_SIZE));
 		}
 		else
 		{
@@ -239,7 +241,7 @@ namespace UI
 		const bool side = m_barSide == LV_DIR_LEFT || m_barSide == LV_DIR_RIGHT;
 		if (side && !button.getIcon().hasFlag(LV_OBJ_FLAG_HIDDEN))
 		{
-			room -= SIDE_TAB_ICON_SIZE + lv_obj_get_style_pad_column(obj, LV_PART_MAIN);
+			room -= UiSize::px(SIDE_TAB_ICON_SIZE) + lv_obj_get_style_pad_column(obj, LV_PART_MAIN);
 		}
 		button.getLabel().setMaxWidth(std::max<lv_coord_t>(room, 0));
 	}
@@ -302,8 +304,9 @@ namespace UI
 		{
 			m_tabButtons.removeStyle(Themes::getComponentStyles().tab_bar_side);
 		}
-		setStylePad(side ? SIDE_TAB_GAP : -TOP_TAB_OVERLAP, LV_PART_MAIN, Padding::ROW);
-		setStylePad(side ? SIDE_TAB_GAP : -TOP_TAB_OVERLAP, LV_PART_MAIN, Padding::COLUMN);
+		const int32_t gap = UiSize::px(side ? SIDE_TAB_GAP : -TOP_TAB_OVERLAP);
+		setStylePad(gap, LV_PART_MAIN, Padding::ROW);
+		setStylePad(gap, LV_PART_MAIN, Padding::COLUMN);
 		m_tabButtons.iterateListItems([this](size_t, TabButton& button) { styleTabButton(button); });
 		m_tabButtons.setFlag(LV_OBJ_FLAG_FLOATING, false);
 		m_tabButtons.setState(LV_STATE_USER_1, dir == LV_DIR_TOP || dir == LV_DIR_BOTTOM);

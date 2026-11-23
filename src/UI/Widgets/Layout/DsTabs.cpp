@@ -131,7 +131,7 @@ namespace UI::Xml
 		}
 		if (const char* width = lv_xml_get_value_of(attrs, "tab_max_width"))
 		{
-			static_cast<DsTabs*>(LvObj::fromPtr(itemOf(state)))->setTabMaxWidth(lv_xml_atoi(width));
+			static_cast<DsTabs*>(LvObj::fromPtr(itemOf(state)))->setTabMaxWidth(lv_xml_to_length(width));
 		}
 	}
 

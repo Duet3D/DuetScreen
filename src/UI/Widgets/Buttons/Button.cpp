@@ -1,5 +1,6 @@
 #include "Button.h"
 #include "UI/Styles/Styles.h"
+#include "UI/Styles/UiSize.h"
 
 namespace UI
 {
@@ -61,8 +62,8 @@ namespace UI
 		m_icon.hide();
 		m_icon.setWidth(LV_PCT(100));
 		m_icon.setFlexGrow(1);
-		m_icon.setMinHeight(25);
-		m_icon.setMinWidth(25);
+		m_icon.setMinHeight(UiSize::px(25));
+		m_icon.setMinWidth(UiSize::px(25));
 
 		addEventCallback([this](lv_event_t*) { fitLabel(); },
 						 static_cast<lv_event_code_t>(LV_EVENT_STYLE_CHANGED | LV_EVENT_SIZE_CHANGED));

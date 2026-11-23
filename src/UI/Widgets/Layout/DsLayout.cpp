@@ -4,6 +4,7 @@
 
 #include "DsLayout.h"
 #include "DsView.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/Runtime/XmlUi.h"
@@ -35,7 +36,8 @@ namespace UI::Xml
 		/** The size of the place marker, in the layout's pixels */
 		constexpr int32_t PLACE_SIZE = 56;
 
-		/** How thick a guide is, in pixels */
+		/** How thick a guide is, in pixels at the Standard size (see UiSize::px()). The layout's own geometry (places,
+		 * bands, snapping) is the screen's, whatever the UI's size, so a layout is the same at every size. */
 		constexpr int32_t GUIDE_WIDTH = 2;
 
 		/** Whether `point` is in `area`, edges included */
@@ -621,13 +623,13 @@ namespace UI::Xml
 			const Rect rect = guide.vertical ? Rect{.x = guide.at, .y = 0, .w = 0, .h = layout.height}
 											 : Rect{.x = 0, .y = guide.at, .w = layout.width, .h = 0};
 			const lv_area_t area = toScreen(layout, rect);
+			const int32_t guideWidth = UiSize::px(GUIDE_WIDTH);
 			lv_obj_add_flag(line, LV_OBJ_FLAG_IGNORE_LAYOUT);
-			lv_obj_set_pos(line,
-						   area.x1 - (guide.vertical ? GUIDE_WIDTH / 2 : 0),
-						   area.y1 - (guide.vertical ? 0 : GUIDE_WIDTH / 2));
+			lv_obj_set_pos(
+				line, area.x1 - (guide.vertical ? guideWidth / 2 : 0), area.y1 - (guide.vertical ? 0 : guideWidth / 2));
 			lv_obj_set_size(line,
-							guide.vertical ? GUIDE_WIDTH : lv_area_get_width(&area) + 1,
-							guide.vertical ? lv_area_get_height(&area) + 1 : GUIDE_WIDTH);
+							guide.vertical ? guideWidth : lv_area_get_width(&area) + 1,
+							guide.vertical ? lv_area_get_height(&area) + 1 : guideWidth);
 			m_guides.push_back(line);
 		}
 	}

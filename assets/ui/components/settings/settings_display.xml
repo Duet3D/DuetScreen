@@ -1,5 +1,5 @@
 <!--
-  The Display settings page: the screen (brightness, screensaver, rotation, animations), its appearance (the theme,
+  The Display settings page: the screen (brightness, screensaver, rotation, size, animations), its appearance (the theme,
   dark mode, the way to the theme's colours, the font and icons) and customising the home screen (the global action
   customise.start, src/UI/Presenters/Customise/CustomiseActions.h). The colours are a page of their own
   (settings_theme_preview.xml), opened in place. Each setting is a row (ds_setting) in a group, applied as soon as it is
@@ -45,6 +45,9 @@
 									 setting="rotation" value="3"/>
 				</lv_obj>
 			</ds_setting>
+			<!-- One of UiSize::SIZES (src/UI/Styles/UiSize.h): a list, so a size added there is offered too -->
+			<settings_choice name="ui_size" title_tag="tr.settings.ui_size" hint_tag="tr.settings.hints.ui_size"
+							 setting="ui_size"/>
 			<settings_toggle name="enable_animations" title_tag="tr.settings.enable_animations" setting="animations"/>
 		</ds_setting_group>
 

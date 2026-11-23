@@ -51,6 +51,8 @@ constexpr StorageKey<speed_t> ID_DUET_BAUD_RATE = {"duet:baud_rate", DEFAULT_BAU
 
 /* UI */
 constexpr StorageKey<std::string_view> ID_THEME = {"ui:theme", "duetscreen"};
+// How large the UI is drawn: the id of one of UiSize::SIZES (see UI/Styles/UiSize.h)
+constexpr StorageKey<std::string_view> ID_UI_SIZE = {"ui:size", "standard"};
 constexpr StorageKey<std::string_view> ID_FONT = {"ui:font", "OpenSans"};
 constexpr StorageKey<std::string_view> ID_ICON_FOLDER = {"ui:icon_folder", DEFAULT_ICON_SET};
 constexpr StorageKey<std::string_view> ID_KEYBOARD_LAYOUT = {"ui:keyboard_layout", "us"};

@@ -4,6 +4,7 @@
 
 #include "DsSetting.h"
 #include "UI/Styles/Styles.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/Runtime/Translations.h"
@@ -16,7 +17,7 @@ namespace UI::Xml
 
 	namespace
 	{
-		/** The gap between the title and its badge */
+		/** The gap between the title and its badge, at the Standard size (see UiSize::px()) */
 		constexpr lv_coord_t BADGE_GAP = 8;
 	} // namespace
 
@@ -41,7 +42,7 @@ namespace UI::Xml
 		// A badge follows the title (see setBadge())
 		m_heading.setSize(LV_PCT(100), LV_SIZE_CONTENT);
 		m_heading.setStylePad(0);
-		m_heading.setStylePad(BADGE_GAP, 0, Padding::COLUMN);
+		m_heading.setStylePad(UiSize::px(BADGE_GAP), 0, Padding::COLUMN);
 		m_heading.setFlexFlow(LV_FLEX_FLOW_ROW);
 		m_heading.setFlexAlign(LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 		m_heading.setFlag(LV_OBJ_FLAG_CLICKABLE, false);

@@ -3,6 +3,7 @@
  */
 
 #include "JobStatusPresenter.h"
+#include "UI/Styles/UiSize.h"
 
 namespace UI
 {
@@ -18,7 +19,7 @@ namespace UI
 				   Place place = Place::None;
 				   if (!args.arg.empty() && args.target != nullptr)
 				   {
-					   place = roomLeft(args.target) >= BESIDE_SIZE ? Place::Above : Place::Beside;
+					   place = roomLeft(args.target) >= UiSize::px(BESIDE_SIZE) ? Place::Above : Place::Beside;
 				   }
 				   if (m_place.get() != static_cast<int32_t>(place))
 				   {
