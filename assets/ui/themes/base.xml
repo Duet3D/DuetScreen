@@ -127,9 +127,10 @@
 		<style name="setting_controls" width="70%" height="content" layout="flex" flex_flow="row_wrap"
 			   flex_main_place="end" flex_cross_place="center" flex_track_place="end" pad_all="0" pad_row="8"
 			   pad_column="8" bg_opa="0" border_width="0"/>
-		<!-- A slider in a setting's row: most of the row, but never so little that its track is hard to drag, so a
-			 row too narrow for it puts it under the setting's title (ds_setting wraps) -->
-		<style name="setting_slider" width="55%" min_width="300"/>
+		<!-- A slider in a setting's row: most of the row. It is never narrower than its buttons, value and a track to
+			 drag need (src/UI/Widgets/Inputs/Slider.h), so a row too narrow for it puts it under the setting's title
+			 (ds_setting wraps) -->
+		<style name="setting_slider" width="55%"/>
 		<!-- One of a few options: buttons joined in a box, the chosen one checked -->
 		<style name="setting_options" width="content" height="content" layout="flex" flex_flow="row" pad_all="0"
 			   pad_column="#border_width" bg_color="#border_muted" bg_opa="100%" radius="#radius" clip_corner="true"

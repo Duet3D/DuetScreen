@@ -105,6 +105,16 @@ namespace UI
 		void init();
 		void onShow() override;
 
+		/**
+		 * Keep the slider at least as wide as its buttons, its value and the least track (TRACK_MIN_WIDTH) need, so
+		 * none of them is ever cut off, whatever width it is given: a row too narrow for it wraps it or overflows
+		 * rather than squeezing it. Run when one of them changes size, e.g. a longer value.
+		 */
+		void fitMinWidth();
+
+		/** A part of the slider changed size: fit the slider's least width to its parts again */
+		static void partSizeChangedCb(lv_event_t* e);
+
 		LvContainer m_header{"header", getRoot()};
 		LvContainer m_sliderCont{"slider_cont", getRoot()};
 

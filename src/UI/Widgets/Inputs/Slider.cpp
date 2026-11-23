@@ -11,6 +11,7 @@
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/UiSize.h"
 #include "i18n/i18n.h"
+#include <algorithm>
 
 #define BUTTON_SIZE 50
 
@@ -22,9 +23,8 @@ namespace UI
 		constexpr lv_coord_t UNIT_GAP = 4;
 
 		/**
-		 * The least the track is, at the Standard size, however little room the slider is given: so it can always be
-		 * dragged. A slider in a row that can be narrow (a setting, a fan) has a minimum width of its own, so the row
-		 * puts it on a line of its own rather than shrinking it to this.
+		 * The least the track is, at the Standard size, so it can always be dragged: the slider is never narrower than
+		 * this and its buttons and value need (Slider::fitMinWidth())
 		 */
 		constexpr lv_coord_t TRACK_MIN_WIDTH = 60;
 	} // namespace
@@ -90,6 +90,10 @@ namespace UI
 
 		m_sliderCont.addEventCallback([this](lv_event_t*) { m_slider.setExtClickArea(m_sliderCont.getHeight() / 4); },
 									  LV_EVENT_SIZE_CHANGED);
+		for (lv_obj_t* part : {m_decrement.getRootPtr(), m_increment.getRootPtr(), m_valueCont.getRootPtr()})
+		{
+			lv_obj_add_event_cb(part, partSizeChangedCb, LV_EVENT_SIZE_CHANGED, this);
+		}
 		m_sliderCont.setStylePad(UiSize::px(20), 0, Padding::COLUMN);
 
 		m_decrement.addEventCallback(
@@ -396,5 +400,35 @@ namespace UI
 		ZoneScoped;
 		UI_LOCK();
 		m_input.setText(utils::formatFloat(getValue(), m_displayDecimals));
+	}
+	void Slider::fitMinWidth()
+	{
+		lv_obj_t* row = m_sliderCont.getRootPtr();
+		int32_t needed =
+			lv_obj_get_style_space_left(row, LV_PART_MAIN) + lv_obj_get_style_space_right(row, LV_PART_MAIN);
+		int32_t shown = 0;
+		for (lv_obj_t* part :
+			 {m_decrement.getRootPtr(), m_slider.getRootPtr(), m_increment.getRootPtr(), m_valueCont.getRootPtr()})
+		{
+			if (lv_obj_has_flag(part, LV_OBJ_FLAG_HIDDEN))
+			{
+				continue;
+			}
+			// The track takes whatever is left, but never less than its least
+			needed += part == m_slider.getRootPtr() ? UiSize::px(TRACK_MIN_WIDTH) : lv_obj_get_width(part);
+			shown++;
+		}
+		needed += std::max(shown - 1, 0) * lv_obj_get_style_pad_column(row, LV_PART_MAIN);
+		lv_obj_t* root = getRootPtr();
+		needed += lv_obj_get_style_space_left(root, LV_PART_MAIN) + lv_obj_get_style_space_right(root, LV_PART_MAIN);
+		if (lv_obj_get_style_min_width(root, LV_PART_MAIN) != needed)
+		{
+			lv_obj_set_style_min_width(root, needed, LV_PART_MAIN);
+		}
+	}
+
+	void Slider::partSizeChangedCb(lv_event_t* e)
+	{
+		static_cast<Slider*>(lv_event_get_user_data(e))->fitMinWidth();
 	}
 } // namespace UI

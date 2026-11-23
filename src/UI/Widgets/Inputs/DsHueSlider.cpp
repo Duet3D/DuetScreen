@@ -37,7 +37,8 @@ namespace UI::Xml
 		m_hues->setStylePad(0, LV_PART_MAIN, Padding::COLUMN);
 		bar.setStyleBgOpa(LV_OPA_0);
 		bar.setStyleBgOpa(LV_OPA_0, LV_PART_INDICATOR);
-		bar.addEventCallback(barEventCb, LV_EVENT_SIZE_CHANGED, this);
+		// Wherever the row puts the bar (it may move without changing size), and in its shape
+		row.addEventCallback(barEventCb, LV_EVENT_LAYOUT_CHANGED, this);
 		bar.addEventCallback(barEventCb, LV_EVENT_STYLE_CHANGED, this);
 		render();
 	}
@@ -113,8 +114,17 @@ namespace UI::Xml
 	{
 		auto& slider = *static_cast<DsHueSlider*>(lv_event_get_user_data(e));
 		auto& bar = slider.getLvSlider();
-		slider.m_hues->setSize(bar.getWidth(), bar.getHeight());
-		slider.m_hues->setAlignTo(bar, LV_ALIGN_TOP_LEFT, 0, 0);
+		// Only if it isn't there already: moving it lays the row out again, which would call this again
+		lv_area_t barArea;
+		lv_area_t huesArea;
+		lv_obj_get_coords(bar.getRootPtr(), &barArea);
+		lv_obj_get_coords(slider.m_hues->getRootPtr(), &huesArea);
+		if (barArea.x1 != huesArea.x1 || barArea.y1 != huesArea.y1 || barArea.x2 != huesArea.x2 ||
+			barArea.y2 != huesArea.y2)
+		{
+			slider.m_hues->setSize(bar.getWidth(), bar.getHeight());
+			slider.m_hues->setAlignTo(bar, LV_ALIGN_TOP_LEFT, 0, 0);
+		}
 		// The bar's shape: its container clips the hues to its rounded corners, which the canvas, an image scaled up
 		// from a row of pixels, isn't clipped to by a radius of its own
 		const lv_style_value_t radius = bar.getStyleProp(LV_STYLE_RADIUS);

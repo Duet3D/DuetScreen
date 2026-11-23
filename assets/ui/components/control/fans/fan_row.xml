@@ -39,9 +39,10 @@
 			</lv_label>
 		</lv_obj>
 
-		<!-- Set by hand: room for the slider's buttons, value and a track to drag, else under the name -->
-		<lv_obj name="controls" width="62%" height="content" flex_grow="1" style_min_width="280" flex_flow="row"
-				scrollable="false"
+		<!-- Set by hand: room for the slider's buttons, value and a track to drag, else under the name. Off or Max goes
+			 under the slider rather than off the end, in a typeface too wide for both -->
+		<lv_obj name="controls" width="62%" height="content" flex_grow="1" style_min_width="280" flex_flow="row_wrap"
+				scrollable="false" style_flex_main_place="end"
 				style_flex_cross_place="center" style_flex_track_place="center">
 			<style name="pad_zero"/>
 			<style name="pad_gap"/>
@@ -53,13 +54,13 @@
 				<style name="no_border"/>
 				<action trigger="value_confirmed" name="actions.fan.set_speed"/>
 			</ds_slider>
-			<!-- Off while it turns, Max while it doesn't; the slider needs the room more below 400 wide -->
+			<!-- Off while it turns, Max while it doesn't; the slider needs the room more below 640 wide -->
 			<ds_button name="off" translation_tag="tr.fan.off" height="content" style_min_height="40" width="64">
-				<bind_flag_if cond="size.width lt 400 or row.requestedValue|percent eq 0" flag="hidden"/>
+				<bind_flag_if cond="size.width lt 640 or row.requestedValue|percent eq 0" flag="hidden"/>
 				<action trigger="clicked" name="actions.fan.set_speed" arg="0"/>
 			</ds_button>
 			<ds_button name="max" translation_tag="tr.fan.max" height="content" style_min_height="40" width="64">
-				<bind_flag_if cond="size.width lt 400 or row.requestedValue|percent gt 0" flag="hidden"/>
+				<bind_flag_if cond="size.width lt 640 or row.requestedValue|percent gt 0" flag="hidden"/>
 				<action trigger="clicked" name="actions.fan.set_speed" arg="100"/>
 			</ds_button>
 		</lv_obj>

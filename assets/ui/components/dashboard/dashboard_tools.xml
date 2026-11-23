@@ -37,12 +37,13 @@
 			<ds_list name="tiles" list="source.tool.tiles" item="dashboard_tool_tile" width="22%" height="100%"
 					 flex_flow="column" scroll_dir="ver" style_min_width="104" style_max_width="128" style_pad_all="0"
 					 style_pad_right="8" style_pad_row="8"/>
-			<!-- The tool shown, and beside it where there is room (else under it) the beds and chambers -->
+			<!-- The tool shown, and beside it where there is room (else under it) the beds and chambers. The card keeps at
+				 least 280, which the room beside the tiles has even at a larger UI size -->
 			<lv_obj name="detail" height="100%" flex_grow="1" flex_flow="row_wrap" scroll_dir="ver">
 				<style name="pad_zero"/>
 				<style name="pad_gap"/>
 				<ds_list name="shown" list="om.tools" key="row.index" bind_value="source.tool.shown" item="tools_tool"
-						 item.compact="1" width="1" flex_grow="1" height="content" style_min_width="300"
+						 item.compact="1" width="1" flex_grow="1" height="content" style_min_width="280"
 						 style_pad_all="0" scrollable="false"/>
 				<tools_beds name="bed_chamber" compact="1" width="1" flex_grow="1" style_min_width="260"/>
 			</lv_obj>

@@ -38,7 +38,10 @@ namespace UI::Xml
 		/** `bind_chroma` observer */
 		static void chromaObserverCb(lv_observer_t* observer, lv_subject_t* subject);
 
-		/** Keep the hues under the slider's bar, the same size and shape */
+		/**
+		 * Keep the hues under the slider's bar, the same size and shape: run when the row lays its parts out (the bar
+		 * can move without changing size) and when the bar's style changes
+		 */
 		static void barEventCb(lv_event_t* e);
 
 		/** Draw every hue */

@@ -15,6 +15,7 @@
 #include "UI/Core/Navigation.h"
 #include "UI/Lvgl/LvTextarea.h"
 #include "UI/Presenters/Notifications/NotificationsPresenter.h"
+#include "UI/Styles/Font.h"
 #include "UI/Styles/Theme.h"
 #include "UI/Styles/UiSize.h"
 #include "UI/Widgets/Buttons/Button.h"
@@ -135,10 +136,15 @@ class TestHomeView : public UiTestSuite
 
 	/**
 	 * Picture every page, and every tab of each, into `folder` (under tests/ref_imgs/): for checking the UI fits a
-	 * screen of another shape or size. Every picture must show everything, cut off nowhere.
+	 * screen of another shape or size. Every picture must show everything, cut off nowhere. They are in the widest
+	 * typeface there is (Google Sans Code, every letter as wide as an M), so text that only just fits in the default
+	 * one shows up too.
 	 */
 	void pictureEveryPage(std::string_view folder)
 	{
+		const std::string typeface = UI::FontManager::getActiveTypefaceName();
+		UI::FontManager::setActiveTypeface("GoogleSansCode");
+		ASSERT_EQ(UI::FontManager::getActiveTypefaceName(), "GoogleSansCode");
 		auto picture = [folder](std::string_view name)
 		{ EXPECT_EQUAL_PICTURE(fmt::format("{:s}/{:s}.png", folder, name).c_str()); };
 		UI::Xml::DataSources::find<UI::Xml::TemperatureSource>()->sample();
@@ -171,6 +177,16 @@ class TestHomeView : public UiTestSuite
 			}
 			picture(fmt::format("settings_{:s}", settingsCategories[category]));
 		}
+
+		// A page opened in a tab, under the tab's bar
+		settingsPage().setActiveTab(SETTINGS_DISPLAY);
+		lv_obj_t* displayPages = lv_obj_find_by_name(page<UI::LvObj>("settings").getRootPtr(), "display_pages");
+		ASSERT_NE(displayPages, nullptr);
+		static_cast<UI::Xml::DsPages*>(UI::LvObj::fromPtr(displayPages))->open("colours");
+		runTimers();
+		picture("settings_colours");
+
+		UI::FontManager::setActiveTypeface(typeface);
 	}
 
 	/** The dashboard's tool list: the widget the dashboard's layout places as `tools` */
@@ -1978,6 +1994,11 @@ TEST_F(TestHomeViewWithData, EveryPageFitsAPortraitScreen)
 	// Rotated a quarter turn (see PortraitScreenPutsTheSidebarAlongTheBottom)
 	lv_display_set_resolution(nullptr, 600, 1024);
 	pictureEveryPage("home_view/portrait");
+}
+
+TEST_F(TestHomeViewWithData, EveryPageFitsAWideTypeface)
+{
+	pictureEveryPage("home_view/wide_typeface");
 }
 
 TEST_F(TestHomeViewWithData, EveryPageFitsAtTheLargeSize)
