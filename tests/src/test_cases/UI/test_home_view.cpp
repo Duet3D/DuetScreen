@@ -16,6 +16,7 @@
 #include "UI/Lvgl/LvTextarea.h"
 #include "UI/Presenters/Notifications/NotificationsPresenter.h"
 #include "UI/Styles/Theme.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Widgets/Buttons/Button.h"
 #include "UI/Widgets/Display/DsGraph.h"
 #include "UI/Widgets/Inputs/Slider.h"
@@ -1867,6 +1868,38 @@ TEST_F(TestHomeViewWithData, ControlView)
 
 	control.setActiveTab(0);
 	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_10_axes.png");
+}
+
+TEST_F(TestHomeViewWithData, LargeSizeDrawsEverythingLarger)
+{
+	ZoneScoped;
+	UI::openScreen(std::string_view("settings"), true);
+	settingsPage().setActiveTab(SETTINGS_DISPLAY);
+	const int32_t standardTabHeight = settingsPage().getTabButton(0)->getHeight();
+
+	// Chosen as a tap on the Size list does: the UI is built again, after the tap, at the new size, where it was
+	setSetting("ui_size", 1);
+	EXPECT_EQ(UI::UiSize::current().id, "large");
+	EXPECT_EQ(UI::UiSize::px(100), 125);
+	runTimers();
+	EXPECT_EQ(UI::getCurrentScreenName(), "settings");
+	EXPECT_EQ(settingsPage().getActiveTabIndex(), SETTINGS_DISPLAY);
+	EXPECT_GT(settingsPage().getTabButton(0)->getHeight(), standardTabHeight);
+
+	// Back to Standard: as it was, and so for the tests after this one in the same process
+	setSetting("ui_size", 0);
+	runTimers();
+	EXPECT_EQ(UI::UiSize::px(100), 100);
+	EXPECT_EQ(settingsPage().getTabButton(0)->getHeight(), standardTabHeight);
+}
+
+TEST_F(TestHomeViewWithData, AnUnknownSizeIsStandard)
+{
+	EXPECT_FALSE(UI::UiSize::set("enormous"));
+	StorageHelper::setData(ID_UI_SIZE, std::string_view("enormous"));
+	UI::UiSize::apply();
+	EXPECT_EQ(UI::UiSize::current().id, "standard");
+	EXPECT_EQ(UI::UiSize::px(100), 100);
 }
 
 TEST_F(TestHomeViewWithData, MoveTabSetsWorkZeroOnACnc)
