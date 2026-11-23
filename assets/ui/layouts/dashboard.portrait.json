@@ -1,5 +1,5 @@
-/* The dashboard on a portrait screen (rotated by 90° or 270°): the tools, the temperature graph, then the job: what is
-   ready to start, or its status. A free layout of the dashboard's area on a 600x1024 screen, with the sidebar along the
+/* The dashboard on a portrait screen (rotated by 90° or 270°): the tools, then the job below them: what is ready to
+   start, or its status. A free layout of the dashboard's area on a 600x1024 screen, with the sidebar along the
    bottom; the user's own portrait layout (made on the screen) can change it, and leaves the landscape one
    (dashboard.json) as it is. */
 {
@@ -20,20 +20,12 @@
       "h": 240
     },
     {
-      "id": "temperature_graph",
-      "widget": "temperature_graph",
-      "x": 0,
-      "y": 245,
-      "w": 600,
-      "h": 240
-    },
-    {
       "id": "job",
       "widget": "job",
       "x": 0,
-      "y": 490,
+      "y": 245,
       "w": 600,
-      "h": 355
+      "h": 600
     }
   ]
 }
