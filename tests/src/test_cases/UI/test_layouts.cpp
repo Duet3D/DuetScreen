@@ -24,6 +24,7 @@ namespace fs = std::filesystem;
 using UI::Xml::Layout;
 using UI::Xml::LayoutItem;
 using UI::Xml::LayoutKind;
+using UI::Xml::Orientation;
 using UI::Xml::Rect;
 using UI::Xml::SettingKind;
 using UI::Xml::Size;
@@ -106,6 +107,7 @@ namespace
 		~TestLayoutStore() override
 		{
 			Layouts::clear();
+			Layouts::setOrientation(Orientation::Landscape); // The screen's shape outlives the layouts
 			fs::remove_all(m_dir);
 		}
 
@@ -262,6 +264,35 @@ TEST_F(TestLayouts, LayoutFileRoundTrips)
 	const auto again = Layout::fromJson(layout->toJson(), error);
 	ASSERT_TRUE(again.has_value()) << error;
 	EXPECT_EQ(*again, *layout);
+}
+
+TEST_F(TestLayouts, OnlyAFreeLayoutCanBeForAPortraitScreen)
+{
+	std::string error;
+	const auto portrait = Layout::fromJson(json(R"({"format": 1, "slot": "dashboard", "kind": "free",
+		"orientation": "portrait", "width": 600, "height": 845, "items": []})"),
+										   error);
+	ASSERT_TRUE(portrait.has_value()) << error;
+	EXPECT_EQ(portrait->orientation, Orientation::Portrait);
+	EXPECT_EQ(portrait->toJson()["orientation"], "portrait");
+	EXPECT_EQ(*Layout::fromJson(portrait->toJson(), error), *portrait);
+
+	// Landscape unless it says otherwise, and not written out
+	const auto landscape = Layout::fromJson(
+		json(R"({"format": 1, "slot": "dashboard", "kind": "free", "width": 1, "height": 1, "items": []})"), error);
+	ASSERT_TRUE(landscape.has_value()) << error;
+	EXPECT_EQ(landscape->orientation, Orientation::Landscape);
+	EXPECT_FALSE(landscape->toJson().contains("orientation"));
+
+	const char* wrong =
+		"\"orientation\" must be \"landscape\" or \"portrait\", and a strip's can only be \"landscape\"";
+	EXPECT_FALSE(Layout::fromJson(
+		json(R"({"format": 1, "slot": "s", "kind": "strip", "orientation": "portrait", "items": []})"), error));
+	EXPECT_EQ(error, wrong);
+	EXPECT_FALSE(Layout::fromJson(json(R"({"format": 1, "slot": "s", "kind": "free", "orientation": 90,
+		"width": 1, "height": 1, "items": []})"),
+								  error));
+	EXPECT_EQ(error, wrong);
 }
 
 TEST_F(TestLayouts, LayoutFilesOfAnUnknownFormatAreRejected)
@@ -465,6 +496,71 @@ TEST_F(TestLayoutStore, SavedLayoutsAreRepaired)
 	ASSERT_TRUE(Layouts::save(dashboard({{.id = "a", .widget = "fan", .x = 900, .w = 100, .h = 100}}), error)) << error;
 	EXPECT_EQ(Layouts::find("dashboard")->items[0].x, 800); // 200 wide at least, so it starts further left
 	EXPECT_EQ(Layouts::find("dashboard")->items[0].w, 200);
+}
+
+TEST_F(TestLayoutStore, APortraitScreenShowsEachSlotsPortraitLayout)
+{
+	Layout portrait = dashboard({{.id = "fan", .widget = "fan", .w = 200, .h = 100}});
+	portrait.orientation = Orientation::Portrait;
+	portrait.width = 600;
+	portrait.height = 1000;
+	const Layout landscape = dashboard({{.id = "graph", .widget = "graph", .w = 400, .h = 300}});
+	const Layout sidebar{.slot = "sidebar", .kind = LayoutKind::Strip, .items = {{.id = "a", .widget = "button"}}};
+	const Layout panel{.slot = "panel", .kind = LayoutKind::Free, .width = 300, .height = 300};
+	use({{landscape, "dashboard.json"},
+		 {portrait, "dashboard.portrait.json"},
+		 {sidebar, "sidebar.json"},
+		 {panel, "panel.json"}});
+	EXPECT_EQ(*Layouts::find("dashboard"), landscape);
+
+	RecordingListener listener;
+	Layouts::addListener(&listener);
+	Layouts::setOrientation(Orientation::Portrait);
+	EXPECT_EQ(listener.slots, (std::vector<std::string>{"dashboard", "panel", "sidebar"}));
+	EXPECT_EQ(*Layouts::find("dashboard"), portrait);
+	EXPECT_EQ(*Layouts::defaultFor("dashboard"), portrait);
+	EXPECT_EQ(*Layouts::find("sidebar"), sidebar); // A strip is the same either way
+	EXPECT_EQ(*Layouts::find("panel"), panel);	   // No portrait layout: the landscape one, scaled
+
+	// Turned again: nothing changes, so no one is told
+	listener.slots.clear();
+	Layouts::setOrientation(Orientation::Portrait);
+	EXPECT_TRUE(listener.slots.empty());
+	Layouts::setOrientation(Orientation::Landscape);
+	EXPECT_EQ(*Layouts::find("dashboard"), landscape);
+	Layouts::removeListener(&listener);
+}
+
+TEST_F(TestLayoutStore, APortraitLayoutIsSavedBesideTheLandscapeOne)
+{
+	Layout portrait = dashboard({});
+	portrait.orientation = Orientation::Portrait;
+	const Layout landscape = dashboard({{.id = "graph", .widget = "graph", .w = 400, .h = 300}});
+	use({{landscape, "dashboard.json"}, {portrait, "dashboard.portrait.json"}});
+	Layouts::setOrientation(Orientation::Portrait);
+
+	Layout mine = portrait;
+	mine.items.push_back({.id = "fan", .widget = "fan", .w = 200, .h = 100});
+	std::string error;
+	ASSERT_TRUE(Layouts::save(mine, error)) << error;
+	EXPECT_EQ(json(readFile(m_dir / "layouts" / "dashboard.portrait.json")), mine.toJson());
+	EXPECT_FALSE(fs::exists(m_dir / "layouts" / "dashboard.json"));
+	EXPECT_EQ(*Layouts::saved("dashboard"), mine);
+
+	// The landscape layout is as it was, and the portrait one is the user's own when the screen turns back
+	Layouts::setOrientation(Orientation::Landscape);
+	EXPECT_EQ(*Layouts::find("dashboard"), landscape);
+	Layouts::setOrientation(Orientation::Portrait);
+	EXPECT_EQ(*Layouts::find("dashboard"), mine);
+
+	// What is previewed goes when the screen turns
+	Layout previewed = mine;
+	previewed.items.clear();
+	Layouts::preview(previewed);
+	EXPECT_EQ(*Layouts::find("dashboard"), previewed);
+	Layouts::setOrientation(Orientation::Landscape);
+	Layouts::setOrientation(Orientation::Portrait);
+	EXPECT_EQ(*Layouts::find("dashboard"), mine);
 }
 
 namespace
@@ -709,4 +805,26 @@ TEST_F(TestLayoutEditor, ApplyingSavedLayoutsIsOneChange)
 
 	editor().undo();
 	EXPECT_EQ(ids("dashboard"), (std::vector<std::string>{"graph", "fan"}));
+}
+
+TEST_F(TestLayoutEditor, APortraitScreenEditsThePortraitLayouts)
+{
+	editor().cancel();
+	Layout portrait = *Layouts::find("dashboard");
+	portrait.orientation = Orientation::Portrait;
+	portrait.items.pop_back(); // No fan
+	std::string error;
+	ASSERT_TRUE(Layouts::save(portrait, error)) << error;
+	const Layout landscape = *Layouts::defaultFor("dashboard");
+	Layouts::setOrientation(Orientation::Portrait);
+	editor().begin();
+	EXPECT_EQ(ids("dashboard"), (std::vector<std::string>{"graph"}));
+
+	// A layout saved on a landscape screen is loaded as the portrait one
+	EXPECT_EQ(editor().apply({landscape}), 1u);
+	EXPECT_EQ(ids("dashboard"), (std::vector<std::string>{"graph", "fan"}));
+	ASSERT_TRUE(editor().done(error)) << error;
+	EXPECT_EQ(Layouts::saved("dashboard")->orientation, Orientation::Portrait);
+	Layouts::setOrientation(Orientation::Landscape);
+	EXPECT_EQ(*Layouts::saved("dashboard"), landscape);
 }

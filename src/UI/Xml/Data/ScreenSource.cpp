@@ -3,6 +3,8 @@
  */
 
 #include "ScreenSource.h"
+#include "UI/Xml/Layout/LayoutEditor.h"
+#include "UI/Xml/Layout/LayoutStore.h"
 
 namespace UI::Xml
 {
@@ -41,6 +43,14 @@ namespace UI::Xml
 		const bool portrait = m_display != nullptr && lv_display_get_vertical_resolution(m_display) >
 														  lv_display_get_horizontal_resolution(m_display);
 		m_portrait.set(portrait ? 1 : 0);
+
+		const Orientation orientation = portrait ? Orientation::Portrait : Orientation::Landscape;
+		if (orientation != Layouts::orientation())
+		{
+			// The drafts are of the other shape's layouts
+			LayoutEditor::get().cancel();
+			Layouts::setOrientation(orientation);
+		}
 	}
 
 	void ScreenSource::resolutionChangedCb(lv_event_t* e)

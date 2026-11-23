@@ -17,6 +17,12 @@ namespace UI::Xml
 			return kind == LayoutKind::Free ? "free" : "strip";
 		}
 
+		/** The name of `orientation` in a layout file */
+		std::string_view orientationName(Orientation orientation)
+		{
+			return orientation == Orientation::Portrait ? "portrait" : "landscape";
+		}
+
 		/** `json[key]` as an int if it is one, else `fallback` */
 		int32_t intOf(const nlohmann::json& json, const char* key, int32_t fallback)
 		{
@@ -144,6 +150,19 @@ namespace UI::Xml
 			return std::nullopt;
 		}
 
+		// Landscape unless it says otherwise; only a free layout can be portrait
+		const auto orientation = json.find("orientation");
+		const bool portrait = orientation != json.end() && *orientation == orientationName(Orientation::Portrait);
+		if (portrait && layout.kind == LayoutKind::Free)
+		{
+			layout.orientation = Orientation::Portrait;
+		}
+		else if (orientation != json.end() && *orientation != orientationName(Orientation::Landscape))
+		{
+			error = "\"orientation\" must be \"landscape\" or \"portrait\", and a strip's can only be \"landscape\"";
+			return std::nullopt;
+		}
+
 		const auto items = json.find("items");
 		if (items == json.end() || !items->is_array())
 		{
@@ -183,6 +202,10 @@ namespace UI::Xml
 		json["kind"] = kindName(kind);
 		if (kind == LayoutKind::Free)
 		{
+			if (orientation == Orientation::Portrait)
+			{
+				json["orientation"] = orientationName(orientation);
+			}
 			json["width"] = width;
 			json["height"] = height;
 			json["snap"] = snap;

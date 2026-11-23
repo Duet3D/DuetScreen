@@ -13,6 +13,9 @@
  * A widget placed by a layout uses its own place's shape instead (`widget.portrait`, see Layout/PlacementScope.h):
  * the screen's shape says nothing about the room a widget has.
  *
+ * Free layouts can have a layout for each shape of screen (see Layout/LayoutStore.h): this source tells the layout
+ * store which to show, after cancelling any customising going on.
+ *
  * The names it publishes are declared in fields(), and listed in the UI API reference (docs/XML_UI_API.md).
  */
 
@@ -40,7 +43,7 @@ namespace UI::Xml
 		/** Declare `source.screen.*` */
 		void fields(FieldVisitor& f) override;
 
-		/** Show the display's shape */
+		/** Show the display's shape, and the layouts made for it */
 		void update() override;
 
 		/** The screen doesn't depend on the printer */

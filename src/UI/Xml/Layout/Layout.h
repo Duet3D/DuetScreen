@@ -17,7 +17,9 @@
  *     }
  *
  * A `free` layout places each widget in a rectangle of pixels of an area `width` by `height`, the size of the slot it
- * was made for: a slot of another size shows it scaled to fit. Rectangles may touch but not overlap. `snap` says
+ * was made for: a slot of another size shows it scaled to fit. A free slot can have a layout for each shape of
+ * screen: one with `"orientation": "portrait"` is shown while the screen is portrait (rotated by 90° or 270°), and
+ * one without, or with `"landscape"`, otherwise (see LayoutStore.h). A strip is the same in either. Rectangles may touch but not overlap. `snap` says
  * whether widgets the user drags snap to the edges near them (see Snap.h). A `strip` (a sidebar, a row of buttons)
  * shows its widgets one after another in the order listed, sized by their components. An item marked
  * `"locked": true` (the E-stop, the Settings button) can be moved but never removed or reconfigured, whatever later
@@ -48,6 +50,13 @@ namespace UI::Xml
 	{
 		Free, // In rectangles of pixels, anywhere in its area
 		Strip // One after another
+	};
+
+	/** The shape of screen a free layout is for */
+	enum class Orientation
+	{
+		Landscape, // Wider than it is tall: the screen unrotated, or upside down
+		Portrait   // Taller than it is wide: rotated by 90° or 270°
 	};
 
 	/** One widget placed in a layout */
@@ -83,6 +92,7 @@ namespace UI::Xml
 
 		std::string slot{};					// The slot it is for
 		LayoutKind kind = LayoutKind::Free; // How it places its widgets
+		Orientation orientation = Orientation::Landscape; // Free: the shape of screen it is for; a strip's is landscape
 		int32_t width = 0;					// Free: the area's width, pixels: the slot's it was made for
 		int32_t height = 0;					// Free: the area's height, pixels
 		bool snap = true;					// Free: whether dragged widgets snap to the edges near them

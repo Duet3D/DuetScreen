@@ -339,13 +339,18 @@ namespace UI::Xml
 
 	size_t LayoutEditor::apply(const std::vector<Layout>& layouts)
 	{
-		std::vector<const Layout*> usable;
-		for (const auto& layout : layouts)
+		std::vector<Layout> usable;
+		for (Layout layout : layouts)
 		{
 			const Layout* current = draft(layout.slot);
-			if (current != nullptr && current->kind == layout.kind && *current != layout)
+			if (current == nullptr || current->kind != layout.kind)
 			{
-				usable.push_back(&layout);
+				continue;
+			}
+			layout.orientation = current->orientation;
+			if (*current != layout)
+			{
+				usable.push_back(std::move(layout));
 			}
 		}
 		if (usable.empty())
@@ -353,15 +358,16 @@ namespace UI::Xml
 			return 0;
 		}
 		record();
-		for (const Layout* layout : usable)
+		for (Layout& layout : usable)
 		{
-			m_drafts.at(layout->slot) = *layout;
-			if (m_selection.slot == layout->slot)
+			const std::string slot = layout.slot;
+			m_drafts.at(slot) = std::move(layout);
+			if (m_selection.slot == slot)
 			{
 				m_selection = {};
 			}
 			// Repaired as it is shown: locked items are put back, and what doesn't fit is moved
-			changed(layout->slot);
+			changed(slot);
 		}
 		return usable.size();
 	}

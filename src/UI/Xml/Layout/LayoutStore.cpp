@@ -18,18 +18,55 @@ namespace UI::Xml::Layouts
 {
 	namespace
 	{
-		/** The layouts of one slot */
-		struct SlotLayouts
+		/** The layouts of one slot for one shape of screen */
+		struct Variant
 		{
-			std::optional<Layout> locks;	// The built-in layout, giving the locked items
 			std::optional<Layout> fallback; // The default: the last bundle's layout but the user's own
 			std::optional<Layout> saved;	// The user's own, or the default
 			std::optional<Layout> shown;	// What is shown: the saved layout, or one being previewed
+
+			/** Whether there is a layout for this shape of screen, saved or being previewed */
+			bool exists() const { return shown.has_value(); }
+		};
+
+		/** The layouts of one slot */
+		struct SlotLayouts
+		{
+			std::optional<Layout> locks; // The built-in layout, giving the locked items
+			Variant landscape;			 // For a landscape screen, and a portrait one when there is no portrait
+			Variant portrait;			 // For a portrait screen, if the slot has one
+
+			/** The variant for `orientation`: the landscape one if there is no other */
+			Variant& at(Orientation orientation)
+			{
+				return orientation == Orientation::Portrait && portrait.exists() ? portrait : landscape;
+			}
+
+			/** The variant for `orientation` itself, which save() and preview() fill if the slot has none yet */
+			Variant& exactly(Orientation orientation)
+			{
+				return orientation == Orientation::Portrait ? portrait : landscape;
+			}
 		};
 
 		std::map<std::string, SlotLayouts, std::less<>> s_slots; // Every slot's layouts, by slot
 		std::filesystem::path s_localDir;						 // Where save() writes
 		std::vector<LayoutListener*> s_listeners;				 // Told about changes
+		Orientation s_orientation = Orientation::Landscape;		 // The screen's shape: which variant is shown
+
+		/** The variant of `slot` the screen shows, or nullptr if the slot has no layout */
+		Variant* current(std::string_view slot)
+		{
+			const auto it = s_slots.find(slot);
+			return it == s_slots.end() ? nullptr : &it->second.at(s_orientation);
+		}
+
+		/** The local bundle's file for `layout`: `<slot>.json`, or `<slot>.portrait.json` for a portrait one */
+		std::filesystem::path localFile(const Layout& layout)
+		{
+			const std::string_view suffix = layout.orientation == Orientation::Portrait ? ".portrait" : "";
+			return s_localDir / "layouts" / fmt::format("{:s}{:s}.json", layout.slot, suffix);
+		}
 
 		/** Tell every listener `slot` has changed */
 		void notify(std::string_view slot)
@@ -193,9 +230,11 @@ namespace UI::Xml::Layouts
 		s_slots.clear();
 		s_localDir = std::move(localDir);
 
-		// The built-in layouts (the first of each slot) give the locks; each later one replaces the one before
-		std::map<std::string, const LayoutFile*> defaults;
-		std::map<std::string, const LayoutFile*> local;
+		// The built-in layouts (the first of each slot) give the locks; each later one replaces the one before for the
+		// same shape of screen
+		using Key = std::pair<std::string, Orientation>;
+		std::map<Key, const LayoutFile*> defaults;
+		std::map<Key, const LayoutFile*> local;
 		for (const auto& file : files)
 		{
 			SlotLayouts& slot = s_slots[file.layout.slot];
@@ -203,27 +242,31 @@ namespace UI::Xml::Layouts
 			{
 				slot.locks = file.layout;
 			}
-			(file.local ? local : defaults)[file.layout.slot] = &file;
+			(file.local ? local : defaults)[{file.layout.slot, file.layout.orientation}] = &file;
 		}
 
 		for (auto& [name, slot] : s_slots)
 		{
 			const Layout* locks = &*slot.locks;
-			if (auto it = defaults.find(name); it != defaults.end())
+			for (const Orientation orientation : {Orientation::Landscape, Orientation::Portrait})
 			{
-				slot.fallback = it->second->layout;
-				repairInto(*slot.fallback, locks, it->second->file, issues);
+				Variant& variant = slot.exactly(orientation);
+				if (auto it = defaults.find({name, orientation}); it != defaults.end())
+				{
+					variant.fallback = it->second->layout;
+					repairInto(*variant.fallback, locks, it->second->file, issues);
+				}
+				if (auto it = local.find({name, orientation}); it != local.end())
+				{
+					variant.saved = it->second->layout;
+					repairInto(*variant.saved, locks, it->second->file, issues);
+				}
+				else
+				{
+					variant.saved = variant.fallback;
+				}
+				variant.shown = variant.saved;
 			}
-			if (auto it = local.find(name); it != local.end())
-			{
-				slot.saved = it->second->layout;
-				repairInto(*slot.saved, locks, it->second->file, issues);
-			}
-			else
-			{
-				slot.saved = slot.fallback;
-			}
-			slot.shown = slot.saved;
 		}
 		for (const auto& [name, slot] : s_slots)
 		{
@@ -237,16 +280,42 @@ namespace UI::Xml::Layouts
 		s_localDir.clear();
 	}
 
+	void setOrientation(Orientation orientation)
+	{
+		if (orientation == s_orientation)
+		{
+			return;
+		}
+		s_orientation = orientation;
+		for (auto& [name, slot] : s_slots)
+		{
+			// Nothing previewed carries over: the editor ends an edit before the screen turns
+			for (Variant* variant : {&slot.landscape, &slot.portrait})
+			{
+				variant->shown = variant->saved;
+			}
+		}
+		for (const auto& [name, slot] : s_slots)
+		{
+			notify(name);
+		}
+	}
+
+	Orientation orientation()
+	{
+		return s_orientation;
+	}
+
 	const Layout* find(std::string_view slot)
 	{
-		const auto it = s_slots.find(slot);
-		return it == s_slots.end() || !it->second.shown ? nullptr : &*it->second.shown;
+		const Variant* variant = current(slot);
+		return variant == nullptr || !variant->shown ? nullptr : &*variant->shown;
 	}
 
 	const Layout* defaultFor(std::string_view slot)
 	{
-		const auto it = s_slots.find(slot);
-		return it == s_slots.end() || !it->second.fallback ? nullptr : &*it->second.fallback;
+		const Variant* variant = current(slot);
+		return variant == nullptr || !variant->fallback ? nullptr : &*variant->fallback;
 	}
 
 	const Layout* locksFor(std::string_view slot)
@@ -270,16 +339,17 @@ namespace UI::Xml::Layouts
 		error.clear();
 		SlotLayouts& slot = s_slots[layout.slot];
 		repair(layout, slot.locks ? &*slot.locks : nullptr);
-		const bool isDefault = slot.fallback && layout == *slot.fallback;
-		slot.saved = layout;
-		slot.shown = layout;
+		Variant& variant = slot.exactly(layout.orientation);
+		const bool isDefault = variant.fallback && layout == *variant.fallback;
+		variant.saved = layout;
+		variant.shown = layout;
 		notify(layout.slot);
 
 		if (s_localDir.empty())
 		{
 			return true;
 		}
-		const std::filesystem::path file = s_localDir / "layouts" / (layout.slot + ".json");
+		const std::filesystem::path file = localFile(layout);
 		std::error_code ec;
 		if (isDefault)
 		{
@@ -296,29 +366,31 @@ namespace UI::Xml::Layouts
 	{
 		SlotLayouts& slot = s_slots[layout.slot];
 		repair(layout, slot.locks ? &*slot.locks : nullptr);
-		if (slot.shown && *slot.shown == layout)
+		Variant& variant = slot.exactly(layout.orientation);
+		if (variant.shown && *variant.shown == layout)
 		{
 			return;
 		}
-		slot.shown = std::move(layout);
-		notify(slot.shown->slot);
+		const std::string name = layout.slot;
+		variant.shown = std::move(layout);
+		notify(name);
 	}
 
 	void revert(std::string_view name)
 	{
-		const auto it = s_slots.find(name);
-		if (it == s_slots.end() || it->second.shown == it->second.saved)
+		Variant* variant = current(name);
+		if (variant == nullptr || variant->shown == variant->saved)
 		{
 			return;
 		}
-		it->second.shown = it->second.saved;
+		variant->shown = variant->saved;
 		notify(name);
 	}
 
 	const Layout* saved(std::string_view name)
 	{
-		const auto it = s_slots.find(name);
-		return it == s_slots.end() || !it->second.saved ? nullptr : &*it->second.saved;
+		const Variant* variant = current(name);
+		return variant == nullptr || !variant->saved ? nullptr : &*variant->saved;
 	}
 
 	void addListener(LayoutListener* listener)
