@@ -37,8 +37,12 @@
 					<style name="setting_options"/>
 					<settings_option name="rotation_0" translation_tag="tr.settings.screen_rotation_options.rotation_0"
 									 setting="rotation" value="0"/>
-					<settings_option name="rotation_180" translation_tag="tr.settings.screen_rotation_options.rotation_180"
+					<settings_option name="rotation_90" translation_tag="tr.settings.screen_rotation_options.rotation_90"
 									 setting="rotation" value="1"/>
+					<settings_option name="rotation_180" translation_tag="tr.settings.screen_rotation_options.rotation_180"
+									 setting="rotation" value="2"/>
+					<settings_option name="rotation_270" translation_tag="tr.settings.screen_rotation_options.rotation_270"
+									 setting="rotation" value="3"/>
 				</lv_obj>
 			</ds_setting>
 			<settings_toggle name="enable_animations" title_tag="tr.settings.enable_animations" setting="animations"/>

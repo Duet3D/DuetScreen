@@ -31,10 +31,12 @@ namespace UI::DisplaySettings
 			DisplayRotation rotation; // The rotation
 		};
 
-		/** The rotations offered: 90° and 270° don't fit the layouts */
+		/** The rotations offered, clockwise: at 90° and 270° the screen is portrait (see source.screen.portrait) */
 		constexpr std::array ROTATIONS = {
 			Rotation{"settings.screen_rotation_options.rotation_0", DisplayRotation::ROTATION_0},
+			Rotation{"settings.screen_rotation_options.rotation_90", DisplayRotation::ROTATION_90},
 			Rotation{"settings.screen_rotation_options.rotation_180", DisplayRotation::ROTATION_180},
+			Rotation{"settings.screen_rotation_options.rotation_270", DisplayRotation::ROTATION_270},
 		};
 
 		/** The index of `value` in `items`, or 0 if it isn't there */
@@ -113,7 +115,7 @@ namespace UI::DisplaySettings
 							},
 							.options = [] { return translated(Themes::getIconSets(), "theme.icon_sets."); }});
 		Xml::Settings::add({.name = "rotation",
-							.description = "Index of the screen's rotation",
+							.description = "The screen's rotation, clockwise: 0 none, 1 90°, 2 180°, 3 270°",
 							.read =
 								[]
 							{

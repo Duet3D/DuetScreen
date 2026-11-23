@@ -322,7 +322,9 @@ if(PROCESSOR STREQUAL "T113")
   target_compile_definitions(lvgl PUBLIC 
                                   LV_USE_LINUX_FBDEV=1
                                   LV_USE_EVDEV=1
-                                  LV_LINUX_FBDEV_RENDER_MODE=LV_DISPLAY_RENDER_MODE_DIRECT
+                                  # Partial: the driver rotates each area it flushes (90°/270° too); in direct
+                                  # mode it would rotate the whole screen at every flush
+                                  LV_LINUX_FBDEV_RENDER_MODE=LV_DISPLAY_RENDER_MODE_PARTIAL
                                   LV_LINUX_FBDEV_BUFFER_COUNT=2)
   if(XKBCOMMON_FOUND)
     message(STATUS "xkbcommon found: enabling XKB support for evdev")
@@ -340,7 +342,8 @@ elseif(PROCESSOR STREQUAL "Simulation")
   target_compile_definitions(lvgl PUBLIC 
                                   LV_USE_SDL=1
                                   LV_SDL_BUF_COUNT=2
-                                  LV_SDL_RENDER_MODE=LV_DISPLAY_RENDER_MODE_DIRECT)
+                                  # Partial, like the screen: the only mode in which the SDL driver rotates
+                                  LV_SDL_RENDER_MODE=LV_DISPLAY_RENDER_MODE_PARTIAL)
   
   target_compile_definitions(DuetScreen.lib PUBLIC T113=0)
   target_compile_definitions(DuetScreen.lib PUBLIC SIMULATION=1)
