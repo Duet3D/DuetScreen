@@ -116,6 +116,14 @@
 			   border_color="#border" border_width="#border_width" border_opa="100%"/>
 		<style name="chip_accent" text_color="#text" bg_color="#primary_muted" bg_opa="100%" border_width="0"
 			   outline_color="#primary" outline_width="1" outline_opa="100%" outline_pad="-1"/>
+		<!-- A group whose settings are side by side, one row (setting_group, then this): as tall as its tallest setting,
+			 each the row's colour, ruled from the next by its left edge (setting_across), the first's making the box's -->
+		<style name="setting_group_across" flex_flow="row" pad_column="0" bg_color="lighten(#bg, 0.025)"
+			   border_side="top|bottom|right"/>
+		<!-- A setting side by side with others in such a group: sharing the row (never narrower than it can wrap to, its
+			 control under its title), showing the group's colour, so a short one looks as tall as the rest -->
+		<style name="setting_across" width="1" flex_grow="1" bg_opa="0"
+			   border_side="left" border_color="#border_muted" border_width="#border_width" border_opa="100%"/>
 		<!-- A row's button: big enough to tap -->
 		<style name="setting_control" min_height="40" min_width="64" pad_hor="12"/>
 		<!-- A row's choice, or its way into more (a page, a dialog): the value, if any, and a chevron, plain on the row,
@@ -131,9 +139,10 @@
 			 drag need (src/UI/Widgets/Inputs/Slider.h), so a row too narrow for it puts it under the setting's title
 			 (ds_setting wraps) -->
 		<style name="setting_slider" width="55%"/>
-		<!-- One of a few options: buttons joined in a box, the chosen one checked -->
+		<!-- One of a few options: buttons joined in a box, the chosen one checked; joined on each line too where they
+			 wrap onto more (flex_flow="row_wrap", or a ds_list's flow="row_wrap") -->
 		<style name="setting_options" width="content" height="content" layout="flex" flex_flow="row" pad_all="0"
-			   pad_column="#border_width" bg_color="#border_muted" bg_opa="100%" radius="#radius" clip_corner="true"
+			   pad_column="#border_width" pad_row="#border_width" bg_color="#border_muted" bg_opa="100%" radius="#radius" clip_corner="true"
 			   border_color="#border_muted" border_width="#border_width" border_opa="100%"/>
 		<style name="setting_option" min_height="40" min_width="64" pad_hor="14" radius="0" border_width="0"
 			   shadow_width="0"/>

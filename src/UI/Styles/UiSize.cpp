@@ -78,13 +78,4 @@ namespace UI::UiSize
 	{
 		return lv_xml_scale_length(standard);
 	}
-
-	int32_t toStandard(int32_t pixels)
-	{
-		const int64_t percent = lv_xml_get_length_scale();
-		const int64_t scaled = static_cast<int64_t>(pixels) * 100;
-		// Round half away from 0, as px() does
-		return static_cast<int32_t>(scaled >= 0 ? (scaled + percent / 2) / percent
-												: -((-scaled + percent / 2) / percent));
-	}
 } // namespace UI::UiSize

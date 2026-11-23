@@ -8,6 +8,7 @@
  *     parent.<field>               the row around that one (`parent.parent.<field>` the one around that, ...)
  *     presenter.<field>            the presenter of the view the widget is in (src/UI/Presenters/)
  *     size.<field>                 the size of the view the widget is in (View/SizeScope.h)
+ *     fit.<arrangement>            1 while the <ds_fit> the widget is in uses that arrangement (Widgets/Layout/DsFit.h)
  *     source.<source>.<field>      a data source, in Data/<Source>Source.cpp, e.g. `source.machine.printing`
  *     om.<path>                    the printer's object model (Om/OmBindings.h)
  *
@@ -29,6 +30,7 @@ namespace UI::Xml::Names
 	inline constexpr std::string_view PARENT = "parent.";		// The fields of the row around it
 	inline constexpr std::string_view PRESENTER = "presenter."; // The view's presenter's fields
 	inline constexpr std::string_view SIZE = "size.";			// The view's size
+	inline constexpr std::string_view FIT = "fit.";				// The enclosing <ds_fit>'s arrangement
 	inline constexpr std::string_view SOURCE = "source.";		// A data source's fields: `source.<source>.<field>`
 	inline constexpr std::string_view OM = "om.";				// The object model
 

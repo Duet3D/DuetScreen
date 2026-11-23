@@ -21,6 +21,7 @@
 #include "UI/Widgets/Buttons/Button.h"
 #include "UI/Widgets/Display/DsGraph.h"
 #include "UI/Widgets/Inputs/Slider.h"
+#include "UI/Widgets/Layout/DsFit.h"
 #include "UI/Widgets/Layout/DsPages.h"
 #include "UI/Widgets/Layout/TabView.h"
 #include "UI/Xml/Data/DataSources.h"
@@ -49,6 +50,7 @@
 #include <fstream>
 #include <functional>
 #include <gtest/gtest.h>
+#include <map>
 #include <thread>
 
 namespace
@@ -159,6 +161,31 @@ class TestHomeView : public UiTestSuite
 		EXPECT_EQ(lv_obj_get_scroll_right(lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "jog")), 0)
 			<< "every column fits";
 
+		// The dialogs the Move tab opens
+		auto dialog = [&picture](const char* action, const char* arg, std::string_view name)
+		{
+			openControlTab(0);
+			UI::Xml::Actions::dispatch(page<UI::LvObj>("move").getRootPtr(), action, arg);
+			lv_refr_now(nullptr);
+			picture(name);
+			UI::closeDialogs();
+		};
+		dialog("actions.move.open_homing", "", "dialog_homing");
+		dialog("actions.babystep.open", "", "dialog_z_offset");
+		dialog("actions.selector.open", "jog.distance", "dialog_jog_step");
+		dialog("actions.factors.speed", "", "dialog_speed_factor");
+
+		// A CNC: work zero instead of the Z offset (a dialog where it has no room), and the feed override
+		load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC"}}})"
+						"\n");
+		deliverModelEvents();
+		openControlTab(0);
+		picture("control_move_cnc");
+		dialog("actions.move.open_work_zero", "", "dialog_work_zero");
+		load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"machineMode":"FFF"}}})"
+						"\n");
+		deliverModelEvents();
+
 		// A machine with more axes than X, Y and Z: one more column, its letter a choice of which
 		load_model_data_from_file("tests/object_model/test_bench/model_10_axes.json");
 		openControlTab(0);
@@ -234,8 +261,8 @@ class TestHomeView : public UiTestSuite
 	{
 		UI::openScreen(std::string_view("control"), false);
 		controlPage().setActiveTab(tab);
-		// Laid out, as the screen is before it is next drawn, so what shows by the tab's size (size.*) is right
-		lv_obj_update_layout(lv_screen_active());
+		// Drawn, before which each <ds_fit> chooses its arrangement
+		lv_refr_now(nullptr);
 	}
 	/** The widget called `name` on the console page */
 	static lv_obj_t* consolePart(const char* name)
@@ -837,45 +864,27 @@ TEST_F(TestHomeView, PortraitScreenPutsTheSidebarAlongTheBottom)
 	EXPECT_EQ(lv_obj_get_x(mainWindow), lv_obj_get_x2(sidebar));
 }
 
-TEST_F(TestHomeView, AViewKnowsItsOwnSize)
+TEST_F(TestHomeView, AViewKnowsItsOwnShape)
 {
-	// A view as big as the screen, showing its size: in Standard pixels, so the same at every UI size
-	lv_xml_register_component_from_data("test_view_size", R"(
+	// A view as big as the screen, showing whether it is portrait
+	lv_xml_register_component_from_data("test_view_shape", R"(
 		<component>
 			<view extends="lv_obj" width="100%" height="100%">
-				<lv_label name="width" bind_text="size.width"/>
-				<lv_label name="height" bind_text="size.height"/>
 				<lv_obj name="upright"><bind_flag_if cond="size.portrait" flag="hidden" invert="true"/></lv_obj>
 			</view>
 		</component>)");
-	UI::Xml::XmlView probe("test_view_size", lv_screen_active(), "test_view_size");
+	UI::Xml::XmlView probe("test_view_shape", lv_screen_active(), "test_view_shape");
 	probe.show();
-	auto shows = [&probe](const char* part)
+	auto upright = [&probe]
 	{
 		lv_obj_update_layout(lv_screen_active());
-		lv_obj_t* obj = lv_obj_find_by_name(probe.getRootPtr(), part);
-		return lv_obj_check_type(obj, &lv_label_class)
-				   ? std::string(lv_label_get_text(obj))
-				   : std::string(lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN) ? "" : "shown");
+		return !lv_obj_has_flag(lv_obj_find_by_name(probe.getRootPtr(), "upright"), LV_OBJ_FLAG_HIDDEN);
 	};
-	EXPECT_EQ(shows("width"), "1024");
-	EXPECT_EQ(shows("height"), "600");
-	EXPECT_EQ(shows("upright"), "");
-
-	// Turned to portrait
-	lv_display_set_resolution(nullptr, 600, 1024);
-	EXPECT_EQ(shows("width"), "600");
-	EXPECT_EQ(shows("upright"), "shown");
+	EXPECT_FALSE(upright());
+	lv_display_set_resolution(nullptr, 600, 1024); // Turned to portrait
+	EXPECT_TRUE(upright());
 	lv_display_set_resolution(nullptr, 1024, 600);
-
-	// Larger, the same screen is fewer Standard pixels: 1024 / 1.25. The probe is built again with the rest of the UI.
-	UI::UiSize::set("large");
-	runTimers();
-	EXPECT_EQ(shows("width"), "819");
-	EXPECT_EQ(shows("height"), "480");
-	UI::UiSize::set("standard");
-	runTimers();
-	EXPECT_EQ(shows("width"), "1024");
+	EXPECT_FALSE(upright());
 
 	// A page fills the main window, beside the sidebar and under the status bar
 	lv_obj_t* control = UI::findView("control")->getRootPtr();
@@ -3084,4 +3093,40 @@ TEST_F(TestHomeViewWithData, SpeedFactorLimitsAreNotItsSlidersWindow)
 	EXPECT_EQ(speed.getMin(), 50.0f) << "the window follows";
 	UI::closeDialogs();
 	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
+TEST_F(TestHomeViewWithData, TheMoveTabSettlesWithDsFitsInsideItsDsFit)
+{
+	// The Large size with ten axes, where the Move tab's arrangements change the room of the Z offset's own ds_fits
+	UI::UiSize::set("large");
+	runTimers();
+	load_model_data_from_file("tests/object_model/test_bench/model_10_axes.json");
+	openControlTab(0);
+	lv_refr_now(nullptr);
+
+	// The positions change: every ds_fit has chosen within the frame, none still waiting to (each frame would lay
+	// the screen out again and again, which a slow screen can't keep up with)
+	for (int i = 0; i < 3; i++)
+	{
+		load_model_data(
+			fmt::format(R"({{"key":"","flags":"d99f","result":{{"move":{{"axes":[{{"userPosition":{:d}.5}}]}}}}}})",
+						i * 7) +
+			"\n");
+		deliverModelEvents();
+		lv_refr_now(nullptr);
+	}
+	std::function<void(lv_obj_t*)> settled = [&](lv_obj_t* obj)
+	{
+		if (const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(obj))
+		{
+			EXPECT_FALSE(fit->waiting()) << lv_obj_get_name(obj) << " chooses again every frame";
+		}
+		for (uint32_t i = 0; i < lv_obj_get_child_count(obj); i++)
+		{
+			settled(lv_obj_get_child(obj, static_cast<int32_t>(i)));
+		}
+	};
+	settled(page<UI::LvObj>("move").getRootPtr());
+	UI::UiSize::set("standard"); // For the tests after this one in the same process
+	runTimers();
 }

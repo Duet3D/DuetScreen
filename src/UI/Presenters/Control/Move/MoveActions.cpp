@@ -265,6 +265,10 @@ namespace UI::MoveActions
 								"Open the shared homing dialog: home all, each axis, motors off",
 								"tr.actions.move_open_homing",
 								[](const Xml::ActionArgs&) { Xml::AxesSource::openHoming(); });
+		Xml::Actions::addGlobal("move.open_work_zero",
+								"Open the shared work zero dialog, for a CNC: the workplace in use, and zeroing axes",
+								"tr.actions.move_open_work_zero",
+								[](const Xml::ActionArgs&) { Xml::AxesSource::openWorkZero(); });
 		Xml::Actions::addGlobal("move.zero",
 								"Make the current position work zero in the workplace in use (G10 L20): `arg` is the "
 								"axis letter or `all`, or raise it from a row of `source.axes.all` or `others`. Asks "

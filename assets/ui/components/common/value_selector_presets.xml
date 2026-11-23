@@ -12,7 +12,7 @@
 	<api>
 		<prop name="choices" type="string"/>
 	</api>
-	<view extends="ds_list" list="$choices" item="value_selector_choice" height="content">
+	<view extends="ds_list" list="$choices" item="value_selector_choice" flow="row_wrap" height="content">
 		<style name="setting_options"/>
 	</view>
 </component>

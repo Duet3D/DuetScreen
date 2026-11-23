@@ -49,16 +49,11 @@ namespace
 	constexpr std::string_view LABEL_WIDGET =
 		R"({"component": "test_label", "slots": ["test"], "settings": [{"name": "text", "kind": "text", "default": "Hi"}]})";
 
-	/* A widget showing its size against thresholds of its own: `wide` from 180 across, `tall` from 180 down,
-	   `expanded` from 400 across, `upright` if portrait, and its width in a label */
+	/* A widget showing its shape: `upright` while it is portrait */
 	constexpr std::string_view SIZED = R"(
 		<component>
 			<view extends="lv_obj">
-				<lv_obj name="wide"><bind_flag_if cond="size.width lt 180" flag="hidden"/></lv_obj>
-				<lv_obj name="tall"><bind_flag_if cond="size.height lt 180" flag="hidden"/></lv_obj>
-				<lv_obj name="expanded"><bind_flag_if cond="size.width lt 400" flag="hidden"/></lv_obj>
 				<lv_obj name="upright"><bind_flag_if cond="size.portrait" flag="hidden" invert="true"/></lv_obj>
-				<lv_label name="width" bind_text="size.width"/>
 			</view>
 		</component>)";
 
@@ -176,48 +171,32 @@ TEST_F(TestCustomise, LayoutRebuildsOnlyWhatChanged)
 	EXPECT_EQ(lv_obj_get_child_count(layout()), 1u);
 }
 
-TEST_F(TestCustomise, WidgetsFollowTheSizeOfTheirPlace)
+TEST_F(TestCustomise, WidgetsFollowTheShapeOfTheirPlace)
 {
 	Layout changed = *Layouts::find("test");
-	changed.items[0].widget = "sized"; // 200x100: wide, not tall
+	changed.items[0].widget = "sized"; // 200x100
 	save(changed);
 	lv_obj_update_layout(layout());
 	lv_obj_t* sized = item("a");
-	EXPECT_TRUE(shown(sized, "wide"));
-	EXPECT_FALSE(shown(sized, "tall"));
-	EXPECT_FALSE(shown(sized, "expanded"));
 	EXPECT_FALSE(shown(sized, "upright"));
 
-	// Resized, it is kept, and follows its new size: 100x200
+	// Resized, it is kept, and follows its new shape: 100x200
 	changed.items[0].w = 100;
 	changed.items[0].h = 200;
 	save(changed);
 	lv_obj_update_layout(layout());
 	EXPECT_EQ(item("a"), sized);
-	EXPECT_FALSE(shown(sized, "wide"));
-	EXPECT_TRUE(shown(sized, "tall"));
 	EXPECT_TRUE(shown(sized, "upright"));
-
-	// 400x100: expanded across, from the widget's own 400
-	changed.items[0].w = 400;
-	changed.items[0].h = 100;
-	changed.items[1].y = 100; // Out of the way, below
-	changed.items[1].x = 0;
-	save(changed);
-	lv_obj_update_layout(layout());
-	EXPECT_TRUE(shown(sized, "expanded"));
 }
 
-TEST_F(TestCustomise, StripWidgetsHaveTheirOwnSize)
+TEST_F(TestCustomise, StripWidgetsHaveTheirOwnShape)
 {
-	// Like any view, a widget in a strip has the size of its root, wherever the strip puts it
+	// Like any view, a widget in a strip has the shape of its root, wherever the strip puts it
 	Layout strip{.slot = "test", .kind = UI::Xml::LayoutKind::Strip};
 	strip.items = {{.id = "x", .widget = "sized"}};
 	save(strip);
 	lv_obj_update_layout(layout());
 	lv_obj_t* x = item("x");
-	EXPECT_EQ(std::string_view(lv_label_get_text(lv_obj_find_by_name(x, "width"))),
-			  std::to_string(lv_obj_get_width(x)));
 	EXPECT_EQ(shown(x, "upright"), lv_obj_get_height(x) > lv_obj_get_width(x));
 }
 

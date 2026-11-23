@@ -71,6 +71,9 @@ namespace UI::Xml
 		/** Open the shared homing dialog (modals/homing_dialog.xml) */
 		static void openHoming();
 
+		/** Open the shared work zero dialog (modals/work_zero_dialog.xml) */
+		static void openWorkZero();
+
 	  protected:
 		/** Follow the axes and the printer's state */
 		void onInit() override;
@@ -108,6 +111,7 @@ namespace UI::Xml
 		StringSubject<64> m_othersOptions; // `others_options`: the letters of `others`, one per line
 		IntSubject m_othersIndex;		  // `others_index`: the index in `others` of the one chosen
 		IntSubject m_homingOpen;		  // `homing_open`
+		IntSubject m_workZeroOpen;		  // `work_zero_open`
 		NamedAxis m_other;				  // `other.*`: the axis chosen from `others`
 	};
 } // namespace UI::Xml

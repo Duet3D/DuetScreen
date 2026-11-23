@@ -63,9 +63,12 @@ namespace UI::Xml
 							 "side, each tab is a row as wide as the column, its icon before its title"},
 							{"top_if",
 							 "A condition, as `cond=` is: while it holds, the tab buttons are over the content "
-							 "instead of at `side`, e.g. `top_if=\"size.width lt 700\"` for a page too narrow "
-							 "to share with a column of tabs",
+							 "instead of at `side`, e.g. `top_if=\"fit.top\"` in a <ds_fit> that puts them there "
+							 "where the content and a column of tabs don't both fit (`content_min_width`)",
 							 AttributeKind::Condition},
+							{"content_min_width",
+							 "The least width the tabs' content needs, so a tab view with its bar down a side is as "
+							 "wide as both need, and overflows a narrower place"},
 							{"tab_max_width",
 							 "The widest a tab may be, in pixels; a title too long for it ends in \"…\". Down "
 							 "a side, the column is as wide as its widest tab, so no wider than this"}}},
@@ -140,6 +143,10 @@ namespace UI::Xml
 		if (const char* width = lv_xml_get_value_of(attrs, "tab_max_width"))
 		{
 			tabs->setTabMaxWidth(lv_xml_to_length(width));
+		}
+		if (const char* width = lv_xml_get_value_of(attrs, "content_min_width"))
+		{
+			tabs->setContentMinWidth(lv_xml_to_length(width));
 		}
 	}
 

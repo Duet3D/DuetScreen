@@ -1017,6 +1017,7 @@
       "move_home": "Home axes",
       "move_disable_motors": "Disable the motors",
       "move_open_homing": "Open homing",
+      "move_open_work_zero": "Open work zero",
       "move_zero": "Set work zero",
       "move_workplace": "Use a workplace",
       "system_restart": "Restart DuetScreen",

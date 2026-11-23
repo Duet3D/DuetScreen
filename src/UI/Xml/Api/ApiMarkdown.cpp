@@ -413,15 +413,15 @@ namespace UI::Xml::Api
 							   items.empty() ? std::string("none") : fmt::format("{:s}", fmt::join(items, "; ")));
 			}
 
-			out += "\n### A view's size\n\n"
-				   "Every view (a page, a placed widget, a dialog) can use these, as well as its presenter's names and "
-				   "the "
-				   "globals, to fit what it shows to its size: in pixels at the Standard size, so the same at every UI "
-				   "size. Each view compares them with what it needs, e.g. "
-				   "`<bind_flag_if cond=\"size.width lt 300\" flag=\"hidden\"/>` hides a part when the view is "
-				   "narrower than 300. A component used as an element has its view's size. A view whose root is "
-				   "`content` wide or tall mustn't use its size that way, as its size would follow what it shows. See "
-				   "[SizeScope.h](../src/UI/Xml/View/SizeScope.h) for when to use them.\n\n";
+			out +=
+				"\n### A view's shape\n\n"
+				"Every view (a page, a placed widget, a dialog) can use these, as well as its presenter's names and "
+				"the globals, to turn what it shows to suit its shape, e.g. "
+				"`<bind_style_if name=\"bar_upright\" cond=\"size.portrait\"/>` runs a bar along a tall gauge. A "
+				"component used as an element has its view's shape. Whether something fits is a `<ds_fit>`'s to "
+				"say: it lays what is inside it out in the roomiest of its arrangements that fits, `fit.<arrangement>` "
+				"being 1 while that one is used. See [SizeScope.h](../src/UI/Xml/View/SizeScope.h) and "
+				"[DsFit.h](../src/UI/Widgets/Layout/DsFit.h).\n\n";
 			writeFields(out, reference.sizeFields);
 
 			out +=
@@ -651,7 +651,9 @@ namespace UI::Xml::Api
 			"| `presenter.<field>` | the presenter of the view the widget is in | [Presenters](#presenters) |\n"
 			"| `row.<field>` | the list row (or `<ds_scope>` item) the widget is in | its list |\n"
 			"| `parent.<field>` | the row around that one (`parent.parent.…` further out) | its list |\n"
-			"| `size.<field>` | the size of the view the widget is in | [A view's size](#a-views-size) |\n"
+			"| `size.<field>` | the shape of the view the widget is in | [A view's shape](#a-views-shape) |\n"
+			"| `fit.<arrangement>` | 1 while the `<ds_fit>` the widget is in uses that arrangement | "
+			"[ds_fit](#ds_fit) |\n"
 			"| `tr.<key>` | a translation, in `translation_tag`, the `*_tag` attributes and converter arguments; "
 			"where a subject is bound, a constant holding the translation | [en-GB.json](../assets/i18n/en-GB.json) "
 			"|\n"

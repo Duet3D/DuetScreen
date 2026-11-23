@@ -79,6 +79,15 @@ namespace UI::Xml
 		/** How wide the buttons are side by side, in their box, in the font in use; 0 if there are none */
 		int32_t buttonsWidth() const;
 
+		/** How wide it is showing the option chosen and the chevron, rather than the buttons */
+		int32_t collapsedWidth() const;
+
+		/**
+		 * Side by side, keep its least width at collapsedWidth(), the least it can be whichever it shows, so what it is
+		 * in (a ds_setting) knows how narrow it can be. Collapsed, that is its width anyway.
+		 */
+		void fitMinWidth();
+
 		/** Show the buttons if they fit the parent's width, else the option chosen and the chevron */
 		void fit();
 
@@ -98,6 +107,7 @@ namespace UI::Xml
 		std::string m_title;					 // `title`: the dialog's title, if there is no `title_tag`
 		std::string m_titleTag;					 // `title_tag`: the dialog title's translation key, or empty
 		lv_obj_t* m_parent;						 // Whose width the buttons must fit; followed while side by side
+		int32_t m_collapsedPadding = 0;			 // Its padding either side when it isn't showing the buttons
 		std::unique_ptr<LvContainer> m_box;		 // `side_by_side`: the buttons' box; nullptr otherwise
 		std::vector<std::unique_ptr<Button>> m_buttons; // `side_by_side`: a button per option, in order
 		bool m_showingButtons = false; // Whether the buttons are shown rather than the option chosen (it starts not)

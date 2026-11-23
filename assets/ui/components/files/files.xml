@@ -5,18 +5,24 @@
 -->
 <component>
 	<view extends="lv_obj" width="100%" height="100%" style_pad_all="0">
-		<ds_tabs name="tabs" side="left" top_if="size.width lt 700" tab_max_width="200" width="100%" height="100%">
-			<style name="bg_dark"/>
+		<!-- The tabs down the side where the pages have the room they need beside them, else over the pages -->
+		<ds_fit name="arrangement" arrangements="side top" must_fit="tabs.x" width="100%" height="100%"
+				scrollable="false">
+			<style name="pad_zero"/>
+			<ds_tabs name="tabs" side="left" top_if="fit.top" content_min_width="480"
+					 tab_max_width="200" width="100%" height="100%">
+				<style name="bg_dark"/>
 
-			<ds_tabs-tab name="macros" icon="macros.png" title_tag="tr.file.macros">
-				<ds_view name="files_macros" view="file_browser" presenter="files_macros" shown="true"/>
-			</ds_tabs-tab>
-			<ds_tabs-tab name="jobs" icon="job.png" title_tag="tr.file.jobs" bind_disabled="source.machine.job_active">
-				<ds_view name="files_jobs" view="file_browser" presenter="files_jobs" shown="true"/>
-			</ds_tabs-tab>
-			<ds_tabs-tab name="usb" icon="usb.png" title_tag="tr.usb.title">
-				<ds_view name="files_usb" view="file_browser" presenter="files_usb" shown="true"/>
-			</ds_tabs-tab>
-		</ds_tabs>
+				<ds_tabs-tab name="macros" icon="macros.png" title_tag="tr.file.macros">
+					<ds_view name="files_macros" view="file_browser" presenter="files_macros" shown="true"/>
+				</ds_tabs-tab>
+				<ds_tabs-tab name="jobs" icon="job.png" title_tag="tr.file.jobs" bind_disabled="source.machine.job_active">
+					<ds_view name="files_jobs" view="file_browser" presenter="files_jobs" shown="true"/>
+				</ds_tabs-tab>
+				<ds_tabs-tab name="usb" icon="usb.png" title_tag="tr.usb.title">
+					<ds_view name="files_usb" view="file_browser" presenter="files_usb" shown="true"/>
+				</ds_tabs-tab>
+			</ds_tabs>
+		</ds_fit>
 	</view>
 </component>

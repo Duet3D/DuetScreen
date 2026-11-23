@@ -13,12 +13,12 @@
  *
  * A selector's id is `<source>.<name>`: its fields are `source.<source>.<name>.title`, `.value` and `.choices`, and the
  * id is the `arg` of the global actions that change it, `actions.selector.*` (SelectorActions.h). Actions raised from a
- * row of its `choices` find it through the row. Where there is no room for a row of presets, `.options` and
- * `.selected` show them as a `<ds_choice>`, which picks one with `actions.selector.pick`:
+ * row of its `choices` find it through the row. Where there is no room for a row of presets, a button showing `.text`
+ * opens its dialog (value_selector_dialog.xml), whose `.open` is 1 while it is open:
  *
- *     <ds_choice bind_options="source.jog.distance.options" bind_selected="source.jog.distance.selected">
- *         <action trigger="value_confirmed" name="actions.selector.pick" arg="jog.distance"/>
- *     </ds_choice>
+ *     <ds_button bind_text="source.jog.distance.text">
+ *         <action trigger="clicked" name="actions.selector.open" arg="jog.distance"/>
+ *     </ds_button>
  *
  * The presets are kept in storage under their set's storage key, so they survive a restart; so is the value, if
  * the selector keeps it. A selector whose values have a unit has a set of presets for each unit, and its source picks
@@ -91,8 +91,8 @@ namespace UI::Xml
 		const std::string& id() const { return m_settings.id; }
 
 		/**
-		 * Declare `<name>.title`, `<name>.value`, `<name>.unit`, `<name>.choices`, `<name>.options` and
-		 * `<name>.selected`, for its source to publish
+		 * Declare `<name>.title`, `<name>.value`, `<name>.unit`, `<name>.text`, `<name>.choices` and `<name>.open`,
+		 * for its source to publish
 		 */
 		void fields(FieldVisitor& f) override;
 
@@ -126,6 +126,9 @@ namespace UI::Xml
 		/** Ask for a new value for preset `index` with the number pad, and use it */
 		void editPreset(size_t index);
 
+		/** Open its dialog: `<name>.open` 1, which the dialog empties as it closes */
+		void open();
+
 	  private:
 		/** Show the presets in use (m_settings.presets) as last stored, else their defaults, and their value */
 		void load();
@@ -136,6 +139,9 @@ namespace UI::Xml
 		/** Show the presets, and which is chosen */
 		void showPresets();
 
+		/** Show the value, alone and with its unit */
+		void showValue();
+
 		Settings m_settings;		  // How it is set up
 		std::vector<float> m_presets; // The presets
 		float m_value = 0.0f;		  // The value chosen
@@ -144,8 +150,8 @@ namespace UI::Xml
 		StringSubject<64> m_title;		// `<name>.title`
 		StringSubject<16> m_valueText;	// `<name>.value`
 		StringSubject<16> m_unitText;	// `<name>.unit`
+		StringSubject<32> m_text;		// `<name>.text`: the value and its unit, e.g. "10 mm"
 		List<ValueChoiceRow> m_choices; // `<name>.choices`
-		StringSubject<256> m_options;	// `<name>.options`: the presets with their unit, one per line
-		IntSubject m_selected;			// `<name>.selected`: the index of the preset chosen, or -1
+		IntSubject m_open;				// `<name>.open`: 1 while its dialog is open
 	};
 } // namespace UI::Xml

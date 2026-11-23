@@ -59,6 +59,9 @@ namespace UI::Xml
 		/** `bind_value` observer; ignores updates while the user is editing */
 		static void valueObserverCb(lv_observer_t* observer, lv_subject_t* subject);
 
+		/** `arc_if` changed: an arc while it holds, else a bar */
+		static void arcIfChanged(void* slider, bool holds);
+
 		bool m_settingQuietly = false;	// True while a value is written by code rather than edited
 		NumberPad m_numberPad = NumberPad::NONE; // What tapping the value does
 		float m_valueScale = 1.0f;	   // `bind_value`'s subject holds the value times this

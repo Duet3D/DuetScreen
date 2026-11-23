@@ -129,6 +129,9 @@ namespace UI::Xml
 				"(actions.move.choose_axis)");
 		f.field("others_index", m_othersIndex, "The index in `others` of the axis chosen to be jogged, or -1");
 		f.field("homing_open", m_homingOpen, "1 while the shared homing dialog is open (actions.move.open_homing)");
+		f.field("work_zero_open",
+				m_workZeroOpen,
+				"1 while the shared work zero dialog is open (actions.move.open_work_zero)");
 		namedFields(f, "other", m_other);
 	}
 
@@ -285,6 +288,14 @@ namespace UI::Xml
 		if (auto* source = DataSources::find<AxesSource>())
 		{
 			source->m_homingOpen.set(1);
+		}
+	}
+
+	void AxesSource::openWorkZero()
+	{
+		if (auto* source = DataSources::find<AxesSource>())
+		{
+			source->m_workZeroOpen.set(1);
 		}
 	}
 } // namespace UI::Xml

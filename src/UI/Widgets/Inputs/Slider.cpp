@@ -27,6 +27,13 @@ namespace UI
 		 * this and its buttons and value need (Slider::fitMinWidth())
 		 */
 		constexpr lv_coord_t TRACK_MIN_WIDTH = 60;
+
+		/**
+		 * The arc's largest and least width and height in the arc shape, at the Standard size: it takes the room its
+		 * buttons leave, up to the largest; the least has room for the value inside it
+		 */
+		constexpr lv_coord_t ARC_MAX_SIZE = 150;
+		constexpr lv_coord_t ARC_MIN_SIZE = 110;
 	} // namespace
 
 	Slider::Slider(const std::string& name, LvObj& parent)
@@ -84,9 +91,28 @@ namespace UI
 		m_unit.setText(""); // A label starts as "Text"
 		m_unit.hide();
 
+		m_trackMinWidth = UiSize::px(TRACK_MIN_WIDTH);
 		m_slider.setMinHeight(LV_SIZE_CONTENT);
-		m_slider.setMinWidth(UiSize::px(TRACK_MIN_WIDTH));
+		m_slider.setMinWidth(m_trackMinWidth);
 		m_slider.setFlexGrow(1);
+
+		// The arc shape's track, hidden until it is chosen: as wide as there is room for, between its least and
+		// largest, and as tall as it is wide
+		m_arc.setSize(UiSize::px(ARC_MAX_SIZE), UiSize::px(ARC_MAX_SIZE));
+		m_arc.setMinWidth(UiSize::px(ARC_MIN_SIZE));
+		m_arc.setMaxWidth(UiSize::px(ARC_MAX_SIZE));
+		m_arc.setFlexGrow(1);
+		m_arc.setBgAngles(135, 45);
+		m_arc.hide();
+		m_arc.addEventCallback(
+			[this](lv_event_t*)
+			{
+				if (m_arc.getHeight() != m_arc.getWidth())
+				{
+					m_arc.setHeight(m_arc.getWidth());
+				}
+			},
+			LV_EVENT_SIZE_CHANGED);
 
 		m_sliderCont.addEventCallback([this](lv_event_t*) { m_slider.setExtClickArea(m_sliderCont.getHeight() / 4); },
 									  LV_EVENT_SIZE_CHANGED);
@@ -146,6 +172,7 @@ namespace UI
 		updateText();
 
 		m_slider.addEventCallback(onValueChanged, LV_EVENT_ALL, this);
+		m_arc.addEventCallback(onValueChanged, LV_EVENT_ALL, this);
 		m_input.addEventCallback(onInputEvent, LV_EVENT_ALL, this);
 	}
 
@@ -180,7 +207,7 @@ namespace UI
 		ZoneScoped;
 		UI_LOCK();
 		m_incrementValue = value;
-		m_slider.setMaxValue(static_cast<int32_t>((m_max - m_min) / m_incrementValue));
+		setTrackMax(static_cast<int32_t>((m_max - m_min) / m_incrementValue));
 	}
 
 	void Slider::setRange(float min, float max)
@@ -190,7 +217,7 @@ namespace UI
 		m_min = min;
 		m_max = max;
 		boundValue(m_value);
-		m_slider.setMaxValue(static_cast<int32_t>((m_max - m_min) / m_incrementValue));
+		setTrackMax(static_cast<int32_t>((m_max - m_min) / m_incrementValue));
 		setValue(m_value);
 	}
 
@@ -200,8 +227,7 @@ namespace UI
 		UI_LOCK();
 		boundValue(value);
 		m_value = value;
-		const int32_t normalised = normaliseValue(value);
-		m_slider.setValue(normalised);
+		setTrack(normaliseValue(value));
 
 		if (!m_input.hasState(LV_STATE_FOCUSED))
 		{
@@ -249,7 +275,9 @@ namespace UI
 			break;
 		case LV_EVENT_VALUE_CHANGED:
 		{
-			slider->m_value = static_cast<float>(slider->m_slider.getValue() - slider->m_slider.getMinValue()) /
+			// The track dragged, the bar or the arc: the other follows
+			slider->setTrack(slider->trackValue());
+			slider->m_value = static_cast<float>(slider->trackValue() - slider->m_slider.getMinValue()) /
 								  static_cast<float>(slider->m_slider.getMaxValue() - slider->m_slider.getMinValue()) *
 								  (slider->getMax() - slider->getMin()) +
 							  slider->getMin();
@@ -346,7 +374,7 @@ namespace UI
 			}
 			slider->boundValue(value);
 			slider->m_value = value;
-			slider->m_slider.setValue(slider->normaliseValue(value));
+			slider->setTrack(slider->normaliseValue(value));
 			break;
 		}
 		default:
@@ -407,15 +435,28 @@ namespace UI
 		int32_t needed =
 			lv_obj_get_style_space_left(row, LV_PART_MAIN) + lv_obj_get_style_space_right(row, LV_PART_MAIN);
 		int32_t shown = 0;
+		// The value is in the row beside the bar, or inside the arc
+		lv_obj_t* value = m_arcShape ? nullptr : m_valueCont.getRootPtr();
 		for (lv_obj_t* part :
-			 {m_decrement.getRootPtr(), m_slider.getRootPtr(), m_increment.getRootPtr(), m_valueCont.getRootPtr()})
+			 {m_decrement.getRootPtr(), m_slider.getRootPtr(), m_arc.getRootPtr(), m_increment.getRootPtr(), value})
 		{
-			if (lv_obj_has_flag(part, LV_OBJ_FLAG_HIDDEN))
+			if (part == nullptr || lv_obj_has_flag(part, LV_OBJ_FLAG_HIDDEN))
 			{
 				continue;
 			}
-			// The track takes whatever is left, but never less than its least
-			needed += part == m_slider.getRootPtr() ? UiSize::px(TRACK_MIN_WIDTH) : lv_obj_get_width(part);
+			// The bar's track and the arc take whatever is left, but never less than their least
+			if (part == m_slider.getRootPtr())
+			{
+				needed += m_trackMinWidth;
+			}
+			else if (part == m_arc.getRootPtr())
+			{
+				needed += UiSize::px(ARC_MIN_SIZE);
+			}
+			else
+			{
+				needed += lv_obj_get_width(part);
+			}
 			shown++;
 		}
 		needed += std::max(shown - 1, 0) * lv_obj_get_style_pad_column(row, LV_PART_MAIN);
@@ -430,5 +471,55 @@ namespace UI
 	void Slider::partSizeChangedCb(lv_event_t* e)
 	{
 		static_cast<Slider*>(lv_event_get_user_data(e))->fitMinWidth();
+	}
+	void Slider::setTrack(int32_t position)
+	{
+		m_slider.setValue(position);
+		m_arc.setValue(position);
+	}
+
+	void Slider::setTrackMax(int32_t maximum)
+	{
+		m_slider.setMaxValue(maximum);
+		m_arc.setRange(m_slider.getMinValue(), maximum);
+	}
+
+	int32_t Slider::trackValue() const
+	{
+		return m_arcShape ? m_arc.getValue() : m_slider.getValue();
+	}
+
+	void Slider::setArcShape(bool arc)
+	{
+		ZoneScoped;
+		UI_LOCK();
+		if (arc == m_arcShape)
+		{
+			return;
+		}
+		m_arcShape = arc;
+		m_slider.setVisible(!arc);
+		m_arc.setVisible(arc);
+		// The value goes inside the arc, in its middle; with the bar, back to the end of the row
+		if (arc)
+		{
+			m_valueCont.setParent(m_arc);
+			m_valueCont.setAlign(LV_ALIGN_CENTER, 0, 0);
+		}
+		else
+		{
+			m_valueCont.setParent(m_sliderCont);
+			m_valueCont.setAlign(LV_ALIGN_DEFAULT, 0, 0);
+		}
+		fitMinWidth();
+	}
+
+	void Slider::setTrackMinWidth(lv_coord_t width)
+	{
+		ZoneScoped;
+		UI_LOCK();
+		m_trackMinWidth = width;
+		m_slider.setMinWidth(width);
+		fitMinWidth();
 	}
 } // namespace UI

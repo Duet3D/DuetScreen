@@ -342,6 +342,7 @@ namespace UI
 			LOG_ERROR("Invalid tab bar direction");
 			return;
 		}
+		fitContentMinWidth();
 		// Once the bar is laid out its new way: a button fits its title to how the bar sizes it
 		m_tabButtons.iterateListItems([this](size_t, TabButton& button) { styleTabButton(button); });
 	}
@@ -430,5 +431,18 @@ namespace UI
 		}
 		m_currentTabIndex = -1; // No active tab
 		m_tabs.at(index)->hide();
+	}
+	void TabView::setContentMinWidth(lv_coord_t width)
+	{
+		ZoneScoped;
+		UI_LOCK();
+		m_contentMinWidth = width;
+		fitContentMinWidth();
+	}
+
+	void TabView::fitContentMinWidth()
+	{
+		const bool side = m_barSide == LV_DIR_LEFT || m_barSide == LV_DIR_RIGHT;
+		m_tabContent.setMinWidth(side ? m_contentMinWidth : 0);
 	}
 } // namespace UI

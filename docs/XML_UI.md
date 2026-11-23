@@ -432,16 +432,21 @@ The component takes them as props, and uses them as `$name`, or `${name}` inside
 ```
 
 - The component's root is a plain `lv_obj` (not a `ds_*` widget, which has a C++ object of its own). In a free layout it fills its rectangle (the `<ds_layout>` makes it, so it needn't set a size); in a strip it sizes itself, as the sidebar's buttons take the sidebar's width and share its height (`width="100%" flex_grow="1"`).
-- A widget fits what it shows to its size. Lay it out with `%`, `fr` grid tracks and `flex_grow` first, so it looks right at its default and smallest sizes, scrolling only as a last resort. Where that isn't enough, its size is a name it can use, as every view can (a page, a dialog): `size.width` and `size.height`, in pixels at the Standard size, and `size.portrait`. Compare them with what the widget needs, its own thresholds, to hide secondary parts, step a value's font, turn it on its side or move parts around, with `bind_flag_if` and `bind_style_if` (not `<if>`, which builds its contents again), and say why in a comment:
+- A widget fits what it shows to the room it has. Lay it out with `%`, `fr` grid tracks and `flex_grow` first, so it looks right at its default and smallest sizes, scrolling only as a last resort. Where that isn't enough, put what changes in a `<ds_fit>`: list its arrangements, roomiest first, and name the parts that mustn't overflow; it uses the first arrangement in which none does, and `fit.<arrangement>` is 1 while that one is used, for `bind_flag_if` and `bind_style_if` inside it (not `<if>`, which builds its contents again). Say in a comment what each arrangement is:
 
   ```xml
-  <!-- The standby target goes when the row is too narrow for it -->
-  <ds_button name="standby" bind_text="row.standby">
-      <bind_flag_if cond="size.width lt 300" flag="hidden"/>
-  </ds_button>
+  <!-- The standby target beside the active one where there is room for it -->
+  <ds_fit name="targets" arrangements="both active_only" must_fit="targets.x" flex_flow="row">
+      <ds_button name="active" bind_text="row.active"/>
+      <ds_button name="standby" bind_text="row.standby">
+          <bind_flag_if cond="fit.active_only" flag="hidden"/>
+      </ds_button>
+  </ds_fit>
   ```
 
-  Every view measures its own root: a widget in a free layout fills its rectangle, so its size is its place's; a page fills the area beside the sidebar. A component used as an element (a fan's card, a heater's row) has the size of the view it is in, so one shown both on a page and in a widget fits each. The sizes are Standard pixels, so a threshold means the same at every UI size, and a larger size (Settings > Display > Size) has fewer of them, so shows less. A view sized by its own content (`width="content"`) mustn't use its size that way, or what it shows would change its size, and so what it shows: the lint reports it. See [SizeScope.h](../src/UI/Xml/View/SizeScope.h).
+  It tries each arrangement, so nothing in XML compares sizes: the only numbers are the parts' own minimum sizes, each on the part it describes, and a different font, UI size (Settings > Display > Size), screen shape or translation changes the outcome by itself. A part overflows where its content reaches beyond it; `name.x` checks only across and `name.y` only down, for a part meant to scroll the other way. Text that wraps never overflows, so give it a minimum width. It chooses again when its size, the theme, the font, the language or a part's content changes, before the screen is drawn. See [DsFit.h](../src/UI/Widgets/Layout/DsFit.h).
+
+  A view can also turn what it shows to suit its shape: `size.portrait` is 1 while it is taller than it is wide (a bar running along a tall gauge). Every view measures its own root: a widget in a free layout fills its rectangle; a page fills the area beside the sidebar; a component used as an element has the shape of the view it is in. A view sized by its own content (`width="content"`) mustn't use it, or what it shows would change its shape: the lint reports it. See [SizeScope.h](../src/UI/Xml/View/SizeScope.h).
 - A widget about one of something (a fan, a tool) shows it with a keyed list, so it follows the printer's rows; it shows nothing while the printer has no such one.
 - Printer data, settings and shared choices are global, so a widget shows them wherever it is placed. A widget may name a presenter, and each placed widget then has one of its own: keep only that widget's own state there (see [Concepts](#concepts)).
 - The lint checks each widget file (its component takes every prop and setting, a `row` setting's list and fields exist, every translation key exists) and each widget's component with its default settings.

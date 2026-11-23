@@ -386,6 +386,8 @@ namespace UI::Themes
 		{"setting_badge", &ComponentStyles::setting_badge},
 		{"chip", &ComponentStyles::chip},
 		{"chip_accent", &ComponentStyles::chip_accent},
+		{"setting_group_across", &ComponentStyles::setting_group_across},
+		{"setting_across", &ComponentStyles::setting_across},
 		{"setting_control", &ComponentStyles::setting_control},
 		{"setting_value", &ComponentStyles::setting_value},
 		{"setting_controls", &ComponentStyles::setting_controls},
@@ -446,6 +448,20 @@ namespace UI::Themes
 	{
 		ZoneScoped;
 		s_fonts = fonts;
+	}
+
+	/**
+	 * Give `obj`'s knob the look of one that is dragged: the slider's white knob, edged in the accent, growing while
+	 * pressed. A slider's, and an arc's (a slider's arc shape).
+	 */
+	static void addDraggedKnob(lv_obj_t* obj, const LvglStyles& lvgl)
+	{
+		lv_obj_add_style(obj, lvgl.knob, LV_PART_KNOB);
+		lv_obj_add_style(obj, lvgl.slider_knob, LV_PART_KNOB);
+		lv_obj_add_style(obj, lvgl.grow, static_cast<int>(LV_PART_KNOB) | static_cast<int>(LV_STATE_PRESSED));
+		lv_obj_add_style(obj, lvgl.transition_delayed, LV_PART_KNOB);
+		lv_obj_add_style(
+			obj, lvgl.transition_normal, static_cast<int>(LV_PART_KNOB) | static_cast<int>(LV_STATE_PRESSED));
 	}
 
 	/**
@@ -669,12 +685,7 @@ namespace UI::Themes
 			lv_obj_add_style(obj, lvgl.outline_secondary, LV_STATE_EDITED);
 			lv_obj_add_style(obj, lvgl.bg_color_primary_muted, LV_PART_INDICATOR);
 			lv_obj_add_style(obj, lvgl.slider_indic, LV_PART_INDICATOR);
-			lv_obj_add_style(obj, lvgl.knob, LV_PART_KNOB);
-			lv_obj_add_style(obj, lvgl.slider_knob, LV_PART_KNOB);
-			lv_obj_add_style(obj, lvgl.grow, static_cast<int>(LV_PART_KNOB) | static_cast<int>(LV_STATE_PRESSED));
-			lv_obj_add_style(obj, lvgl.transition_delayed, LV_PART_KNOB);
-			lv_obj_add_style(
-				obj, lvgl.transition_normal, static_cast<int>(LV_PART_KNOB) | static_cast<int>(LV_STATE_PRESSED));
+			addDraggedKnob(obj, lvgl);
 		}
 #  endif
 
@@ -813,7 +824,10 @@ namespace UI::Themes
 			lv_obj_add_style(obj, lvgl.arc_indic, 0);
 			lv_obj_add_style(obj, lvgl.arc_indic, LV_PART_INDICATOR);
 			lv_obj_add_style(obj, lvgl.arc_indic_primary, LV_PART_INDICATOR);
-			lv_obj_add_style(obj, lvgl.knob, LV_PART_KNOB);
+			lv_obj_add_style(obj, lvgl.outline_primary, LV_STATE_FOCUS_KEY);
+			lv_obj_add_style(obj, lvgl.outline_secondary, LV_STATE_EDITED);
+			// Dragged as a slider is (Slider's arc shape); an arc that only shows a value removes it (DsArc)
+			addDraggedKnob(obj, lvgl);
 		}
 #  endif
 

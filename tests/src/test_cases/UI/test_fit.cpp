@@ -1,0 +1,152 @@
+/*
+ * test_fit.cpp
+ *
+ * <ds_fit> (src/UI/Widgets/Layout/DsFit.h): what is inside it laid out in the roomiest of its arrangements that fits,
+ * chosen again as its size, its content or the font changes.
+ */
+
+#include "UI/Widgets/Layout/DsFit.h"
+#include "UI/Xml/View/XmlView.h"
+#include "helix_xml.h"
+#include "test_utils/UiTestSuite.h"
+#include <gtest/gtest.h>
+#include <memory>
+#include <string>
+
+namespace
+{
+	/*
+	 * A row of three boxes, 100 wide each, in a ds_fit whose width the test sets: `wide` shows all three side by side
+	 * (300), `two` hides the third (200), `one` shows only the first (100). The row mustn't overflow across; the ds_fit
+	 * may scroll down. A label after the ds_fit shows `fit.wide` if it could see it.
+	 */
+	constexpr const char* ROW = R"(
+		<component>
+			<styles>
+				<style name="box" width="100" height="40" pad_all="0" border_width="0" radius="0"/>
+			</styles>
+			<view extends="lv_obj" width="400" height="200" style_pad_all="0" flex_flow="column">
+				<ds_fit name="fit" arrangements="wide two one" must_fit="row.x" width="300" height="content"
+						style_pad_all="0" style_border_width="0">
+					<lv_obj name="row" width="100%" height="content" flex_flow="row" style_pad_all="0"
+							style_pad_column="0" style_border_width="0">
+						<lv_obj name="first"><style name="box"/></lv_obj>
+						<lv_obj name="second"><style name="box"/>
+							<bind_flag_if cond="fit.one" flag="hidden"/>
+						</lv_obj>
+						<lv_obj name="third"><style name="box"/>
+							<bind_flag_if cond="not fit.wide" flag="hidden"/>
+						</lv_obj>
+					</lv_obj>
+					<lv_label name="inside" bind_text="fit.wide"/>
+				</ds_fit>
+				<lv_label name="after" text="none"/>
+			</view>
+		</component>)";
+} // namespace
+
+class TestFit : public UiTestSuite
+{
+  protected:
+	TestFit()
+	{
+		lv_xml_register_component_from_data("test_fit_row", ROW);
+		m_view = std::make_unique<UI::Xml::XmlView>("row", screen, "test_fit_row");
+		m_view->show();
+		settle();
+	}
+
+	~TestFit() override
+	{
+		m_view.reset();
+		lv_xml_component_unregister("test_fit_row");
+	}
+
+	/** The part called `name` */
+	lv_obj_t* part(const char* name) const { return lv_obj_find_by_name(m_view->getRootPtr(), name); }
+
+	/** The ds_fit */
+	UI::Xml::DsFit& fit() const { return *UI::Xml::DsFit::of(part("fit")); }
+
+	/** Draw the screen, before which the ds_fit chooses */
+	static void settle() { lv_refr_now(nullptr); }
+
+	/** Make the ds_fit `width` wide */
+	void resize(int32_t width)
+	{
+		lv_obj_set_width(part("fit"), width);
+		settle();
+	}
+
+	/** Whether the part called `name` is shown */
+	bool shown(const char* name) const { return !lv_obj_has_flag(part(name), LV_OBJ_FLAG_HIDDEN); }
+
+	std::unique_ptr<UI::Xml::XmlView> m_view;
+};
+
+TEST_F(TestFit, TheRoomiestArrangementThatFitsIsUsed)
+{
+	EXPECT_EQ(fit().chosen(), "wide");
+	EXPECT_TRUE(shown("third"));
+	EXPECT_EQ(std::string(lv_label_get_text(part("inside"))), "1");
+
+	// Too narrow for three, then two, then even one: the last is used, overflowing as it must
+	resize(250);
+	EXPECT_EQ(fit().chosen(), "two");
+	EXPECT_FALSE(shown("third"));
+	EXPECT_TRUE(shown("second"));
+	resize(150);
+	EXPECT_EQ(fit().chosen(), "one");
+	EXPECT_FALSE(shown("second"));
+	resize(50);
+	EXPECT_EQ(fit().chosen(), "one");
+
+	// Room again: back to the roomiest
+	resize(300);
+	EXPECT_EQ(fit().chosen(), "wide");
+	EXPECT_TRUE(shown("third"));
+	EXPECT_EQ(std::string(lv_label_get_text(part("inside"))), "1");
+}
+
+TEST_F(TestFit, ItChoosesAgainWhenItsContentChanges)
+{
+	// A part growing (a longer value, another axis) makes the roomiest overflow, though the ds_fit's size is the same
+	lv_obj_set_width(part("first"), 150);
+	settle();
+	EXPECT_EQ(fit().chosen(), "two");
+	lv_obj_set_width(part("first"), 100);
+	settle();
+	EXPECT_EQ(fit().chosen(), "wide");
+}
+
+TEST_F(TestFit, ItsNamesAreOnlyForWhatIsInsideIt)
+{
+	// The label after it was built outside it: `fit.wide` was no name there, so it keeps its own text
+	EXPECT_EQ(std::string(lv_label_get_text(part("after"))), "none");
+	EXPECT_EQ(lv_xml_subject_ctx_find(lv_xml_subject_ctx_get_active(), "fit.wide"), nullptr);
+}
+
+TEST_F(TestFit, HiddenItWaitsUntilItIsShown)
+{
+	lv_obj_add_flag(m_view->getRootPtr(), LV_OBJ_FLAG_HIDDEN);
+	resize(150);
+	EXPECT_EQ(fit().chosen(), "wide") << "hidden, its sizes aren't kept up to date";
+	lv_obj_remove_flag(m_view->getRootPtr(), LV_OBJ_FLAG_HIDDEN);
+	settle();
+	EXPECT_EQ(fit().chosen(), "one");
+}
+
+TEST_F(TestFit, ChoosingDoesNotLoop)
+{
+	// Each try changes the parts' layout, which would ask to choose again: one frame chooses once, then nothing asks
+	resize(250);
+	EXPECT_EQ(fit().chosen(), "two");
+	for (int i = 0; i < 5; i++)
+	{
+		settle();
+	}
+	EXPECT_EQ(fit().chosen(), "two");
+	lv_obj_invalidate(m_view->getRootPtr());
+	settle();
+	EXPECT_EQ(fit().chosen(), "two");
+}

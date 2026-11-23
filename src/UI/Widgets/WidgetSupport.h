@@ -43,7 +43,7 @@ namespace UI::Xml::WidgetSupport
 	using ConditionChanged = void (*)(void* userData, bool holds);
 
 	/**
-	 * Follow the condition attribute `attr` holds, written as `cond=` is (e.g. "size.width lt 700"), its names looked up
+	 * Follow the condition attribute `attr` holds, written as `cond=` is (e.g. "fit.top"), its names looked up
 	 * where the widget is being built: call `changed` with whether it holds, now and each time that changes, until
 	 * `owner` is deleted. For a widget attribute that changes what can't be a style or a flag, such as where a tab bar
 	 * is; give it AttributeKind::Condition so the lint checks its names.

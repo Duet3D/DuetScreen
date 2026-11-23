@@ -1,7 +1,8 @@
 <!--
   One percentage of a factors_dialog: what it is (an extruder's number and the tools that use it; the speed factor's
   name is the dialog's title), then its slider, with − and + and its value (tap the value to type it on a number pad,
-  the dialog's next step), then its quick values, the one in use marked. Its range may be a window that follows the
+  the dialog's next step), then its quick values, the one in use marked, on as many lines as they need. Where a bar
+  long enough to set the value with doesn't fit across the dialog, the value is set on an arc instead. Its range may be a window that follows the
   value (the speed factor's); the value may be anything from 1% up, typed or reset, wherever the window is.
 
   Fields:   a factors row: row.label, row.detail, row.value, row.min, row.max, row.presets
@@ -21,12 +22,18 @@
 				<style name="setting_hint"/>
 			</lv_label>
 		</lv_obj>
-		<ds_slider name="slider" bind_label="row.label" label_shown="false" bind_value="row.value" bind_min="row.min"
-				   bind_max="row.max" min="0" max="200" increment="1" decimals="0" unit="%" lowest="1"
-				   out_of_range="upper" numberpad="true" width="100%" height="content">
-			<action trigger="value_confirmed" name="actions.factors.set"/>
-		</ds_slider>
-		<ds_list name="presets" list="row.presets" item="factors_preset" width="100%" flex_flow="row">
+		<!-- A bar where one long enough to be precise fits, else an arc -->
+		<ds_fit name="shape" arrangements="bar arc" must_fit="shape.x" width="100%" height="content" flex_flow="column"
+				scrollable="false" style_flex_cross_place="center">
+			<style name="pad_zero"/>
+			<ds_slider name="slider" bind_label="row.label" label_shown="false" bind_value="row.value"
+					   bind_min="row.min" bind_max="row.max" min="0" max="200" increment="1" decimals="0" unit="%"
+					   lowest="1" out_of_range="upper" numberpad="true" track_min_width="200" arc_if="fit.arc"
+					   width="100%" height="content">
+				<action trigger="value_confirmed" name="actions.factors.set"/>
+			</ds_slider>
+		</ds_fit>
+		<ds_list name="presets" list="row.presets" item="factors_preset" flow="row_wrap" width="100%">
 			<style name="setting_options"/>
 		</ds_list>
 	</view>

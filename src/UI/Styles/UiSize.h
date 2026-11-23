@@ -11,9 +11,9 @@
  *   - a length in C++ goes through px()
  * Percentages, `content` and `fr()` are shares of the room there is, so they are never scaled.
  *
- * A larger size also makes the UI simpler, with nothing more to write: a view's size (`size.*`, see
- * UI/Xml/View/SizeScope.h) is in Standard pixels (toStandard()), so the same screen is fewer of them at a larger size,
- * and the thresholds views compare it with hide, stack or shrink what doesn't fit.
+ * A larger size also makes the UI simpler, with nothing more to write: what no longer fits is laid out in a less
+ * roomy arrangement by the <ds_fit> it is in (UI/Widgets/Layout/DsFit.h), which tries each, so it is never a matter of
+ * numbers to keep in step with the size.
  *
  * The sizes offered are SIZES: adding one is a line there and a translation of its name. The choice is stored by id,
  * so sizes can be added or reordered without changing what anyone chose.
@@ -62,7 +62,4 @@ namespace UI::UiSize
 
 	/** `standard` pixels, as long as they are drawn at the size in use (a length in C++, see the file comment) */
 	int32_t px(int32_t standard);
-
-	/** How many Standard pixels `pixels` on the screen are at the size in use (the inverse of px()), rounded */
-	int32_t toStandard(int32_t pixels);
 } // namespace UI::UiSize

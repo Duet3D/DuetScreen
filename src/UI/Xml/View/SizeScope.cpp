@@ -3,7 +3,6 @@
  */
 
 #include "SizeScope.h"
-#include "UI/Styles/UiSize.h"
 #include "UI/Xml/Binding/Names.h"
 
 namespace UI::Xml
@@ -22,11 +21,6 @@ namespace UI::Xml
 
 	void SizeScope::fields(FieldVisitor& f)
 	{
-		f.field("width",
-				m_width,
-				"How wide the view is (a page, a placed widget, a dialog), in pixels at the Standard size, so the "
-				"same at every UI size. Compare it with the width what the view shows needs");
-		f.field("height", m_height, "How tall the view is, as `size.width`");
 		f.field("portrait", m_portrait, "1 if the view is taller than it is wide, else 0");
 	}
 
@@ -66,10 +60,6 @@ namespace UI::Xml
 		{
 			return;
 		}
-		const int32_t width = lv_obj_get_width(m_box);
-		const int32_t height = lv_obj_get_height(m_box);
-		m_width.set(UiSize::toStandard(width));
-		m_height.set(UiSize::toStandard(height));
-		m_portrait.set(height > width ? 1 : 0);
+		m_portrait.set(lv_obj_get_height(m_box) > lv_obj_get_width(m_box) ? 1 : 0);
 	}
 } // namespace UI::Xml

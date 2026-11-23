@@ -178,6 +178,7 @@ namespace UI::Xml
 		{
 			m_label.setText("");
 		}
+		fitMinWidth();
 	}
 
 	void DsChoice::ask()
@@ -284,6 +285,46 @@ namespace UI::Xml
 		return width;
 	}
 
+	int32_t DsChoice::collapsedWidth() const
+	{
+		auto textWidth = [](const LvLabel& label, const std::string& text)
+		{
+			lv_obj_t* obj = label.getRootPtr();
+			lv_point_t size{};
+			lv_text_get_size(&size,
+							 text.c_str(),
+							 lv_obj_get_style_text_font(obj, LV_PART_MAIN),
+							 lv_obj_get_style_text_letter_space(obj, LV_PART_MAIN),
+							 0,
+							 LV_COORD_MAX,
+							 LV_TEXT_FLAG_NONE);
+			return size.x;
+		};
+		return textWidth(m_label, lv_label_get_text(m_label.getRootPtr())) +
+			   lv_obj_get_style_pad_column(getRootPtr(), LV_PART_MAIN) +
+			   textWidth(m_chevron, lv_label_get_text(m_chevron.getRootPtr())) + m_collapsedPadding;
+	}
+
+	void DsChoice::fitMinWidth()
+	{
+		// Only a choice that may show its buttons side by side changes width with its room
+		if (!m_box)
+		{
+			return;
+		}
+		lv_obj_t* root = getRootPtr();
+		// Its padding as it is when collapsed: side by side, the box has none around it
+		if (!m_showingButtons)
+		{
+			m_collapsedPadding =
+				lv_obj_get_style_space_left(root, LV_PART_MAIN) + lv_obj_get_style_space_right(root, LV_PART_MAIN);
+		}
+		if (const int32_t least = collapsedWidth(); lv_obj_get_style_min_width(root, LV_PART_MAIN) != least)
+		{
+			lv_obj_set_style_min_width(root, least, LV_PART_MAIN);
+		}
+	}
+
 	void DsChoice::fit()
 	{
 		if (!m_box || m_parent == nullptr)
@@ -291,6 +332,7 @@ namespace UI::Xml
 			return;
 		}
 		lv_obj_t* root = getRootPtr();
+		fitMinWidth();
 		const int32_t needed = buttonsWidth() + lv_obj_get_style_space_left(root, LV_PART_MAIN) +
 							   lv_obj_get_style_space_right(root, LV_PART_MAIN);
 		const bool buttons = !m_buttons.empty() && needed <= lv_obj_get_content_width(m_parent);

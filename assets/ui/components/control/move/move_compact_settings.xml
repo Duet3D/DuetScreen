@@ -1,53 +1,45 @@
 <!--
   The Move tab's settings where there isn't room for their rows (move.xml shows this instead of move_jog_choices.xml
   and move_coordinates.xml when the tab is short or narrow): the jog step, the jog speed and the coordinates, side by
-  side, each its value under its title. Tapping one opens its options. Presets are changed, by holding one, where their
-  row has room (a landscape screen at the Standard size, or the jog choices widget).
+  side in one box, each its value under its title. The step and speed open their dialogs (value_selector_dialog.xml,
+  which move.xml hosts), where their presets are; the coordinates open their two options.
 
   Data:     source.jog.distance.*, source.jog.feedrate.* (src/UI/Xml/Data/JogSource.h),
             source.settings.machine_position_mode (declared in src/UI/Presenters/Control/Move/MoveActions.cpp)
-  Actions:  actions.selector.pick, actions.settings.set
+  Actions:  actions.selector.open, actions.settings.set
 -->
 <component>
-	<view extends="lv_obj" width="100%" height="content" flex_flow="row" scrollable="false"
-		  style_flex_cross_place="end" style_flex_track_place="end">
-		<style name="setting_row"/>
+	<view extends="lv_obj" width="100%" height="content" scrollable="false">
+		<style name="setting_group"/>
+		<style name="setting_group_across"/>
 
-		<lv_obj name="distance" width="1" flex_grow="1" height="content" flex_flow="column" scrollable="false">
-			<style name="pad_zero"/>
-			<lv_label name="title" translation_tag="tr.move.step">
-				<style name="setting_hint"/>
-			</lv_label>
-			<ds_choice name="choice" title_tag="tr.move.step" bind_options="source.jog.distance.options"
-					   bind_selected="source.jog.distance.selected" width="100%">
-				<style name="setting_value"/>
-				<action trigger="value_confirmed" name="actions.selector.pick" arg="jog.distance"/>
-			</ds_choice>
-		</lv_obj>
+		<ds_setting name="distance" title_tag="tr.move.step" title_over="true">
+			<style name="setting_row_compact"/>
+			<style name="setting_across"/>
+			<ds_button name="value" bind_text="source.jog.distance.text">
+				<style name="setting_control"/>
+				<action trigger="clicked" name="actions.selector.open" arg="jog.distance"/>
+			</ds_button>
+		</ds_setting>
 
-		<lv_obj name="feedrate" width="1" flex_grow="1" height="content" flex_flow="column" scrollable="false">
-			<style name="pad_zero"/>
-			<lv_label name="title" translation_tag="tr.move.speed">
-				<style name="setting_hint"/>
-			</lv_label>
-			<ds_choice name="choice" title_tag="tr.move.speed" bind_options="source.jog.feedrate.options"
-					   bind_selected="source.jog.feedrate.selected" width="100%">
-				<style name="setting_value"/>
-				<action trigger="value_confirmed" name="actions.selector.pick" arg="jog.feedrate"/>
-			</ds_choice>
-		</lv_obj>
+		<ds_setting name="feedrate" title_tag="tr.move.speed" title_over="true">
+			<style name="setting_row_compact"/>
+			<style name="setting_across"/>
+			<ds_button name="value" bind_text="source.jog.feedrate.text">
+				<style name="setting_control"/>
+				<action trigger="clicked" name="actions.selector.open" arg="jog.feedrate"/>
+			</ds_button>
+		</ds_setting>
 
-		<lv_obj name="coordinates" width="1" flex_grow="1" height="content" flex_flow="column" scrollable="false">
-			<style name="pad_zero"/>
-			<lv_label name="title" translation_tag="tr.move.coordinates">
-				<style name="setting_hint"/>
-			</lv_label>
+		<ds_setting name="coordinates" title_tag="tr.move.coordinates" title_over="true">
+			<style name="setting_row_compact"/>
+			<style name="setting_across"/>
 			<ds_choice name="choice" title_tag="tr.move.coordinates"
 					   bind_options="source.settings.machine_position_mode_options"
-					   bind_selected="source.settings.machine_position_mode" width="100%">
-				<style name="setting_value"/>
+					   bind_selected="source.settings.machine_position_mode">
+				<style name="setting_control"/>
 				<action trigger="value_confirmed" name="actions.settings.set" arg="machine_position_mode"/>
 			</ds_choice>
-		</lv_obj>
+		</ds_setting>
 	</view>
 </component>

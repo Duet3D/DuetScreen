@@ -59,8 +59,9 @@ namespace UI::Xml::Api
 			std::vector<const std::vector<Field>*> presenterFields{}; // `presenter.*`: the view's presenter's
 			std::vector<const Presenter*> handlers{};				  // Presenters actions go to, innermost view first
 			std::string where{};									  // Path of components to here, for messages
-			bool contentWide = false; // The view's root is `content` wide: its width follows what it shows
-			bool contentTall = false; // The view's root is `content` tall: its height follows what it shows
+			std::vector<Field> fitFields{}; // `fit.<arrangement>` of every <ds_fit> it is inside
+			bool contentWide = false;		// The view's root is `content` wide: its width follows what it shows
+			bool contentTall = false;		// The view's root is `content` tall: its height follows what it shows
 		};
 
 		/** One use of a component: where it is, and its props */
@@ -504,9 +505,10 @@ namespace UI::Xml::Api
 				{
 					issue(context, view, fmt::format("extends `{:s}`, which is no widget or component", base));
 				}
+				const Context inside = base == "ds_fit" ? insideFit(view, context) : context;
 				for (const auto& child : view.children)
 				{
-					checkElement(child, context);
+					checkElement(child, inside);
 				}
 			}
 
@@ -551,10 +553,87 @@ namespace UI::Xml::Api
 				{
 					issue(context, element, fmt::format("<{:s}> is no widget, component or binding", tag));
 				}
+				const Context inside = tag == "ds_fit" ? insideFit(element, context) : context;
 				for (const auto& child : element.children)
 				{
-					checkElement(child, context);
+					checkElement(child, inside);
 				}
+			}
+
+			/**
+			 * `context` inside `fit`, a <ds_fit>: its arrangements' names, `fit.<arrangement>`, besides those of any it
+			 * is inside; and each part it names in `must_fit` must be inside it (or be it)
+			 */
+			Context insideFit(const Element& fit, const Context& context)
+			{
+				Context inside = context;
+				if (auto arrangements = valueOf(fit, "arrangements", context))
+				{
+					for (const auto& name : words(*arrangements))
+					{
+						inside.scope.fitFields.push_back({.name = std::string(Names::FIT) + name,
+														  .type = "int",
+														  .description = "1 while this arrangement is used"});
+					}
+				}
+				if (auto mustFit = valueOf(fit, "must_fit", context))
+				{
+					std::set<std::string> names;
+					if (auto own = valueOf(fit, "name", context))
+					{
+						names.insert(*own);
+					}
+					namesInside(fit, context, names, 0);
+					for (auto part : words(*mustFit))
+					{
+						if (part.ends_with(".x") || part.ends_with(".y"))
+						{
+							part.resize(part.size() - 2);
+						}
+						if (!names.contains(part))
+						{
+							issue(context, fit, fmt::format("must_fit: nothing inside it is called `{:s}`", part));
+						}
+					}
+				}
+				return inside;
+			}
+
+			/** Add the names of everything inside `element` to `names`, inside the components used there too */
+			void namesInside(const Element& element, const Context& context, std::set<std::string>& names, int depth)
+			{
+				if (depth > 16)
+				{
+					return; // A component that contains itself
+				}
+				for (const auto& child : element.children)
+				{
+					if (auto name = valueOf(child, "name", context))
+					{
+						names.insert(*name);
+					}
+					auto component = m_components.find(child.tag);
+					if (component != m_components.end())
+					{
+						if (const Element* view = component->second.root.child("view"))
+						{
+							namesInside(*view, context, names, depth + 1);
+						}
+					}
+					namesInside(child, context, names, depth + 1);
+				}
+			}
+
+			/** The words of `text`, separated by spaces */
+			static std::vector<std::string> words(const std::string& text)
+			{
+				std::vector<std::string> result;
+				std::istringstream in(text);
+				for (std::string word; in >> word;)
+				{
+					result.push_back(word);
+				}
+				return result;
 			}
 
 			/** Check a `<bind_*>` element: its subject, style and condition */
@@ -1335,6 +1414,10 @@ namespace UI::Xml::Api
 				{
 					return in(&m_reference.sizeFields, name);
 				}
+				if (name.starts_with(Names::FIT))
+				{
+					return in(&context.scope.fitFields, name);
+				}
 				if (name.starts_with(Names::SOURCE))
 				{
 					return in(&m_globals, name);
@@ -1369,7 +1452,7 @@ namespace UI::Xml::Api
 			static bool hasPrefix(std::string_view name)
 			{
 				for (const auto prefix :
-					 {Names::ROW, Names::PARENT, Names::PRESENTER, Names::SIZE, Names::SOURCE, Names::OM})
+					 {Names::ROW, Names::PARENT, Names::PRESENTER, Names::SIZE, Names::FIT, Names::SOURCE, Names::OM})
 				{
 					if (name.starts_with(prefix))
 					{
@@ -1430,7 +1513,7 @@ namespace UI::Xml::Api
 				issue(context,
 					  element,
 					  fmt::format("`{:s}`: names are written with where they come from (row., parent., presenter., "
-								  "size., source., om.){:s}",
+								  "size., fit., source., om.){:s}",
 								  name,
 								  suggested ? fmt::format("; here, `{:s}`", *suggested) : std::string()));
 			}

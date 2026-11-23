@@ -77,7 +77,7 @@ namespace UI::Xml
 			}
 		}
 		m_value = std::clamp(value, set.min, set.max);
-		m_valueText.set(format(m_value));
+		showValue();
 		showPresets();
 	}
 
@@ -100,16 +100,15 @@ namespace UI::Xml
 		f.field(name + ".title", m_title, "The title, e.g. \"Feed Distance (mm)\"");
 		f.field(name + ".value", m_valueText, "The value, e.g. \"0.1\" (actions.selector.* with arg `" + id + "`)");
 		f.field(name + ".unit", m_unitText, "The value's unit, e.g. \"mm\"; empty if it has none");
+		f.field(name + ".text",
+				m_text,
+				"The value and its unit, e.g. \"10 mm\": for a button that opens its dialog (actions.selector.open "
+				"with arg `" +
+					id + "`)");
 		f.list(name + ".choices",
 			   m_choices,
 			   "The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice)");
-		f.field(
-			name + ".options",
-			m_options,
-			"The presets with their unit, one per line, e.g. \"0.1 mm\": for a <ds_choice> where a row of them doesn't "
-			"fit (actions.selector.pick with arg `" +
-				id + "`)");
-		f.field(name + ".selected", m_selected, "The index of the preset chosen in `options`, or -1 if none is");
+		f.field(name + ".open", m_open, "1 while its dialog is open (value_selector_dialog.xml), which empties it");
 	}
 
 	void ValueSelector::setTitle(std::string_view title)
@@ -121,13 +120,13 @@ namespace UI::Xml
 	{
 		m_unit = unit;
 		m_unitText.set(unit);
-		showPresets(); // `options` show the unit
+		showValue();
 	}
 
 	void ValueSelector::setValue(float value)
 	{
 		m_value = std::clamp(value, m_settings.presets.min, m_settings.presets.max);
-		m_valueText.set(format(m_value));
+		showValue();
 		showPresets();
 		if (m_settings.keepValue)
 		{
@@ -197,19 +196,17 @@ namespace UI::Xml
 						   row.text.set(format(m_presets[i]));
 						   row.selected.set(m_presets[i] == m_value ? 1 : 0);
 					   });
+	}
 
-		std::string options;
-		int32_t selected = -1;
-		for (size_t i = 0; i < m_presets.size(); i++)
-		{
-			options += fmt::format(
-				"{:s}{:s}{:s}{:s}", i == 0 ? "" : "\n", format(m_presets[i]), m_unit.empty() ? "" : " ", m_unit);
-			if (m_presets[i] == m_value)
-			{
-				selected = static_cast<int32_t>(i);
-			}
-		}
-		m_options.set(options);
-		m_selected.set(selected);
+	void ValueSelector::showValue()
+	{
+		const std::string value = format(m_value);
+		m_valueText.set(value);
+		m_text.set(m_unit.empty() ? value : fmt::format("{:s} {:s}", value, m_unit));
+	}
+
+	void ValueSelector::open()
+	{
+		m_open.set(1);
 	}
 } // namespace UI::Xml

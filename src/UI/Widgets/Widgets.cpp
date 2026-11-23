@@ -24,6 +24,7 @@
 #include "UI/Widgets/Inputs/DsSlider.h"
 #include "UI/Widgets/Inputs/DsTextarea.h"
 #include "UI/Widgets/Inputs/DsToggle.h"
+#include "UI/Widgets/Layout/DsFit.h"
 #include "UI/Widgets/Layout/DsLayout.h"
 #include "UI/Widgets/Layout/DsList.h"
 #include "UI/Widgets/Layout/DsMoveHandle.h"
@@ -81,6 +82,7 @@ namespace UI::Xml::Widgets
 		DsSlider::registerXml();
 		DsKeyboard::registerXml();
 		DsLayout::registerXml();
+		DsFit::registerXml();
 		DsList::registerXml();
 		DsMoveHandle::registerXml();
 		DsPages::registerXml();

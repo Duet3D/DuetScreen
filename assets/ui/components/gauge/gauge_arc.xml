@@ -55,8 +55,13 @@
 				<bind_style_if_eq name="gauge_off" subject="$state" ref_value="off" selector="indicator"/>
 				<bind_style_if_eq name="gauge_fault" subject="$state" ref_value="fault" selector="indicator"/>
 			</ds_arc>
-			<gauge_readout name="readout" text="$text" unit="$unit" grow="$grow" detail="$detail" width="content"
-						   height="content" align="center"/>
+			<!-- The reading as large as fits inside the arc (gauge_reading.xml) -->
+			<ds_fit name="sizes" arrangements="huge large normal" must_fit="sizes" width="70%" height="70%"
+					align="center" scrollable="false" clickable="false">
+				<style name="pad_zero"/>
+				<gauge_readout name="readout" text="$text" unit="$unit" grow="$grow" detail="$detail" width="content"
+							   height="content" align="center"/>
+			</ds_fit>
 		</lv_obj>
 	</view>
 </component>

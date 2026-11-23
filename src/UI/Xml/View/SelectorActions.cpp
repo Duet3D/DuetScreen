@@ -64,26 +64,25 @@ namespace UI::Xml::SelectorActions
 								   selector->edit();
 							   }
 						   });
-		Actions::addGlobal(
-			"selector.pick",
-			"Use the preset: from a row of a selector's `choices`; or, with `arg` the selector's id, the "
-			"preset at the index picked (a <ds_choice> of its `options`)",
-			[](const ActionArgs& args)
-			{
-				if (args.row<ValueChoiceRow>() == nullptr && !args.arg.empty())
-				{
-					const auto index = args.edited();
-					if (auto* selector = named(args); selector != nullptr && index && *index >= 0)
-					{
-						selector->pick(static_cast<size_t>(*index));
-					}
-					return;
-				}
-				if (const auto* row = choiceOf(args))
-				{
-					row->owner->pick(static_cast<size_t>(row->index.get()));
-				}
-			});
+		Actions::addGlobal("selector.open",
+						   "Open the dialog of the selector named by `arg` (its id), where there is no room for its "
+						   "presets: its `open` becomes 1",
+						   [](const ActionArgs& args)
+						   {
+							   if (auto* selector = named(args))
+							   {
+								   selector->open();
+							   }
+						   });
+		Actions::addGlobal("selector.pick",
+						   "Use the preset. From a row of a selector's `choices`.",
+						   [](const ActionArgs& args)
+						   {
+							   if (const auto* row = choiceOf(args))
+							   {
+								   row->owner->pick(static_cast<size_t>(row->index.get()));
+							   }
+						   });
 		Actions::addGlobal("selector.edit_choice",
 						   "Ask for a new value for the preset with a number pad, and use it. From a row of a "
 						   "selector's `choices`.",

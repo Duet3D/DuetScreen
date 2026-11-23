@@ -394,6 +394,8 @@ namespace UI::Themes
 		Style setting_badge;	   // A word after a row's title saying what sort of setting it is, e.g. "Advanced"
 		Style chip;				   // A word saying what state a row is in, e.g. "Cancelled": a small pill
 		Style chip_accent;		   // A chip for the state that matters now, e.g. "In use": tinted in the accent
+		Style setting_group_across; // A group whose settings are side by side, as tall as the tallest
+		Style setting_across;	   // A setting side by side with others in such a group
 		Style setting_control;	   // A row's button: big enough to tap
 		Style setting_value;	   // A row's choice, or its way into more: the value and a chevron, plain on the row
 		Style setting_controls;	   // A row's several controls, side by side at its end, wrapping when short of room

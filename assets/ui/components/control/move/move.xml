@@ -1,10 +1,13 @@
 <!--
   The Move tab. On the left: every axis' position (tap one to move to a position), X and Y on a pad, Z in a column,
   and one more column for any other axis (its letter a choice of which, if there are two or more), then the jog step
-  and speed, and whether positions are the workplace's or the machine's (G53): a row each, or one row of choices where
-  the tab is short or narrow (move_compact_settings.xml). On the right: homing; the Z offset on a printer, or work zero
-  on a CNC; and the speed factor, which scales jogging too. Where the tab is short or narrow, homing and the Z offset
-  are a row each, opening their dialogs (modals/homing_dialog.xml, modals/babystep_dialog.xml).
+  and speed, and whether positions are the workplace's or the machine's (G53): a row each, or one box of the three
+  side by side where there is too little room for those (move_compact_settings.xml). On the right: homing; the Z
+  offset on a printer, or work zero on a CNC; and the speed factor, which scales jogging too. In the roomiest
+  arrangement that fits (a ds_fit): short of room, the jog settings are one box first; then homing and the speed
+  factor are one box too, then the Z offset (or work zero) with them, each opening its dialog
+  (modals/homing_dialog.xml, modals/babystep_dialog.xml, modals/work_zero_dialog.xml, the speed factor's), down the
+  side column or, under the jog card, across it.
 
   Data:     source.axes.* (src/UI/Xml/Data/AxesSource.h), source.jog.* (src/UI/Xml/Data/JogSource.h),
             source.machine.connected, om.state.machineMode
@@ -12,119 +15,185 @@
 -->
 <component>
 	<styles>
-		<!-- Side by side: the jog card takes the width the side column leaves; the side column is 30%, at least 220,
-			 the room its buttons and titles need, so on a narrow tab the jog card gives way. Styles rather than
-			 attributes, which a style added for a narrow tab couldn't change. -->
+		<!-- Side by side (full, compact): the jog card takes the width the side column leaves; the side column is 30%,
+			 at least the room its buttons and titles need. Styles rather than attributes, which a style added for
+			 another arrangement couldn't change. -->
 		<style name="side_by_side" layout="flex" flex_flow="row"/>
 		<style name="jog_card" width="content" height="100%" flex_grow="1"/>
 		<style name="side" width="30%" min_width="220" height="100%" flex_grow="0"/>
-		<!-- Holding only rows that open dialogs (where the tab is narrower than 640 or shorter than 520), the side
-			 column needs less: the jog card keeps room for a fourth column of jog buttons -->
+		<!-- Offset and compact: holding a box of settings that open dialogs (and the Z offset, which narrows), the side
+			 column needs less -->
 		<style name="side_compact" min_width="170"/>
-		<!-- Narrower than 500, they can't share the width: the side column goes under the jog card, across the tab, and
-			 scrolls in the height left -->
+		<!-- Stacked: the side column under the jog card, across the tab, as tall as its box; the jog card the rest, but
+			 never less than its content (then the tab scrolls) -->
 		<style name="stacked" flex_flow="column"/>
-		<style name="jog_card_stacked" width="100%" height="content" flex_grow="0"/>
-		<style name="side_stacked" width="100%" min_width="0" height="content" min_height="160" flex_grow="1"/>
+		<style name="jog_card_stacked" width="100%" height="content" min_height="content" flex_grow="1"/>
+		<style name="side_stacked" width="100%" min_width="0" height="content" flex_grow="0"/>
 	</styles>
 
 	<view extends="lv_obj" width="100%" height="100%" scrollable="false">
 		<style name="bg_dark"/>
-		<style name="side_by_side"/>
-		<bind_style_if name="stacked" cond="size.width lt 500"/>
+		<style name="pad_zero"/>
+		<!--
+		  The roomiest arrangement that fits: full (the jog settings in rows, the side column's panels open), panels (the
+		  jog settings in one box, the panels still open), offset (the side column a box of settings, each opening its
+		  dialog, but for the Z offset's panel, still open under it; a CNC's work zero is a row), compact (that box
+		  only), or stacked (compact, the side column under the jog card). Neither the jog card nor the side column may
+		  scroll, so panels with no room open as dialogs instead, and nothing may overflow across: the jog buttons'
+		  columns, the box of jog settings, or the two side by side. Where even stacked doesn't fit, the tab scrolls.
+		-->
+		<ds_fit name="arrangement" arrangements="full panels offset compact stacked"
+				must_fit="arrangement.x jog_card jog.x side compact_settings.x"
+				width="100%" height="100%" scrollable="false" scroll_dir="ver" style_pad_all="0">
+			<!-- In the root's place, spaced as it was: no padding around, the usual gaps between -->
+			<style name="bg_dark"/>
+			<style name="side_by_side"/>
+			<bind_style_if name="stacked" cond="fit.stacked"/>
+			<!-- Stacked is the last resort: where even it doesn't fit, the tab scrolls rather than cut anything off -->
+			<bind_flag_if cond="fit.stacked" flag="scrollable"/>
 
-		<!-- Scrolls only if its rows leave the jog buttons less than their least (a short tab, at a larger UI size) -->
-		<lv_obj name="jog_card" flex_flow="column" scroll_dir="ver">
-			<style name="jog_card"/>
-			<bind_style_if name="jog_card_stacked" cond="size.width lt 500"/>
-			<style name="card"/>
-			<bind_state_if_eq subject="source.machine.connected" state="disabled" ref_value="0"/>
+			<!-- Never scrolls: stacked, it is at least as tall as its content, and the tab scrolls instead -->
+			<lv_obj name="jog_card" flex_flow="column" scroll_dir="ver">
+				<style name="jog_card"/>
+				<bind_style_if name="jog_card_stacked" cond="fit.stacked"/>
+				<style name="card"/>
+				<bind_state_if_eq subject="source.machine.connected" state="disabled" ref_value="0"/>
 
-			<move_positions name="positions" width="100%"/>
+				<move_positions name="positions" width="100%"/>
 
-			<!-- X and Y on a pad, Z in a column, then any other axes. The pad narrows (to 168 at least) before
-				 anything scrolls, so every axis' column fits beside it; the spacers centre them while there is room
-				 over. On a narrow screen they take no room, so the row starts at its left and scrolls sideways -->
-			<lv_obj name="jog" width="100%" flex_grow="1" style_min_height="160" flex_flow="row" scroll_dir="hor"
-					style_flex_cross_place="center" style_flex_track_place="center">
-				<style name="pad_zero"/>
-				<style name="pad_gap"/>
+				<!-- X and Y on a pad, Z in a column, then any other axes. The pad narrows (to 168 at least) before
+					 anything scrolls, so every axis' column fits beside it; the spacers centre them while there is room
+					 over. On a narrow screen they take no room, so the row starts at its left and scrolls sideways. At least
+					 168 tall, room for three rows of buttons to show their arrows and names -->
+				<lv_obj name="jog" width="100%" flex_grow="1" style_min_height="168" flex_flow="row" scroll_dir="hor"
+						style_flex_cross_place="center" style_flex_track_place="center">
+					<style name="pad_zero"/>
+					<style name="pad_gap"/>
 
-				<flex_pad grow="1"/>
+					<flex_pad grow="1"/>
 
-				<!-- As wide and tall as there is room for, at most 300: it takes the room before the spacers do -->
-				<move_xy name="xy_control" width="1" flex_grow="20" height="100%" style_min_width="168"
-						 style_max_width="300" style_max_height="300"/>
-				<move_axis name="z_control" letter="'Z'" axis="source.axes.z" plus="Z+" minus="Z-"
-						   style_max_height="300"/>
-				<flex_pad>
-					<bind_flag_if_eq subject="source.axes.others_shown" flag="hidden" ref_value="0"/>
-				</flex_pad>
-				<!-- Any other axes: one is jogged, so there is never more than one more column. Its letter is a choice of
-					 which, where there are two or more -->
-				<move_axis name="other_control" letter="source.axes.other.letter" axis="source.axes.other"
-						   plus="other+" minus="other-" choosable="source.axes.others_choice_shown"
-						   options="source.axes.others_options" chosen="source.axes.others_index"
-						   style_max_height="300">
-					<bind_flag_if_eq subject="source.axes.others_shown" flag="hidden" ref_value="0"/>
-				</move_axis>
-				<flex_pad grow="1"/>
-			</lv_obj>
-
-			<!-- Where the tab is narrower than 640 or shorter than 520 (a portrait screen, a larger UI size, a small Move
-				 widget), one row of choices instead of their rows: the jog buttons keep their room, and nothing wraps -->
-			<move_jog_choices name="jog_choices" width="100%">
-				<bind_flag_if cond="size.width lt 640 or size.height lt 520" flag="hidden"/>
-			</move_jog_choices>
-			<move_coordinates name="coordinates" width="100%">
-				<bind_flag_if cond="size.width lt 640 or size.height lt 520" flag="hidden"/>
-			</move_coordinates>
-			<move_compact_settings name="compact_settings">
-				<bind_flag_if cond="size.width ge 640 and size.height ge 520" flag="hidden"/>
-			</move_compact_settings>
-		</lv_obj>
-
-		<lv_obj name="side" flex_flow="column" scroll_dir="ver">
-			<style name="side"/>
-			<bind_style_if name="side_compact" cond="(size.width lt 640 or size.height lt 520) and size.width ge 500"/>
-			<bind_style_if name="side_stacked" cond="size.width lt 500"/>
-			<style name="card"/>
-			<style name="pad_gap"/>
-			<!-- Where the tab is narrower than 640 or shorter than 520, homing and the Z offset are a row each, whose
-				 button opens their dialog, as the speed factor's does: the side column then fits without scrolling -->
-			<lv_obj name="compact_side" width="100%" height="content" flex_flow="column" scrollable="false">
-				<style name="setting_group"/>
-				<bind_flag_if cond="size.width ge 640 and size.height ge 520" flag="hidden"/>
-				<ds_setting name="homing_row" title_tag="tr.move.homing">
-					<ds_button name="open" translation_tag="tr.move.open_homing">
-						<bind_style name="action_btn" subject="source.axes.all_homed" ref_value="0"/>
-						<action trigger="clicked" name="actions.move.open_homing"/>
-					</ds_button>
-				</ds_setting>
-				<ds_setting name="z_offset_row" title_tag="tr.move.z_offset">
-					<bind_flag_if_eq subject="om.state.machineMode|eq:CNC" flag="hidden" ref_value="1"/>
-					<ds_button name="value" bind_text="source.move.babystep">
-						<action trigger="clicked" name="actions.babystep.open"/>
-					</ds_button>
-				</ds_setting>
-			</lv_obj>
-			<move_homing name="homing">
-				<bind_flag_if cond="size.width lt 640 or size.height lt 520" flag="hidden"/>
-			</move_homing>
-			<!-- A printer's Z offset; a CNC's work zero -->
-			<ds_setting_group name="z_offset" title_tag="tr.move.z_offset" width="100%">
-				<bind_flag_if_eq subject="om.state.machineMode|eq:CNC" flag="hidden" ref_value="1"/>
-				<bind_flag_if cond="size.width lt 640 or size.height lt 520" flag="hidden"/>
-				<lv_obj name="row" height="content" scrollable="false">
-					<style name="setting_row"/>
-					<babystep name="babystep" hide_title="true" width="100%" height="content"/>
+					<!-- As wide and tall as there is room for, at most 300: it takes the room before the spacers do -->
+					<move_xy name="xy_control" width="1" flex_grow="20" height="100%" style_min_width="168"
+							 style_max_width="300" style_max_height="300"/>
+					<move_axis name="z_control" letter="'Z'" axis="source.axes.z" plus="Z+" minus="Z-"
+							   style_max_height="300"/>
+					<flex_pad>
+						<bind_flag_if_eq subject="source.axes.others_shown" flag="hidden" ref_value="0"/>
+					</flex_pad>
+					<!-- Any other axes: one is jogged, so there is never more than one more column. Its letter is a choice of
+						 which, where there are two or more -->
+					<move_axis name="other_control" letter="source.axes.other.letter" axis="source.axes.other"
+							   plus="other+" minus="other-" choosable="source.axes.others_choice_shown"
+							   options="source.axes.others_options" chosen="source.axes.others_index"
+							   style_max_height="300">
+						<bind_flag_if_eq subject="source.axes.others_shown" flag="hidden" ref_value="0"/>
+					</move_axis>
+					<flex_pad grow="1"/>
 				</lv_obj>
-			</ds_setting_group>
-			<move_work_zero name="work_zero">
-				<bind_flag_if_eq subject="om.state.machineMode|eq:CNC" flag="hidden" ref_value="0"/>
-			</move_work_zero>
-			<flex_pad/>
-			<move_overrides name="overrides"/>
-		</lv_obj>
+
+				<!-- Full, a row each; else one row of choices -->
+				<move_jog_choices name="jog_choices" width="100%">
+					<bind_flag_if cond="not fit.full" flag="hidden"/>
+				</move_jog_choices>
+				<move_coordinates name="coordinates" width="100%">
+					<bind_flag_if cond="not fit.full" flag="hidden"/>
+				</move_coordinates>
+				<move_compact_settings name="compact_settings">
+					<bind_flag_if cond="fit.full" flag="hidden"/>
+				</move_compact_settings>
+			</lv_obj>
+
+			<lv_obj name="side" flex_flow="column" scroll_dir="ver">
+				<style name="side"/>
+				<bind_style_if name="side_compact" cond="fit.offset or fit.compact"/>
+				<bind_style_if name="side_stacked" cond="fit.stacked"/>
+				<style name="card"/>
+				<style name="pad_gap"/>
+				<!-- Offset, compact or stacked, homing, the Z offset (a CNC's work zero) and the speed factor are one box of
+					 rows, each opening its dialog: down the column, or across it under the jog card, where each puts its
+					 value under its title if it has to. Offset, the Z offset's panel is open under the box instead of its
+					 row. -->
+				<lv_obj name="compact_side" width="100%" height="content" scrollable="false">
+					<style name="setting_group"/>
+					<bind_style_if name="setting_group_across" cond="fit.stacked"/>
+					<bind_flag_if cond="fit.full or fit.panels" flag="hidden"/>
+					<ds_setting name="homing_row" title_tag="tr.move.homing">
+						<style name="setting_row_compact"/>
+						<bind_style_if name="setting_across" cond="fit.stacked"/>
+						<chevron/>
+						<action trigger="clicked" name="actions.move.open_homing"/>
+					</ds_setting>
+					<ds_setting name="z_offset_row" title_tag="tr.move.z_offset">
+						<style name="setting_row_compact"/>
+						<bind_style_if name="setting_across" cond="fit.stacked"/>
+						<bind_flag_if_eq subject="om.state.machineMode|eq:CNC" flag="hidden" ref_value="1"/>
+						<bind_flag_if cond="fit.offset" flag="hidden"/>
+						<ds_button name="value" bind_text="source.move.babystep">
+							<style name="setting_control"/>
+							<action trigger="clicked" name="actions.babystep.open"/>
+						</ds_button>
+					</ds_setting>
+					<!-- A CNC's work zero, in place of the Z offset -->
+					<ds_setting name="work_zero_row" title_tag="tr.move.work_zero">
+						<style name="setting_row_compact"/>
+						<bind_style_if name="setting_across" cond="fit.stacked"/>
+						<bind_flag_if_eq subject="om.state.machineMode|eq:CNC" flag="hidden" ref_value="0"/>
+						<chevron/>
+						<action trigger="clicked" name="actions.move.open_work_zero"/>
+					</ds_setting>
+					<!-- The speed factor; a CNC calls it the feed override -->
+					<ds_setting name="speed_factor_row" title_tag="tr.move.speed_factor">
+						<style name="setting_row_compact"/>
+						<bind_style_if name="setting_across" cond="fit.stacked"/>
+						<bind_flag_if_eq subject="om.state.machineMode|eq:CNC" flag="hidden" ref_value="1"/>
+						<ds_button name="value" bind_text="source.move.speed_factor">
+							<style name="setting_control"/>
+							<action trigger="clicked" name="actions.factors.speed"/>
+						</ds_button>
+					</ds_setting>
+					<ds_setting name="feed_override_row" title_tag="tr.move.feed_override">
+						<style name="setting_row_compact"/>
+						<bind_style_if name="setting_across" cond="fit.stacked"/>
+						<bind_flag_if_eq subject="om.state.machineMode|eq:CNC" flag="hidden" ref_value="0"/>
+						<ds_button name="value" bind_text="source.move.speed_factor">
+							<style name="setting_control"/>
+							<action trigger="clicked" name="actions.factors.speed"/>
+						</ds_button>
+					</ds_setting>
+				</lv_obj>
+				<move_homing name="homing">
+					<bind_flag_if cond="not (fit.full or fit.panels)" flag="hidden"/>
+				</move_homing>
+				<!-- A printer's Z offset; a CNC's work zero -->
+				<ds_setting_group name="z_offset" title_tag="tr.move.z_offset" width="100%">
+					<bind_flag_if_eq subject="om.state.machineMode|eq:CNC" flag="hidden" ref_value="1"/>
+					<bind_flag_if cond="not (fit.full or fit.panels or fit.offset)" flag="hidden"/>
+					<lv_obj name="row" height="content" scrollable="false">
+						<style name="setting_row"/>
+						<babystep name="babystep" hide_title="true" width="100%" height="content"/>
+					</lv_obj>
+				</ds_setting_group>
+				<move_work_zero name="work_zero">
+					<bind_flag_if_eq subject="om.state.machineMode|eq:CNC" flag="hidden" ref_value="0"/>
+					<!-- Too wide for the narrower column of the offset arrangement: there it is a row of the box -->
+					<bind_flag_if cond="not (fit.full or fit.panels)" flag="hidden"/>
+				</move_work_zero>
+				<!-- Full or panels, the overrides at the bottom; else they are in the box above -->
+				<flex_pad>
+					<bind_flag_if cond="not (fit.full or fit.panels)" flag="hidden"/>
+				</flex_pad>
+				<move_overrides name="overrides">
+					<bind_flag_if cond="not (fit.full or fit.panels)" flag="hidden"/>
+				</move_overrides>
+			</lv_obj>
+		</ds_fit>
+
+		<!-- The jog step's and speed's dialogs, which the compact settings open (move_compact_settings.xml) -->
+		<value_selector_dialog name="distance_dialog" selector="jog.distance" open="source.jog.distance.open"
+							   title="source.jog.distance.title" value="source.jog.distance.value"
+							   choices="source.jog.distance.choices"/>
+		<value_selector_dialog name="feedrate_dialog" selector="jog.feedrate" open="source.jog.feedrate.open"
+							   title="source.jog.feedrate.title" value="source.jog.feedrate.value"
+							   choices="source.jog.feedrate.choices"/>
 	</view>
 </component>
