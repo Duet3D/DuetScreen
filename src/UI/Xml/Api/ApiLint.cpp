@@ -600,7 +600,11 @@ namespace UI::Xml::Api
 			}
 
 			/** Add the names of everything inside `element` to `names`, inside the components used there too */
-			void namesInside(const Element& element, const Context& context, std::set<std::string>& names, int depth)
+			void namesInside(const Element& element,
+							 const Context& context,
+							 std::set<std::string>& names,
+							 int depth,
+							 bool inComponent = false)
 			{
 				if (depth > 16)
 				{
@@ -608,19 +612,33 @@ namespace UI::Xml::Api
 				}
 				for (const auto& child : element.children)
 				{
-					if (auto name = valueOf(child, "name", context))
+					// An action's, a style's or a binding's `name` names no part
+					if (child.tag == "action" || child.tag == "style" || child.tag.starts_with("bind_"))
 					{
-						names.insert(*name);
+						continue;
+					}
+					if (!inComponent)
+					{
+						if (auto name = valueOf(child, "name", context))
+						{
+							names.insert(*name);
+						}
+					}
+					else if (const std::string* raw = child.attr("name");
+							 raw != nullptr && raw->find('$') == std::string::npos)
+					{
+						// Inside a component used there, only a name it gives literally: its props are its own
+						names.insert(*raw);
 					}
 					auto component = m_components.find(child.tag);
 					if (component != m_components.end())
 					{
 						if (const Element* view = component->second.root.child("view"))
 						{
-							namesInside(*view, context, names, depth + 1);
+							namesInside(*view, context, names, depth + 1, true);
 						}
 					}
-					namesInside(child, context, names, depth + 1);
+					namesInside(child, context, names, depth + 1, inComponent);
 				}
 			}
 

@@ -8,9 +8,16 @@
 #include "Canvas.h"
 #include "Debug.h"
 #include "UI/Styles/Styles.h"
+#include <cmath>
 
 namespace UI
 {
+	namespace
+	{
+		/** The most decimals a scale's labels are shown with */
+		constexpr int MAX_LABEL_DECIMALS = 3;
+	} // namespace
+
 #define DEFAULT_CANVAS_WIDTH 100
 #define DEFAULT_CANVAS_HEIGHT 100
 
@@ -165,10 +172,26 @@ namespace UI
 
 		labels.clear();
 		labels.reserve(ticks + 1);
-		float step = (range.max - range.min) / (float)(ticks - 1);
+		const float step = (range.max - range.min) / (float)(ticks - 1);
+		// Every label with as many decimals as the one that needs most, so they line up: 1.0, 0.5, 0.0
+		int decimals = 0;
 		for (uint32_t i = 0; i < ticks; ++i)
 		{
-			std::string label_txt = fmt::format("{:g}", range.min + step * (float)i);
+			const double value = range.min + step * (float)i;
+			while (decimals < MAX_LABEL_DECIMALS &&
+				   std::abs(value * std::pow(10.0, decimals) - std::round(value * std::pow(10.0, decimals))) > 1e-3)
+			{
+				decimals++;
+			}
+		}
+		for (uint32_t i = 0; i < ticks; ++i)
+		{
+			std::string label_txt = fmt::format("{:.{}f}", range.min + step * (float)i, decimals);
+			// Rounding a value near zero mustn't show "-0.0"
+			if (label_txt.starts_with('-') && label_txt.find_first_not_of("-0.") == std::string::npos)
+			{
+				label_txt.erase(0, 1);
+			}
 			char* label_cstr = new char[label_txt.size() + 1];
 			std::strncpy(label_cstr, label_txt.c_str(), label_txt.size() + 1);
 			labels.push_back(label_cstr);

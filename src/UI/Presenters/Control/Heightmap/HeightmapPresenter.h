@@ -115,6 +115,7 @@ namespace UI
 		Xml::StringSubject<48> m_mean;				// …
 		Xml::StringSubject<48> m_rms;				// …
 		Xml::IntSubject m_modeSubject;				// `mode`
+		Xml::IntSubject m_statisticsOpen;			// `statistics_open`: 1 while their dialog is open
 		Xml::IntSubject m_levellingUsable;			// 1 if the bed can be levelled
 		Xml::OmWatch m_directoriesWatch;			// Asks for the height maps once the system folder is known
 		Xml::OmWatch m_compensationWatch;			// Notes the map in use as it changes

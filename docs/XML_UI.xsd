@@ -119,6 +119,7 @@
 			<xs:enumeration value="presenter.sort_size"/>
 			<xs:enumeration value="presenter.speaker_answerable"/>
 			<xs:enumeration value="presenter.stage"/>
+			<xs:enumeration value="presenter.statistics_open"/>
 			<xs:enumeration value="presenter.stats.area"/>
 			<xs:enumeration value="presenter.stats.max"/>
 			<xs:enumeration value="presenter.stats.mean"/>
@@ -680,6 +681,7 @@
 			<xs:enumeration value="presenter.hardware_test.touched"/>
 			<xs:enumeration value="presenter.hardware_test.usb_continue"/>
 			<xs:enumeration value="presenter.heightmap.mode"/>
+			<xs:enumeration value="presenter.heightmap.open_statistics"/>
 			<xs:enumeration value="presenter.heightmap.show"/>
 			<xs:enumeration value="presenter.heightmap.toggle"/>
 			<xs:enumeration value="presenter.job_status.layout"/>
@@ -901,6 +903,8 @@
 			<xs:enumeration value="heater_bar"/>
 			<xs:enumeration value="heater_row"/>
 			<xs:enumeration value="heightmap"/>
+			<xs:enumeration value="heightmap_colours"/>
+			<xs:enumeration value="heightmap_statistics"/>
 			<xs:enumeration value="home"/>
 			<xs:enumeration value="home_main_window"/>
 			<xs:enumeration value="homing_dialog"/>
@@ -1083,6 +1087,8 @@
 			<xs:enumeration value="heater_bar"/>
 			<xs:enumeration value="heater_row"/>
 			<xs:enumeration value="heightmap"/>
+			<xs:enumeration value="heightmap_colours"/>
+			<xs:enumeration value="heightmap_statistics"/>
 			<xs:enumeration value="home"/>
 			<xs:enumeration value="home_main_window"/>
 			<xs:enumeration value="homing_dialog"/>
@@ -1301,6 +1307,8 @@
 			<xs:enumeration value="heater_bar"/>
 			<xs:enumeration value="heater_row"/>
 			<xs:enumeration value="heightmap"/>
+			<xs:enumeration value="heightmap_colours"/>
+			<xs:enumeration value="heightmap_statistics"/>
 			<xs:enumeration value="home"/>
 			<xs:enumeration value="home_main_window"/>
 			<xs:enumeration value="homing_dialog"/>
@@ -12080,6 +12088,22 @@
 	</xs:element>
 	<xs:element name="heightmap">
 		<xs:annotation><xs:documentation>Component from assets/ui/components/control/heightmap/heightmap.xml, with presenter heightmap.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="heightmap_colours">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/heightmap/heightmap_colours.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="heightmap_statistics">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/heightmap/heightmap_statistics.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>

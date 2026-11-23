@@ -158,6 +158,14 @@ class TestHomeView : public UiTestSuite
 			openControlTab(tab);
 			picture(fmt::format("control_{:s}", controlTabs[tab]));
 		}
+
+		// The bed mesh's statistics in their dialog, which the Bed tab opens where it has no room for them
+		openControlTab(2);
+		UI::Xml::Actions::dispatch(
+			page<UI::LvObj>("heightmap").getRootPtr(), "presenter.heightmap.open_statistics", "");
+		lv_refr_now(nullptr);
+		picture("dialog_bed_statistics");
+		UI::closeDialogs();
 		EXPECT_EQ(lv_obj_get_scroll_right(lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "jog")), 0)
 			<< "every column fits";
 

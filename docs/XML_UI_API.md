@@ -1189,12 +1189,14 @@ Used by `heightmap`.
 | `presenter.stats.max` | text | Highest deviation in the displayed unit |
 | `presenter.stats.mean` | text | Mean error in the displayed unit |
 | `presenter.stats.rms` | text | RMS error in the displayed unit |
+| `presenter.statistics_open` | int | 1 while the statistics' dialog is open (heightmap.open_statistics), which empties it |
 | `presenter.mode` | int | How values are coloured: 0 fixed (±0.25 mm), 1 auto (the map's own range) |
 | `presenter.levelling_usable` | int | 1 if the bed can be levelled or probed: connected and no job running |
 
 | Action | Description |
 | --- | --- |
 | `presenter.heightmap.mode` | Colour values by `arg`: `fixed` (±0.25 mm) or `auto` (the map's own range) |
+| `presenter.heightmap.open_statistics` | Open the dialog of the shown mesh's statistics, where the tab has no room for them |
 | `presenter.heightmap.show` | Show the saved mesh picked in the choice of `map_options` (value_confirmed: its line) |
 | `presenter.heightmap.toggle` | Make the printer use the mesh shown (G29 S1), or stop using it (G29 S2) |
 
@@ -2839,11 +2841,11 @@ At its smallest, 272×184 px:
 
 **Move**: The Move tab: jog and home every axis, babystep, and choose the jog distance and speed
 
-In Motion; placed in `dashboard`; component `move` ([move.json](../assets/ui/widgets/motion/move.json)). In a free layout it is 920×527 px, and at least 480×480 px.
+In Motion; placed in `dashboard`; component `move` ([move.json](../assets/ui/widgets/motion/move.json)). In a free layout it is 920×527 px, and at least 350×350 px.
 
 ![move](../tests/ref_imgs/xml_ui_api/widgets/move.png)
 
-At its smallest, 480×480 px:
+At its smallest, 350×350 px:
 
 ![move at its smallest](../tests/ref_imgs/xml_ui_api/widgets/move_smallest.png)
 
@@ -3253,7 +3255,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`babystep`](#babystep) |  | `hide_title` | `babystep_dialog`, `move` | [babystep.xml](../assets/ui/components/common/babystep.xml) |
 | `babystep_dialog` |  |  | `home` | [babystep_dialog.xml](../assets/ui/components/modals/babystep_dialog.xml) |
 | `card_view` |  | `view`, `presenter` | `babystep`, `extrude`, `job_status`, `jobs`, `macros` | [card_view.xml](../assets/ui/components/common/card_view.xml) |
-| `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `job_ready`, `job_recent_row`, `move` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
+| `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
 | `chevron_button` |  |  | `settings_connection`, `settings_display`, `settings_wifi_network` | [chevron_button.xml](../assets/ui/components/common/chevron_button.xml) |
 | [`console`](#console) | `gcode_reference` |  | `home`, `console` | [console.xml](../assets/ui/components/console/console.xml) |
 | `console_command_list` | `gcode_reference` |  | `console_command_list` | [console_command_list.xml](../assets/ui/components/console/console_command_list.xml) |
@@ -3295,7 +3297,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`dialog_number`](#dialog_number) | `dialog_number` |  |  | [dialog_number.xml](../assets/ui/components/dialogs/dialog_number.xml) |
 | `dialog_number_preset` |  |  | `dialog_number` | [dialog_number_preset.xml](../assets/ui/components/dialogs/dialog_number_preset.xml) |
 | [`dialog_question`](#dialog_question) | `dialog_question` |  |  | [dialog_question.xml](../assets/ui/components/dialogs/dialog_question.xml) |
-| `fact_row` |  | `title_tag`, `value` | `file_dialog`, `heightmap`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
+| `fact_row` |  | `title_tag`, `value` | `file_dialog`, `heightmap_statistics`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
 | `factors` |  |  | `home` | [factors.xml](../assets/ui/components/modals/factors.xml) |
 | `factors_dialog` |  | `open`, `title`, `factors`, `all`, `all_shown` | `factors` | [factors_dialog.xml](../assets/ui/components/modals/factors_dialog.xml) |
 | `factors_preset` |  |  | `factors_row` | [factors_preset.xml](../assets/ui/components/modals/factors_preset.xml) |
@@ -3330,6 +3332,8 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `heater_bar` |  | `heater` | `dashboard_tool_tile_heater`, `dialog_number`, `heater_row` | [heater_bar.xml](../assets/ui/components/common/heater_bar.xml) |
 | `heater_row` |  | `label`, `active`, `standby`, `compact` | `tools_slot_heater`, `tools_tool_heater` | [heater_row.xml](../assets/ui/components/common/heater_row.xml) |
 | [`heightmap`](#heightmap) | `heightmap` |  | `control`, `heightmap` | [heightmap.xml](../assets/ui/components/control/heightmap/heightmap.xml) |
+| `heightmap_colours` |  |  | `heightmap` | [heightmap_colours.xml](../assets/ui/components/control/heightmap/heightmap_colours.xml) |
+| `heightmap_statistics` |  |  | `heightmap` | [heightmap_statistics.xml](../assets/ui/components/control/heightmap/heightmap_statistics.xml) |
 | [`home`](#home) |  |  |  | [home.xml](../assets/ui/components/home/home.xml) |
 | [`home_main_window`](#home) |  |  | `home` | [home_main_window.xml](../assets/ui/components/home/home_main_window.xml) |
 | `homing_dialog` |  |  | `home` | [homing_dialog.xml](../assets/ui/components/modals/homing_dialog.xml) |
@@ -3367,7 +3371,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `object_cancel_key` |  | `title_tag`, `current`, `cancelled` | `object_cancel` | [object_cancel_key.xml](../assets/ui/components/control/object_cancel/object_cancel_key.xml) |
 | `object_cancel_outline` |  |  | `object_cancel` | [object_cancel_outline.xml](../assets/ui/components/control/object_cancel/object_cancel_outline.xml) |
 | `object_cancel_row` |  |  | `object_cancel` | [object_cancel_row.xml](../assets/ui/components/control/object_cancel/object_cancel_row.xml) |
-| `option_button` |  | `subject`, `value`, `action`, `arg` | `factors_dialog`, `factors_preset`, `file_browser`, `heightmap`, `settings_simulator`, `settings_simulator_choice`, `settings_simulator_fan`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_spindle`, `tools_current`, `tools_spindle_preset`, `usb_dialog`, `value_selector_choice` | [option_button.xml](../assets/ui/components/common/option_button.xml) |
+| `option_button` |  | `subject`, `value`, `action`, `arg` | `factors_dialog`, `factors_preset`, `file_browser`, `heightmap_colours`, `settings_simulator`, `settings_simulator_choice`, `settings_simulator_fan`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_spindle`, `tools_current`, `tools_spindle_preset`, `usb_dialog`, `value_selector_choice` | [option_button.xml](../assets/ui/components/common/option_button.xml) |
 | [`settings`](#settings) |  |  | `home` | [settings.xml](../assets/ui/components/settings/settings.xml) |
 | `settings_button` |  | `label_tag`, `action`, `arg`, `danger` | `settings_developer`, `settings_display`, `settings_simulator`, `settings_system`, `settings_wifi` | [settings_button.xml](../assets/ui/components/settings/settings_button.xml) |
 | `settings_choice` |  | `title_tag`, `setting`, `side_by_side` | `move_coordinates`, `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |

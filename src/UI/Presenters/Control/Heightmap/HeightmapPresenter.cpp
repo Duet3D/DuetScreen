@@ -44,6 +44,9 @@ namespace UI
 					   OM::ToggleHeightmap(m_shownName);
 				   }
 			   });
+		action("heightmap.open_statistics",
+			   "Open the dialog of the shown mesh's statistics, where the tab has no room for them",
+			   [this](const Xml::ActionArgs&) { m_statisticsOpen.set(1); });
 		action("heightmap.mode",
 			   "Colour values by `arg`: `fixed` (±0.25 mm) or `auto` (the map's own range)",
 			   [this](const Xml::ActionArgs& args)
@@ -78,6 +81,9 @@ namespace UI
 		f.field("stats.max", m_max, "Highest deviation in the displayed unit");
 		f.field("stats.mean", m_mean, "Mean error in the displayed unit");
 		f.field("stats.rms", m_rms, "RMS error in the displayed unit");
+		f.field("statistics_open",
+				m_statisticsOpen,
+				"1 while the statistics' dialog is open (heightmap.open_statistics), which empties it");
 		f.field("mode", m_modeSubject, "How values are coloured: 0 fixed (±0.25 mm), 1 auto (the map's own range)");
 		f.field("levelling_usable",
 				m_levellingUsable,
