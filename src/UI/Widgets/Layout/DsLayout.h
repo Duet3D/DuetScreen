@@ -5,9 +5,9 @@
  * attributes are in registerXml().
  *
  * Each placed widget is an XmlView of the widget's component, with the widget's props and settings as the component's
- * props, so a widget with a presenter has one of its own. Its names are its presenter's (`presenter.*`), its
- * PlacementScope's (`widget.*`: the size classes of its place in a free layout, see UI/Xml/Layout/PlacementScope.h),
- * and the globals. A free layout
+ * props, so a widget with a presenter has one of its own. Its names are its presenter's (`presenter.*`), its size
+ * (`size.*`: in a free layout, its place's, as it fills its box; see UI/Xml/View/SizeScope.h), and the globals. A
+ * free layout
  * puts each widget at its rectangle, scaled if the ds_layout's content area isn't the size the layout was made for; a
  * strip leaves the ds_layout's own layout (e.g. `flex_flow="column"`) to place them in order.
  *
@@ -35,7 +35,6 @@
 #include "UI/Xml/Layout/Layout.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/LayoutStore.h"
-#include "UI/Xml/Layout/PlacementScope.h"
 #include "UI/Xml/Layout/Snap.h"
 #include "helix_xml.h"
 #include <map>
@@ -88,7 +87,6 @@ namespace UI::Xml
 			LayoutItem item;							// What was placed, as last shown
 			std::string component;						// The component built
 			std::map<std::string, std::string> props;	// The props it was built with
-			std::unique_ptr<PlacementScope> names;		// Its place's size classes, searched after its presenter's names
 			XmlView* view = nullptr;					// The view showing it; deleted with its widgets
 			lv_obj_t* root = nullptr;					// The view's root widget; nullptr once deleted
 			lv_obj_t* cell = nullptr;					// Free: the box the ds_layout places, holding root; else nullptr

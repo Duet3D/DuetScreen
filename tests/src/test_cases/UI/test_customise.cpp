@@ -6,7 +6,6 @@
  */
 
 #include "UI/Core/Navigation.h"
-#include "UI/Styles/Theme.h"
 #include "UI/Widgets/Layout/DsLayout.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/LayoutStore.h"
@@ -50,23 +49,18 @@ namespace
 	constexpr std::string_view LABEL_WIDGET =
 		R"({"component": "test_label", "slots": ["test"], "settings": [{"name": "text", "kind": "text", "default": "Hi"}]})";
 
-	/* A widget showing which size classes its place has: `wide` unless compact across, `tall` unless compact down,
-	   `expanded` if expanded across, and `upright` if portrait */
+	/* A widget showing its size against thresholds of its own: `wide` from 180 across, `tall` from 180 down,
+	   `expanded` from 400 across, `upright` if portrait, and its width in a label */
 	constexpr std::string_view SIZED = R"(
 		<component>
 			<view extends="lv_obj">
-				<lv_obj name="wide"><bind_flag_if cond="widget.width_class eq 0" flag="hidden"/></lv_obj>
-				<lv_obj name="tall"><bind_flag_if cond="widget.height_class eq 0" flag="hidden"/></lv_obj>
-				<lv_obj name="expanded"><bind_flag_if cond="widget.width_class lt 2" flag="hidden"/></lv_obj>
-				<lv_obj name="upright"><bind_flag_if cond="widget.portrait" flag="hidden" invert="true"/></lv_obj>
+				<lv_obj name="wide"><bind_flag_if cond="size.width lt 180" flag="hidden"/></lv_obj>
+				<lv_obj name="tall"><bind_flag_if cond="size.height lt 180" flag="hidden"/></lv_obj>
+				<lv_obj name="expanded"><bind_flag_if cond="size.width lt 400" flag="hidden"/></lv_obj>
+				<lv_obj name="upright"><bind_flag_if cond="size.portrait" flag="hidden" invert="true"/></lv_obj>
+				<lv_label name="width" bind_text="size.width"/>
 			</view>
 		</component>)";
-
-	/* A theme whose widgets need more room to be regular across: 250 pixels rather than the base theme's 180 */
-	constexpr std::string_view ROOMY_THEME = R"(
-		<theme name="roomy" extends="duetscreen">
-			<consts><const name="widget_regular_min" value="250"/></consts>
-		</theme>)";
 
 	constexpr std::string_view SIZED_WIDGET = R"({"component": "test_sized", "slots": ["test"]})";
 
@@ -95,7 +89,6 @@ class TestCustomise : public UiTestSuite
 		writeFile(m_userDir / "test/widgets/label.json", LABEL_WIDGET);
 		writeFile(m_userDir / "test/test_sized.xml", SIZED);
 		writeFile(m_userDir / "test/widgets/sized.json", SIZED_WIDGET);
-		writeFile(m_userDir / "test/themes/roomy.xml", ROOMY_THEME);
 		writeFile(m_userDir / "test/test.layout.json", LAYOUT);
 		m_view.reset();
 		UI::Xml::deinit();
@@ -183,10 +176,10 @@ TEST_F(TestCustomise, LayoutRebuildsOnlyWhatChanged)
 	EXPECT_EQ(lv_obj_get_child_count(layout()), 1u);
 }
 
-TEST_F(TestCustomise, WidgetsFollowTheSizeClassesOfTheirCells)
+TEST_F(TestCustomise, WidgetsFollowTheSizeOfTheirPlace)
 {
 	Layout changed = *Layouts::find("test");
-	changed.items[0].widget = "sized"; // 200x100: regular across and compact down
+	changed.items[0].widget = "sized"; // 200x100: wide, not tall
 	save(changed);
 	lv_obj_update_layout(layout());
 	lv_obj_t* sized = item("a");
@@ -205,7 +198,7 @@ TEST_F(TestCustomise, WidgetsFollowTheSizeClassesOfTheirCells)
 	EXPECT_TRUE(shown(sized, "tall"));
 	EXPECT_TRUE(shown(sized, "upright"));
 
-	// 400x100: expanded across, from the base theme's widget_expanded_min
+	// 400x100: expanded across, from the widget's own 400
 	changed.items[0].w = 400;
 	changed.items[0].h = 100;
 	changed.items[1].y = 100; // Out of the way, below
@@ -215,37 +208,17 @@ TEST_F(TestCustomise, WidgetsFollowTheSizeClassesOfTheirCells)
 	EXPECT_TRUE(shown(sized, "expanded"));
 }
 
-TEST_F(TestCustomise, SizeClassesFollowTheThemesBreakpoints)
+TEST_F(TestCustomise, StripWidgetsHaveTheirOwnSize)
 {
-	Layout changed = *Layouts::find("test");
-	changed.items[0].widget = "sized"; // 200 wide: regular in the base theme
-	save(changed);
-	lv_obj_update_layout(layout());
-	lv_obj_t* sized = item("a");
-	ASSERT_TRUE(shown(sized, "wide"));
-
-	UI::Themes::Theme* original = UI::Themes::getCurrentTheme();
-	UI::Themes::Theme* roomy = UI::Themes::getThemeByName("roomy");
-	ASSERT_NE(roomy, nullptr);
-	roomy->setThemeActive();
-	EXPECT_EQ(item("a"), sized); // Not built again
-	EXPECT_FALSE(shown(sized, "wide")) << "200 is compact where regular starts at 250";
-
-	ASSERT_NE(original, nullptr);
-	original->setThemeActive();
-	EXPECT_TRUE(shown(sized, "wide"));
-}
-
-TEST_F(TestCustomise, StripWidgetsAreRegular)
-{
-	// A strip sizes its widgets by their content, so it doesn't measure them: tiny as it is, this one is regular
+	// Like any view, a widget in a strip has the size of its root, wherever the strip puts it
 	Layout strip{.slot = "test", .kind = UI::Xml::LayoutKind::Strip};
 	strip.items = {{.id = "x", .widget = "sized"}};
 	save(strip);
 	lv_obj_update_layout(layout());
-	EXPECT_TRUE(shown(item("x"), "wide"));
-	EXPECT_TRUE(shown(item("x"), "tall"));
-	EXPECT_FALSE(shown(item("x"), "upright"));
+	lv_obj_t* x = item("x");
+	EXPECT_EQ(std::string_view(lv_label_get_text(lv_obj_find_by_name(x, "width"))),
+			  std::to_string(lv_obj_get_width(x)));
+	EXPECT_EQ(shown(x, "upright"), lv_obj_get_height(x) > lv_obj_get_width(x));
 }
 
 TEST_F(TestCustomise, StripKeepsTheLayoutsOrder)

@@ -13,7 +13,7 @@ Every name starts with where it comes from, so a reader knows where to look ([Na
 | `presenter.<field>` | the presenter of the view the widget is in | [Presenters](#presenters) |
 | `row.<field>` | the list row (or `<ds_scope>` item) the widget is in | its list |
 | `parent.<field>` | the row around that one (`parent.parent.…` further out) | its list |
-| `widget.<field>` | the room the widget's place gives it | [Placed widgets' names](#placed-widgets-names) |
+| `size.<field>` | the size of the view the widget is in | [A view's size](#a-views-size) |
 | `tr.<key>` | a translation, in `translation_tag`, the `*_tag` attributes and converter arguments; where a subject is bound, a constant holding the translation | [en-GB.json](../assets/i18n/en-GB.json) |
 | `100`, `'text'` | where a subject is bound, a constant: a whole number, or the text between the quotes | [Constants.h](../src/UI/Xml/Binding/Constants.h) |
 | `presenter.<action>` | an action of the presenter of an enclosing view | [Presenters](#presenters) |
@@ -472,7 +472,7 @@ From [ScreenSource.cpp](../src/UI/Xml/Data/ScreenSource.cpp).
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `source.screen.portrait` | int | 1 if the screen is taller than it is wide (rotated by 90° or 270°), else 0. For a widget placed by a layout, use widget.portrait, its place's shape |
+| `source.screen.portrait` | int | 1 if the screen is taller than it is wide (rotated by 90° or 270°), else 0. For the home screen's layout: a view fits itself to its own size, size.* |
 
 ### settings
 
@@ -2159,16 +2159,15 @@ The built-in slots and the layout each shows until the user changes it.
 | `sidebar` | strip | `home`: `page_home`; `control`: `page_control`; `files`: `page_files`; `console`: `page_console`; `settings`: `page_settings`, locked; `estop`: `estop`, locked |
 | `status_bar` | strip | none |
 
-### Placed widgets' names
+### A view's size
 
-A placed widget's component can use these, as well as its presenter's names and the globals, to fit what it shows to the room it has; any other view has a page's room, every class expanded. E.g. `<bind_flag_if cond="widget.width_class eq 0" flag="hidden"/>` hides a part when the widget is narrow. The breakpoints are the theme's consts `widget_regular_min` and `widget_expanded_min`. See [PlacementScope.h](../src/UI/Xml/Layout/PlacementScope.h) for when to use them.
+Every view (a page, a placed widget, a dialog) can use these, as well as its presenter's names and the globals, to fit what it shows to its size: in pixels at the Standard size, so the same at every UI size. Each view compares them with what it needs, e.g. `<bind_flag_if cond="size.width lt 300" flag="hidden"/>` hides a part when the view is narrower than 300. A component used as an element has its view's size. A view whose root is `content` wide or tall mustn't use its size that way, as its size would follow what it shows. See [SizeScope.h](../src/UI/Xml/View/SizeScope.h) for when to use them.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `widget.width_class` | int | How wide the widget's place is: 0 compact, 1 regular, 2 expanded, by the theme's breakpoints (widget_regular_min, widget_expanded_min); always 1 in a strip, and 2 outside a placed widget |
-| `widget.height_class` | int | How tall the widget's place is, as `widget.width_class` |
-| `widget.size_class` | int | The smaller of `widget.width_class` and `widget.height_class`: how big something that needs both, such as an arc, can be |
-| `widget.portrait` | int | 1 if the widget's place is taller than it is wide, else 0 |
+| `size.width` | int | How wide the view is (a page, a placed widget, a dialog), in pixels at the Standard size, so the same at every UI size. Compare it with the width what the view shows needs |
+| `size.height` | int | How tall the view is, as `size.width` |
+| `size.portrait` | int | 1 if the view is taller than it is wide, else 0 |
 
 ### Placeable widgets
 
@@ -3761,8 +3760,6 @@ Used as attribute values, e.g. `style_radius="#radius"`.
 | `#pad_tiny` | 1 |
 | `#shadow_offset` | 3 |
 | `#transition_time` | 80 |
-| `#widget_regular_min` | 180 |
-| `#widget_expanded_min` | 400 |
 | `#widget_gap` | 5 |
 | `#data_colours` | colour |
 

@@ -13,8 +13,7 @@
 
 	<view extends="lv_obj" width="100%" height="100%" scrollable="false">
 		<style name="pad_zero"/>
-		<!-- Automatically, the legend goes where it would leave the plot too little room: below 400 pixels wide, the
-			 theme's widget_expanded_min -->
+		<!-- Automatically, the legend goes where it would leave the plot too little room: below 400 pixels wide -->
 		<ds_graph name="graph" history="source.temperature.temperatures" seconds="$seconds" y_min="0" y_max="300"
 				  bind_y_max="source.temperature.limit" legend_format="{}°C" legend="$legend" legend_min_width="400"
 				  width="100%" height="100%">

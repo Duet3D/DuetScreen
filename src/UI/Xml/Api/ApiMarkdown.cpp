@@ -413,15 +413,16 @@ namespace UI::Xml::Api
 							   items.empty() ? std::string("none") : fmt::format("{:s}", fmt::join(items, "; ")));
 			}
 
-			out +=
-				"\n### Placed widgets' names\n\n"
-				"A placed widget's component can use these, as well as its presenter's names and the globals, to fit "
-				"what it shows to the room it has; any other view has a page's room, every class expanded. E.g. "
-				"`<bind_flag_if cond=\"widget.width_class eq 0\" flag=\"hidden\"/>` hides a part when the "
-				"widget is narrow. The breakpoints are the theme's consts `widget_regular_min` and "
-				"`widget_expanded_min`. See [PlacementScope.h](../src/UI/Xml/Layout/PlacementScope.h) for when to "
-				"use them.\n\n";
-			writeFields(out, reference.placedFields);
+			out += "\n### A view's size\n\n"
+				   "Every view (a page, a placed widget, a dialog) can use these, as well as its presenter's names and "
+				   "the "
+				   "globals, to fit what it shows to its size: in pixels at the Standard size, so the same at every UI "
+				   "size. Each view compares them with what it needs, e.g. "
+				   "`<bind_flag_if cond=\"size.width lt 300\" flag=\"hidden\"/>` hides a part when the view is "
+				   "narrower than 300. A component used as an element has its view's size. A view whose root is "
+				   "`content` wide or tall mustn't use its size that way, as its size would follow what it shows. See "
+				   "[SizeScope.h](../src/UI/Xml/View/SizeScope.h) for when to use them.\n\n";
+			writeFields(out, reference.sizeFields);
 
 			out +=
 				"### Placeable widgets\n\n"
@@ -650,8 +651,7 @@ namespace UI::Xml::Api
 			"| `presenter.<field>` | the presenter of the view the widget is in | [Presenters](#presenters) |\n"
 			"| `row.<field>` | the list row (or `<ds_scope>` item) the widget is in | its list |\n"
 			"| `parent.<field>` | the row around that one (`parent.parent.…` further out) | its list |\n"
-			"| `widget.<field>` | the room the widget's place gives it | [Placed widgets' names]"
-			"(#placed-widgets-names) |\n"
+			"| `size.<field>` | the size of the view the widget is in | [A view's size](#a-views-size) |\n"
 			"| `tr.<key>` | a translation, in `translation_tag`, the `*_tag` attributes and converter arguments; "
 			"where a subject is bound, a constant holding the translation | [en-GB.json](../assets/i18n/en-GB.json) "
 			"|\n"

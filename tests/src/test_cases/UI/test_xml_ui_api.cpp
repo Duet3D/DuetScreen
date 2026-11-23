@@ -339,14 +339,22 @@ TEST_F(XmlUiApi, LintFindsNamesTheUiDoesNotProvide)
 	</view>
 </component>)";
 
-	// A placed widget: it can use its place's size classes, and it is checked with each option of its choice
-	// settings, which here make a font's name, one of them wrong
+	// A placed widget: it can use its size, and it is checked with each option of its choice settings, which here
+	// make a font's name, one of them wrong
 	std::ofstream(userDir / "test" / "components" / "lint_sized.xml") << R"(<component>
 	<api><prop name="size" type="string" default="normal"/></api>
 	<view extends="lv_obj">
-		<lv_label style_text_font="font_${size}"><bind_flag_if cond="widget.width_class eq 0" flag="hidden"/></lv_label>
+		<lv_label style_text_font="font_${size}"><bind_flag_if cond="size.width lt 200" flag="hidden"/></lv_label>
 	</view>
 </component>)";
+	// A widget as wide as what it shows mustn't hide what it shows by its width
+	std::ofstream(userDir / "test" / "components" / "lint_shrink.xml") << R"(<component>
+	<view extends="lv_obj" width="content">
+		<lv_label text="Long"><bind_flag_if cond="size.width lt 200" flag="hidden"/></lv_label>
+	</view>
+</component>)";
+	std::ofstream(userDir / "test" / "widgets" / "lint_shrink.json")
+		<< R"({"component": "lint_shrink", "slots": ["dashboard"]})";
 	std::ofstream(userDir / "test" / "widgets" / "lint_sized.json")
 		<< R"({"component": "lint_sized", "slots": ["dashboard"],
 		"settings": [{"name": "size", "kind": "choice", "default": "normal",
@@ -371,9 +379,9 @@ TEST_F(XmlUiApi, LintFindsNamesTheUiDoesNotProvide)
 		"lint_dialog.xml:3: no subject `presenter.no_such_open` (in lint_screen › lint_dialog)",
 		"lint_dialog.xml:4: no prop `missing_prop` (in lint_screen › lint_dialog)",
 		"lint_fan.xml:4: no subject `row.rpmx` (in lint_screen › lint_fan)",
-		"lint_fan.xml:5: `nothing`: names are written with where they come from (row., parent., presenter., widget., "
+		"lint_fan.xml:5: `nothing`: names are written with where they come from (row., parent., presenter., size., "
 		"source., om.) (in lint_screen › lint_fan)",
-		"lint_fan.xml:6: `rpm`: names are written with where they come from (row., parent., presenter., widget., "
+		"lint_fan.xml:6: `rpm`: names are written with where they come from (row., parent., presenter., size., "
 		"source., om.); here, `row.rpm` (in lint_screen › lint_fan)",
 		"lint_fan_speed.xml:4: no subject `row.rpmz` (in lint_screen › lint_fan_speed)",
 		"lint_screen.xml:3: no subject `presenter.no_such_subject` (in lint_screen)",
@@ -384,13 +392,15 @@ TEST_F(XmlUiApi, LintFindsNamesTheUiDoesNotProvide)
 		"lint_screen.xml:11: <no_such_widget> is no widget, component or binding (in lint_screen)",
 		"lint_screen.xml:12: no const or colour `#no_such_const` (in lint_screen)",
 		"lint_screen.xml:13: `no_such_operand`: names are written with where they come from (row., parent., "
-		"presenter., widget., source., om.) (in lint_screen)",
+		"presenter., size., source., om.) (in lint_screen)",
 		"lint_screen.xml:14: rows of `om.fans` have no field `row.numbr` (in lint_screen)",
 		"lint_screen.xml:17: `fan.max`: translation keys are written `tr.<key>` (in lint_screen)",
 		"lint_screen.xml:18: `fine_tune.fan`: translation keys are written `tr.<key>` (in lint_screen)",
 		"lint_screen.xml:19: `heightmap.mode`: actions are written `presenter.<action>` or `actions.<group>.<action>` "
 		"(in lint_screen)",
 		"lint_screen.xml:23: no translation `tr.no.such.title` (in lint_screen)",
+		"lint_shrink.xml:3: `size.width` in a view whose root is `content` wide: its size follows what it shows, so "
+		"it can't decide what it shows; size the root by where it is (in widget lint_shrink › lint_shrink)",
 		"lint_sized.xml:4: no font `font_giant` (in widget lint_sized › lint_sized)",
 	};
 	EXPECT_EQ(found, expected) << fmt::format("{}", fmt::join(found, "\n"));
@@ -463,7 +473,7 @@ TEST_F(XmlUiApi, LintChecksObjectModelNames)
 		"lint_om_screen.xml:4: no subject `om.heat.heaters[1].curent` (in lint_om_screen)",
 		"lint_om_screen.xml:5: `om.heat.heaters[1].current|nonsense`: no converter `nonsense` (in lint_om_screen)",
 		"lint_om_screen.xml:6: `no_such_index`: names are written with where they come from (row., parent., "
-		"presenter., widget., source., om.) (in lint_om_screen)",
+		"presenter., size., source., om.) (in lint_om_screen)",
 		"lint_om_screen.xml:7: no subject `om.state.curentTool|int` (in lint_om_screen)",
 		"lint_om_screen.xml:8: no list `om.heat.heaters[1].current` (in lint_om_screen)",
 		"lint_om_tool.xml:4: no subject `row.nme` (in lint_om_screen › lint_om_tool)",

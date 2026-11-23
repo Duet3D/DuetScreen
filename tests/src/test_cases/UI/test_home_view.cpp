@@ -756,6 +756,53 @@ TEST_F(TestHomeView, PortraitScreenPutsTheSidebarAlongTheBottom)
 	EXPECT_EQ(lv_obj_get_x(mainWindow), lv_obj_get_x2(sidebar));
 }
 
+TEST_F(TestHomeView, AViewKnowsItsOwnSize)
+{
+	// A view as big as the screen, showing its size: in Standard pixels, so the same at every UI size
+	lv_xml_register_component_from_data("test_view_size", R"(
+		<component>
+			<view extends="lv_obj" width="100%" height="100%">
+				<lv_label name="width" bind_text="size.width"/>
+				<lv_label name="height" bind_text="size.height"/>
+				<lv_obj name="upright"><bind_flag_if cond="size.portrait" flag="hidden" invert="true"/></lv_obj>
+			</view>
+		</component>)");
+	UI::Xml::XmlView probe("test_view_size", lv_screen_active(), "test_view_size");
+	probe.show();
+	auto shows = [&probe](const char* part)
+	{
+		lv_obj_update_layout(lv_screen_active());
+		lv_obj_t* obj = lv_obj_find_by_name(probe.getRootPtr(), part);
+		return lv_obj_check_type(obj, &lv_label_class)
+				   ? std::string(lv_label_get_text(obj))
+				   : std::string(lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN) ? "" : "shown");
+	};
+	EXPECT_EQ(shows("width"), "1024");
+	EXPECT_EQ(shows("height"), "600");
+	EXPECT_EQ(shows("upright"), "");
+
+	// Turned to portrait
+	lv_display_set_resolution(nullptr, 600, 1024);
+	EXPECT_EQ(shows("width"), "600");
+	EXPECT_EQ(shows("upright"), "shown");
+	lv_display_set_resolution(nullptr, 1024, 600);
+
+	// Larger, the same screen is fewer Standard pixels: 1024 / 1.25. The probe is built again with the rest of the UI.
+	UI::UiSize::set("large");
+	runTimers();
+	EXPECT_EQ(shows("width"), "819");
+	EXPECT_EQ(shows("height"), "480");
+	UI::UiSize::set("standard");
+	runTimers();
+	EXPECT_EQ(shows("width"), "1024");
+
+	// A page fills the main window, beside the sidebar and under the status bar
+	lv_obj_t* control = UI::findView("control")->getRootPtr();
+	UI::openScreen(std::string_view("control"), false);
+	lv_obj_update_layout(lv_screen_active());
+	EXPECT_EQ(lv_obj_get_width(control), lv_obj_get_content_width(UI::findView("main_window")->getRootPtr()));
+}
+
 TEST_F(TestHomeView, Response)
 {
 	notifications().newResponse(ResponseType::INFO, "This is a response message from the Duet");

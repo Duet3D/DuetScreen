@@ -53,13 +53,13 @@
 				<style name="no_border"/>
 				<action trigger="value_confirmed" name="actions.fan.set_speed"/>
 			</ds_slider>
-			<!-- Off while it turns, Max while it doesn't; the slider needs the room more, in all but a wide widget -->
+			<!-- Off while it turns, Max while it doesn't; the slider needs the room more below 400 wide -->
 			<ds_button name="off" translation_tag="tr.fan.off" height="content" style_min_height="40" width="64">
-				<bind_flag_if cond="widget.width_class lt 2 or row.requestedValue|percent eq 0" flag="hidden"/>
+				<bind_flag_if cond="size.width lt 400 or row.requestedValue|percent eq 0" flag="hidden"/>
 				<action trigger="clicked" name="actions.fan.set_speed" arg="0"/>
 			</ds_button>
 			<ds_button name="max" translation_tag="tr.fan.max" height="content" style_min_height="40" width="64">
-				<bind_flag_if cond="widget.width_class lt 2 or row.requestedValue|percent gt 0" flag="hidden"/>
+				<bind_flag_if cond="size.width lt 400 or row.requestedValue|percent gt 0" flag="hidden"/>
 				<action trigger="clicked" name="actions.fan.set_speed" arg="100"/>
 			</ds_button>
 		</lv_obj>

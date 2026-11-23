@@ -11,7 +11,7 @@
                     names (or constants, e.g. `100` or `'°C'`) of what it shows; `state` is a heater's
                     (standby, off and fault are coloured)
             grow    an expression: whether the reading grows with the widget's size class
-            portrait  an expression: whether the gauge is tall and narrow (default `widget.portrait`; a list's gauges
+            portrait  an expression: whether the gauge is tall and narrow (default `size.portrait`; a list's gauges
                     give their own shape)
             frame   the style of its root, e.g. `card` for a widget of its own
             tap_action, tap_arg, hold_action, hold_arg
@@ -30,7 +30,7 @@
 		<prop name="detail" type="string" default="''"/>
 		<prop name="state" type="string" default="''"/>
 		<prop name="grow" type="string" default="1"/>
-		<prop name="portrait" type="string" default="widget.portrait"/>
+		<prop name="portrait" type="string" default="size.portrait"/>
 		<prop name="frame" type="string" default="pad_zero"/>
 		<prop name="tap_action" type="string" default=""/>
 		<prop name="tap_arg" type="string" default=""/>

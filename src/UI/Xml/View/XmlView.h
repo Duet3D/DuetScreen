@@ -15,13 +15,13 @@
  * as a placeholder saying so; wrap it in an `lv_obj`.
  *
  * A view can be given props, the values of the component's `<api><prop>`s, e.g. the settings of a widget placed by
- * `<ds_layout>`, and an outer scope, whose names are found after the presenter's and before the globals: a placed
- * widget's size (see UI/Xml/Layout/PlacementScope.h). Without one, a view has a page's room (PlacementScope::page()).
+ * `<ds_layout>`. Its names are its presenter's, then its own size's (`size.*`, see SizeScope.h), then the globals.
  */
 
 #pragma once
 
 #include "UI/Lvgl/LvObj.h"
+#include "SizeScope.h"
 #include "UI/Xml/Binding/Scope.h"
 #include "XmlPresenter.h"
 #include <map>
@@ -42,24 +42,26 @@ namespace UI::Xml
 		{
 			/**
 			 * Create the presenter `component` names (or use `given`), and a scope holding its fields, searched before
-			 * `outer` (if not nullptr), which must outlive the view's widgets
+			 * the view's size
 			 */
 			XmlViewState(std::string component,
 						  std::string objName,
 						  std::shared_ptr<XmlPresenter> given = nullptr,
-						  std::map<std::string, std::string> props = {},
-						  const Scope* outer = nullptr);
+						  std::map<std::string, std::string> props = {});
 
-			/** (Re)create the presenter if the component's definition names a different one, and a fresh scope */
+			/**
+			 * (Re)create the presenter if the component's definition names a different one, and a fresh scope and
+			 * size
+			 */
 			void prepare();
 
 			std::string component;					// Name of the component shown
 			std::string objName;					// Name given to the root widget
 			std::shared_ptr<XmlPresenter> presenter; // The component's presenter, or nullptr if it names none
 			bool presenterGiven = false;			 // The presenter was given, not named by the component
+			std::unique_ptr<SizeScope> size;		 // The root's size (`size.*`), searched after the presenter's names
 			std::unique_ptr<Scope> scope;			 // Names the component's widgets bind to
 			std::map<std::string, std::string> props; // Values of the component's props
-			const Scope* outer = nullptr;			  // Searched after the presenter's names; nullptr for a page's room
 		};
 	} // namespace detail
 
@@ -82,15 +84,13 @@ namespace UI::Xml
 
 		/**
 		 * Build `component` inside a widget that has no C++ view, with `presenter` instead of the one it names (or
-		 * its own if nullptr), these values of its props, and `outer`'s names after the presenter's (if not nullptr;
-		 * it must outlive the view's widgets)
+		 * its own if nullptr), and these values of its props
 		 */
 		XmlView(const std::string& name,
 				lv_obj_t* parent,
 				std::string component,
 				std::shared_ptr<XmlPresenter> presenter,
-				std::map<std::string, std::string> props = {},
-				const Scope* outer = nullptr);
+				std::map<std::string, std::string> props = {});
 
 		/** Disconnect the presenter; the widgets are deleted by ~LvObj */
 		~XmlView() override;

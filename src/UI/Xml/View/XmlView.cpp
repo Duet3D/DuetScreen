@@ -6,7 +6,6 @@
 #include "Debug.h"
 #include "UI/Core/Model.h"
 #include "UI/Xml/Binding/Names.h"
-#include "UI/Xml/Layout/PlacementScope.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "helix_xml.h"
 #include <vector>
@@ -42,14 +41,12 @@ namespace UI::Xml
 	detail::XmlViewState::XmlViewState(std::string componentName,
 									   std::string name,
 									   std::shared_ptr<XmlPresenter> given,
-									   std::map<std::string, std::string> givenProps,
-									   const Scope* outerScope)
+									   std::map<std::string, std::string> givenProps)
 		: component(std::move(componentName))
 		, objName(std::move(name))
 		, presenter(std::move(given))
 		, presenterGiven(presenter != nullptr)
 		, props(std::move(givenProps))
-		, outer(outerScope)
 	{
 		prepare();
 	}
@@ -66,9 +63,10 @@ namespace UI::Xml
 			}
 		}
 
-		// A screen is self-contained: its names are its presenter's, then its place's (a placed widget's, else a
-		// page's), then the globals
-		scope = std::make_unique<Scope>(outer ? outer->context() : PlacementScope::page().getScope().context());
+		// A screen is self-contained: its names are its presenter's, then its own size's (followed once it is built),
+		// then the globals
+		size = std::make_unique<SizeScope>();
+		scope = std::make_unique<Scope>(size->getScope().context());
 		if (presenter)
 		{
 			ScopeBinder binder(*scope, Names::PRESENTER);
@@ -98,9 +96,8 @@ namespace UI::Xml
 					 lv_obj_t* parent,
 					 std::string componentName,
 					 std::shared_ptr<XmlPresenter> givenPresenter,
-					 std::map<std::string, std::string> givenProps,
-					 const Scope* outerScope)
-		: XmlViewState(std::move(componentName), name, std::move(givenPresenter), std::move(givenProps), outerScope)
+					 std::map<std::string, std::string> givenProps)
+		: XmlViewState(std::move(componentName), name, std::move(givenPresenter), std::move(givenProps))
 		, LvObj([this](lv_obj_t* p) { return build(p, *this); }, name, parent)
 	{
 		ZoneScoped;
@@ -151,6 +148,7 @@ namespace UI::Xml
 		}
 		if (obj != nullptr)
 		{
+			state.size->follow(obj);
 			return obj;
 		}
 

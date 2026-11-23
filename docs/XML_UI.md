@@ -57,13 +57,11 @@ src/UI/
     Theme/     ThemeStyles (theme styles and fonts made available to XML)
     Data/      DataSource, DataSources (the list of sources), one file per area: ToolSource (the current tool, as the status bar sums it up),
                ConsoleSource, JobSource, MachineSource, MoveSource, NavigationSource, ResponseSource,
-               TemperatureSource, JogSource (the jog distance and speed every view shares), WidgetSource (widget.*
-               for views that aren't placed widgets), and
-               CustomiseSource (the state of customising the screen)
+               TemperatureSource, JogSource (the jog distance and speed every view shares), ScreenSource (the screen's
+               shape), and CustomiseSource (the state of customising the screen)
     Layout/    WidgetCatalogue (the widgets the user can place), Layout (layout files, and repairing them),
                LayoutStore (the layout each slot shows, and saving the user's), LayoutEditor (customising),
-               PlacementScope (a placed widget's size classes), Geometry (rectangles, finding room), Snap (snapping
-               dragged widgets)
+               Geometry (rectangles, finding room), Snap (snapping dragged widgets)
   Widgets/     every ds_* widget, beside the C++ class behind it; Widgets.cpp registers them
     Buttons/   ds_button, ds_drag_button, ds_password_toggle
     Inputs/    ds_slider, ds_hue_slider, ds_textarea, ds_keyboard, ds_choice, ds_toggle
@@ -434,16 +432,16 @@ The component takes them as props, and uses them as `$name`, or `${name}` inside
 ```
 
 - The component's root is a plain `lv_obj` (not a `ds_*` widget, which has a C++ object of its own). In a free layout it fills its rectangle (the `<ds_layout>` makes it, so it needn't set a size); in a strip it sizes itself, as the sidebar's buttons take the sidebar's width and share its height (`width="100%" flex_grow="1"`).
-- A widget fits what it shows to the room it is given. Lay it out with `%`, `fr` grid tracks and `flex_grow` first, so it looks right at its default and smallest sizes, scrolling only as a last resort. Where that isn't enough, its place's *size classes* are names it can use: `widget.width_class` and `widget.height_class` (0 compact, 1 regular, 2 expanded), `widget.size_class` (the smaller of the two) and `widget.portrait`. Use them for three things only: hiding secondary parts, a larger font for a value, and orientation, with `bind_flag_if` and `bind_style_if` (not `<if>`, which builds its contents again), and say why in a comment:
+- A widget fits what it shows to its size. Lay it out with `%`, `fr` grid tracks and `flex_grow` first, so it looks right at its default and smallest sizes, scrolling only as a last resort. Where that isn't enough, its size is a name it can use, as every view can (a page, a dialog): `size.width` and `size.height`, in pixels at the Standard size, and `size.portrait`. Compare them with what the widget needs, its own thresholds, to hide secondary parts, step a value's font, turn it on its side or move parts around, with `bind_flag_if` and `bind_style_if` (not `<if>`, which builds its contents again), and say why in a comment:
 
   ```xml
   <!-- The standby target goes when the row is too narrow for it -->
   <ds_button name="standby" bind_text="row.standby">
-      <bind_flag_if cond="widget.width_class eq 0" flag="hidden"/>
+      <bind_flag_if cond="size.width lt 300" flag="hidden"/>
   </ds_button>
   ```
 
-  The breakpoints are the theme's consts `widget_regular_min` and `widget_expanded_min`, in pixels like its fonts, so XML never compares pixels and a theme with larger fonts moves them all. A free layout measures each widget's rectangle, which only the layout sizes, so nothing a widget does for its size can change it; a strip's widgets size themselves, so they are always regular. A view that isn't a placed widget, such as a page, has a page's room: the same names, always expanded, so a piece shown both on a page and in a widget (a fan's card, a heater's row) can use them. See [PlacementScope.h](../src/UI/Xml/Layout/PlacementScope.h).
+  Every view measures its own root: a widget in a free layout fills its rectangle, so its size is its place's; a page fills the area beside the sidebar. A component used as an element (a fan's card, a heater's row) has the size of the view it is in, so one shown both on a page and in a widget fits each. The sizes are Standard pixels, so a threshold means the same at every UI size, and a larger size (Settings > Display > Size) has fewer of them, so shows less. A view sized by its own content (`width="content"`) mustn't use its size that way, or what it shows would change its size, and so what it shows: the lint reports it. See [SizeScope.h](../src/UI/Xml/View/SizeScope.h).
 - A widget about one of something (a fan, a tool) shows it with a keyed list, so it follows the printer's rows; it shows nothing while the printer has no such one.
 - Printer data, settings and shared choices are global, so a widget shows them wherever it is placed. A widget may name a presenter, and each placed widget then has one of its own: keep only that widget's own state there (see [Concepts](#concepts)).
 - The lint checks each widget file (its component takes every prop and setting, a `row` setting's list and fields exist, every translation key exists) and each widget's component with its default settings.
@@ -459,7 +457,7 @@ Every gauge widget shows one of three faces (`components/gauge/`): `gauge_bar`, 
 | `title`, `value` (int), `text` (the value as shown), `unit`, `min` (int), `max` (int), `target` (int), `detail` | names of what it shows, or constants (`100`, `'°C'`, `tr.<key>`) |
 | `state` | a heater's state, which colours it (standby, off, fault) |
 | `shown` | an expression: hidden while false, e.g. `row.exists` |
-| `grow`, `portrait` | expressions: whether the reading grows with the widget's size class, and whether the gauge is tall and narrow (default `widget.portrait`) |
+| `grow`, `portrait` | expressions: whether the reading grows with the view's size, and whether the gauge is tall and narrow (default `size.portrait`) |
 | `frame` | its root's style: `card` for a widget of its own |
 | `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | the actions run when it is tapped or held (none while empty) |
 

@@ -1,17 +1,10 @@
 /*
  * ScreenSource.h
  *
- * Publishes the screen's shape for every view: whether it is portrait, as it is when it is rotated by 90° or 270°
- * (source.settings.rotation). The home screen moves the sidebar to the bottom by it, and a page lays itself out
- * for a tall, narrow screen by it, with `bind_style_if` and `bind_flag_if`:
- *
- *     <!-- Side by side, or one above the other on a portrait screen -->
- *     <lv_obj name="columns" flex_flow="row">
- *         <bind_style_if name="page_stacked" cond="source.screen.portrait eq 1"/>
- *     </lv_obj>
- *
- * A widget placed by a layout uses its own place's shape instead (`widget.portrait`, see Layout/PlacementScope.h):
- * the screen's shape says nothing about the room a widget has.
+ * Publishes the screen's shape: whether it is portrait, as it is when it is rotated by 90° or 270°
+ * (source.settings.rotation). The home screen moves the sidebar to the bottom by it: the shell's layout decides the
+ * pages' size, so it can't follow a size of its own. Everything else fits itself to its own size (`size.*`, see
+ * View/SizeScope.h), which is what matters to it, whatever the screen's shape.
  *
  * Free layouts can have a layout for each shape of screen (see Layout/LayoutStore.h): this source tells the layout
  * store which to show, after cancelling any customising going on.

@@ -55,7 +55,6 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/LayoutEditor.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/LayoutLibrary.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/LayoutStore.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/Layout/PlacementScope.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/Snap.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/WidgetCatalogue.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Om/Converters.cpp
@@ -81,5 +80,6 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/View/SelectorActions.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/View/ValueSelector.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/View/XmlPresenter.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/View/SizeScope.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/View/XmlView.cpp
 )

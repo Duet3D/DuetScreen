@@ -8,7 +8,6 @@
 #include "UI/Styles/Theme.h"
 #include "UI/Widgets/Layout/DsLayout.h"
 #include "UI/Xml/Layout/LayoutStore.h"
-#include "UI/Xml/Layout/PlacementScope.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/XmlView.h"
 #include "XmlTree.h"
@@ -670,18 +669,7 @@ namespace UI::Xml::Api
 				lv_obj_t* area = frame(size.width, size.height);
 				std::string file;
 				{
-					// A free widget's place is its area, as <ds_layout> measures its box; a strip's isn't measured
-					PlacementScope place;
-					if (size.height != LV_SIZE_CONTENT)
-					{
-						place.follow(area);
-					}
-					XmlView view(widget.id,
-								 area,
-								 widget.component,
-								 nullptr,
-								 widget.propsFor(sampleSettings(widget)),
-								 &place.getScope());
+					XmlView view(widget.id, area, widget.component, nullptr, widget.propsFor(sampleSettings(widget)));
 					// A free widget fills its box, as <ds_layout> makes it
 					if (size.height != LV_SIZE_CONTENT)
 					{

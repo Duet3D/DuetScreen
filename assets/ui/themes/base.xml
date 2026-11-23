@@ -41,11 +41,6 @@
 		<const name="pad_tiny" value="1"/>
 		<const name="shadow_offset" value="3"/>
 		<const name="transition_time" value="80"/>
-		<!-- Size classes of a placed widget's place (see src/UI/Xml/Layout/PlacementScope.h): narrower or shorter
-			 than widget_regular_min is compact, from widget_expanded_min expanded. Pixels, like the fonts they
-			 follow: a theme with larger fonts raises them. -->
-		<const name="widget_regular_min" value="180"/>
-		<const name="widget_expanded_min" value="400"/>
 		<!-- The gap the screen leaves between widgets it places in a free layout, and which a dragged widget snaps to
 			 (see src/UI/Xml/Layout/Geometry.h) -->
 		<const name="widget_gap" value="5"/>
@@ -454,7 +449,7 @@
 
 		<!-- Placed widgets (assets/ui/widgets): each is a card, headed by its title, its main value large and
 			 anything else in the detail style. The value is larger in a regular widget (widget_value_large) and
-			 larger still in an expanded one (widget_value_huge): see PlacementScope.h. -->
+			 larger still in an expanded one (widget_value_huge): see components/gauge/gauge_reading.xml. -->
 		<style name="widget_title" text_color="#text_muted" text_font="font_emphasis"/>
 		<style name="widget_value" text_color="#text" text_font="font_large"/>
 		<style name="widget_value_large" text_font="font_xlarge"/>

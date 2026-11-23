@@ -25,8 +25,8 @@ namespace UI::Xml
 	{
 		f.field("portrait",
 				m_portrait,
-				"1 if the screen is taller than it is wide (rotated by 90° or 270°), else 0. For a widget placed by a "
-				"layout, use widget.portrait, its place's shape");
+				"1 if the screen is taller than it is wide (rotated by 90° or 270°), else 0. For the home screen's "
+				"layout: a view fits itself to its own size, size.*");
 	}
 
 	void ScreenSource::onInit()

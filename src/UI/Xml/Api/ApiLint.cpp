@@ -59,6 +59,8 @@ namespace UI::Xml::Api
 			std::vector<const std::vector<Field>*> presenterFields{}; // `presenter.*`: the view's presenter's
 			std::vector<const Presenter*> handlers{};				  // Presenters actions go to, innermost view first
 			std::string where{};									  // Path of components to here, for messages
+			bool contentWide = false; // The view's root is `content` wide: its width follows what it shows
+			bool contentTall = false; // The view's root is `content` tall: its height follows what it shows
 		};
 
 		/** One use of a component: where it is, and its props */
@@ -74,6 +76,20 @@ namespace UI::Xml::Api
 
 		/** Elements every component may contain besides widgets, components and bindings */
 		const NameSet STRUCTURE = {"if", "else", "repeat"};
+
+		/** `scope` for a view of `def` (its own size, `size.*`): whether its root is sized by what it shows */
+		Scope viewOf(Scope scope, const ComponentDef& def)
+		{
+			const Element* view = def.root.child("view");
+			auto isContent = [view](const char* attr)
+			{
+				const std::string* value = view != nullptr ? view->attr(attr) : nullptr;
+				return value != nullptr && *value == "content";
+			};
+			scope.contentWide = isContent("width");
+			scope.contentTall = isContent("height");
+			return scope;
+		}
 
 		/** Walks the components and collects issues */
 		class Checker
@@ -136,7 +152,7 @@ namespace UI::Xml::Api
 						continue;
 					}
 					const ComponentDef& def = found->second;
-					Scope scope;
+					Scope scope = viewOf({}, def);
 					if (const Presenter* presenter = presenterNamed(def.presenter))
 					{
 						scope.presenterFields.push_back(&presenter->fields);
@@ -657,7 +673,7 @@ namespace UI::Xml::Api
 							scope.handlers.insert(scope.handlers.begin(), presenter);
 						}
 						const std::map<std::string, std::string> noProps;
-						instance(component->second, scope, noProps);
+						instance(component->second, viewOf(scope, component->second), noProps);
 					}
 				}
 			}
@@ -757,6 +773,10 @@ namespace UI::Xml::Api
 			/** Report a subject `name` that can't be found, or a translation constant whose key doesn't exist */
 			void checkSubject(const std::string& name, const Element& element, const Context& context)
 			{
+				if (name.starts_with(Names::SIZE))
+				{
+					checkSizeUse(name, element, context);
+				}
 				if (findField(name, context) || isLocalSubject(name, context))
 				{
 					return;
@@ -984,6 +1004,26 @@ namespace UI::Xml::Api
 				else if (!row->rowFields.empty())
 				{
 					issue(context, element, fmt::format("`{:s}` is a list, so it can't be a key", key));
+				}
+			}
+
+			/**
+			 * Report a view's size, `name`, used along a side its root is sized by what it shows: hiding a part
+			 * for it would change it, and so the part shown, and so on
+			 */
+			void checkSizeUse(const std::string& name, const Element& element, const Context& context)
+			{
+				const std::string_view field = std::string_view(name).substr(Names::SIZE.size());
+				const bool wide = (field == "width" || field == "portrait") && context.scope.contentWide;
+				const bool tall = (field == "height" || field == "portrait") && context.scope.contentTall;
+				if (wide || tall)
+				{
+					issue(context,
+						  element,
+						  fmt::format("`{:s}` in a view whose root is `content` {:s}: its size follows what it shows, "
+									  "so it can't decide what it shows; size the root by where it is",
+									  name,
+									  wide ? "wide" : "tall"));
 				}
 			}
 
@@ -1288,9 +1328,9 @@ namespace UI::Xml::Api
 					}
 					return nullptr;
 				}
-				if (name.starts_with(Names::WIDGET))
+				if (name.starts_with(Names::SIZE))
 				{
-					return in(&m_reference.placedFields, name);
+					return in(&m_reference.sizeFields, name);
 				}
 				if (name.starts_with(Names::SOURCE))
 				{
@@ -1326,7 +1366,7 @@ namespace UI::Xml::Api
 			static bool hasPrefix(std::string_view name)
 			{
 				for (const auto prefix :
-					 {Names::ROW, Names::PARENT, Names::PRESENTER, Names::WIDGET, Names::SOURCE, Names::OM})
+					 {Names::ROW, Names::PARENT, Names::PRESENTER, Names::SIZE, Names::SOURCE, Names::OM})
 				{
 					if (name.starts_with(prefix))
 					{
@@ -1358,7 +1398,7 @@ namespace UI::Xml::Api
 						return written;
 					}
 				}
-				for (const auto prefix : {Names::PRESENTER, Names::WIDGET})
+				for (const auto prefix : {Names::PRESENTER, Names::SIZE})
 				{
 					if (findField(std::string(prefix) + name, context))
 					{
@@ -1387,7 +1427,7 @@ namespace UI::Xml::Api
 				issue(context,
 					  element,
 					  fmt::format("`{:s}`: names are written with where they come from (row., parent., presenter., "
-								  "widget., source., om.){:s}",
+								  "size., source., om.){:s}",
 								  name,
 								  suggested ? fmt::format("; here, `{:s}`", *suggested) : std::string()));
 			}

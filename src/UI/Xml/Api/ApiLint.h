@@ -13,8 +13,9 @@
  *     keys, components and presenters
  *
  * A name is looked up where the component is used, as at runtime. A component that nothing uses is a view of its own
- * (shown from C++): its names are its presenter's, then the globals; a placed widget's component has the names of its
- * place (its size, Reference::placedFields) between the two. `<ds_view view="x">` starts a new view, with
+ * (shown from C++): its names are its presenter's, then its size's (Reference::sizeFields), then the globals; so are a
+ * placed widget's component's. A view whose root is `content` wide (or tall) mustn't use its width (or height, or
+ * `size.portrait`): what it shows for its size would change its size. `<ds_view view="x">` starts a new view, with
  * the presenter it names, or else x's own. `<ds_list list="l" item="x">` builds x in a row of l, so l's row fields
  * come first. A component used as an element is built in the scope it is written in, with its `$props` replaced by
  * the values given there (`$prop`, or `${prop}` inside a longer value). A placed widget's component is checked with

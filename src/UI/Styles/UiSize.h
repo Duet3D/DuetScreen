@@ -8,12 +8,12 @@
  *   - every length the XML gives (themes and components alike: sizes, paddings, widths of borders, …) is scaled by
  *     helix-xml's length scale as it is read (lv_xml_set_length_scale(), see libraries/helix-xml/README.md)
  *   - the theme's fonts are made at their scaled size (Themes::setTypeface())
- *   - a length in C++, or a theme const C++ reads as pixels (a breakpoint, the widget gap), goes through px()
+ *   - a length in C++ goes through px()
  * Percentages, `content` and `fr()` are shares of the room there is, so they are never scaled.
  *
- * A larger size also makes the UI simpler, with nothing more to write: the size classes of widgets and pages
- * (widget.*, page.*, see UI/Xml/Layout/PlacementScope.h) have breakpoints in pixels, which scale too, so the same
- * room is a smaller class at a larger size and shows less.
+ * A larger size also makes the UI simpler, with nothing more to write: a view's size (`size.*`, see
+ * UI/Xml/View/SizeScope.h) is in Standard pixels (toStandard()), so the same screen is fewer of them at a larger size,
+ * and the thresholds views compare it with hide, stack or shrink what doesn't fit.
  *
  * The sizes offered are SIZES: adding one is a line there and a translation of its name. The choice is stored by id,
  * so sizes can be added or reordered without changing what anyone chose.
@@ -62,4 +62,7 @@ namespace UI::UiSize
 
 	/** `standard` pixels, as long as they are drawn at the size in use (a length in C++, see the file comment) */
 	int32_t px(int32_t standard);
+
+	/** How many Standard pixels `pixels` on the screen are at the size in use (the inverse of px()), rounded */
+	int32_t toStandard(int32_t pixels);
 } // namespace UI::UiSize
