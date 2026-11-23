@@ -108,6 +108,9 @@ From [AxesSource.cpp](../src/UI/Xml/Data/AxesSource.cpp).
 | `source.axes.others_shown` | int | 1 if there are axes other than X, Y and Z |
 | `source.axes.others_choice_shown` | int | 1 if there are two or more axes other than X, Y and Z, so one is chosen to be jogged |
 | `source.axes.other.letter` | text | The letter of the axis chosen from `others`, e.g. "U" |
+| `source.axes.others_options` | text | The letters of `others`, one per line, for a <ds_choice> of the axis jogged (actions.move.choose_axis) |
+| `source.axes.others_index` | int | The index in `others` of the axis chosen to be jogged, or -1 |
+| `source.axes.homing_open` | int | 1 while the shared homing dialog is open (actions.move.open_homing) |
 | `source.axes.other.homed` | int | 1 when homed |
 | `source.axes.other.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `source.axes.other.plus_usable` | int | 1 if the axis can be jogged forwards: as jog_usable, but 0 at its maximum while the printer keeps axes within their limits (M564 S1) |
@@ -814,10 +817,11 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.job.pause` | Pause the job. Offered to users for their widgets' action settings, as `tr.actions.job_pause`. | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
 | `actions.job.print_again` | Start the last job again | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
 | `actions.job.resume` | Resume the paused job. Offered to users for their widgets' action settings, as `tr.actions.job_resume`. | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
-| `actions.move.choose_axis` | Choose the axis other than X, Y and Z that is jogged: raise it from a row of `source.axes.others`, or `arg` is its letter | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.choose_axis` | Choose the axis other than X, Y and Z that is jogged: raise it from a row of `source.axes.others`, or `arg` is its letter, or without either from a <ds_choice> of `source.axes.others_options` (the index picked) | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.disable_motors` | Disable the motors (M18), asking first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_disable_motors`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.home` | Home: `arg` is `X`, `Y`, `Z`, `XY` or `all`, or raise it from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_home`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.jog` | Jog by the chosen distance at the chosen speed (source.jog). `arg` is `X+`, `Z-`, …; `other+` or `other-` for the axis chosen from source.axes.others; from a row of `source.axes.all` or `others`, `+` or `-`. Offered to users for their widgets' action settings, as `tr.actions.move_jog`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.open_homing` | Open the shared homing dialog: home all, each axis, motors off. Offered to users for their widgets' action settings, as `tr.actions.move_open_homing`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.set_position` | Ask for a position and move there. `arg` is the axis letter, or raise it from a row of `source.axes.all` or `others`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.workplace` | Use workplace `arg`, 1-9: G54 to G59, then G59.1 to G59.3. Offered to users for their widgets' action settings, as `tr.actions.move_workplace`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.zero` | Make the current position work zero in the workplace in use (G10 L20): `arg` is the axis letter or `all`, or raise it from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_zero`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
@@ -3298,6 +3302,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`heightmap`](#heightmap) | `heightmap` |  | `control`, `heightmap` | [heightmap.xml](../assets/ui/components/control/heightmap/heightmap.xml) |
 | [`home`](#home) |  |  |  | [home.xml](../assets/ui/components/home/home.xml) |
 | [`home_main_window`](#home) |  |  | `home` | [home_main_window.xml](../assets/ui/components/home/home_main_window.xml) |
+| `homing_dialog` |  |  | `home` | [homing_dialog.xml](../assets/ui/components/modals/homing_dialog.xml) |
 | `job_control` |  | `control`, `action`, `look` | `dashboard_job_status` | [job_control.xml](../assets/ui/components/dashboard/job_control.xml) |
 | `job_detail` |  | `title_tag`, `value` | `dashboard_job_status` | [job_detail.xml](../assets/ui/components/dashboard/job_detail.xml) |
 | `job_macro` |  |  | `job_ready` | [job_macro.xml](../assets/ui/components/dashboard/job_macro.xml) |
@@ -3305,12 +3310,11 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `job_recent_row` |  |  | `job_ready` | [job_recent_row.xml](../assets/ui/components/dashboard/job_recent_row.xml) |
 | `list_header` |  | `title` | `temperature`, `value_selector` | [list_header.xml](../assets/ui/components/common/list_header.xml) |
 | [`move`](#control) |  |  | `control`, `move` | [move.xml](../assets/ui/components/control/move/move.xml) |
-| `move_axis` |  | `letter`, `axis`, `plus`, `minus` | `move`, `move_z_card` | [move_axis.xml](../assets/ui/components/control/move/move_axis.xml) |
-| `move_axis_choice` |  |  | `move` | [move_axis_choice.xml](../assets/ui/components/control/move/move_axis_choice.xml) |
+| `move_axis` |  | `letter`, `axis`, `plus`, `minus`, `choosable`, `options`, `chosen` | `move`, `move_z_card` | [move_axis.xml](../assets/ui/components/control/move/move_axis.xml) |
 | `move_compact_settings` |  |  | `move` | [move_compact_settings.xml](../assets/ui/components/control/move/move_compact_settings.xml) |
 | `move_coordinates` |  |  | `move` | [move_coordinates.xml](../assets/ui/components/control/move/move_coordinates.xml) |
 | `move_home_axis` |  |  | `move_homing` | [move_home_axis.xml](../assets/ui/components/control/move/move_home_axis.xml) |
-| `move_homing` |  |  | `move` | [move_homing.xml](../assets/ui/components/control/move/move_homing.xml) |
+| `move_homing` |  |  | `homing_dialog`, `move` | [move_homing.xml](../assets/ui/components/control/move/move_homing.xml) |
 | `move_jog_button` |  | `usable`, `jog` | `move_axis`, `move_xy` | [move_jog_button.xml](../assets/ui/components/control/move/move_jog_button.xml) |
 | `move_jog_choices` |  |  | `move`, `jog_choices` | [move_jog_choices.xml](../assets/ui/components/control/move/move_jog_choices.xml) |
 | `move_overrides` |  |  | `move` | [move_overrides.xml](../assets/ui/components/control/move/move_overrides.xml) |

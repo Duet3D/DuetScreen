@@ -1,0 +1,17 @@
+<!--
+  The shared homing dialog, hosted once by the home screen: Home all, each axis, and turning the motors off
+  (move_homing.xml). Any view opens it with the global action `actions.move.open_homing`, e.g. the Move tab where it
+  has no room for the homing panel.
+
+  Data:     source.axes.homing_open (src/UI/Xml/Data/AxesSource.h)
+-->
+<component>
+	<!-- Takes no room: its dialog opens on the dialog surface -->
+	<view extends="lv_obj" width="0" height="0" floating="true">
+		<ds_dialog name="homing_dialog" bind_open="source.axes.homing_open" title_tag="tr.move.homing" width="50%"
+				   height="content">
+			<!-- The dialog says what it is: the group needs no title of its own -->
+			<move_homing name="homing" title=""/>
+		</ds_dialog>
+	</view>
+</component>

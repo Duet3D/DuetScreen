@@ -19,6 +19,7 @@
 #include "UI/Xml/Binding/List.h"
 #include "UI/Xml/Binding/Subjects.h"
 #include <optional>
+#include <vector>
 
 namespace OM
 {
@@ -64,6 +65,12 @@ namespace UI::Xml
 		/** Choose the axis other than X, Y and Z to be jogged: `letter`, if the printer has it */
 		static void choose(char letter);
 
+		/** Choose the axis other than X, Y and Z to be jogged: the `index`th of `others`, if there is one */
+		static void chooseOther(size_t index);
+
+		/** Open the shared homing dialog (modals/homing_dialog.xml) */
+		static void openHoming();
+
 	  protected:
 		/** Follow the axes and the printer's state */
 		void onInit() override;
@@ -97,6 +104,10 @@ namespace UI::Xml
 		IntSubject m_othersChoiceShown;	  // `others_choice_shown`
 		char m_chosen = '\0';			  // The axis chosen from `others`; the first while it isn't one of them
 		StringSubject<4> m_otherLetter;	  // `other.letter`
+		std::vector<char> m_otherLetters; // The letters of `others`, in order
+		StringSubject<64> m_othersOptions; // `others_options`: the letters of `others`, one per line
+		IntSubject m_othersIndex;		  // `others_index`: the index in `others` of the one chosen
+		IntSubject m_homingOpen;		  // `homing_open`
 		NamedAxis m_other;				  // `other.*`: the axis chosen from `others`
 	};
 } // namespace UI::Xml

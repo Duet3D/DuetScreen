@@ -123,6 +123,12 @@ namespace UI::Xml
 				m_othersChoiceShown,
 				"1 if there are two or more axes other than X, Y and Z, so one is chosen to be jogged");
 		f.field("other.letter", m_otherLetter, "The letter of the axis chosen from `others`, e.g. \"U\"");
+		f.field("others_options",
+				m_othersOptions,
+				"The letters of `others`, one per line, for a <ds_choice> of the axis jogged "
+				"(actions.move.choose_axis)");
+		f.field("others_index", m_othersIndex, "The index in `others` of the axis chosen to be jogged, or -1");
+		f.field("homing_open", m_homingOpen, "1 while the shared homing dialog is open (actions.move.open_homing)");
 		namedFields(f, "other", m_other);
 	}
 
@@ -212,6 +218,21 @@ namespace UI::Xml
 						  show(row, others[i]);
 						  row.chosen.set(letterOf(others[i]) == m_chosen ? 1 : 0);
 					  });
+		m_otherLetters.clear();
+		std::string options;
+		int32_t index = -1;
+		for (size_t i = 0; i < others.size(); i++)
+		{
+			const char letter = letterOf(others[i]);
+			m_otherLetters.push_back(letter);
+			options += (i == 0 ? "" : "\n") + std::string(1, letter);
+			if (letter == m_chosen)
+			{
+				index = static_cast<int32_t>(i);
+			}
+		}
+		m_othersOptions.set(options);
+		m_othersIndex.set(index);
 		m_othersShown.set(others.empty() ? 0 : 1);
 		m_othersChoiceShown.set(others.size() > 1 ? 1 : 0);
 		m_otherLetter.set(m_chosen != '\0' ? std::string(1, m_chosen) : std::string());
@@ -248,6 +269,22 @@ namespace UI::Xml
 		{
 			source->m_chosen = letter;
 			source->update();
+		}
+	}
+	void AxesSource::chooseOther(size_t index)
+	{
+		auto* source = DataSources::find<AxesSource>();
+		if (source != nullptr && index < source->m_otherLetters.size())
+		{
+			choose(source->m_otherLetters[index]);
+		}
+	}
+
+	void AxesSource::openHoming()
+	{
+		if (auto* source = DataSources::find<AxesSource>())
+		{
+			source->m_homingOpen.set(1);
 		}
 	}
 } // namespace UI::Xml

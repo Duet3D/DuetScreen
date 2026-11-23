@@ -295,6 +295,8 @@
         "text": "Are you sure you want to disable all motors?"
       },
       "homing": "Homing",
+      "open_homing": "Home…",
+      "choose_axis": "Axis to jog",
       "not_homed": "Not homed",
       "z_offset": "Z offset",
       "work_zero": "Work zero here",
@@ -1014,6 +1016,7 @@
       "move_jog": "Jog an axis",
       "move_home": "Home axes",
       "move_disable_motors": "Disable the motors",
+      "move_open_homing": "Open homing",
       "move_zero": "Set work zero",
       "move_workplace": "Use a workplace",
       "system_restart": "Restart DuetScreen",

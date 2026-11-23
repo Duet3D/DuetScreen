@@ -248,8 +248,23 @@ namespace UI::MoveActions
 								});
 		Xml::Actions::addGlobal("move.choose_axis",
 								"Choose the axis other than X, Y and Z that is jogged: raise it from a row of "
-								"`source.axes.others`, or `arg` is its letter",
-								[](const Xml::ActionArgs& args) { Xml::AxesSource::choose(axisOf(args)); });
+								"`source.axes.others`, or `arg` is its letter, or without either from a <ds_choice> "
+								"of `source.axes.others_options` (the index picked)",
+								[](const Xml::ActionArgs& args)
+								{
+									const auto picked = args.edited();
+									if (args.row<Xml::AxisRow>() == nullptr && args.arg.empty() && picked &&
+										*picked >= 0)
+									{
+										Xml::AxesSource::chooseOther(static_cast<size_t>(*picked));
+										return;
+									}
+									Xml::AxesSource::choose(axisOf(args));
+								});
+		Xml::Actions::addGlobal("move.open_homing",
+								"Open the shared homing dialog: home all, each axis, motors off",
+								"tr.actions.move_open_homing",
+								[](const Xml::ActionArgs&) { Xml::AxesSource::openHoming(); });
 		Xml::Actions::addGlobal("move.zero",
 								"Make the current position work zero in the workplace in use (G10 L20): `arg` is the "
 								"axis letter or `all`, or raise it from a row of `source.axes.all` or `others`. Asks "

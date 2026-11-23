@@ -159,6 +159,13 @@ class TestHomeView : public UiTestSuite
 		EXPECT_EQ(lv_obj_get_scroll_right(lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "jog")), 0)
 			<< "every column fits";
 
+		// A machine with more axes than X, Y and Z: one more column, its letter a choice of which
+		load_model_data_from_file("tests/object_model/test_bench/model_10_axes.json");
+		openControlTab(0);
+		picture("control_move_10_axes");
+		EXPECT_EQ(lv_obj_get_scroll_right(lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "jog")), 0)
+			<< "every column fits";
+
 		openFilesTab(1);
 		picture("files_jobs");
 
@@ -227,6 +234,8 @@ class TestHomeView : public UiTestSuite
 	{
 		UI::openScreen(std::string_view("control"), false);
 		controlPage().setActiveTab(tab);
+		// Laid out, as the screen is before it is next drawn, so what shows by the tab's size (size.*) is right
+		lv_obj_update_layout(lv_screen_active());
 	}
 	/** The widget called `name` on the console page */
 	static lv_obj_t* consolePart(const char* name)
@@ -1353,7 +1362,12 @@ TEST_F(TestHomeViewWithSimulator, MoveTabWithOneMoreAxis)
 	deliverModelEvents();
 	runTimers();
 	lv_obj_t* move = page<UI::LvObj>("move").getRootPtr();
-	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(move, "choices"), LV_OBJ_FLAG_HIDDEN));
+	// One more axis than X, Y and Z: its column shows its letter, with nothing to choose
+	lv_obj_t* other = lv_obj_find_by_name(move, "other_control");
+	ASSERT_NE(other, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(other, LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(other, "choice"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(other, "letter"), LV_OBJ_FLAG_HIDDEN));
 	EXPECT_EQ(lv_obj_get_scroll_right(lv_obj_find_by_name(move, "jog")), 0) << "every column fits";
 	EXPECT_EQUAL_SCREENSHOT("home_view/simulator/move_one_more_axis.png")
 }
