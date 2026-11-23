@@ -730,6 +730,31 @@ TEST_F(TestHomeView, SidebarOpensPagesAndShowsWhichIsOpen)
 	EXPECT_TRUE(lv_obj_has_state(button("home"), LV_STATE_CHECKED));
 }
 
+TEST_F(TestHomeView, PortraitScreenPutsTheSidebarAlongTheBottom)
+{
+	lv_obj_t* sidebar = UI::findView("sidebar")->getRootPtr();
+	lv_obj_t* mainWindow = UI::findView("main_window")->getRootPtr();
+
+	// Rotated a quarter turn, as Settings > Display > Rotation does: the pages get the screen's whole width. All the
+	// UI sees of a rotation is the display's new resolution (LVGL's test display draws into a buffer that can't be
+	// rotated, so it is given the resolution instead).
+	lv_display_set_resolution(nullptr, 600, 1024);
+	lv_obj_update_layout(lv_screen_active());
+	EXPECT_EQ(lv_obj_get_width(mainWindow), 600);
+	EXPECT_EQ(lv_obj_get_width(sidebar), 600);
+	EXPECT_EQ(lv_obj_get_y(sidebar), lv_obj_get_y2(mainWindow)); // y2 is the edge after it
+	EXPECT_EQ(lv_obj_get_y2(sidebar), 1024);
+	UI::openScreen(std::string_view("files"), false);
+	EXPECT_EQUAL_PICTURE("home_view/portrait/files.png");
+
+	// And back: the sidebar down the left again
+	lv_display_set_resolution(nullptr, 1024, 600);
+	lv_obj_update_layout(lv_screen_active());
+	EXPECT_EQ(lv_obj_get_x(sidebar), 0);
+	EXPECT_EQ(lv_obj_get_height(sidebar), 600);
+	EXPECT_EQ(lv_obj_get_x(mainWindow), lv_obj_get_x2(sidebar));
+}
+
 TEST_F(TestHomeView, Response)
 {
 	notifications().newResponse(ResponseType::INFO, "This is a response message from the Duet");

@@ -466,6 +466,14 @@ From [ResponseSource.cpp](../src/UI/Xml/Data/ResponseSource.cpp).
 | --- | --- | --- |
 | `source.response.count` | int | Number of responses received; changes with every response |
 
+### screen
+
+From [ScreenSource.cpp](../src/UI/Xml/Data/ScreenSource.cpp).
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `source.screen.portrait` | int | 1 if the screen is taller than it is wide (rotated by 90° or 270°), else 0. For a widget placed by a layout, use widget.portrait, its place's shape |
+
 ### settings
 
 From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
@@ -486,7 +494,7 @@ From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
 | `source.settings.font_options` | text | What `source.settings.font` can be, one per line, translated |
 | `source.settings.icon_set` | int | Index of the icon set in use (actions.settings.set) |
 | `source.settings.icon_set_options` | text | What `source.settings.icon_set` can be, one per line, translated |
-| `source.settings.rotation` | int | Index of the screen's rotation (actions.settings.set) |
+| `source.settings.rotation` | int | The screen's rotation, clockwise: 0 none, 1 90°, 2 180°, 3 270° (actions.settings.set) |
 | `source.settings.rotation_options` | text | What `source.settings.rotation` can be, one per line, translated |
 | `source.settings.animations` | int | 1 if the UI animates (actions.settings.set) |
 | `source.settings.dark` | int | 1 if the theme in use is in dark mode; it changes only if its palette can (source.theme.customisable) (actions.settings.set) |

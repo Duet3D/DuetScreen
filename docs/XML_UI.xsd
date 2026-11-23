@@ -346,6 +346,7 @@
 			<xs:enumeration value="source.move.speed_top"/>
 			<xs:enumeration value="source.navigation.screen"/>
 			<xs:enumeration value="source.response.count"/>
+			<xs:enumeration value="source.screen.portrait"/>
 			<xs:enumeration value="source.settings.adb"/>
 			<xs:enumeration value="source.settings.advanced_settings"/>
 			<xs:enumeration value="source.settings.animations"/>
