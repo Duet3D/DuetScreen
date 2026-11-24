@@ -3138,3 +3138,67 @@ TEST_F(TestHomeViewWithData, TheMoveTabSettlesWithDsFitsInsideItsDsFit)
 	UI::UiSize::set("standard"); // For the tests after this one in the same process
 	runTimers();
 }
+
+TEST_F(TestHomeViewWithSimulator, TheStartPrintDialogShowsAJobsDetailsAndThumbnailOnAnyScreen)
+{
+	// A job with its details and its thumbnail, asked of the printer as the dialog opens
+	const auto open = []
+	{
+		openFilesTab(1);
+		// Listed once the printer has sent the folder again (the UI is built again at another size)
+		const auto listed = []
+		{
+			try
+			{
+				return fileItem(page<UI::LvObj>("files_jobs").getRootPtr(), "benchy.gcode");
+			}
+			catch (const std::runtime_error&)
+			{
+				return static_cast<lv_obj_t*>(nullptr);
+			}
+		};
+		for (int round = 0; round < 40 && listed() == nullptr; round++)
+		{
+			pollSimulator(1);
+			deliverModelEvents();
+			runTimers();
+		}
+		lv_obj_send_event(
+			fileItem(page<UI::LvObj>("files_jobs").getRootPtr(), "benchy.gcode"), LV_EVENT_CLICKED, nullptr);
+		lv_obj_t* dialog = openFileDialog();
+		for (int round = 0; round < 40 && dialog != nullptr &&
+							lv_obj_has_flag(lv_obj_find_by_name(dialog, "image"), LV_OBJ_FLAG_HIDDEN);
+			 round++)
+		{
+			pollSimulator(1);
+			deliverModelEvents();
+			runTimers();
+		}
+		lv_refr_now(nullptr);
+		return dialog;
+	};
+	struct Screen
+	{
+		const char* name;
+		int32_t width;
+		int32_t height;
+		const char* size;
+	};
+	for (const Screen& screen : {Screen{"landscape", 1024, 600, "standard"},
+								 Screen{"portrait", 600, 1024, "standard"},
+								 Screen{"large_portrait", 600, 1024, "large"}})
+	{
+		lv_display_set_resolution(nullptr, screen.width, screen.height);
+		UI::UiSize::set(screen.size);
+		runTimers();
+		lv_obj_t* dialog = open();
+		ASSERT_NE(dialog, nullptr) << screen.name;
+		EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(dialog, "details"), LV_OBJ_FLAG_HIDDEN)) << screen.name;
+		EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(dialog, "image"), LV_OBJ_FLAG_HIDDEN)) << screen.name;
+		EXPECT_EQUAL_PICTURE(fmt::format("home_view/simulator/start_print_{:s}.png", screen.name).c_str());
+		UI::closeDialogs();
+	}
+	UI::UiSize::set("standard");
+	runTimers();
+	lv_display_set_resolution(nullptr, 1024, 600);
+}
