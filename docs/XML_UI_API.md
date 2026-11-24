@@ -360,18 +360,39 @@ From [ToolSource.cpp](../src/UI/Xml/Data/ToolSource.cpp).
 | `source.tool.current.fault` | int | 1 if any of the current tool's heaters has a fault, else 0 |
 | `source.tool.shown` | int | The tool the dashboard's tools widget shows in detail: the one picked (actions.tool.show), else the tool in use, else the first; -1 for none |
 | `source.tool.following` | int | 1 while the tool shown follows the tool in use, 0 once one is picked |
-| `source.tool.summary_auto` | int | 1 if the tools widget's automatic style shows one tool with the rest summarised: unless every tool is a print head (no spindle) and they, the beds and the chambers have 3 heater rows or fewer, which it shows equally |
+| `source.tool.dialog_open` | int | 1 while the shared tool dialog is open (actions.tool.open_tile) |
+| `source.tool.dialog_tool` | int | The tool the tool dialog shows, or -1 for none |
+| `source.tool.dialog_title` | text | The tool dialog's title: the tool's name, e.g. "Tool 0" |
+| `source.tool.heater_dialog_open` | int | 1 while the shared dialog of a bed's or chamber's heater is open (actions.tool.open_tile) |
+| `source.tool.heater_dialog` | int | The heater that dialog shows, or -1 for none |
 | `source.tool.tiles` | list | A tile per tool, for the tools widget's summary (actions.tool.show); a tile's heaters are its tool's, om.tools[{row.number}].heaters |
+| `source.tool.overview` | list | A tile per tool, then per bed's and chamber's heater (a row's `heater`), each opening its full control (actions.tool.open_tile with its row.index) |
 
 Each row of `source.tool.tiles`:
 
 | Name | Type | Description |
 | --- | --- | --- |
 | `row.index` | int | Position in the list, from 0 |
-| `row.number` | int | The tool's number (actions.tool.show) |
-| `row.label` | text | E.g. "T0" |
-| `row.name` | text | Its name, else e.g. "Tool 0" |
+| `row.number` | int | The tool's number (actions.tool.show); -1 for a bed's or chamber's heater |
+| `row.heater` | int | A bed's or chamber's heater's number; -1 for a tool |
+| `row.label` | text | E.g. "T0"; a heater's name, e.g. "Bed" or "Chamber 1" |
+| `row.name` | text | A tool's name, else e.g. "Tool 0"; empty for a heater |
 | `row.state` | text | "active", "standby", "off" or "fault": its heaters' state, any fault marking it |
+| `row.state_text` | text | Its state in words, e.g. "Standby" |
+| `row.in_use` | int | 1 if it is the tool in use |
+| `row.shown` | int | 1 if it is the tool shown in detail |
+
+Each row of `source.tool.overview`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.number` | int | The tool's number (actions.tool.show); -1 for a bed's or chamber's heater |
+| `row.heater` | int | A bed's or chamber's heater's number; -1 for a tool |
+| `row.label` | text | E.g. "T0"; a heater's name, e.g. "Bed" or "Chamber 1" |
+| `row.name` | text | A tool's name, else e.g. "Tool 0"; empty for a heater |
+| `row.state` | text | "active", "standby", "off" or "fault": its heaters' state, any fault marking it |
+| `row.state_text` | text | Its state in words, e.g. "Standby" |
 | `row.in_use` | int | 1 if it is the tool in use |
 | `row.shown` | int | 1 if it is the tool shown in detail |
 
@@ -862,6 +883,7 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.system.restart` | Restart the DuetScreen program. Offered to users for their widgets' action settings, as `tr.actions.system_restart`. | [SystemActions.cpp](../src/UI/Presenters/Settings/SystemActions.cpp) |
 | `actions.system.send_config` | Back the screen's settings up to the Duet, as duetscreen.json in its system folder, and say whether it worked | [SystemActions.cpp](../src/UI/Presenters/Settings/SystemActions.cpp) |
 | `actions.system.upgrade_from_github` | Upgrade to the latest release on GitHub, reporting an error if it fails to start | [SystemActions.cpp](../src/UI/Presenters/Settings/SystemActions.cpp) |
+| `actions.tool.open_tile` | Open the full control of the tile `arg` (its row.index) of source.tool.overview in its shared dialog: a tool's card, or a bed's or chamber's heater's row | [ToolActions.cpp](../src/UI/Presenters/Control/Temperature/ToolActions.cpp) |
 | `actions.tool.show` | Show the tool numbered `arg` in detail in the dashboard's tools widget, without selecting it; the tool in use, or `auto`, follows the tool in use again | [ToolActions.cpp](../src/UI/Presenters/Control/Temperature/ToolActions.cpp) |
 | `actions.tool.toggle` | Select the tool numbered `arg`, or deselect it if selected, e.g. `arg="{row.index}"` in a row of `om.tools`. Offered to users for their widgets' action settings, as `tr.actions.tool_toggle`. | [ToolActions.cpp](../src/UI/Presenters/Control/Temperature/ToolActions.cpp) |
 | `actions.usb.cancel_upload` | Cancel the upload from a USB drive that is going (source.usb.uploading): what was written of it is deleted | [UsbActions.cpp](../src/UI/Presenters/FileBrowser/UsbActions.cpp) |
@@ -1808,6 +1830,7 @@ Also takes every `lv_obj` attribute.
 | `windowed` | "true" to build only the rows on screen, building and deleting rows as the list scrolls (default false) |
 | `item_height` | Windowed: each item's height in pixels (required when windowed) |
 | `item_width` | Windowed: each item's width in pixels, or `content` for each item's own width (column flow only; the list scrolls sideways); the list's full width if not given |
+| `item_min_width` | Not windowed, with `flow="row_wrap"`: the lines are shared, as many items on a line as fit at this width each, all as wide, filling the line, e.g. tiles that line up whatever their number; and each line's items as tall as the tallest content on it. The items' own width and least height are ignored; the list's width mustn't be its content's, nor anything in an item grow to fill it. |
 | `flow` | How the items are placed: `column`, one per line; `row`, side by side; `row_wrap`, as many per line as fit; or `pages`, one at a time, each filling the list, swiped through sideways with a dot per item below (styled by the theme's list_pages, list_page_dot and list_page_dot_current). Without it, a list is laid out by its own flex attributes, and a windowed list in a column. A windowed list takes `column` or `row_wrap`. |
 | `limit` | Show only the first this many rows, e.g. a widget's setting: `limit="$count"`; every row if not given or below 0 |
 | `follow_end` | "true" to keep a list that isn't windowed showing its last rows as rows are added, like a log, unless the user has scrolled back (default false) |
@@ -3255,7 +3278,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`babystep`](#babystep) |  | `hide_title` | `babystep_dialog`, `move` | [babystep.xml](../assets/ui/components/common/babystep.xml) |
 | `babystep_dialog` |  |  | `home` | [babystep_dialog.xml](../assets/ui/components/modals/babystep_dialog.xml) |
 | `card_view` |  | `view`, `presenter` | `babystep`, `extrude`, `job_status`, `jobs`, `macros` | [card_view.xml](../assets/ui/components/common/card_view.xml) |
-| `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move`, `tools_current` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
+| `chevron` |  |  | `customise_setting`, `dashboard_tool_tile`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move`, `tools_current` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
 | `chevron_button` |  |  | `settings_connection`, `settings_display`, `settings_wifi_network` | [chevron_button.xml](../assets/ui/components/common/chevron_button.xml) |
 | [`console`](#console) | `gcode_reference` |  | `home`, `console` | [console.xml](../assets/ui/components/console/console.xml) |
 | `console_command_list` | `gcode_reference` |  | `console_command_list` | [console_command_list.xml](../assets/ui/components/console/console_command_list.xml) |
@@ -3289,8 +3312,8 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `dashboard_temperature_graph` |  | `seconds`, `legend` | `temperature_graph` | [dashboard_temperature_graph.xml](../assets/ui/components/dashboard/dashboard_temperature_graph.xml) |
 | `dashboard_text` |  | `text`, `size`, `colour`, `align`, `background` | `text` | [dashboard_text.xml](../assets/ui/components/dashboard/dashboard_text.xml) |
 | `dashboard_tool_card` |  | `tool` | `tool` | [dashboard_tool_card.xml](../assets/ui/components/dashboard/dashboard_tool_card.xml) |
-| `dashboard_tool_tile` |  |  | `dashboard_current_tool`, `dashboard_tool_card`, `dashboard_tools` | [dashboard_tool_tile.xml](../assets/ui/components/dashboard/dashboard_tool_tile.xml) |
-| `dashboard_tool_tile_heater` |  |  | `dashboard_tool_tile` | [dashboard_tool_tile_heater.xml](../assets/ui/components/dashboard/dashboard_tool_tile_heater.xml) |
+| `dashboard_tool_tile` |  | `tap`, `tap_arg`, `shown`, `across` | `dashboard_current_tool`, `dashboard_tool_card`, `tools_summary`, `tools_tiles` | [dashboard_tool_tile.xml](../assets/ui/components/dashboard/dashboard_tool_tile.xml) |
+| `dashboard_tool_tile_heater` |  | `heater`, `across` | `dashboard_tool_tile` | [dashboard_tool_tile_heater.xml](../assets/ui/components/dashboard/dashboard_tool_tile_heater.xml) |
 | `dashboard_tools` |  | `style` | `tools` | [dashboard_tools.xml](../assets/ui/components/dashboard/dashboard_tools.xml) |
 | `dialog_choice` | `dialog_choice` |  |  | [dialog_choice.xml](../assets/ui/components/dialogs/dialog_choice.xml) |
 | `dialog_choice_row` |  |  | `dialog_choice` | [dialog_choice_row.xml](../assets/ui/components/dialogs/dialog_choice_row.xml) |
@@ -3414,16 +3437,21 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `temperature_tool` |  |  | `temperature` | [temperature_tool.xml](../assets/ui/components/control/temperature/temperature_tool.xml) |
 | `temperature_tool_heater` |  |  | `temperature_tool` | [temperature_tool_heater.xml](../assets/ui/components/control/temperature/temperature_tool_heater.xml) |
 | `thumbnail_box` |  | `src` | `dashboard_job_status`, `file_browser_picture`, `job_ready`, `job_recent_row` | [thumbnail_box.xml](../assets/ui/components/common/thumbnail_box.xml) |
+| `tool_dialogs` |  |  | `home` | [tool_dialogs.xml](../assets/ui/components/modals/tool_dialogs.xml) |
 | [`tools`](#tools) |  |  | `control` | [tools.xml](../assets/ui/components/control/tools/tools.xml) |
-| `tools_beds` |  | `compact` | `dashboard_tools`, `tools_list` | [tools_beds.xml](../assets/ui/components/control/tools/tools_beds.xml) |
+| `tools_beds` |  | `compact` | `tools_list`, `tools_summary` | [tools_beds.xml](../assets/ui/components/control/tools/tools_beds.xml) |
 | `tools_current` |  | `compact` | `tools` | [tools_current.xml](../assets/ui/components/control/tools/tools_current.xml) |
 | `tools_extrude_buttons` |  |  | `tools_current` | [tools_extrude_buttons.xml](../assets/ui/components/control/tools/tools_extrude_buttons.xml) |
 | `tools_extrusion_factor` |  |  | `tools_current` | [tools_extrusion_factor.xml](../assets/ui/components/control/tools/tools_extrusion_factor.xml) |
-| `tools_list` |  | `compact` | `dashboard_tools`, `tools` | [tools_list.xml](../assets/ui/components/control/tools/tools_list.xml) |
-| `tools_slot_heater` |  | `label_tag`, `compact` | `tools_beds` | [tools_slot_heater.xml](../assets/ui/components/control/tools/tools_slot_heater.xml) |
+| `tools_list` |  | `compact`, `columns` | `dashboard_tools`, `tools_overview` | [tools_list.xml](../assets/ui/components/control/tools/tools_list.xml) |
+| `tools_overview` |  | `compact` | `dashboard_tools`, `tools` | [tools_overview.xml](../assets/ui/components/control/tools/tools_overview.xml) |
+| `tools_slot_heater` |  | `label_tag`, `compact` | `tool_dialogs`, `tools_beds` | [tools_slot_heater.xml](../assets/ui/components/control/tools/tools_slot_heater.xml) |
 | `tools_spindle_preset` |  |  | `tools_spindle_setup` | [tools_spindle_preset.xml](../assets/ui/components/control/tools/tools_spindle_preset.xml) |
 | `tools_spindle_setup` |  |  | `tools`, `tools_current` | [tools_spindle_setup.xml](../assets/ui/components/control/tools/tools_spindle_setup.xml) |
-| `tools_tool` |  | `compact` | `dashboard_current_tool`, `dashboard_tool_card`, `dashboard_tools`, `tools_list` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
+| `tools_state_chip` |  | `state`, `text` | `dashboard_tool_tile` | [tools_state_chip.xml](../assets/ui/components/control/tools/tools_state_chip.xml) |
+| `tools_summary` |  | `compact` | `dashboard_tools`, `tools_overview` | [tools_summary.xml](../assets/ui/components/control/tools/tools_summary.xml) |
+| `tools_tiles` |  | `across`, `min_width` | `tools_overview` | [tools_tiles.xml](../assets/ui/components/control/tools/tools_tiles.xml) |
+| `tools_tool` |  | `compact`, `column` | `dashboard_current_tool`, `dashboard_tool_card`, `tool_dialogs`, `tools_list`, `tools_summary` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
 | `tools_tool_heater` |  | `compact` | `tools_tool` | [tools_tool_heater.xml](../assets/ui/components/control/tools/tools_tool_heater.xml) |
 | `transfer_progress` |  |  | `usb_dialog` | [transfer_progress.xml](../assets/ui/components/common/transfer_progress.xml) |
 | `usb_dialog` |  |  | `home` | [usb_dialog.xml](../assets/ui/components/modals/usb_dialog.xml) |
@@ -3762,6 +3790,9 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `setting_badge` | ![setting_badge](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_badge.png) | text_color=#text_muted text_font=font_small text_letter_space=1 pad_hor=6 pad_ver=1 radius=#radius border_color=#border border_width=#border_width border_opa=100% |
 | `chip` | ![chip](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip.png) | text_color=#text_muted text_font=font_small radius=circle pad_hor=10 pad_ver=2 border_color=#border border_width=#border_width border_opa=100% |
 | `chip_accent` | ![chip_accent](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_accent.png) | text_color=#text bg_color=#primary_muted bg_opa=100% border_width=0 outline_color=#primary outline_width=1 outline_opa=100% outline_pad=-1 |
+| `chip_active` | ![chip_active](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_active.png) | text_color=#primary border_color=#primary |
+| `chip_standby` | ![chip_standby](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_standby.png) | text_color=#secondary border_color=#secondary |
+| `chip_fault` | ![chip_fault](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_fault.png) | text_color=#error border_color=#error |
 | `setting_group_across` |  | flex_flow=row pad_column=0 bg_color=lighten(#bg, 0.025) border_side=top\|bottom\|right |
 | `setting_across` | ![setting_across](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_across.png) | width=1 flex_grow=1 bg_opa=0 border_side=left border_color=#border_muted border_width=#border_width border_opa=100% |
 | `setting_control` |  | min_height=40 min_width=64 pad_hor=12 |

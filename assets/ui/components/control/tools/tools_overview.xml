@@ -1,0 +1,44 @@
+<!--
+  The tools, beds and chambers, in the roomiest arrangement that fits the room it is given (a ds_fit):
+
+    - cards: every tool's card, then the beds' and chambers' heaters (tools_list.xml)
+    - columns: every tool's card, compact (no filament or spindle rows), side by side, then the beds and chambers
+    - summary: one tool's card, with the rest summarised as tiles beside it (tools_summary.xml)
+    - rows: a row per tool, bed and chamber (tools_tiles.xml across), each summing it up (its heaters' temperatures
+      and targets, its state on its edge) and opening its full control in a dialog (modals/tool_dialogs.xml); two
+      to a line where the room is wide
+    - tiles: the same as a grid of tiles; scrolling, as the last resort, where even those don't fit
+
+  The Control page's Tools tab, and the dashboard's tools widget in its automatic style (dashboard_tools.xml).
+
+  Props:    compact  an expression: while it is true, a card leaves out its filament and spindle rows
+-->
+<component>
+	<api>
+		<prop name="compact" type="string" default="0"/>
+	</api>
+	<view extends="lv_obj" width="100%" height="100%" scrollable="false">
+		<style name="pad_zero"/>
+		<!-- Neither it nor the summary's tiles or tool may scroll, but in the last arrangement -->
+		<ds_fit name="fit" arrangements="cards columns summary rows tiles"
+				must_fit="fit summary_tiles detail" width="100%"
+				height="100%" flex_flow="column" scrollable="false" scroll_dir="ver" style_pad_all="0">
+			<bind_flag_if cond="fit.tiles" flag="scrollable"/>
+			<tools_list name="cards" compact="$compact">
+				<bind_flag_if cond="not fit.cards" flag="hidden"/>
+			</tools_list>
+			<tools_list name="columns" compact="1" columns="1">
+				<bind_flag_if cond="not fit.columns" flag="hidden"/>
+			</tools_list>
+			<tools_summary name="summary" compact="$compact">
+				<bind_flag_if cond="not fit.summary" flag="hidden"/>
+			</tools_summary>
+			<tools_tiles name="rows" across="1" min_width="300">
+				<bind_flag_if cond="not fit.rows" flag="hidden"/>
+			</tools_tiles>
+			<tools_tiles name="tiles">
+				<bind_flag_if cond="not fit.tiles" flag="hidden"/>
+			</tools_tiles>
+		</ds_fit>
+	</view>
+</component>

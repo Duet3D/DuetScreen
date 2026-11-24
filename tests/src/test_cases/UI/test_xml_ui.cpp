@@ -261,6 +261,26 @@ namespace
 			</view>
 		</component>)";
 
+	/* The dialog presenter's numbers sharing each line: at least 90 wide, 10 apart, in a list 300 wide */
+	constexpr std::string_view SHARED_SCREEN = R"(
+		<component presenter="test_dialog">
+			<view extends="lv_obj" width="100%" height="100%">
+				<ds_list name="shared" list="presenter.numbers" item="sized_item" flow="row_wrap" item_min_width="90"
+						 width="300" height="content" style_pad_all="0" style_pad_column="10" style_pad_row="10"/>
+			</view>
+		</component>)";
+
+	/* An item 20 high, or 50 for a row whose value is below 2 */
+	constexpr std::string_view SIZED_ITEM = R"(
+		<component>
+			<view extends="lv_obj" height="content" style_pad_all="0" style_border_width="0" scrollable="false">
+				<lv_obj name="short" width="10" height="20"/>
+				<lv_obj name="tall" width="10" height="50">
+					<bind_flag_if cond="row.value ge 2" flag="hidden"/>
+				</lv_obj>
+			</view>
+		</component>)";
+
 	/* One fan, picked by a prop, with the built-in fan card */
 	constexpr std::string_view ONE_FAN_SCREEN = R"(
 		<component>
@@ -426,16 +446,25 @@ class TestXmlUi : public UiTestSuite
 		writeFile(bundleFile("components/number_item.xml"), NUMBER_ITEM);
 		writeFile(bundleFile("components/one_fan_screen.xml"), ONE_FAN_SCREEN);
 		writeFile(bundleFile("components/fan_pick.xml"), FAN_PICK);
+		writeFile(bundleFile("components/shared_screen.xml"), SHARED_SCREEN);
+		writeFile(bundleFile("components/sized_item.xml"), SIZED_ITEM);
 		restartWithUserBundles();
 	}
 
-	/** The names of a list's items, which are their rows' indices, in the order shown */
+	/**
+	 * The names of a list's shown items, which are their rows' indices, in the order shown (a keyed list keeps the
+	 * items of rows that don't match, hidden)
+	 */
 	static std::vector<std::string> itemNames(lv_obj_t* list)
 	{
 		std::vector<std::string> names;
 		for (uint32_t i = 0; i < lv_obj_get_child_count(list); i++)
 		{
-			names.emplace_back(lv_obj_get_name(lv_obj_get_child(list, static_cast<int32_t>(i))));
+			lv_obj_t* item = lv_obj_get_child(list, static_cast<int32_t>(i));
+			if (!lv_obj_has_flag(item, LV_OBJ_FLAG_HIDDEN))
+			{
+				names.emplace_back(lv_obj_get_name(item));
+			}
 		}
 		return names;
 	}
@@ -1363,6 +1392,61 @@ TEST_F(TestXmlUi, KeyedListShowsOnlyTheRowsWhoseKeyMatches)
 	EXPECT_EQ(lv_obj_get_child_count(find(view, "windowed")), 0u);
 }
 
+TEST_F(TestXmlUi, ListItemsShareEachLineEquallyInWidthAndHeight)
+{
+	installKeyedScreens();
+	auto& view = makeView("shared_screen");
+	auto& presenter = static_cast<DialogPresenter&>(*view.getPresenter());
+	lv_obj_t* shared = find(view, "shared");
+	const auto item = [&](int32_t i) { return lv_obj_get_child(shared, i); };
+
+	// Three fit on a line at 90 each (290 with the gaps), so each is 93: the five fill the first line, and the last two
+	// are as wide, in the same columns, rather than stretched
+	presenter.setCount(5);
+	lv_obj_update_layout(shared);
+	for (int32_t i = 0; i < 5; i++)
+	{
+		EXPECT_EQ(lv_obj_get_width(item(i)), 93) << "item " << i;
+	}
+	EXPECT_EQ(lv_obj_get_x(item(2)), 206);
+	EXPECT_EQ(lv_obj_get_y(item(3)), lv_obj_get_y(item(0)) + lv_obj_get_height(item(0)) + 10) << "the next line";
+	EXPECT_EQ(lv_obj_get_x(item(4)), lv_obj_get_x(item(1))) << "the same columns";
+
+	// Narrower, two to a line, sharing it again; rows added later are sized too
+	lv_obj_set_width(shared, 200);
+	presenter.setCount(6);
+	lv_obj_update_layout(shared);
+	for (int32_t i = 0; i < 6; i++)
+	{
+		EXPECT_EQ(lv_obj_get_width(item(i)), 95) << "item " << i;
+	}
+	EXPECT_EQ(lv_obj_get_y(item(2)), lv_obj_get_y(item(0)) + lv_obj_get_height(item(0)) + 10);
+
+	// Narrower than one item's least: one to a line, the list's width
+	lv_obj_set_width(shared, 60);
+	lv_obj_update_layout(shared);
+	EXPECT_EQ(lv_obj_get_width(item(0)), 60);
+
+	// A line's items are as tall as its tallest, each line its own: the 0 makes the first line 50, the second is 20
+	lv_obj_set_width(shared, 300);
+	presenter.setValues({5, 0, 5, 5, 5});
+	lv_obj_update_layout(shared);
+	for (int32_t i = 0; i < 3; i++)
+	{
+		EXPECT_EQ(lv_obj_get_height(item(i)), 50) << "item " << i;
+	}
+	EXPECT_EQ(lv_obj_get_height(item(3)), 20);
+	EXPECT_EQ(lv_obj_get_height(item(4)), 20);
+
+	// The tall one gone, its line is as short as the rest again
+	presenter.setValues({5, 5, 5, 5, 5});
+	lv_obj_update_layout(shared);
+	for (int32_t i = 0; i < 5; i++)
+	{
+		EXPECT_EQ(lv_obj_get_height(item(i)), 20) << "item " << i;
+	}
+}
+
 TEST_F(TestXmlUi, KeyedListFollowsKeysThatChange)
 {
 	installKeyedScreens();
@@ -1378,8 +1462,14 @@ TEST_F(TestXmlUi, KeyedListFollowsKeysThatChange)
 	EXPECT_EQ(itemNames(threes), (std::vector<std::string>{"1"}));
 	EXPECT_EQ(text(threes, "value"), "3");
 
+	// No row matching, none is shown; the item is kept, hidden, and shown again when its row matches again, not built
+	// again (showing another tool, say, is quick)
+	lv_obj_t* item = lv_obj_get_child(threes, 0);
 	presenter.setValues({1, 2});
-	EXPECT_EQ(lv_obj_get_child_count(threes), 0u);
+	EXPECT_TRUE(itemNames(threes).empty());
+	presenter.setValues({2, 3});
+	EXPECT_EQ(itemNames(threes), (std::vector<std::string>{"1"}));
+	EXPECT_EQ(lv_obj_get_child(threes, 0), item) << "the same item";
 
 	// A row before a shown one starting to match goes before it
 	presenter.setValues({1, 3});

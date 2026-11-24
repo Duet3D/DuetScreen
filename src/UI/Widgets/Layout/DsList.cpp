@@ -73,6 +73,7 @@ namespace UI::Xml
 		// still exist, and nothing of ours runs while they go.
 		lv_obj_remove_event_cb_with_user_data(m_container, windowEventCb, this);
 		lv_obj_remove_event_cb_with_user_data(m_container, followEndEventCb, this);
+		lv_obj_remove_event_cb_with_user_data(m_container, sharedLinesEventCb, this);
 		for (auto& entry : m_entries)
 		{
 			deleteRow(entry);
@@ -132,6 +133,11 @@ namespace UI::Xml
 				  {"item_width",
 				   "Windowed: each item's width in pixels, or `content` for each item's own width (column flow only; "
 				   "the list scrolls sideways); the list's full width if not given"},
+				  {"item_min_width",
+				   "Not windowed, with `flow=\"row_wrap\"`: the lines are shared, as many items on a line as fit at "
+				   "this width each, all as wide, filling the line, e.g. tiles that line up whatever their number; and "
+				   "each line's items as tall as the tallest content on it. The items' own width and least height are "
+				   "ignored; the list's width mustn't be its content's, nor anything in an item grow to fill it."},
 				  {"flow",
 				   "How the items are placed: `column`, one per line; `row`, side by side; `row_wrap`, as many per "
 				   "line as fit; or `pages`, one at a time, each filling the list, swiped through sideways with a dot "
@@ -309,6 +315,19 @@ namespace UI::Xml
 			key = Key{.field = std::string(*field), .value = keyValue};
 		}
 
+		std::optional<int32_t> sharedMinWidth;
+		if (const char* width = lv_xml_get_value_of(attrs, "item_min_width"))
+		{
+			if (window || !lv_streq(attrOr(attrs, "flow", ""), "row_wrap"))
+			{
+				LOG_WARN("<ds_list list=\"{:s}\" item_min_width=>: only for a list that isn't windowed, in "
+						 "flow=\"row_wrap\"",
+						 listName);
+				return;
+			}
+			sharedMinWidth = lv_xml_to_length(width);
+		}
+
 		lv_obj_t* container = itemOf(state);
 		const auto pages = applyFlow(container, attrOr(attrs, "flow", ""), window.has_value());
 		if (!pages)
@@ -338,6 +357,10 @@ namespace UI::Xml
 								 *pages,
 								 limit);
 		deleteWith(container, built);
+		if (sharedMinWidth)
+		{
+			built->shareLines(*sharedMinWidth);
+		}
 		if (keyed && valueSubject != nullptr)
 		{
 			lv_subject_add_observer_obj(valueSubject, valueObserverCb, container, built);
@@ -517,6 +540,122 @@ namespace UI::Xml
 		{
 			m_pages->refresh();
 		}
+		if (m_sharedMinWidth)
+		{
+			sizeSharedItems();
+		}
+	}
+
+	void DsList::shareLines(int32_t minWidth)
+	{
+		m_sharedMinWidth = std::max<int32_t>(1, minWidth);
+		lv_obj_add_event_cb(m_container, sharedLinesEventCb, LV_EVENT_SIZE_CHANGED, this);
+		lv_obj_add_event_cb(m_container, sharedLinesEventCb, LV_EVENT_LAYOUT_CHANGED, this);
+		sizeSharedItems();
+	}
+
+	void DsList::sizeSharedItems()
+	{
+		const int32_t width = lv_obj_get_content_width(m_container);
+		if (width <= 0)
+		{
+			// Not laid out yet: sized once it is (sharedLinesEventCb())
+			return;
+		}
+		const int32_t gap = lv_obj_get_style_pad_column(m_container, LV_PART_MAIN);
+		const int32_t perLine = std::max<int32_t>(1, (width + gap) / (*m_sharedMinWidth + gap));
+		// Every item as wide; what the division leaves over, under a pixel an item, is left at the end of the line
+		const int32_t itemWidth = std::max<int32_t>(1, (width - (perLine - 1) * gap) / perLine);
+		const uint32_t count = lv_obj_get_child_count(m_container);
+		for (uint32_t i = 0; i < count; i++)
+		{
+			lv_obj_t* item = lv_obj_get_child(m_container, static_cast<int32_t>(i));
+			// Set only when it changes, so sizing them again doesn't lay the list out again
+			if (lv_obj_get_style_width(item, LV_PART_MAIN) != itemWidth)
+			{
+				lv_obj_set_width(item, itemWidth);
+			}
+		}
+	}
+
+	void DsList::evenSharedLines()
+	{
+		// How tall an item's content makes it, whatever least height it has been given and however its children are
+		// placed in it: from its topmost child's top to its bottommost's bottom, with its padding and border
+		const auto contentHeight = [](lv_obj_t* item)
+		{
+			std::optional<int32_t> top;
+			int32_t bottom = 0;
+			const uint32_t count = lv_obj_get_child_count(item);
+			for (uint32_t i = 0; i < count; i++)
+			{
+				lv_obj_t* child = lv_obj_get_child(item, static_cast<int32_t>(i));
+				if (!lv_obj_has_flag(child, LV_OBJ_FLAG_HIDDEN) && !lv_obj_has_flag(child, LV_OBJ_FLAG_FLOATING))
+				{
+					lv_area_t area;
+					lv_obj_get_coords(child, &area);
+					const int32_t childTop = area.y1 - lv_obj_get_style_margin_top(child, LV_PART_MAIN);
+					const int32_t childBottom = area.y2 + lv_obj_get_style_margin_bottom(child, LV_PART_MAIN);
+					top = top ? std::min(*top, childTop) : childTop;
+					bottom = std::max(bottom, childBottom);
+				}
+			}
+			int32_t height = (top ? bottom - *top + 1 : 0) + lv_obj_get_style_pad_top(item, LV_PART_MAIN) +
+							 lv_obj_get_style_pad_bottom(item, LV_PART_MAIN);
+			const lv_border_side_t sides = lv_obj_get_style_border_side(item, LV_PART_MAIN);
+			const int32_t border = lv_obj_get_style_border_width(item, LV_PART_MAIN);
+			height +=
+				((sides & LV_BORDER_SIDE_TOP) != 0 ? border : 0) + ((sides & LV_BORDER_SIDE_BOTTOM) != 0 ? border : 0);
+			return height;
+		};
+
+		// The items shown, a line at a time: a line's items start at the same height
+		std::vector<lv_obj_t*> line;
+		int32_t lineTop = 0;
+		int32_t lineHeight = 0;
+		const auto evenLine = [&]
+		{
+			for (lv_obj_t* item : line)
+			{
+				// Set only when it changes, so evening them again doesn't lay the list out again
+				if (lv_obj_get_style_min_height(item, LV_PART_MAIN) != lineHeight)
+				{
+					lv_obj_set_style_min_height(item, lineHeight, LV_PART_MAIN);
+				}
+			}
+			line.clear();
+			lineHeight = 0;
+		};
+		const uint32_t count = lv_obj_get_child_count(m_container);
+		for (uint32_t i = 0; i < count; i++)
+		{
+			lv_obj_t* item = lv_obj_get_child(m_container, static_cast<int32_t>(i));
+			if (lv_obj_has_flag(item, LV_OBJ_FLAG_HIDDEN))
+			{
+				continue;
+			}
+			lv_area_t area;
+			lv_obj_get_coords(item, &area);
+			if (!line.empty() && area.y1 != lineTop)
+			{
+				evenLine();
+			}
+			lineTop = area.y1;
+			line.push_back(item);
+			lineHeight = std::max(lineHeight, contentHeight(item));
+		}
+		evenLine();
+	}
+
+	void DsList::sharedLinesEventCb(lv_event_t* e)
+	{
+		auto* list = static_cast<DsList*>(lv_event_get_user_data(e));
+		if (lv_event_get_code(e) == LV_EVENT_LAYOUT_CHANGED)
+		{
+			list->evenSharedLines();
+			return;
+		}
+		list->sizeSharedItems();
 	}
 
 	void DsList::build(size_t from, size_t to)
@@ -562,6 +701,8 @@ namespace UI::Xml
 	{
 		Entry& entry = m_entries[index];
 		const bool matches = entry.key->equals(m_key->value);
+		// A row's item is built the first time it matches, and only hidden while it doesn't, so showing another row
+		// (the tool in use changing, say) is a flag, not building a component again
 		if (matches && entry.obj == nullptr)
 		{
 			Entry built = buildRow(index);
@@ -573,10 +714,9 @@ namespace UI::Xml
 				lv_obj_move_to_index(entry.obj, static_cast<int32_t>(itemsBefore(index)));
 			}
 		}
-		else if (!matches && entry.obj != nullptr)
+		else if (entry.obj != nullptr && lv_obj_has_flag(entry.obj, LV_OBJ_FLAG_HIDDEN) == matches)
 		{
-			deleteRow(entry);
-			entry.scope.reset();
+			lv_obj_set_flag(entry.obj, LV_OBJ_FLAG_HIDDEN, !matches);
 		}
 		else
 		{

@@ -1,5 +1,6 @@
 <!--
-  The Tools tab. On the left: a card for every tool, then the beds' and chambers' heaters (tools_list.xml). On the
+  The Tools tab. On the left: the tools, beds and chambers, as cards, or, where they don't all fit, one tool's card
+  with the rest summarised, or a tile each opening its full control in a dialog (tools_overview.xml). On the
   right: what can be done with the tool in use (tools_current.xml): extruding, turning its spindle. Spindles work on
   a printer's tools too. In the roomiest arrangement that fits (a ds_fit): short of room, extruding is a box of rows,
   the amount and speed opening their dialogs; in a portrait view, under the tools, which take the width.
@@ -27,8 +28,8 @@
 		<!--
 		  The roomiest arrangement that fits: side (extruding with its presets beside the tools), compact (extruding a
 		  box of rows beside them, the spindle's speeds and direction a row too) or stacked (that box under them, the
-		  tools at least 200 tall). The tools may scroll, a long list of them; the side column mustn't, nor anything
-		  overflow across.
+		  tools at least 200 tall). The tools fit their room themselves (tools_overview.xml); the side column mustn't
+		  scroll, nor anything overflow across.
 		-->
 		<ds_fit name="arrangement" arrangements="side compact stacked" must_fit="arrangement.x list_card.x side"
 				width="100%" height="100%" scrollable="false" style_pad_all="0">
@@ -36,13 +37,13 @@
 			<style name="side_by_side"/>
 			<bind_style_if name="stacked" cond="fit.stacked"/>
 
-			<lv_obj name="list_card" flex_flow="column" scroll_dir="ver">
+			<!-- Every tool's card, one's with the rest summarised, or a tile each, by the room (tools_overview.xml) -->
+			<lv_obj name="list_card" flex_flow="column" scrollable="false">
 				<style name="list_card"/>
 				<bind_style_if name="list_card_portrait" cond="size.portrait"/>
 				<bind_style_if name="list_card_stacked" cond="fit.stacked"/>
 				<style name="card"/>
-				<style name="pad_gap"/>
-				<tools_list name="list"/>
+				<tools_overview name="list"/>
 			</lv_obj>
 
 			<lv_obj name="side" flex_flow="column" scrollable="false">

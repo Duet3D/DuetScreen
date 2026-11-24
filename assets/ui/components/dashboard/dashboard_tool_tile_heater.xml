@@ -1,26 +1,38 @@
 <!--
-  One of a tool's heaters on its tile (dashboard_tool_tile.xml): its temperature and, muted, what it heats to, on one
-  line over its thin bar (heater_bar.xml), as the heater rows show it.
+  One heater on a tile (dashboard_tool_tile.xml), a tool's or a bed's or chamber's: its temperature and, muted, what
+  it heats to, on one line over its thin bar (heater_bar.xml), as the heater rows show it. Down a tile it is the
+  tile's width; across a row, as wide as its text, at least wide enough for a temperature and a target.
 
-  Fields:   a row of a tool's om.tools[…].heaters: row.value (the heater number)
+  Props:    heater  the name of the heater's number (default `row.value`, a row of a tool's om.tools[…].heaters)
+            across  an expression: while it is true, it is as wide as its text, beside the others
 -->
 <component>
-	<view extends="lv_obj" width="100%" height="content" flex_flow="column" scrollable="false" clickable="false"
+	<api>
+		<prop name="heater" type="string" default="row.value"/>
+		<prop name="across" type="string" default="0"/>
+	</api>
+	<styles>
+		<style name="down" width="100%"/>
+		<style name="across" width="content" min_width="96"/>
+	</styles>
+	<view extends="lv_obj" height="content" flex_flow="column" scrollable="false" clickable="false"
 		  style_pad_row="2">
 		<style name="pad_zero"/>
+		<style name="down"/>
+		<bind_style_if name="across" cond="${across}"/>
 		<!-- A tool may list a heater that isn't there -->
-		<bind_flag_if cond="om.heat.heaters[{row.value}]|exists eq 0" flag="hidden"/>
+		<bind_flag_if cond="om.heat.heaters[{${heater}}]|exists eq 0" flag="hidden"/>
 		<lv_obj name="line" width="100%" height="content" flex_flow="row" scrollable="false" clickable="false"
 				style_flex_cross_place="end" style_flex_track_place="end" style_pad_all="0" style_pad_column="2">
-			<lv_label name="current" bind_text="om.heat.heaters[{row.value}].current|fixed:1" bind_text-fmt="%s°"
+			<lv_label name="current" bind_text="om.heat.heaters[{${heater}}].current|fixed:1" bind_text-fmt="%s°"
 					  clickable="false"/>
 			<!-- What it heats to, while it heats to something -->
-			<lv_label name="target" bind_text="om.heat.heaters[{row.value}]|heater_target" bind_text-fmt="/%d°"
+			<lv_label name="target" bind_text="om.heat.heaters[{${heater}}]|heater_target" bind_text-fmt="/%d°"
 					  clickable="false">
 				<style name="text_muted"/>
-				<bind_flag_if cond="om.heat.heaters[{row.value}]|heater_target lt 1" flag="hidden"/>
+				<bind_flag_if cond="om.heat.heaters[{${heater}}]|heater_target lt 1" flag="hidden"/>
 			</lv_label>
 		</lv_obj>
-		<heater_bar name="bar" heater="row.value"/>
+		<heater_bar name="bar" heater="${heater}"/>
 	</view>
 </component>

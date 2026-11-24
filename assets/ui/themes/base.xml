@@ -116,6 +116,10 @@
 			   border_color="#border" border_width="#border_width" border_opa="100%"/>
 		<style name="chip_accent" text_color="#text" bg_color="#primary_muted" bg_opa="100%" border_width="0"
 			   outline_color="#primary" outline_width="1" outline_opa="100%" outline_pad="-1"/>
+		<!-- A heater's or tool's state as a chip (tools_state_chip.xml), in its state's colour as its tile's edge is -->
+		<style name="chip_active" text_color="#primary" border_color="#primary"/>
+		<style name="chip_standby" text_color="#secondary" border_color="#secondary"/>
+		<style name="chip_fault" text_color="#error" border_color="#error"/>
 		<!-- A group whose settings are side by side, one row (setting_group, then this): as tall as its tallest setting,
 			 each the row's colour, ruled from the next by its left edge (setting_across), the first's making the box's -->
 		<style name="setting_group_across" flex_flow="row" pad_column="0" bg_color="lighten(#bg, 0.025)"

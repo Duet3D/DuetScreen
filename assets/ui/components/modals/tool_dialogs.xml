@@ -1,0 +1,33 @@
+<!--
+  The shared tool dialogs, hosted once by the home screen, which a tools list's tiles open where there is no room for
+  the full controls (tools_tiles.xml): a tool's card (tools_tool.xml), with its heaters, filament and spindle; and a
+  bed's or chamber's heater row (tools_slot_heater.xml), with its state and targets. Any view opens them with the
+  global action `actions.tool.open_tile`, given a tile of source.tool.overview.
+
+  Data:     source.tool.dialog_*, source.tool.heater_dialog* (src/UI/Xml/Data/ToolSource.h)
+-->
+<component>
+	<!-- Takes no room: its dialogs open on the dialog surface -->
+	<view extends="lv_obj" width="0" height="0" floating="true">
+		<ds_dialog name="tool_dialog" bind_open="source.tool.dialog_open" bind_title="source.tool.dialog_title"
+				   width="80%" height="content">
+			<ds_list name="tool" list="om.tools" key="row.index" bind_value="source.tool.dialog_tool" item="tools_tool"
+					 width="100%" height="content" style_pad_all="0" scrollable="false"/>
+		</ds_dialog>
+		<ds_dialog name="heater_dialog" bind_open="source.tool.heater_dialog_open" title_tag="tr.tools.bed_and_chamber"
+				   width="80%" height="content">
+			<lv_obj name="box" width="100%" height="content" flex_flow="column" scrollable="false">
+				<style name="setting_group"/>
+				<ds_list name="beds" list="om.heat.bedHeaters" key="row.value" bind_value="source.tool.heater_dialog"
+						 item="tools_slot_heater" item.label_tag="tr.temperature.bed_number">
+					<style name="setting_list"/>
+				</ds_list>
+				<ds_list name="chambers" list="om.heat.chamberHeaters" key="row.value"
+						 bind_value="source.tool.heater_dialog" item="tools_slot_heater"
+						 item.label_tag="tr.temperature.chamber_number">
+					<style name="setting_list"/>
+				</ds_list>
+			</lv_obj>
+		</ds_dialog>
+	</view>
+</component>

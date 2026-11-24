@@ -4,17 +4,30 @@
   shows every tool equally (dashboard_tools.xml).
 
   Props:    compact  an expression: while it is true, a tool's card leaves out its filament and spindle rows
+            columns  "1" for the cards side by side, as many to a line as fit, each at least 260 wide; else one to a
+                     line (default)
   Data:     om.tools
 -->
 <component>
 	<api>
 		<prop name="compact" type="string" default="0"/>
+		<prop name="columns" type="string" default="0"/>
 	</api>
+	<styles>
+		<!-- One card to a line, or in columns, flowing onto lines (each a share of its line, tools_tool.xml). Styles
+			 rather than attributes, which the columns' style couldn't change -->
+		<style name="cards_lines" layout="flex" flex_flow="column"/>
+		<style name="cards_columns" flex_flow="row_wrap"/>
+	</styles>
 	<view extends="lv_obj" width="100%" height="content" flex_flow="column" scrollable="false">
 		<style name="pad_zero"/>
 		<style name="pad_gap"/>
-		<ds_list name="tools" list="om.tools" item="tools_tool" item.compact="$compact" width="100%" height="content"
-				 flex_flow="column" style_pad_all="0" style_pad_row="10" scrollable="false"/>
+		<ds_list name="tools" list="om.tools" item="tools_tool" item.compact="$compact" item.column="$columns"
+				 width="100%" height="content" style_pad_all="0" style_pad_row="10" style_pad_column="10"
+				 scrollable="false">
+			<style name="cards_lines"/>
+			<bind_style_if name="cards_columns" cond="${columns} eq 1"/>
+		</ds_list>
 		<tools_beds name="bed_chamber" compact="$compact"/>
 	</view>
 </component>

@@ -15,9 +15,15 @@
 	<api>
 		<!-- An expression: lower rows, without the filament and spindle rows, as the dashboard has -->
 		<prop name="compact" type="string" default="0"/>
+		<!-- An expression: a share of its line, at least 260 wide, beside other cards (tools_list.xml) -->
+		<prop name="column" type="string" default="0"/>
 	</api>
-	<view extends="lv_obj" width="100%" height="content" scrollable="false">
+	<styles>
+		<style name="card_column" width="1" flex_grow="1" min_width="260"/>
+	</styles>
+	<view extends="lv_obj" height="content" scrollable="false">
 		<style name="setting_group"/>
+		<bind_style_if name="card_column" cond="${column}"/>
 		<style name="tool_selected" selector="checked"/>
 		<bind_flag_if_eq subject="row.exists" flag="hidden" ref_value="0"/>
 		<bind_state_if_eq subject="row.state|eq:active" state="checked" ref_value="1"/>

@@ -21,7 +21,8 @@
  * Choosing: each arrangement is tried in turn, roomiest first, and the first in which no part overflows is used; if
  * none fits, the last is. A part overflows where its content reaches beyond it (it would scroll, or is cut off): in
  * both directions, or only across (`name.x`) or down (`name.y`) for a part meant to scroll the other way. A part is
- * found by its name among what is inside the ds_fit, or is the ds_fit itself. A part that is hidden fits.
+ * found by its name among what is inside the ds_fit, or is the ds_fit itself. A part that is hidden, or is inside
+ * something hidden (an arrangement not in use), fits.
  *
  * While it, or something it is inside, is hidden, it waits: it chooses once it is shown.
  *
@@ -131,6 +132,12 @@ namespace UI::Xml
 		 * inside could choose afterwards, change its size, and make it choose again, and so on every frame.
 		 */
 		void fitInner();
+
+		/**
+		 * Whether every ds_fit directly inside it that is shown uses its least roomy arrangement: as small as it gets,
+		 * so if this doesn't fit as it is, arranging them can't make it fit
+		 */
+		bool innerAtLeastRoomy() const;
 
 		/** Follow each part's content, so a change to it chooses again */
 		void watchParts();

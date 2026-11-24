@@ -69,6 +69,15 @@ namespace UI::Xml
 		/** Delete the rows' widgets, then their scopes, and stop listening; runs while LVGL deletes the container */
 		~DsList() override;
 
+		/**
+		 * Share each line between its items (a list that isn't windowed, in a row_wrap flow): as many items on a line as
+		 * fit at `minWidth` each, all of them as wide, filling it, whatever the line they are on; and every item on a
+		 * line at least as tall as the tallest content on it. The list's width mustn't be its content's, nor an item's
+		 * least height its own: the list sets it. Nothing in an item may grow to fill it (flex_grow down a column), or
+		 * the item's content would be as tall as the line, and the line grow each time it is laid out.
+		 */
+		void shareLines(int32_t minWidth);
+
 		/** Register `<ds_list>` with the XML engine */
 		static void registerXml();
 
@@ -82,7 +91,8 @@ namespace UI::Xml
 		/** A row's widget and the scope it was built in */
 		struct Entry
 		{
-			lv_obj_t* obj = nullptr;			  // Root widget of the item component, or nullptr if not built
+			lv_obj_t* obj = nullptr; // Root widget of the item component, or nullptr if not built; keyed, built the first
+									 // time its row matches, then hidden while it doesn't
 			std::unique_ptr<Scope> scope;		  // The row's fields, while the item is built
 			Subject* key = nullptr;				  // Keyed: the row's key field
 			lv_observer_t* keyObserver = nullptr; // Keyed: watches `key`
@@ -147,8 +157,17 @@ namespace UI::Xml
 		/** Eager: forget rows, deleting their widgets, until `count` remain */
 		void truncate(size_t count);
 
-		/** The items changed: tell the pages, if shown a page at a time */
+		/** The items changed: tell the pages, if shown a page at a time, and size the items if they share the lines */
 		void itemsChanged();
+
+		/** Sharing the lines: size every item for the list's width (see shareLines()) */
+		void sizeSharedItems();
+
+		/** Sharing the lines: make every item on a line at least as tall as the tallest content on it */
+		void evenSharedLines();
+
+		/** Sharing the lines: the list was resized, so size its items again; or laid out, so even its lines */
+		static void sharedLinesEventCb(lv_event_t* e);
 
 		/** Keyed: build row `index`'s item if its key matches, else delete it */
 		void showIfMatches(size_t index);
@@ -192,5 +211,6 @@ namespace UI::Xml
 		bool m_laidOut = false;			 // follow_end: laid out since the display last finished laying out
 		lv_display_t* m_display = nullptr; // follow_end: the display telling us when layout is done
 		std::unique_ptr<ListPages> m_pages; // flow="pages": shows the items one at a time; nullptr otherwise
+		std::optional<int32_t> m_sharedMinWidth; // item_min_width: the least width of items sharing the lines
 	};
 } // namespace UI::Xml

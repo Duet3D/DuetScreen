@@ -166,6 +166,7 @@
 			<xs:enumeration value="row.filament_shown"/>
 			<xs:enumeration value="row.filament_text"/>
 			<xs:enumeration value="row.gcode"/>
+			<xs:enumeration value="row.heater"/>
 			<xs:enumeration value="row.heaters"/>
 			<xs:enumeration value="row.heating_rate"/>
 			<xs:enumeration value="row.home_usable"/>
@@ -204,6 +205,7 @@
 			<xs:enumeration value="row.spindle"/>
 			<xs:enumeration value="row.ssid"/>
 			<xs:enumeration value="row.state"/>
+			<xs:enumeration value="row.state_text"/>
 			<xs:enumeration value="row.tacho"/>
 			<xs:enumeration value="row.text"/>
 			<xs:enumeration value="row.text_style"/>
@@ -463,9 +465,14 @@
 			<xs:enumeration value="source.tool.current.heaters"/>
 			<xs:enumeration value="source.tool.current.label"/>
 			<xs:enumeration value="source.tool.current.shown"/>
+			<xs:enumeration value="source.tool.dialog_open"/>
+			<xs:enumeration value="source.tool.dialog_title"/>
+			<xs:enumeration value="source.tool.dialog_tool"/>
 			<xs:enumeration value="source.tool.following"/>
+			<xs:enumeration value="source.tool.heater_dialog"/>
+			<xs:enumeration value="source.tool.heater_dialog_open"/>
+			<xs:enumeration value="source.tool.overview"/>
 			<xs:enumeration value="source.tool.shown"/>
-			<xs:enumeration value="source.tool.summary_auto"/>
 			<xs:enumeration value="source.tool.tiles"/>
 			<xs:enumeration value="source.usb.cancellable"/>
 			<xs:enumeration value="source.usb.destination"/>
@@ -534,6 +541,7 @@
 			<xs:enumeration value="source.simulator.tools"/>
 			<xs:enumeration value="source.spindle.presets"/>
 			<xs:enumeration value="source.temperature.temperatures"/>
+			<xs:enumeration value="source.tool.overview"/>
 			<xs:enumeration value="source.tool.tiles"/>
 		</xs:restriction>
 	</xs:simpleType>
@@ -621,6 +629,7 @@
 			<xs:enumeration value="actions.system.restart"/>
 			<xs:enumeration value="actions.system.send_config"/>
 			<xs:enumeration value="actions.system.upgrade_from_github"/>
+			<xs:enumeration value="actions.tool.open_tile"/>
 			<xs:enumeration value="actions.tool.show"/>
 			<xs:enumeration value="actions.tool.toggle"/>
 			<xs:enumeration value="actions.usb.cancel_upload"/>
@@ -985,15 +994,20 @@
 			<xs:enumeration value="temperature_tool"/>
 			<xs:enumeration value="temperature_tool_heater"/>
 			<xs:enumeration value="thumbnail_box"/>
+			<xs:enumeration value="tool_dialogs"/>
 			<xs:enumeration value="tools"/>
 			<xs:enumeration value="tools_beds"/>
 			<xs:enumeration value="tools_current"/>
 			<xs:enumeration value="tools_extrude_buttons"/>
 			<xs:enumeration value="tools_extrusion_factor"/>
 			<xs:enumeration value="tools_list"/>
+			<xs:enumeration value="tools_overview"/>
 			<xs:enumeration value="tools_slot_heater"/>
 			<xs:enumeration value="tools_spindle_preset"/>
 			<xs:enumeration value="tools_spindle_setup"/>
+			<xs:enumeration value="tools_state_chip"/>
+			<xs:enumeration value="tools_summary"/>
+			<xs:enumeration value="tools_tiles"/>
 			<xs:enumeration value="tools_tool"/>
 			<xs:enumeration value="tools_tool_heater"/>
 			<xs:enumeration value="transfer_progress"/>
@@ -1174,15 +1188,20 @@
 			<xs:enumeration value="temperature_tool"/>
 			<xs:enumeration value="temperature_tool_heater"/>
 			<xs:enumeration value="thumbnail_box"/>
+			<xs:enumeration value="tool_dialogs"/>
 			<xs:enumeration value="tools"/>
 			<xs:enumeration value="tools_beds"/>
 			<xs:enumeration value="tools_current"/>
 			<xs:enumeration value="tools_extrude_buttons"/>
 			<xs:enumeration value="tools_extrusion_factor"/>
 			<xs:enumeration value="tools_list"/>
+			<xs:enumeration value="tools_overview"/>
 			<xs:enumeration value="tools_slot_heater"/>
 			<xs:enumeration value="tools_spindle_preset"/>
 			<xs:enumeration value="tools_spindle_setup"/>
+			<xs:enumeration value="tools_state_chip"/>
+			<xs:enumeration value="tools_summary"/>
+			<xs:enumeration value="tools_tiles"/>
 			<xs:enumeration value="tools_tool"/>
 			<xs:enumeration value="tools_tool_heater"/>
 			<xs:enumeration value="transfer_progress"/>
@@ -1425,15 +1444,20 @@
 			<xs:enumeration value="temperature_tool"/>
 			<xs:enumeration value="temperature_tool_heater"/>
 			<xs:enumeration value="thumbnail_box"/>
+			<xs:enumeration value="tool_dialogs"/>
 			<xs:enumeration value="tools"/>
 			<xs:enumeration value="tools_beds"/>
 			<xs:enumeration value="tools_current"/>
 			<xs:enumeration value="tools_extrude_buttons"/>
 			<xs:enumeration value="tools_extrusion_factor"/>
 			<xs:enumeration value="tools_list"/>
+			<xs:enumeration value="tools_overview"/>
 			<xs:enumeration value="tools_slot_heater"/>
 			<xs:enumeration value="tools_spindle_preset"/>
 			<xs:enumeration value="tools_spindle_setup"/>
+			<xs:enumeration value="tools_state_chip"/>
+			<xs:enumeration value="tools_summary"/>
+			<xs:enumeration value="tools_tiles"/>
 			<xs:enumeration value="tools_tool"/>
 			<xs:enumeration value="tools_tool_heater"/>
 			<xs:enumeration value="transfer_progress"/>
@@ -1502,6 +1526,9 @@
 			<xs:enumeration value="chart_series"/>
 			<xs:enumeration value="chip"/>
 			<xs:enumeration value="chip_accent"/>
+			<xs:enumeration value="chip_active"/>
+			<xs:enumeration value="chip_fault"/>
+			<xs:enumeration value="chip_standby"/>
 			<xs:enumeration value="circle"/>
 			<xs:enumeration value="clip_corner"/>
 			<xs:enumeration value="console_btn_anim"/>
@@ -3655,6 +3682,28 @@
 			<xs:annotation><xs:documentation>Prop `tool` (int)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
+	<xs:attributeGroup name="dashboard_tool_tile.attributes">
+		<xs:attribute name="tap" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `tap` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="tap_arg" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `tap_arg` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="shown" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `shown` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="across" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `across` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="dashboard_tool_tile_heater.attributes">
+		<xs:attribute name="heater" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `heater` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="across" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `across` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
 	<xs:attributeGroup name="dashboard_tools.attributes">
 		<xs:attribute name="style" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `style` (int)</xs:documentation></xs:annotation>
@@ -3924,6 +3973,9 @@
 		</xs:attribute>
 		<xs:attribute name="item_width" type="xs:string">
 			<xs:annotation><xs:documentation>Windowed: each item's width in pixels, or `content` for each item's own width (column flow only; the list scrolls sideways); the list's full width if not given</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="item_min_width" type="xs:string">
+			<xs:annotation><xs:documentation>Not windowed, with `flow=&quot;row_wrap&quot;`: the lines are shared, as many items on a line as fit at this width each, all as wide, filling the line, e.g. tiles that line up whatever their number; and each line's items as tall as the tallest content on it. The items' own width and least height are ignored; the list's width mustn't be its content's, nor anything in an item grow to fill it.</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="flow" type="xs:string">
 			<xs:annotation><xs:documentation>How the items are placed: `column`, one per line; `row`, side by side; `row_wrap`, as many per line as fit; or `pages`, one at a time, each filling the list, swiped through sideways with a dot per item below (styled by the theme's list_pages, list_page_dot and list_page_dot_current). Without it, a list is laid out by its own flex attributes, and a windowed list in a column. A windowed list takes `column` or `row_wrap`.</xs:documentation></xs:annotation>
@@ -6861,6 +6913,14 @@
 		<xs:attribute name="compact" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `compact` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
+		<xs:attribute name="columns" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `columns` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="tools_overview.attributes">
+		<xs:attribute name="compact" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `compact` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="tools_slot_heater.attributes">
 		<xs:attribute name="label_tag" type="xs:string">
@@ -6870,9 +6930,33 @@
 			<xs:annotation><xs:documentation>Prop `compact` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
+	<xs:attributeGroup name="tools_state_chip.attributes">
+		<xs:attribute name="state" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `state` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="text" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `text` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="tools_summary.attributes">
+		<xs:attribute name="compact" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `compact` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="tools_tiles.attributes">
+		<xs:attribute name="across" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `across` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="min_width" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `min_width` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
 	<xs:attributeGroup name="tools_tool.attributes">
 		<xs:attribute name="compact" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `compact` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="column" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `column` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="tools_tool_heater.attributes">
@@ -10890,6 +10974,7 @@
 		<xs:annotation><xs:documentation>Component from assets/ui/components/dashboard/dashboard_tool_tile.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="dashboard_tool_tile.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
@@ -10898,6 +10983,7 @@
 		<xs:annotation><xs:documentation>Component from assets/ui/components/dashboard/dashboard_tool_tile_heater.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="dashboard_tool_tile_heater.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
@@ -19508,6 +19594,14 @@
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>
+	<xs:element name="tool_dialogs">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/modals/tool_dialogs.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
 	<xs:element name="tools">
 		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
@@ -19556,6 +19650,15 @@
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="tools_list.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="tools_overview">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools_overview.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="tools_overview.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
@@ -20104,6 +20207,46 @@
 		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools_spindle_setup.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="tools_state_chip">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools_state_chip.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="tools_state_chip.attributes"/>
+			<xs:attribute name="translation_tag" type="translation">
+				<xs:annotation><xs:documentation>Set translation tag</xs:documentation></xs:annotation>
+			</xs:attribute>
+			<xs:attribute name="long_mode" type="lv_label_long_mode">
+				<xs:annotation><xs:documentation>Choose overflow mode</xs:documentation></xs:annotation>
+			</xs:attribute>
+			<xs:attribute name="bind_text" type="subject">
+				<xs:annotation><xs:documentation>Bind text to a subject</xs:documentation></xs:annotation>
+			</xs:attribute>
+			<xs:attribute name="bind_text-fmt" type="xs:string">
+				<xs:annotation><xs:documentation>Format string for bound text (printf style)</xs:documentation></xs:annotation>
+			</xs:attribute>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="tools_summary">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools_summary.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="tools_summary.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="tools_tiles">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools_tiles.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="tools_tiles.attributes"/>
+			<xs:attributeGroup ref="ds_list.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>

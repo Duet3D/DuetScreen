@@ -38,10 +38,20 @@ namespace UI::Xml
 			return result;
 		}
 
-		/** Whether `obj`'s content reaches beyond it across (`across`) or down (`down`) */
-		bool overflows(lv_obj_t* obj, bool across, bool down)
+		/**
+		 * Whether `obj`, a part of the ds_fit `container`, has content reaching beyond it across (`across`) or down
+		 * (`down`). A part that isn't shown, or is inside one that isn't (an arrangement not in use), fits.
+		 */
+		bool overflows(lv_obj_t* obj, const lv_obj_t* container, bool across, bool down)
 		{
-			if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN))
+			for (const lv_obj_t* shown = obj; shown != nullptr && shown != container; shown = lv_obj_get_parent(shown))
+			{
+				if (lv_obj_has_flag(shown, LV_OBJ_FLAG_HIDDEN))
+				{
+					return false;
+				}
+			}
+			if (lv_obj_has_flag(container, LV_OBJ_FLAG_HIDDEN))
 			{
 				return false;
 			}
@@ -230,7 +240,7 @@ namespace UI::Xml
 				LOG_WARN("<ds_fit must_fit>: no part called '{:s}'", part.name);
 				continue;
 			}
-			if (overflows(obj, part.across, part.down))
+			if (overflows(obj, m_container, part.across, part.down))
 			{
 				return false;
 			}
@@ -265,6 +275,15 @@ namespace UI::Xml
 				fit->fitNow();
 			}
 		}
+	}
+
+	bool DsFit::innerAtLeastRoomy() const
+	{
+		return std::all_of(
+			s_live.begin(),
+			s_live.end(),
+			[this](const DsFit* fit)
+			{ return fit->outer() != this || !fit->shown() || fit->m_chosen + 1 == fit->m_arrangements.size(); });
 	}
 
 	bool DsFit::waiting() const
@@ -306,6 +325,11 @@ namespace UI::Xml
 		{
 			use(i);
 			lv_obj_update_layout(screen);
+			// Overflowing with those inside it already as small as they get, it can't fit: no need to arrange them
+			if (!fits() && innerAtLeastRoomy())
+			{
+				continue;
+			}
 			// Judged as it would be: the ds_fits inside it arranged for this arrangement too
 			fitInner();
 			if (fits())
