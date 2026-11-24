@@ -48,6 +48,8 @@ namespace UI
 		m_tabButtons.setStylePad(0, LV_STATE_USER_1, Padding::VERTICAL);
 		m_tabButtons.getListContainer().setStylePad(0);
 		m_tabButtons.getListContainer().setFlexAlign(LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+		lv_obj_add_event_cb(
+			m_tabButtons.getListContainer().getRootPtr(), barLayoutChangedCb, LV_EVENT_LAYOUT_CHANGED, this);
 
 		m_tabContent.setSize(LV_PCT(100), LV_PCT(100));
 		m_tabContent.setFlexGrow(1);
@@ -246,6 +248,69 @@ namespace UI
 			room -= UiSize::px(SIDE_TAB_ICON_SIZE) + lv_obj_get_style_pad_column(obj, LV_PART_MAIN);
 		}
 		button.getLabel().setMaxWidth(std::max<lv_coord_t>(room, 0));
+	}
+
+	void TabView::fitTopTitles()
+	{
+		const bool side = m_barSide == LV_DIR_LEFT || m_barSide == LV_DIR_RIGHT;
+		bool iconsOnly = false;
+		if (!side)
+		{
+			lv_obj_t* bar = m_tabButtons.getListContainer().getRootPtr();
+			int32_t shown = 0;
+			bool allHaveIcons = true;
+			m_tabButtons.iterateListItems(
+				[&](size_t, TabButton& button)
+				{
+					if (!button.hasFlag(LV_OBJ_FLAG_HIDDEN))
+					{
+						shown++;
+						allHaveIcons = allHaveIcons && !button.getIcon().hasFlag(LV_OBJ_FLAG_HIDDEN);
+					}
+				});
+			if (shown > 0 && allHaveIcons)
+			{
+				const int32_t share =
+					(lv_obj_get_content_width(bar) - (shown - 1) * lv_obj_get_style_pad_column(bar, LV_PART_MAIN)) /
+					shown;
+				m_tabButtons.iterateListItems(
+					[&](size_t, TabButton& button)
+					{
+						if (button.hasFlag(LV_OBJ_FLAG_HIDDEN))
+						{
+							return;
+						}
+						lv_obj_t* label = button.getLabel().getRootPtr();
+						lv_point_t text{};
+						lv_text_get_size(&text,
+										 lv_label_get_text(label),
+										 lv_obj_get_style_text_font(label, LV_PART_MAIN),
+										 lv_obj_get_style_text_letter_space(label, LV_PART_MAIN),
+										 0,
+										 LV_COORD_MAX,
+										 LV_TEXT_FLAG_NONE);
+						lv_obj_t* obj = button.getRootPtr();
+						const int32_t needed = text.x + lv_obj_get_style_space_left(obj, LV_PART_MAIN) +
+											   lv_obj_get_style_space_right(obj, LV_PART_MAIN);
+						iconsOnly = iconsOnly || needed > share;
+					});
+			}
+		}
+		m_iconsOnly = iconsOnly;
+		// Only where it differs: changing one lays the bar out again, which calls this
+		m_tabButtons.iterateListItems(
+			[iconsOnly](size_t, TabButton& button)
+			{
+				if (button.getLabel().hasFlag(LV_OBJ_FLAG_HIDDEN) != iconsOnly)
+				{
+					button.getLabel().setVisible(!iconsOnly);
+				}
+			});
+	}
+
+	void TabView::barLayoutChangedCb(lv_event_t* e)
+	{
+		static_cast<TabView*>(lv_event_get_user_data(e))->fitTopTitles();
 	}
 
 	void TabView::setTabMaxWidth(lv_coord_t width)

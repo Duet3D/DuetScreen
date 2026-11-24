@@ -105,6 +105,15 @@ namespace UI
 		 */
 		void fitTabTitle(TabButton& button);
 
+		/**
+		 * Over the content, the tabs share the bar: where a title wouldn't fit its tab's share, every tab shows only
+		 * its icon, rather than titles cut short to "…" (if every tab has an icon). Down a side, the titles show.
+		 */
+		void fitTopTitles();
+
+		/** The tab bar was laid out again, perhaps another width or other tabs shown: fit the titles again */
+		static void barLayoutChangedCb(lv_event_t* e);
+
 		List<TabButton> m_tabButtons{"tab_buttons", getRoot()};
 		LvContainer m_tabContent{"tab_content", getRoot()};
 
@@ -113,6 +122,7 @@ namespace UI
 		lv_coord_t m_contentMinWidth = 0;			 // The content's least width with the bar down a side
 		lv_dir_t m_barSide = LV_DIR_TOP;			 // The side of the content the tab bar is on
 		lv_coord_t m_tabMaxWidth = LV_COORD_MAX;	 // The widest a tab's button may be (setTabMaxWidth())
+		bool m_iconsOnly = false;					 // Whether the tabs show only their icons (fitTopTitles())
 		std::unique_ptr<LvContainer> m_endSpacer; // Before the first tab pinned to the end (pinToEnd()), if any
 	};
 } // namespace UI
