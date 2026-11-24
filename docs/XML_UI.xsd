@@ -438,6 +438,7 @@
 			<xs:enumeration value="source.simulator.tools"/>
 			<xs:enumeration value="source.spindle.can_reverse"/>
 			<xs:enumeration value="source.spindle.current"/>
+			<xs:enumeration value="source.spindle.dialog_open"/>
 			<xs:enumeration value="source.spindle.presets"/>
 			<xs:enumeration value="source.spindle.presets_shown"/>
 			<xs:enumeration value="source.spindle.reverse"/>
@@ -608,6 +609,7 @@
 			<xs:enumeration value="actions.simulator.toggle"/>
 			<xs:enumeration value="actions.spindle.direction"/>
 			<xs:enumeration value="actions.spindle.faster"/>
+			<xs:enumeration value="actions.spindle.open"/>
 			<xs:enumeration value="actions.spindle.preset"/>
 			<xs:enumeration value="actions.spindle.set_rpm"/>
 			<xs:enumeration value="actions.spindle.slower"/>
@@ -986,10 +988,12 @@
 			<xs:enumeration value="tools"/>
 			<xs:enumeration value="tools_beds"/>
 			<xs:enumeration value="tools_current"/>
+			<xs:enumeration value="tools_extrude_buttons"/>
 			<xs:enumeration value="tools_extrusion_factor"/>
 			<xs:enumeration value="tools_list"/>
 			<xs:enumeration value="tools_slot_heater"/>
 			<xs:enumeration value="tools_spindle_preset"/>
+			<xs:enumeration value="tools_spindle_setup"/>
 			<xs:enumeration value="tools_tool"/>
 			<xs:enumeration value="tools_tool_heater"/>
 			<xs:enumeration value="transfer_progress"/>
@@ -1170,10 +1174,12 @@
 			<xs:enumeration value="tools"/>
 			<xs:enumeration value="tools_beds"/>
 			<xs:enumeration value="tools_current"/>
+			<xs:enumeration value="tools_extrude_buttons"/>
 			<xs:enumeration value="tools_extrusion_factor"/>
 			<xs:enumeration value="tools_list"/>
 			<xs:enumeration value="tools_slot_heater"/>
 			<xs:enumeration value="tools_spindle_preset"/>
+			<xs:enumeration value="tools_spindle_setup"/>
 			<xs:enumeration value="tools_tool"/>
 			<xs:enumeration value="tools_tool_heater"/>
 			<xs:enumeration value="transfer_progress"/>
@@ -1416,10 +1422,12 @@
 			<xs:enumeration value="tools"/>
 			<xs:enumeration value="tools_beds"/>
 			<xs:enumeration value="tools_current"/>
+			<xs:enumeration value="tools_extrude_buttons"/>
 			<xs:enumeration value="tools_extrusion_factor"/>
 			<xs:enumeration value="tools_list"/>
 			<xs:enumeration value="tools_slot_heater"/>
 			<xs:enumeration value="tools_spindle_preset"/>
+			<xs:enumeration value="tools_spindle_setup"/>
 			<xs:enumeration value="tools_tool"/>
 			<xs:enumeration value="tools_tool_heater"/>
 			<xs:enumeration value="transfer_progress"/>
@@ -1698,6 +1706,7 @@
 			<xs:enumeration value="tr.actions.move_zero"/>
 			<xs:enumeration value="tr.actions.navigation_open"/>
 			<xs:enumeration value="tr.actions.none"/>
+			<xs:enumeration value="tr.actions.spindle_open"/>
 			<xs:enumeration value="tr.actions.system_reboot"/>
 			<xs:enumeration value="tr.actions.system_restart"/>
 			<xs:enumeration value="tr.actions.tool_toggle"/>
@@ -2525,6 +2534,7 @@
 			<xs:enumeration value="tr.spindle.off"/>
 			<xs:enumeration value="tr.spindle.reverse"/>
 			<xs:enumeration value="tr.spindle.rpm"/>
+			<xs:enumeration value="tr.spindle.setup"/>
 			<xs:enumeration value="tr.spindle.speed"/>
 			<xs:enumeration value="tr.spindle.speed_hint"/>
 			<xs:enumeration value="tr.spindle.start"/>
@@ -6830,6 +6840,11 @@
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="tools_beds.attributes">
+		<xs:attribute name="compact" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `compact` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="tools_current.attributes">
 		<xs:attribute name="compact" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `compact` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
@@ -18978,6 +18993,15 @@
 		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools_current.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="tools_current.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="tools_extrude_buttons">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools_extrude_buttons.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
@@ -19536,6 +19560,14 @@
 			<xs:attribute name="moves_machine" type="bool">
 				<xs:annotation><xs:documentation>true: disabled while the `machine_motion_blocked` subject is 1, for controls that move the machine</xs:documentation></xs:annotation>
 			</xs:attribute>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="tools_spindle_setup">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools_spindle_setup.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>

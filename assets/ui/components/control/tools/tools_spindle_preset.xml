@@ -8,5 +8,5 @@
 -->
 <component>
 	<view extends="option_button" subject="row.chosen" action="actions.spindle.preset" bind_text="row.text" width="1"
-		  height="content" flex_grow="1" style_pad_hor="2" style_min_width="0"/>
+		  height="content" flex_grow="1" style_pad_hor="2" style_min_width="content"/>
 </component>

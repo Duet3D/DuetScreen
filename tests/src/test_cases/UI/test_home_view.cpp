@@ -183,6 +183,17 @@ class TestHomeView : public UiTestSuite
 		dialog("actions.selector.open", "jog.distance", "dialog_jog_step");
 		dialog("actions.factors.speed", "", "dialog_speed_factor");
 
+		// The Tools tab's, where its extruding is a box of rows
+		auto toolsDialog = [&picture](const char* action, const char* arg, std::string_view name)
+		{
+			openControlTab(1);
+			UI::Xml::Actions::dispatch(page<UI::LvObj>("tools").getRootPtr(), action, arg);
+			lv_refr_now(nullptr);
+			picture(name);
+			UI::closeDialogs();
+		};
+		toolsDialog("actions.selector.open", "extruder.distance", "dialog_extrude_amount");
+
 		// A CNC: work zero instead of the Z offset (a dialog where it has no room), and the feed override
 		load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC"}}})"
 						"\n");
@@ -2904,6 +2915,19 @@ TEST_F(TestHomeViewWithData, ToolsTabSelectsToolsAndTurnsAPrintersSpindle)
 		lv_obj_find_by_name(lv_obj_find_by_name(tools, "direction"), "reverse"), LV_EVENT_CLICKED, nullptr);
 	lv_obj_send_event(start, LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(sent.back(), "M4 P0 S5000\n") << "in reverse";
+
+	// Short of room, its quick speeds and direction are a row, which opens them in a dialog
+	lv_obj_t* setupRow = lv_obj_find_by_name(tools, "setup_row");
+	ASSERT_NE(setupRow, nullptr);
+	ASSERT_FALSE(lv_obj_has_flag(setupRow, LV_OBJ_FLAG_HIDDEN)) << "the tab is short of room for them, with a spindle";
+	lv_obj_send_event(setupRow, LV_EVENT_CLICKED, nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("spindle_dialog"), nullptr);
+	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/tools_spindle_dialog.png");
+	lv_obj_send_event(lv_obj_get_child(lv_obj_find_by_name(TestDialogs::shownNamed("spindle_dialog"), "presets"), 1),
+					  LV_EVENT_CLICKED,
+					  nullptr);
+	EXPECT_EQ(sent.back(), "M568 P4 F12000\n") << "the second quick speed";
+	UI::closeDialogs();
 
 	// Turning, it shows how fast, and Stop stops it
 	load_model_data(

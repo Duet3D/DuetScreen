@@ -1,0 +1,24 @@
+<!--
+  Retract and Extrude, side by side on a setting row, for the tool in use (tools_current.xml), by the amount and at the
+  speed chosen; neither while a job prints. Each is at least as wide as its name, so a panel too narrow for them
+  overflows rather than cut them off.
+
+  Data:     source.machine.printing
+  Actions:  actions.extruder.retract, actions.extruder.extrude
+-->
+<component>
+	<view extends="lv_obj" height="content" flex_flow="row" scrollable="false">
+		<style name="setting_row"/>
+		<ds_button name="retract" icon="retract.png" translation_tag="tr.extrude.retract" height="56" flex_grow="1"
+				   style_min_width="content">
+			<bind_state_if_eq subject="source.machine.printing" state="disabled" ref_value="1"/>
+			<action trigger="clicked" name="actions.extruder.retract"/>
+		</ds_button>
+		<ds_button name="extrude" icon="extrude.png" translation_tag="tr.extrude.extrude" height="56" flex_grow="1"
+				   style_min_width="content">
+			<style name="action_btn"/>
+			<bind_state_if_eq subject="source.machine.printing" state="disabled" ref_value="1"/>
+			<action trigger="clicked" name="actions.extruder.extrude"/>
+		</ds_button>
+	</view>
+</component>

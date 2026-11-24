@@ -699,6 +699,7 @@ From [SpindleSource.cpp](../src/UI/Xml/Data/SpindleSource.cpp).
 | `source.spindle.reverse` | int | 1 if it starts in reverse (actions.spindle.direction); while it turns, 1 if it turns in reverse |
 | `source.spindle.can_reverse` | int | 1 if it can turn in reverse |
 | `source.spindle.presets` | list | Quick speeds, a quarter of its highest up to its highest |
+| `source.spindle.dialog_open` | int | 1 while the dialog of its speed and direction is open (actions.spindle.open), which empties it |
 | `source.spindle.presets_shown` | int | 1 if there are quick speeds: its highest speed is known |
 
 Each row of `source.spindle.presets`:
@@ -847,6 +848,7 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.simulator.toggle` | Give the tool the heater or fan, or take it away. From a row of a tool's `heaters` or `fans` in source.simulator.tools. | [SimulatorActions.cpp](../src/UI/Presenters/Settings/SimulatorActions.cpp) |
 | `actions.spindle.direction` | Choose the direction the tool in use's spindle starts in, `arg` `forward` or `reverse`; while it turns, turn it that way now | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
 | `actions.spindle.faster` | Turn the spindle of the tool numbered `arg` 1000 rpm faster from now on (M568 F) | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
+| `actions.spindle.open` | Open the dialog of the tool in use's spindle's speed and direction, where there is no room for them. Offered to users for their widgets' action settings, as `tr.actions.spindle_open`. | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
 | `actions.spindle.preset` | Start the tool in use's spindle at a quick speed from now on (M568 F). From a row of source.spindle.presets. | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
 | `actions.spindle.set_rpm` | Ask for the speed the tool numbered `arg` turns its spindle at, and set it (M568 F) | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
 | `actions.spindle.slower` | Turn the spindle of the tool numbered `arg` 1000 rpm slower from now on (M568 F) | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
@@ -3255,7 +3257,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`babystep`](#babystep) |  | `hide_title` | `babystep_dialog`, `move` | [babystep.xml](../assets/ui/components/common/babystep.xml) |
 | `babystep_dialog` |  |  | `home` | [babystep_dialog.xml](../assets/ui/components/modals/babystep_dialog.xml) |
 | `card_view` |  | `view`, `presenter` | `babystep`, `extrude`, `job_status`, `jobs`, `macros` | [card_view.xml](../assets/ui/components/common/card_view.xml) |
-| `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
+| `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move`, `tools_current` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
 | `chevron_button` |  |  | `settings_connection`, `settings_display`, `settings_wifi_network` | [chevron_button.xml](../assets/ui/components/common/chevron_button.xml) |
 | [`console`](#console) | `gcode_reference` |  | `home`, `console` | [console.xml](../assets/ui/components/console/console.xml) |
 | `console_command_list` | `gcode_reference` |  | `console_command_list` | [console_command_list.xml](../assets/ui/components/console/console_command_list.xml) |
@@ -3371,7 +3373,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `object_cancel_key` |  | `title_tag`, `current`, `cancelled` | `object_cancel` | [object_cancel_key.xml](../assets/ui/components/control/object_cancel/object_cancel_key.xml) |
 | `object_cancel_outline` |  |  | `object_cancel` | [object_cancel_outline.xml](../assets/ui/components/control/object_cancel/object_cancel_outline.xml) |
 | `object_cancel_row` |  |  | `object_cancel` | [object_cancel_row.xml](../assets/ui/components/control/object_cancel/object_cancel_row.xml) |
-| `option_button` |  | `subject`, `value`, `action`, `arg` | `factors_dialog`, `factors_preset`, `file_browser`, `heightmap_colours`, `settings_simulator`, `settings_simulator_choice`, `settings_simulator_fan`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_spindle`, `tools_current`, `tools_spindle_preset`, `usb_dialog`, `value_selector_choice` | [option_button.xml](../assets/ui/components/common/option_button.xml) |
+| `option_button` |  | `subject`, `value`, `action`, `arg` | `factors_dialog`, `factors_preset`, `file_browser`, `heightmap_colours`, `settings_simulator`, `settings_simulator_choice`, `settings_simulator_fan`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_spindle`, `tools_spindle_preset`, `tools_spindle_setup`, `usb_dialog`, `value_selector_choice` | [option_button.xml](../assets/ui/components/common/option_button.xml) |
 | [`settings`](#settings) |  |  | `home` | [settings.xml](../assets/ui/components/settings/settings.xml) |
 | `settings_button` |  | `label_tag`, `action`, `arg`, `danger` | `settings_developer`, `settings_display`, `settings_simulator`, `settings_system`, `settings_wifi` | [settings_button.xml](../assets/ui/components/settings/settings_button.xml) |
 | `settings_choice` |  | `title_tag`, `setting`, `side_by_side` | `move_coordinates`, `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |
@@ -3414,11 +3416,13 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `thumbnail_box` |  | `src` | `dashboard_job_status`, `file_browser_picture`, `job_ready`, `job_recent_row` | [thumbnail_box.xml](../assets/ui/components/common/thumbnail_box.xml) |
 | [`tools`](#tools) |  |  | `control` | [tools.xml](../assets/ui/components/control/tools/tools.xml) |
 | `tools_beds` |  | `compact` | `dashboard_tools`, `tools_list` | [tools_beds.xml](../assets/ui/components/control/tools/tools_beds.xml) |
-| `tools_current` |  |  | `tools` | [tools_current.xml](../assets/ui/components/control/tools/tools_current.xml) |
+| `tools_current` |  | `compact` | `tools` | [tools_current.xml](../assets/ui/components/control/tools/tools_current.xml) |
+| `tools_extrude_buttons` |  |  | `tools_current` | [tools_extrude_buttons.xml](../assets/ui/components/control/tools/tools_extrude_buttons.xml) |
 | `tools_extrusion_factor` |  |  | `tools_current` | [tools_extrusion_factor.xml](../assets/ui/components/control/tools/tools_extrusion_factor.xml) |
 | `tools_list` |  | `compact` | `dashboard_tools`, `tools` | [tools_list.xml](../assets/ui/components/control/tools/tools_list.xml) |
 | `tools_slot_heater` |  | `label_tag`, `compact` | `tools_beds` | [tools_slot_heater.xml](../assets/ui/components/control/tools/tools_slot_heater.xml) |
-| `tools_spindle_preset` |  |  | `tools_current` | [tools_spindle_preset.xml](../assets/ui/components/control/tools/tools_spindle_preset.xml) |
+| `tools_spindle_preset` |  |  | `tools_spindle_setup` | [tools_spindle_preset.xml](../assets/ui/components/control/tools/tools_spindle_preset.xml) |
+| `tools_spindle_setup` |  |  | `tools`, `tools_current` | [tools_spindle_setup.xml](../assets/ui/components/control/tools/tools_spindle_setup.xml) |
 | `tools_tool` |  | `compact` | `dashboard_current_tool`, `dashboard_tool_card`, `dashboard_tools`, `tools_list` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
 | `tools_tool_heater` |  | `compact` | `tools_tool` | [tools_tool_heater.xml](../assets/ui/components/control/tools/tools_tool_heater.xml) |
 | `transfer_progress` |  |  | `usb_dialog` | [transfer_progress.xml](../assets/ui/components/common/transfer_progress.xml) |
@@ -3426,7 +3430,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `value_button` |  | `title_tag`, `value`, `value_style` | `dashboard_job_status`, `heater_row`, `settings_simulator_axis`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_sensor`, `settings_simulator_spindle` | [value_button.xml](../assets/ui/components/common/value_button.xml) |
 | `value_selector` |  | `selector`, `title`, `value`, `choices`, `hide_title` | `temperature_extrusion`, `value_selector_dialog` | [value_selector.xml](../assets/ui/components/common/value_selector.xml) |
 | `value_selector_choice` |  | `format` | `value_selector_presets` | [value_selector_choice.xml](../assets/ui/components/common/value_selector_choice.xml) |
-| `value_selector_dialog` |  | `selector`, `open`, `title`, `value`, `choices` | `move` | [value_selector_dialog.xml](../assets/ui/components/modals/value_selector_dialog.xml) |
+| `value_selector_dialog` |  | `selector`, `open`, `title`, `value`, `choices` | `move`, `tools` | [value_selector_dialog.xml](../assets/ui/components/modals/value_selector_dialog.xml) |
 | `value_selector_presets` |  | `choices` | `babystep`, `move_jog_choices`, `tools_current`, `value_selector` | [value_selector_presets.xml](../assets/ui/components/common/value_selector_presets.xml) |
 | `work_zero_dialog` |  |  | `home` | [work_zero_dialog.xml](../assets/ui/components/modals/work_zero_dialog.xml) |
 

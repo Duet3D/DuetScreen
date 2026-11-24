@@ -1,25 +1,73 @@
 <!--
   The Tools tab. On the left: a card for every tool, then the beds' and chambers' heaters (tools_list.xml). On the
   right: what can be done with the tool in use (tools_current.xml): extruding, turning its spindle. Spindles work on
-  a printer's tools too.
+  a printer's tools too. In the roomiest arrangement that fits (a ds_fit): short of room, extruding is a box of rows,
+  the amount and speed opening their dialogs; in a portrait view, under the tools, which take the width.
 
   Data:     om.tools, om.heat.bedHeaters, om.heat.chamberHeaters, om.state.currentTool
 -->
 <component>
-	<view extends="lv_obj" width="100%" height="100%" flex_flow="row" scrollable="false">
+	<styles>
+		<!-- Side by side: the tools take the width the side column leaves, at least enough for a tool's card; in a
+			 portrait view nearly all of it, so the side column goes under them -->
+		<style name="side_by_side" layout="flex" flex_flow="row"/>
+		<style name="list_card" width="1" height="100%" flex_grow="1" min_width="320"/>
+		<style name="list_card_portrait" min_width="90%"/>
+		<!-- At least the room its presets, titles and buttons need, whether its presets or rows are shown -->
+		<style name="side" width="30%" min_width="220" height="100%" flex_grow="0"/>
+		<!-- Stacked: the side column under the tools, as tall as what it holds; the tools the rest -->
+		<style name="stacked" flex_flow="column"/>
+		<style name="list_card_stacked" width="100%" height="1" min_height="200"/>
+		<style name="side_stacked" width="100%" min_width="0" height="content"/>
+	</styles>
+
+	<view extends="lv_obj" width="100%" height="100%" scrollable="false">
 		<style name="bg_dark"/>
+		<style name="pad_zero"/>
+		<!--
+		  The roomiest arrangement that fits: side (extruding with its presets beside the tools), compact (extruding a
+		  box of rows beside them, the spindle's speeds and direction a row too) or stacked (that box under them, the
+		  tools at least 200 tall). The tools may scroll, a long list of them; the side column mustn't, nor anything
+		  overflow across.
+		-->
+		<ds_fit name="arrangement" arrangements="side compact stacked" must_fit="arrangement.x list_card.x side"
+				width="100%" height="100%" scrollable="false" style_pad_all="0">
+			<style name="bg_dark"/>
+			<style name="side_by_side"/>
+			<bind_style_if name="stacked" cond="fit.stacked"/>
 
-		<lv_obj name="list_card" height="100%" flex_grow="1" flex_flow="column" scroll_dir="ver">
-			<style name="card"/>
-			<style name="pad_gap"/>
-			<tools_list name="list"/>
-		</lv_obj>
+			<lv_obj name="list_card" flex_flow="column" scroll_dir="ver">
+				<style name="list_card"/>
+				<bind_style_if name="list_card_portrait" cond="size.portrait"/>
+				<bind_style_if name="list_card_stacked" cond="fit.stacked"/>
+				<style name="card"/>
+				<style name="pad_gap"/>
+				<tools_list name="list"/>
+			</lv_obj>
 
-		<!-- At least 220 wide, the room its presets and titles need: on a narrow tab the list gives way -->
-		<lv_obj name="side" width="30%" style_min_width="220" height="100%" flex_flow="column" scroll_dir="ver">
-			<style name="card"/>
-			<ds_scope name="in_use" path="om.tools[{om.state.currentTool}]" item="tools_current" width="100%"
-					  height="content"/>
-		</lv_obj>
+			<lv_obj name="side" flex_flow="column" scrollable="false">
+				<style name="side"/>
+				<bind_style_if name="side_stacked" cond="fit.stacked"/>
+				<style name="card"/>
+				<ds_scope name="in_use" path="om.tools[{om.state.currentTool}]" item="tools_current"
+						  item.compact="not fit.side" width="100%" height="content"/>
+			</lv_obj>
+		</ds_fit>
+
+		<!-- The extruding amount's and speed's dialogs, which the compact rows open (tools_current.xml) -->
+		<value_selector_dialog name="distance_dialog" selector="extruder.distance" open="source.extruder.distance.open"
+							   title="source.extruder.distance.title" value="source.extruder.distance.value"
+							   choices="source.extruder.distance.choices"/>
+		<value_selector_dialog name="feedrate_dialog" selector="extruder.feedrate" open="source.extruder.feedrate.open"
+							   title="source.extruder.feedrate.title" value="source.extruder.feedrate.value"
+							   choices="source.extruder.feedrate.choices"/>
+		<!-- The spindle's quick speeds and direction, which its compact row opens -->
+		<ds_dialog name="spindle_dialog" bind_open="source.spindle.dialog_open" bind_title="source.spindle.title"
+				   width="70%" height="content">
+			<lv_obj name="box" width="100%" height="content" scrollable="false">
+				<style name="setting_group"/>
+				<tools_spindle_setup name="setup"/>
+			</lv_obj>
+		</ds_dialog>
 	</view>
 </component>
