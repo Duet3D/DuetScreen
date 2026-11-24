@@ -45,11 +45,12 @@ namespace UI::Xml
 			{
 				return false;
 			}
-			if (across && (lv_obj_get_scroll_left(obj) > 0 || lv_obj_get_scroll_right(obj) > 0))
+			// How far its content reaches beyond it each way, together: however far it is scrolled, the same
+			if (across && lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj) > 0)
 			{
 				return true;
 			}
-			return down && (lv_obj_get_scroll_top(obj) > 0 || lv_obj_get_scroll_bottom(obj) > 0);
+			return down && lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj) > 0;
 		}
 
 		/** The display whose refresh is followed, so ds_fits choose before it draws; nullptr before any is */
@@ -392,12 +393,12 @@ namespace UI::Xml
 
 	DsFit::Extent DsFit::extentOf(lv_obj_t* obj)
 	{
+		// Scrolling moves how far the content reaches beyond one side to the other, so only the totals count: a list
+		// scrolled is no different, and mustn't make it choose again (every frame of a scroll)
 		return {lv_obj_get_width(obj),
 				lv_obj_get_height(obj),
-				lv_obj_get_scroll_left(obj),
-				lv_obj_get_scroll_right(obj),
-				lv_obj_get_scroll_top(obj),
-				lv_obj_get_scroll_bottom(obj)};
+				lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj),
+				lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj)};
 	}
 
 	bool DsFit::changedSinceChosen() const

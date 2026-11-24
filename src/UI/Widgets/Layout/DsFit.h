@@ -135,8 +135,11 @@ namespace UI::Xml
 		/** Follow each part's content, so a change to it chooses again */
 		void watchParts();
 
-		/** Its size and how far its content reaches beyond it each way, as overflow is judged */
-		using Extent = std::array<int32_t, 6>;
+		/**
+		 * Its size and how far its content reaches beyond it across and down, as overflow is judged: totals, which
+		 * scrolling doesn't change
+		 */
+		using Extent = std::array<int32_t, 4>;
 
 		/** `obj`'s Extent now */
 		static Extent extentOf(lv_obj_t* obj);

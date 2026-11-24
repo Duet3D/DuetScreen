@@ -150,3 +150,43 @@ TEST_F(TestFit, ChoosingDoesNotLoop)
 	settle();
 	EXPECT_EQ(fit().chosen(), "two");
 }
+
+TEST_F(TestFit, ScrollingAPartDoesNotMakeItChooseAgain)
+{
+	// A list taller than its room, which scrolls down, in a ds_fit that only minds it overflowing across
+	constexpr const char* LIST = R"(
+		<component>
+			<view extends="lv_obj" width="400" height="300" style_pad_all="0">
+				<ds_fit name="fit" arrangements="wide narrow" must_fit="list.x" width="100%" height="100%"
+						style_pad_all="0">
+					<lv_obj name="list" width="100%" height="100%" flex_flow="column" scroll_dir="ver">
+						<lv_obj width="100%" height="200"/>
+						<lv_obj width="100%" height="200"/>
+						<lv_obj width="100%" height="200"/>
+					</lv_obj>
+				</ds_fit>
+			</view>
+		</component>)";
+	lv_xml_register_component_from_data("test_fit_list", LIST);
+	{
+		UI::Xml::XmlView view("list", screen, "test_fit_list");
+		view.show();
+		lv_refr_now(nullptr);
+		lv_obj_t* list = lv_obj_find_by_name(view.getRootPtr(), "list");
+		UI::Xml::DsFit& fit = *UI::Xml::DsFit::of(lv_obj_find_by_name(view.getRootPtr(), "fit"));
+		EXPECT_EQ(fit.chosen(), "wide");
+
+		// Each step of a scroll lays the list out again: nothing it is judged by changed, so it doesn't choose again
+		// (trying each arrangement every frame of a scroll was too slow for the screen to follow a finger)
+		for (int step = 0; step < 5; step++)
+		{
+			lv_obj_scroll_by(list, 0, -40, LV_ANIM_OFF);
+			lv_obj_update_layout(lv_screen_active());
+			EXPECT_GT(lv_obj_get_scroll_top(list), 0) << "it scrolled";
+			EXPECT_FALSE(fit.waiting()) << "scrolled " << (step + 1) * 40;
+			lv_refr_now(nullptr);
+		}
+		EXPECT_EQ(fit.chosen(), "wide");
+	}
+	lv_xml_component_unregister("test_fit_list");
+}
