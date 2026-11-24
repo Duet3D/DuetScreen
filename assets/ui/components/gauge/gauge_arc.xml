@@ -27,7 +27,7 @@
 	</api>
 
 	<view extends="lv_obj" width="100%" height="100%" scrollable="false" flex_flow="column"
-		  style_flex_cross_place="center" style_flex_track_place="center" style_min_width="110" style_min_height="110">
+		  style_flex_cross_place="center" style_flex_track_place="center" style_min_width="88" style_min_height="88">
 		<style name="pad_zero"/>
 		<style name="$frame"/>
 		<bind_flag_if cond="not (${shown})" flag="hidden"/>

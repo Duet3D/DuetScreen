@@ -187,13 +187,5 @@
 				</move_overrides>
 			</lv_obj>
 		</ds_fit>
-
-		<!-- The jog step's and speed's dialogs, which the compact settings open (move_compact_settings.xml) -->
-		<value_selector_dialog name="distance_dialog" selector="jog.distance" open="source.jog.distance.open"
-							   title="source.jog.distance.title" value="source.jog.distance.value"
-							   choices="source.jog.distance.choices"/>
-		<value_selector_dialog name="feedrate_dialog" selector="jog.feedrate" open="source.jog.feedrate.open"
-							   title="source.jog.feedrate.title" value="source.jog.feedrate.value"
-							   choices="source.jog.feedrate.choices"/>
 	</view>
 </component>

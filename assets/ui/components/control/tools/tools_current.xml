@@ -7,7 +7,7 @@
   Fields:   the tool in use, om.tools[{om.state.currentTool}], in a ds_scope: row.extruders, row.spindle,
             row.spindleRpm; its number is om.state.currentTool, -1 while there is none
   Props:    compact  an expression: while it is true, the amount and speed are a row each, and the spindle's quick
-            speeds and direction one, opening their dialogs (which the view using it hosts, as tools.xml does)
+            speeds and direction one, opening their dialogs (value_selector_dialogs.xml; the spindle's, tools.xml)
   Data:     source.extruder.* (the amount and speed); each extruder's factor, om.move.extruders[…].factor;
             source.spindle.* (src/UI/Xml/Data/SpindleSource.h)
   Actions:  actions.extruder.*, actions.factors.extrusion, actions.spindle.*

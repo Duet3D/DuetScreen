@@ -1,0 +1,25 @@
+<!--
+  The shared value selector dialogs, hosted once by the home screen: the jog step and speed, and the extruding amount
+  and speed. Any view with no room for a selector's presets shows a button opening its dialog, with the global
+  action `actions.selector.open` and the selector's id (src/UI/Xml/View/ValueSelector.h).
+
+  Data:     source.jog.distance.*, source.jog.feedrate.* (src/UI/Xml/Data/JogSource.h); source.extruder.distance.*,
+            source.extruder.feedrate.* (src/UI/Xml/Data/ExtruderSource.h)
+-->
+<component>
+	<!-- Takes no room: its dialogs open on the dialog surface -->
+	<view extends="lv_obj" width="0" height="0" floating="true">
+		<value_selector_dialog name="jog_distance" selector="jog.distance" open="source.jog.distance.open"
+							   title="source.jog.distance.title" value="source.jog.distance.value"
+							   choices="source.jog.distance.choices"/>
+		<value_selector_dialog name="jog_feedrate" selector="jog.feedrate" open="source.jog.feedrate.open"
+							   title="source.jog.feedrate.title" value="source.jog.feedrate.value"
+							   choices="source.jog.feedrate.choices"/>
+		<value_selector_dialog name="extruder_distance" selector="extruder.distance"
+							   open="source.extruder.distance.open" title="source.extruder.distance.title"
+							   value="source.extruder.distance.value" choices="source.extruder.distance.choices"/>
+		<value_selector_dialog name="extruder_feedrate" selector="extruder.feedrate"
+							   open="source.extruder.feedrate.open" title="source.extruder.feedrate.title"
+							   value="source.extruder.feedrate.value" choices="source.extruder.feedrate.choices"/>
+	</view>
+</component>

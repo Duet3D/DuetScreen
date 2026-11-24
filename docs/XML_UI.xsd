@@ -114,9 +114,7 @@
 			<xs:enumeration value="presenter.shown_load_text"/>
 			<xs:enumeration value="presenter.shown_loaded"/>
 			<xs:enumeration value="presenter.sort"/>
-			<xs:enumeration value="presenter.sort_date"/>
-			<xs:enumeration value="presenter.sort_name"/>
-			<xs:enumeration value="presenter.sort_size"/>
+			<xs:enumeration value="presenter.sort_options"/>
 			<xs:enumeration value="presenter.speaker_answerable"/>
 			<xs:enumeration value="presenter.stage"/>
 			<xs:enumeration value="presenter.statistics_open"/>
@@ -924,6 +922,7 @@
 			<xs:enumeration value="move_homing"/>
 			<xs:enumeration value="move_jog_button"/>
 			<xs:enumeration value="move_jog_choices"/>
+			<xs:enumeration value="move_jog_choices_widget"/>
 			<xs:enumeration value="move_overrides"/>
 			<xs:enumeration value="move_position"/>
 			<xs:enumeration value="move_positions"/>
@@ -1002,6 +1001,7 @@
 			<xs:enumeration value="value_selector"/>
 			<xs:enumeration value="value_selector_choice"/>
 			<xs:enumeration value="value_selector_dialog"/>
+			<xs:enumeration value="value_selector_dialogs"/>
 			<xs:enumeration value="value_selector_presets"/>
 			<xs:enumeration value="work_zero_dialog"/>
 		</xs:restriction>
@@ -1110,6 +1110,7 @@
 			<xs:enumeration value="move_homing"/>
 			<xs:enumeration value="move_jog_button"/>
 			<xs:enumeration value="move_jog_choices"/>
+			<xs:enumeration value="move_jog_choices_widget"/>
 			<xs:enumeration value="move_overrides"/>
 			<xs:enumeration value="move_position"/>
 			<xs:enumeration value="move_positions"/>
@@ -1188,6 +1189,7 @@
 			<xs:enumeration value="value_selector"/>
 			<xs:enumeration value="value_selector_choice"/>
 			<xs:enumeration value="value_selector_dialog"/>
+			<xs:enumeration value="value_selector_dialogs"/>
 			<xs:enumeration value="value_selector_presets"/>
 			<xs:enumeration value="work_zero_dialog"/>
 		</xs:restriction>
@@ -1357,6 +1359,7 @@
 			<xs:enumeration value="move_homing"/>
 			<xs:enumeration value="move_jog_button"/>
 			<xs:enumeration value="move_jog_choices"/>
+			<xs:enumeration value="move_jog_choices_widget"/>
 			<xs:enumeration value="move_overrides"/>
 			<xs:enumeration value="move_position"/>
 			<xs:enumeration value="move_positions"/>
@@ -1436,6 +1439,7 @@
 			<xs:enumeration value="value_selector"/>
 			<xs:enumeration value="value_selector_choice"/>
 			<xs:enumeration value="value_selector_dialog"/>
+			<xs:enumeration value="value_selector_dialogs"/>
 			<xs:enumeration value="value_selector_presets"/>
 			<xs:enumeration value="work_zero_dialog"/>
 		</xs:restriction>
@@ -1817,6 +1821,7 @@
 			<xs:enumeration value="tr.file.running_another"/>
 			<xs:enumeration value="tr.file.running_this"/>
 			<xs:enumeration value="tr.file.search_placeholder"/>
+			<xs:enumeration value="tr.file.sort_by"/>
 			<xs:enumeration value="tr.file.sort_by_date"/>
 			<xs:enumeration value="tr.file.sort_by_name"/>
 			<xs:enumeration value="tr.file.sort_by_size"/>
@@ -14320,6 +14325,14 @@
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>
+	<xs:element name="move_jog_choices_widget">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/move/move_jog_choices_widget.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
 	<xs:element name="move_overrides">
 		<xs:annotation><xs:documentation>Component from assets/ui/components/control/move/move_overrides.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
@@ -20694,6 +20707,14 @@
 			<xs:attribute name="moves_machine" type="bool">
 				<xs:annotation><xs:documentation>true: disabled while the `machine_motion_blocked` subject is 1, for controls that move the machine</xs:documentation></xs:annotation>
 			</xs:attribute>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="value_selector_dialogs">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/modals/value_selector_dialogs.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>

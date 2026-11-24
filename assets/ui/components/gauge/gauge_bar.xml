@@ -52,7 +52,7 @@
 		<style name="gauge_bar_track_flat" max_height="24"/>
 	</styles>
 
-	<view extends="lv_obj" width="100%" height="100%" scrollable="false" style_min_width="140" style_min_height="60">
+	<view extends="lv_obj" width="100%" height="100%" scrollable="false" style_min_width="120" style_min_height="56">
 		<style name="pad_zero"/>
 		<style name="$frame"/>
 		<bind_flag_if cond="not (${shown})" flag="hidden"/>

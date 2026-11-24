@@ -958,9 +958,7 @@ Each row of `presenter.saved`:
 | `presenter.files` | list | One row per file and folder in the open folder, in the chosen order |
 | `presenter.crumbs` | list | The open folder's path from the base folder down, e.g. "0:/gcodes", "parts" |
 | `presenter.sort` | int | Order: 0 by name, 1 by date, 2 by size |
-| `presenter.sort_name` | text | The name-order button's text, with an arrow showing the direction when it is in use |
-| `presenter.sort_date` | text | As `sort_name`, for the date order |
-| `presenter.sort_size` | text | As `sort_name`, for the size order |
+| `presenter.sort_options` | text | The orders, one per line, for a <ds_choice>: by name, date and size, the one in use with an arrow showing its direction |
 | `presenter.tiles` | int | 1 when files are shown as tiles, 0 as a list |
 | `presenter.in_subfolder` | int | 1 while a folder below the base folder is open (so there is one above) |
 | `presenter.empty` | int | 1 once the open folder has been read and has nothing in it, else 0 |
@@ -997,7 +995,7 @@ Each row of `presenter.crumbs`:
 | `presenter.files.open` | Open the folder, or ask to start the job or run the macro. From a row of `files`. |
 | `presenter.files.refresh` | Read the folder again |
 | `presenter.files.search` | Open the search line, or close it and show every file again |
-| `presenter.files.sort` | Sort by `arg`: `name`, `date` or `size`; choosing the order in use reverses it. Remembered. |
+| `presenter.files.sort` | Sort by the line of `sort_options` picked (value_confirmed of a <ds_choice>): by name, date or size; choosing the order in use reverses it. Remembered. |
 | `presenter.files.up` | Open the folder above the open one |
 
 ### dialog_choice
@@ -2795,7 +2793,7 @@ At its smallest, 272×184 px:
 
 **Jog distance and speed**: How far and how fast every jog goes; hold one to change it
 
-In Motion; placed in `dashboard`; component `move_jog_choices` ([jog_choices.json](../assets/ui/widgets/motion/jog_choices.json)). In a free layout it is 642×136 px, and at least 458×136 px.
+In Motion; placed in `dashboard`; component `move_jog_choices_widget` ([jog_choices.json](../assets/ui/widgets/motion/jog_choices.json)). In a free layout it is 642×136 px, and at least 458×136 px.
 
 ![jog_choices](../tests/ref_imgs/xml_ui_api/widgets/jog_choices.png)
 
@@ -3290,7 +3288,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `dashboard_temperature_graph` |  | `seconds`, `legend` | `temperature_graph` | [dashboard_temperature_graph.xml](../assets/ui/components/dashboard/dashboard_temperature_graph.xml) |
 | `dashboard_text` |  | `text`, `size`, `colour`, `align`, `background` | `text` | [dashboard_text.xml](../assets/ui/components/dashboard/dashboard_text.xml) |
 | `dashboard_tool_card` |  | `tool` | `tool` | [dashboard_tool_card.xml](../assets/ui/components/dashboard/dashboard_tool_card.xml) |
-| `dashboard_tool_tile` |  |  | `dashboard_tools` | [dashboard_tool_tile.xml](../assets/ui/components/dashboard/dashboard_tool_tile.xml) |
+| `dashboard_tool_tile` |  |  | `dashboard_current_tool`, `dashboard_tool_card`, `dashboard_tools` | [dashboard_tool_tile.xml](../assets/ui/components/dashboard/dashboard_tool_tile.xml) |
 | `dashboard_tool_tile_heater` |  |  | `dashboard_tool_tile` | [dashboard_tool_tile_heater.xml](../assets/ui/components/dashboard/dashboard_tool_tile_heater.xml) |
 | `dashboard_tools` |  | `style` | `tools` | [dashboard_tools.xml](../assets/ui/components/dashboard/dashboard_tools.xml) |
 | `dialog_choice` | `dialog_choice` |  |  | [dialog_choice.xml](../assets/ui/components/dialogs/dialog_choice.xml) |
@@ -3352,7 +3350,8 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `move_home_axis` |  |  | `move_homing` | [move_home_axis.xml](../assets/ui/components/control/move/move_home_axis.xml) |
 | `move_homing` |  |  | `homing_dialog`, `move` | [move_homing.xml](../assets/ui/components/control/move/move_homing.xml) |
 | `move_jog_button` |  | `usable`, `jog` | `move_axis`, `move_xy` | [move_jog_button.xml](../assets/ui/components/control/move/move_jog_button.xml) |
-| `move_jog_choices` |  |  | `move`, `jog_choices` | [move_jog_choices.xml](../assets/ui/components/control/move/move_jog_choices.xml) |
+| `move_jog_choices` |  |  | `move`, `move_jog_choices_widget` | [move_jog_choices.xml](../assets/ui/components/control/move/move_jog_choices.xml) |
+| `move_jog_choices_widget` |  |  | `jog_choices` | [move_jog_choices_widget.xml](../assets/ui/components/control/move/move_jog_choices_widget.xml) |
 | `move_overrides` |  |  | `move` | [move_overrides.xml](../assets/ui/components/control/move/move_overrides.xml) |
 | `move_position` |  |  | `move_positions` | [move_position.xml](../assets/ui/components/control/move/move_position.xml) |
 | `move_positions` |  |  | `move`, `move_positions_card` | [move_positions.xml](../assets/ui/components/control/move/move_positions.xml) |
@@ -3430,7 +3429,8 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `value_button` |  | `title_tag`, `value`, `value_style` | `dashboard_job_status`, `heater_row`, `settings_simulator_axis`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_sensor`, `settings_simulator_spindle` | [value_button.xml](../assets/ui/components/common/value_button.xml) |
 | `value_selector` |  | `selector`, `title`, `value`, `choices`, `hide_title` | `temperature_extrusion`, `value_selector_dialog` | [value_selector.xml](../assets/ui/components/common/value_selector.xml) |
 | `value_selector_choice` |  | `format` | `value_selector_presets` | [value_selector_choice.xml](../assets/ui/components/common/value_selector_choice.xml) |
-| `value_selector_dialog` |  | `selector`, `open`, `title`, `value`, `choices` | `move`, `tools` | [value_selector_dialog.xml](../assets/ui/components/modals/value_selector_dialog.xml) |
+| `value_selector_dialog` |  | `selector`, `open`, `title`, `value`, `choices` | `value_selector_dialogs` | [value_selector_dialog.xml](../assets/ui/components/modals/value_selector_dialog.xml) |
+| `value_selector_dialogs` |  |  | `home` | [value_selector_dialogs.xml](../assets/ui/components/modals/value_selector_dialogs.xml) |
 | `value_selector_presets` |  | `choices` | `babystep`, `move_jog_choices`, `tools_current`, `value_selector` | [value_selector_presets.xml](../assets/ui/components/common/value_selector_presets.xml) |
 | `work_zero_dialog` |  |  | `home` | [work_zero_dialog.xml](../assets/ui/components/modals/work_zero_dialog.xml) |
 

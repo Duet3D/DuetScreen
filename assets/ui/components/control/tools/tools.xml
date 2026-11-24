@@ -54,13 +54,6 @@
 			</lv_obj>
 		</ds_fit>
 
-		<!-- The extruding amount's and speed's dialogs, which the compact rows open (tools_current.xml) -->
-		<value_selector_dialog name="distance_dialog" selector="extruder.distance" open="source.extruder.distance.open"
-							   title="source.extruder.distance.title" value="source.extruder.distance.value"
-							   choices="source.extruder.distance.choices"/>
-		<value_selector_dialog name="feedrate_dialog" selector="extruder.feedrate" open="source.extruder.feedrate.open"
-							   title="source.extruder.feedrate.title" value="source.extruder.feedrate.value"
-							   choices="source.extruder.feedrate.choices"/>
 		<!-- The spindle's quick speeds and direction, which its compact row opens -->
 		<ds_dialog name="spindle_dialog" bind_open="source.spindle.dialog_open" bind_title="source.spindle.title"
 				   width="70%" height="content">

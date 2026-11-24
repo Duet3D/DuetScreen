@@ -1,6 +1,7 @@
 <!--
   A value selector (value_selector.xml) in a dialog, titled with its title: for a view with no room for its presets,
-  which shows a button opening it instead (actions.selector.open). It has the speed factor dialog's look: − and + either
+  which shows a button opening it instead (actions.selector.open). Each selector's is hosted once, by
+  value_selector_dialogs.xml. It has the speed factor dialog's look: − and + either
   side of the value, and the presets under them, on as many lines as they need.
 
       <value_selector_dialog name="distance_dialog" selector="jog.distance" open="source.jog.distance.open"

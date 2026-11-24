@@ -22,6 +22,7 @@
 #include "UI/Widgets/Display/DsGraph.h"
 #include "UI/Widgets/Inputs/Slider.h"
 #include "UI/Widgets/Layout/DsFit.h"
+#include "UI/Widgets/Layout/DsLayout.h"
 #include "UI/Widgets/Layout/DsPages.h"
 #include "UI/Widgets/Layout/TabView.h"
 #include "UI/Xml/Data/DataSources.h"
@@ -29,6 +30,7 @@
 #include "UI/Xml/Data/SettingsSource.h"
 #include "UI/Xml/Data/TemperatureSource.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
+#include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Runtime/Services.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/Actions.h"
@@ -47,10 +49,12 @@
 #include <chrono>
 #include <filesystem>
 #include <fmt/format.h>
+#include <fmt/ranges.h>
 #include <fstream>
 #include <functional>
 #include <gtest/gtest.h>
 #include <map>
+#include <set>
 #include <thread>
 
 namespace
@@ -3225,4 +3229,99 @@ TEST_F(TestHomeViewWithSimulator, TheStartPrintDialogShowsAJobsDetailsAndThumbna
 	UI::UiSize::set("standard");
 	runTimers();
 	lv_display_set_resolution(nullptr, 1024, 600);
+}
+
+TEST_F(TestHomeViewWithData, EveryDashboardWidgetFitsItsSizeWithoutScrolling)
+{
+	// What may scroll, by design: lists that can be longer than any room, `<widget>:<name of the part>`: one gauge, one
+	// heater, one fan, one file, one object, one command a line, as many as the printer has
+	const std::set<std::string> lists = {
+		"console_command_list:list",
+		"custom_gauges:list",
+		"fan_gauges:list",
+		"heater_gauges:list",
+		"sensor_gauges:list",
+		"temperatures:heaters",
+		"tools:tiles",
+		"tools:detail",
+		"files:rows",
+		"jobs:rows",
+		"macros:rows",
+		"object_cancel:list_area",
+		"fans:fans",
+		// Move's last resort, where even its stacked arrangement doesn't fit (move.xml)
+		"move:arrangement",
+		"move:jog"};
+	std::vector<std::string> scrolling;
+	for (const char* size : {"standard", "large"})
+	{
+		UI::UiSize::set(size);
+		runTimers();
+		UI::openScreen(std::string_view("dashboard"), false);
+		auto& editor = UI::Xml::LayoutEditor::get();
+		editor.begin();
+		for (const char* id : {"tools", "temperature_graph", "job"})
+		{
+			editor.select("dashboard", id);
+			editor.removeSelected();
+		}
+		for (const auto& [id, widget] : UI::Xml::WidgetCatalogue::all())
+		{
+			if (std::find(widget.slots.begin(), widget.slots.end(), "dashboard") == widget.slots.end())
+			{
+				continue;
+			}
+			editor.selectPlace("dashboard");
+			const auto added = editor.add(id);
+			ASSERT_TRUE(added.has_value()) << id;
+			// At its default size, then its smallest
+			for (const char* at : {"default", "smallest"})
+			{
+				// One that can't be resized (the E-stop) has no smallest but its default
+				if (std::string_view(at) == "smallest" &&
+					!editor.place(
+						"dashboard", *added, {.x = 0, .y = 0, .w = widget.minSize.width, .h = widget.minSize.height}))
+				{
+					break;
+				}
+				lv_refr_now(nullptr);
+				lv_refr_now(nullptr);
+				lv_obj_t* item = UI::Xml::DsLayout::find("dashboard")->findItem(*added);
+				ASSERT_NE(item, nullptr) << id;
+				// A part scrolls where it holds more than its room: an image or a label holds nothing to scroll
+				std::function<void(lv_obj_t*)> scan = [&](lv_obj_t* obj)
+				{
+					if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN))
+					{
+						return;
+					}
+					const char* name = lv_obj_get_name(obj);
+					if (lv_obj_get_child_count(obj) > 0 && lv_obj_has_flag(obj, LV_OBJ_FLAG_SCROLLABLE) &&
+						(lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj) > 0 ||
+						 lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj) > 0) &&
+						!lists.contains(fmt::format("{:s}:{:s}", id, name ? name : "")))
+					{
+						scrolling.push_back(fmt::format("{:s} at {:s}, {:s}: {:s} by {:d} across, {:d} down",
+														id,
+														size,
+														at,
+														name ? name : "?",
+														lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj),
+														lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj)));
+					}
+					for (uint32_t i = 0; i < lv_obj_get_child_count(obj); i++)
+					{
+						scan(lv_obj_get_child(obj, static_cast<int32_t>(i)));
+					}
+				};
+				scan(item);
+			}
+			editor.select("dashboard", *added);
+			editor.removeSelected();
+		}
+		editor.cancel();
+	}
+	UI::UiSize::set("standard");
+	runTimers();
+	EXPECT_TRUE(scrolling.empty()) << fmt::format("{}", fmt::join(scrolling, "\n"));
 }

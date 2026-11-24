@@ -1,17 +1,28 @@
 <!--
   The tool in use, as the Control page's Tools tab shows it, compact (tools_tool.xml): the `current_tool` widget
-  (widgets/temperature/current_tool.json). Says so when there is none.
+  (widgets/temperature/current_tool.json). Where the widget is too small for that card, as the tools widget's tile
+  (dashboard_tool_tile.xml): its heaters' temperatures and targets. Says so when there is none.
 
   Data:     the object model: state.currentTool, and that tool
 -->
 <component>
-	<view extends="lv_obj" width="100%" height="100%" flex_flow="column" scroll_dir="ver">
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="column" scrollable="false">
 		<style name="card"/>
 		<lv_label name="no_tool" translation_tag="tr.widget.no_tool">
 			<style name="widget_detail"/>
 			<bind_flag_if cond="om.state.currentTool|exists eq 1 and om.state.currentTool|int ge 0" flag="hidden"/>
 		</lv_label>
-		<ds_list name="list" list="om.tools" key="row.index" bind_value="om.state.currentTool|int" item="tools_tool"
-				 item.compact="1" width="100%" height="content" style_pad_all="0" scrollable="false"/>
+		<ds_fit name="fit" arrangements="card tile" must_fit="fit" width="100%" flex_grow="1" flex_flow="column"
+				scrollable="false">
+			<style name="pad_zero"/>
+			<ds_list name="list" list="om.tools" key="row.index" bind_value="om.state.currentTool|int" item="tools_tool"
+					 item.compact="1" width="100%" height="content" style_pad_all="0" scrollable="false">
+				<bind_flag_if cond="fit.tile" flag="hidden"/>
+			</ds_list>
+			<ds_list name="tile" list="source.tool.tiles" key="row.number" bind_value="om.state.currentTool|int"
+					 item="dashboard_tool_tile" width="100%" height="content" style_pad_all="0" scrollable="false">
+				<bind_flag_if cond="fit.card" flag="hidden"/>
+			</ds_list>
+		</ds_fit>
 	</view>
 </component>
