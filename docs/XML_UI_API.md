@@ -1818,7 +1818,7 @@ Also takes every `lv_obj` attribute.
 
 ### ds_move_handle
 
-A grip that moves the widget it is in around that widget's parent when dragged, e.g. a floating toolbar's. The first drag takes the widget out of its parent's layout; it is kept inside its parent. What the grip looks like is the XML inside it.
+A grip that moves the widget it is in around that widget's parent when dragged, e.g. a floating toolbar's. The first drag takes the widget out of its parent's layout; it is kept inside its parent, also when either changes size later. What the grip looks like is the XML inside it.
 
 Also takes every `lv_obj` attribute.
 
@@ -3266,6 +3266,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `console_recent` |  |  | `console` | [console_recent.xml](../assets/ui/components/console/console_recent.xml) |
 | [`control`](#control) |  |  | `home` | [control.xml](../assets/ui/components/control/control.xml) |
 | [`customise`](#home) | `customise` |  | `home` | [customise.xml](../assets/ui/components/customise/customise.xml) |
+| `customise_button` |  |  | `customise` | [customise_button.xml](../assets/ui/components/customise/customise_button.xml) |
 | `customise_catalogue_category` |  |  | `customise` | [customise_catalogue_category.xml](../assets/ui/components/customise/customise_catalogue_category.xml) |
 | `customise_catalogue_item` |  |  | `customise_catalogue_category` | [customise_catalogue_item.xml](../assets/ui/components/customise/customise_catalogue_item.xml) |
 | `customise_corner_handle` |  | `key`, `corner` | `customise_free_item` | [customise_corner_handle.xml](../assets/ui/components/customise/customise_corner_handle.xml) |

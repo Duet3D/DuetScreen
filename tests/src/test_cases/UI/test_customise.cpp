@@ -6,6 +6,9 @@
  */
 
 #include "UI/Core/Navigation.h"
+#include "UI/Styles/Font.h"
+#include "UI/Styles/UiSize.h"
+#include "UI/Widgets/Layout/DsFit.h"
 #include "UI/Widgets/Layout/DsLayout.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/LayoutStore.h"
@@ -627,6 +630,106 @@ TEST_F(TestCustomiseHome, TheToolbarIsDraggedByItsGrip)
 	EXPECT_EQ(after.x1, screenArea.x1);
 	EXPECT_EQ(after.y1, screenArea.y1);
 	EXPECT_EQUAL_SCREENSHOT("customise/toolbar_moved.png")
+}
+
+TEST_F(TestCustomiseHome, TheToolbarFitsTheScreenInOneLineOrWrapped)
+{
+	struct Screen
+	{
+		const char* name;		 // Its picture's
+		int32_t width;			 // Its resolution
+		int32_t height;			 // Its resolution
+		const char* size;		 // The UI size
+		const char* language;	 // The language
+		const char* arrangement; // How the bar's groups of buttons are laid out on it
+	};
+	const std::string typeface = UI::FontManager::getActiveTypefaceName();
+	UI::FontManager::setActiveTypeface("GoogleSansCode"); // The widest
+	for (const Screen& s : {Screen{"landscape", 1024, 600, "standard", "en-GB", "line"},
+							Screen{"portrait", 600, 1024, "standard", "en-GB", "line"},
+							Screen{"large_landscape", 1024, 600, "large", "en-GB", "line"},
+							Screen{"large_portrait", 600, 1024, "large", "en-GB", "line"},
+							Screen{"large_landscape_german", 1024, 600, "large", "de-DE", "wrapped"},
+							Screen{"small_portrait", 600, 640, "standard", "en-GB", "wrapped"}})
+	{
+		SCOPED_TRACE(s.name);
+		lv_display_set_resolution(nullptr, s.width, s.height);
+		UI::UiSize::set(s.size);
+		EXPECT_TRUE(i18n::setLanguage(s.language));
+		runTimers();
+		start();
+		lv_refr_now(nullptr);
+		EXPECT_EQ(UI::Xml::DsFit::of(toolbar())->chosen(), s.arrangement);
+
+		// Its groups run along the screen's longer side in one line, and beside each other across it wrapped
+		lv_obj_t* bar = lv_obj_find_by_name(toolbar(), "bar");
+		EXPECT_EQ(lv_obj_get_height(bar) > lv_obj_get_width(bar), s.height > s.width);
+
+		// Every button is whole, in the bar, and the bar in the screen
+		const auto inside = [](lv_obj_t* obj, lv_obj_t* area)
+		{
+			lv_area_t inner;
+			lv_area_t outer;
+			lv_obj_get_coords(obj, &inner);
+			lv_obj_get_coords(area, &outer);
+			return inner.x1 >= outer.x1 && inner.y1 >= outer.y1 && inner.x2 <= outer.x2 && inner.y2 <= outer.y2;
+		};
+		EXPECT_TRUE(inside(bar, toolbar()));
+		for (const char* name :
+			 {"grip", "add", "configure", "remove", "snap", "undo", "reset", "save", "load", "cancel", "done"})
+		{
+			lv_obj_t* button = lv_obj_find_by_name(bar, name);
+			EXPECT_TRUE(inside(button, bar)) << name;
+			EXPECT_EQ(lv_obj_get_scroll_right(button), 0) << name;
+			EXPECT_EQ(lv_obj_get_scroll_bottom(button), 0) << name;
+		}
+		EXPECT_EQUAL_PICTURE(fmt::format("customise/toolbar_{:s}.png", s.name).c_str());
+		UI::Xml::LayoutEditor::get().cancel();
+	}
+	EXPECT_TRUE(i18n::setLanguage("en-GB"));
+	UI::UiSize::set("standard");
+	UI::FontManager::setActiveTypeface(typeface);
+	lv_display_set_resolution(nullptr, 1024, 600);
+	runTimers();
+}
+
+TEST_F(TestCustomiseHome, ADraggedToolbarStaysOnTheScreenWhenItTurns)
+{
+	start();
+	lv_obj_t* bar = lv_obj_find_by_name(toolbar(), "bar");
+	const auto area = [bar]
+	{
+		lv_refr_now(nullptr);
+		lv_area_t coords;
+		lv_obj_get_coords(bar, &coords);
+		return coords;
+	};
+	const auto expectOnScreen = [&area]
+	{
+		const lv_area_t bounds = area();
+		EXPECT_GE(bounds.x1, 0);
+		EXPECT_GE(bounds.y1, 0);
+		EXPECT_LT(bounds.x2, lv_display_get_horizontal_resolution(nullptr));
+		EXPECT_LT(bounds.y2, lv_display_get_vertical_resolution(nullptr));
+	};
+
+	// Into the bottom right corner, then the screen turned, and back: where it was dragged to
+	const lv_point_t grip = middleOf(lv_obj_find_by_name(bar, "grip"));
+	drag(grip, {grip.x + 1000, grip.y + 1000});
+	const lv_area_t dragged = area();
+	lv_display_set_resolution(nullptr, 600, 1024); // Which ends customising
+	update();
+	start();
+	expectOnScreen();
+	EXPECT_GT(lv_obj_get_height(bar), lv_obj_get_width(bar));
+	lv_display_set_resolution(nullptr, 1024, 600);
+	update();
+	start();
+	const lv_area_t back = area();
+	EXPECT_EQ(back.x1, dragged.x1);
+	EXPECT_EQ(back.y1, dragged.y1);
+	EXPECT_EQ(back.x2, dragged.x2);
+	EXPECT_EQ(back.y2, dragged.y2);
 }
 
 TEST_F(TestCustomiseHome, TextSettingsAreTypedInTheSettingsAboveTheKeyboard)

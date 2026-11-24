@@ -3,76 +3,118 @@
   the pages, sidebar and status bar; it lets touches through but on its bar, which hides while one of its dialogs is
   open.
 
-  The bar floats at the bottom of the screen until the user drags it by its grip, on its left, to wherever it is out
-  of the way. It adds a widget where the user chose (the widget pool), changes the selected widget's settings, removes
-  it, turns snapping on or off, undoes, resets the slot to its default, saves the layouts under a name (asked for) or
-  loads a saved one, and ends customising, throwing the changes away or keeping them. Saved layouts are files in the
-  screen's user folder (src/UI/Xml/Layout/LayoutLibrary.h). Widgets are selected, moved and resized on the screen
-  itself (see src/UI/Widgets/Layout/DsLayout.h).
+  The bar runs along the bottom of the screen, or down the right of a portrait one, wrapping into two lines where one
+  doesn't fit. It floats there until the user drags it by its grip to wherever it is out of the way. It adds a widget
+  where the user chose (the widget pool), changes the selected widget's settings, removes it, turns snapping on or
+  off, undoes, resets the slot to its default, saves the layouts under a name (asked for) or loads a saved one, and
+  ends customising, throwing the changes away or keeping them. Saved layouts are files in the screen's user folder
+  (src/UI/Xml/Layout/LayoutLibrary.h). Widgets are selected, moved and resized on the screen itself (see
+  src/UI/Widgets/Layout/DsLayout.h).
 
   Data:     source.customise.* (src/UI/Xml/Data/CustomiseSource.h)
   Fields and actions: src/UI/Presenters/Customise/CustomisePresenter.h
 -->
 <component presenter="customise">
+	<styles>
+		<!-- Where the bar is until it is dragged: in the middle of the bottom edge, or on a portrait screen at the top of
+			 the right one, clear of the sidebar along the bottom -->
+		<style name="bar_at_bottom" layout="flex" flex_flow="column" flex_main_place="end" flex_cross_place="center"
+			   flex_track_place="center"/>
+		<style name="bar_at_right" flex_flow="row" flex_cross_place="start" flex_track_place="start"/>
+		<!-- Which way a part runs; styles rather than attributes, which a style added for the other couldn't change -->
+		<style name="row" layout="flex" flex_flow="row"/>
+		<style name="column" layout="flex" flex_flow="column"/>
+		<!-- A group's width: what its buttons need, or, above the other group, the wider group's -->
+		<style name="own_width" width="content" height="content"/>
+		<style name="widest" width="100%" min_width="content"/>
+	</styles>
+
 	<!-- The view itself is always shown (navigation owns its hidden flag); what is in it shows while customising -->
 	<view extends="lv_obj" width="100%" height="100%" floating="true" clickable="false" scrollable="false">
 		<style name="pad_zero"/>
 
-		<lv_obj name="toolbar" width="100%" height="100%" clickable="false" scrollable="false" flex_flow="column"
-				style_flex_main_place="end" style_flex_cross_place="center" style_flex_track_place="center">
-		<style name="pad_small"/>
-		<bind_flag_if_eq subject="source.customise.editing" flag="hidden" ref_value="0"/>
+		<ds_fit name="toolbar" arrangements="line wrapped" must_fit="bar" width="100%" height="100%" clickable="false"
+				scrollable="false">
+			<style name="pad_small"/>
+			<style name="bar_at_bottom"/>
+			<bind_style_if name="bar_at_right" cond="size.portrait"/>
+			<bind_flag_if_eq subject="source.customise.editing" flag="hidden" ref_value="0"/>
 
-		<lv_obj name="bar" width="content" height="content" scrollable="false" flex_flow="row"
-				style_flex_cross_place="center" style_pad_column="#pad_small">
-			<style name="card"/>
-			<!-- Out of the way while any of its dialogs is open -->
-			<bind_flag_if cond="presenter.catalogue_open eq 1 or presenter.settings_open eq 1 or presenter.save_open eq 1 or presenter.load_open eq 1"
-						  flag="hidden"/>
-			<!-- The grip: dragging it moves the bar -->
-			<ds_move_handle name="grip" width="content" height="content" style_pad_all="0">
-				<ds_icon name="grip_icon" icon="drag.png" width="32" height="48" clickable="false"/>
-			</ds_move_handle>
-			<ds_button name="add" translation_tag="tr.customise.add" icon="increment.png">
-				<action trigger="clicked" name="actions.customise.open_catalogue"/>
-			</ds_button>
-			<ds_button name="configure" translation_tag="tr.customise.configure" icon="settings.png">
-				<bind_state_if_eq subject="source.customise.can_configure" state="disabled" ref_value="0"/>
-				<action trigger="clicked" name="presenter.customise.configure"/>
-			</ds_button>
-			<ds_button name="remove" translation_tag="tr.customise.remove" icon="delete.png">
-				<bind_state_if_eq subject="source.customise.can_remove" state="disabled" ref_value="0"/>
-				<action trigger="clicked" name="presenter.customise.remove"/>
-			</ds_button>
-			<!-- Checked while dragged widgets snap to the edges near them -->
-			<ds_button name="snap" translation_tag="tr.customise.snap" icon="snap.png">
-				<bind_flag_if_eq subject="source.customise.is_free" flag="hidden" ref_value="0"/>
-				<bind_state_if_eq subject="source.customise.snap" state="checked" ref_value="1"/>
-				<action trigger="clicked" name="presenter.customise.snap"/>
-			</ds_button>
-			<ds_button name="undo" translation_tag="tr.customise.undo" icon="undo.png">
-				<bind_state_if_eq subject="source.customise.can_undo" state="disabled" ref_value="0"/>
-				<action trigger="clicked" name="presenter.customise.undo"/>
-			</ds_button>
-			<ds_button name="reset" translation_tag="tr.customise.reset" icon="reset.png">
-				<action trigger="clicked" name="presenter.customise.reset"/>
-			</ds_button>
-			<ds_button name="save" translation_tag="tr.customise.save" icon="save.png">
-				<bind_state_if_eq subject="presenter.can_save" state="disabled" ref_value="0"/>
-				<action trigger="clicked" name="presenter.customise.save"/>
-			</ds_button>
-			<ds_button name="load" translation_tag="tr.customise.load" icon="open.png">
-				<action trigger="clicked" name="presenter.customise.load"/>
-			</ds_button>
-			<ds_button name="cancel" translation_tag="tr.common.cancel" icon="close.png">
-				<action trigger="clicked" name="presenter.customise.cancel"/>
-			</ds_button>
-			<ds_button name="done" translation_tag="tr.customise.done" icon="done.png">
-				<style name="action_btn"/>
-				<action trigger="clicked" name="presenter.customise.done"/>
-			</ds_button>
-		</lv_obj>
-		</lv_obj>
+			<lv_obj name="bar" width="content" height="content" style_max_width="100%" style_max_height="100%"
+					scrollable="false" style_flex_cross_place="center" style_flex_track_place="center"
+					style_pad_gap="#pad_small">
+				<style name="card"/>
+				<style name="row"/>
+				<bind_style_if name="column" cond="size.portrait"/>
+				<!-- Out of the way while any of its dialogs is open -->
+				<bind_flag_if cond="presenter.catalogue_open eq 1 or presenter.settings_open eq 1 or presenter.save_open eq 1 or presenter.load_open eq 1"
+							  flag="hidden"/>
+				<!-- The grip: dragging it moves the bar -->
+				<ds_move_handle name="grip" width="content" height="content" style_pad_all="0">
+					<ds_icon name="grip_icon" icon="drag.png" width="32" height="48" clickable="false"/>
+				</ds_move_handle>
+				<!-- The buttons, in two groups: one after the other in one line, or wrapped, side by side in two -->
+				<lv_obj name="groups" width="content" height="content" scrollable="false" style_pad_gap="#pad_small">
+					<style name="pad_zero"/>
+					<style name="row"/>
+					<bind_style_if name="column" cond="size.portrait ne fit.wrapped"/>
+					<!-- Changing the widgets -->
+					<lv_obj name="widget_buttons" scrollable="false" style_pad_gap="#pad_small">
+						<style name="pad_zero"/>
+						<style name="row"/>
+						<style name="own_width"/>
+						<bind_style_if name="column" cond="size.portrait"/>
+						<bind_style_if name="widest" cond="size.portrait ne fit.wrapped"/>
+						<customise_button name="add" translation_tag="tr.customise.add" icon="increment.png">
+							<action trigger="clicked" name="actions.customise.open_catalogue"/>
+						</customise_button>
+						<customise_button name="configure" translation_tag="tr.customise.configure" icon="settings.png">
+							<bind_state_if_eq subject="source.customise.can_configure" state="disabled" ref_value="0"/>
+							<action trigger="clicked" name="presenter.customise.configure"/>
+						</customise_button>
+						<customise_button name="remove" translation_tag="tr.customise.remove" icon="delete.png">
+							<bind_state_if_eq subject="source.customise.can_remove" state="disabled" ref_value="0"/>
+							<action trigger="clicked" name="presenter.customise.remove"/>
+						</customise_button>
+						<!-- Checked while dragged widgets snap to the edges near them -->
+						<customise_button name="snap" translation_tag="tr.customise.snap" icon="snap.png">
+							<bind_flag_if_eq subject="source.customise.is_free" flag="hidden" ref_value="0"/>
+							<bind_state_if_eq subject="source.customise.snap" state="checked" ref_value="1"/>
+							<action trigger="clicked" name="presenter.customise.snap"/>
+						</customise_button>
+						<customise_button name="undo" translation_tag="tr.customise.undo" icon="undo.png">
+							<bind_state_if_eq subject="source.customise.can_undo" state="disabled" ref_value="0"/>
+							<action trigger="clicked" name="presenter.customise.undo"/>
+						</customise_button>
+					</lv_obj>
+					<!-- The layout as a whole, and ending -->
+					<lv_obj name="layout_buttons" scrollable="false" style_pad_gap="#pad_small">
+						<style name="pad_zero"/>
+						<style name="row"/>
+						<style name="own_width"/>
+						<bind_style_if name="column" cond="size.portrait"/>
+						<bind_style_if name="widest" cond="size.portrait ne fit.wrapped"/>
+						<customise_button name="reset" translation_tag="tr.customise.reset" icon="reset.png">
+							<action trigger="clicked" name="presenter.customise.reset"/>
+						</customise_button>
+						<customise_button name="save" translation_tag="tr.customise.save" icon="save.png">
+							<bind_state_if_eq subject="presenter.can_save" state="disabled" ref_value="0"/>
+							<action trigger="clicked" name="presenter.customise.save"/>
+						</customise_button>
+						<customise_button name="load" translation_tag="tr.customise.load" icon="open.png">
+							<action trigger="clicked" name="presenter.customise.load"/>
+						</customise_button>
+						<customise_button name="cancel" translation_tag="tr.common.cancel" icon="close.png">
+							<action trigger="clicked" name="presenter.customise.cancel"/>
+						</customise_button>
+						<customise_button name="done" translation_tag="tr.customise.done" icon="done.png">
+							<style name="action_btn"/>
+							<action trigger="clicked" name="presenter.customise.done"/>
+						</customise_button>
+					</lv_obj>
+				</lv_obj>
+			</lv_obj>
+		</ds_fit>
 
 		<!-- The widget pool: the widgets that can go where the user chose, by category -->
 		<ds_dialog name="catalogue_dialog" bind_open="presenter.catalogue_open" title_tag="tr.customise.add_title"
