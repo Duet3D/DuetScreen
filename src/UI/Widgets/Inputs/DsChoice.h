@@ -70,7 +70,10 @@ namespace UI::Xml
 		/** Show the options as buttons side by side from now on, where they fit (`side_by_side`) */
 		void showSideBySide();
 
-		/** Make a button for each option, checked if it is the one chosen */
+		/**
+		 * Give each option a button, checked if it is the one chosen: the buttons there are take the options' new
+		 * text, and only those too many or too few are deleted or made
+		 */
 		void buildButtons();
 
 		/** Check the button of the option chosen, and only it */

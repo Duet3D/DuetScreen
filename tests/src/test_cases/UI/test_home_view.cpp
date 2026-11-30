@@ -718,6 +718,49 @@ TEST_F(TestHomeView, TappingAFileAnywhereOnItOpensIt)
 	lv_test_mouse_release();
 }
 
+TEST_F(TestHomeView, TappingASortOrderSortsByIt)
+{
+	// With an input group, as the screen has: the button tapped has the focus, and deleting a button with the focus
+	// moves it on, laying the screen out (the order's arrow moving once deleted every button, crashing)
+	lv_group_t* group = lv_group_create();
+	lv_group_set_default(group);
+	lv_indev_set_group(lv_test_indev_get_indev(LV_INDEV_TYPE_POINTER), group);
+	openFilesTab(0);
+	lv_obj_t* browser = showListing("files_macros", "tests/object_model/rr_filelist/macros.json");
+	lv_obj_t* sort = lv_obj_find_by_name(browser, "sort");
+	const auto button = [sort](const char* name) { return lv_obj_find_by_name(sort, name); };
+	const auto tap = [](lv_obj_t* obj)
+	{
+		lv_obj_update_layout(lv_screen_active());
+		lv_area_t area;
+		lv_obj_get_coords(obj, &area);
+		lv_test_mouse_click_at((area.x1 + area.x2) / 2, (area.y1 + area.y2) / 2);
+		lv_timer_handler();
+	};
+	lv_obj_t* byDate = button("option_1");
+	ASSERT_NE(byDate, nullptr);
+	ASSERT_FALSE(lv_obj_has_flag(lv_obj_get_parent(byDate), LV_OBJ_FLAG_HIDDEN)) << "the orders side by side";
+	const std::string newestFirst = lv_label_get_text(lv_obj_find_by_name(byDate, "label"));
+
+	// By date, the order in use, again: the other way. Its button stays, with the arrow turned
+	tap(byDate);
+	EXPECT_EQ(button("option_1"), byDate);
+	EXPECT_NE(lv_label_get_text(lv_obj_find_by_name(byDate, "label")), newestFirst);
+	EXPECT_TRUE(lv_obj_has_state(byDate, LV_STATE_CHECKED));
+
+	// By name, then by size: each checked in turn
+	for (const char* name : {"option_0", "option_2"})
+	{
+		tap(button(name));
+		EXPECT_TRUE(lv_obj_has_state(button(name), LV_STATE_CHECKED)) << name;
+		EXPECT_FALSE(lv_obj_has_state(byDate, LV_STATE_CHECKED)) << name;
+	}
+	lv_test_mouse_release();
+	lv_group_set_default(nullptr);
+	lv_indev_set_group(lv_test_indev_get_indev(LV_INDEV_TYPE_POINTER), nullptr);
+	lv_group_delete(group);
+}
+
 TEST_F(TestHomeView, MacroModalHidesDeleteButton)
 {
 	openFilesTab(0);

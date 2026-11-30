@@ -241,8 +241,20 @@ namespace UI::Xml
 		{
 			return;
 		}
-		m_buttons.clear();
-		for (size_t i = 0; i < m_options.size(); i++)
+		// Renamed rather than made again, so the option just tapped (whose action may change the options' text, as
+		// the file browser's sort arrow does) keeps its button, and the focus
+		for (size_t i = 0; i < std::min(m_options.size(), m_buttons.size()); i++)
+		{
+			m_buttons[i]->setText(m_options[i]);
+		}
+		// Deleting a button with the focus moves it on, which may lay the screen out and so call fit(): each is out of
+		// m_buttons before it goes, so fit() sees only buttons there are
+		while (m_buttons.size() > m_options.size())
+		{
+			const std::unique_ptr<Button> gone = std::move(m_buttons.back());
+			m_buttons.pop_back();
+		}
+		for (size_t i = m_buttons.size(); i < m_options.size(); i++)
 		{
 			auto button = std::make_unique<Button>(fmt::format("option_{:d}", i), *m_box, m_options[i]);
 			button->addStyle(Themes::getComponentStyles().setting_option);
@@ -277,7 +289,9 @@ namespace UI::Xml
 			const lv_font_t* font = lv_obj_get_style_text_font(button, LV_PART_MAIN);
 			const int32_t letterSpace = lv_obj_get_style_text_letter_space(button, LV_PART_MAIN);
 			lv_point_t text{};
-			lv_text_get_size(&text, m_options[i].c_str(), font, letterSpace, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+			// The button's own text: while the buttons are being changed, the options may be more or fewer
+			const std::string label(m_buttons[i]->getText());
+			lv_text_get_size(&text, label.c_str(), font, letterSpace, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
 			const int32_t natural = text.x + lv_obj_get_style_space_left(button, LV_PART_MAIN) +
 									lv_obj_get_style_space_right(button, LV_PART_MAIN);
 			width += std::max(natural, lv_obj_get_style_min_width(button, LV_PART_MAIN));
