@@ -1688,6 +1688,62 @@ TEST_F(TestHomeViewWithData, ToolsWidgetShowsToolsAsTheToolsTabDoes)
 	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/tools_tiles.png");
 }
 
+TEST_F(TestHomeViewWithData, NoToolsRowOrTileReachesBeyondItsEdge)
+{
+	// The tool in use with two heaters (Dual drive): its row, with "In use", its state and its heaters, is the
+	// widest; the tools widget is resized through narrow and wide, short and tall
+	load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"currentTool":2},)"
+					R"("tools":[{"state":"off"},null,{"state":"active"},{},{}]}})"
+					"\n");
+	deliverModelEvents();
+	auto& editor = UI::Xml::LayoutEditor::get();
+	editor.begin();
+	for (const char* id : {"tools", "temperature_graph", "job"})
+	{
+		editor.select("dashboard", id);
+		editor.removeSelected();
+	}
+	editor.selectPlace("dashboard");
+	const auto added = editor.add("tools");
+	ASSERT_TRUE(added.has_value());
+
+	std::set<std::string> arrangements;
+	for (const int32_t width : {300, 340, 380, 410, 450, 500, 550})
+	{
+		for (const int32_t height : {300, 400, 490})
+		{
+			ASSERT_TRUE(editor.place("dashboard", *added, {.x = 0, .y = 0, .w = width, .h = height}));
+			lv_refr_now(nullptr);
+			lv_refr_now(nullptr);
+			lv_obj_t* widget = UI::Xml::DsLayout::find("dashboard")->findItem(*added);
+			ASSERT_NE(widget, nullptr);
+			const std::string chosen(UI::Xml::DsFit::of(lv_obj_find_by_name(widget, "fit"))->chosen());
+			arrangements.insert(chosen);
+
+			// Every tile's or row's parts shown fit across it
+			std::function<void(lv_obj_t*)> scan = [&](lv_obj_t* obj)
+			{
+				if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN))
+				{
+					return;
+				}
+				if (const char* name = lv_obj_get_name(obj); name != nullptr && std::string_view(name) == "parts")
+				{
+					EXPECT_LE(lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj), 0)
+						<< width << "x" << height << ", " << chosen;
+				}
+				for (uint32_t i = 0; i < lv_obj_get_child_count(obj); i++)
+				{
+					scan(lv_obj_get_child(obj, static_cast<int32_t>(i)));
+				}
+			};
+			scan(widget);
+		}
+	}
+	EXPECT_TRUE(arrangements.contains("rows") && arrangements.contains("tiles")) << "both kinds were checked";
+	editor.cancel();
+}
+
 TEST_F(TestHomeViewWithData, ToolWidgetsShowTheToolChosenOrTheToolInUse)
 {
 	deliverModelEvents();
