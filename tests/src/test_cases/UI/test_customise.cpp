@@ -150,8 +150,20 @@ TEST_F(TestCustomise, LayoutShowsItsWidgetsWithTheirSettings)
 
 TEST_F(TestCustomise, LayoutRebuildsOnlyWhatChanged)
 {
+	// Built again is told by deletion, not by address: a new widget can be given the old one's memory
+	const auto watchDeleted = [](lv_obj_t* obj, bool& deleted)
+	{
+		lv_obj_add_event_cb(
+			obj,
+			[](lv_event_t* e) { *static_cast<bool*>(lv_event_get_user_data(e)) = true; },
+			LV_EVENT_DELETE,
+			&deleted);
+	};
 	lv_obj_t* a = item("a");
-	lv_obj_t* b = item("b");
+	bool aDeleted = false;
+	watchDeleted(a, aDeleted);
+	bool bDeleted = false;
+	watchDeleted(item("b"), bDeleted);
 
 	Layout changed = *Layouts::find("test");
 	changed.items[0].x = 200; // Above b
@@ -159,8 +171,9 @@ TEST_F(TestCustomise, LayoutRebuildsOnlyWhatChanged)
 	save(changed);
 	lv_obj_update_layout(layout());
 
-	EXPECT_EQ(item("a"), a); // Moved, so kept
-	EXPECT_NE(item("b"), b); // Its settings changed, so built again
+	EXPECT_FALSE(aDeleted); // Moved, so kept
+	EXPECT_EQ(item("a"), a);
+	EXPECT_TRUE(bDeleted); // Its settings changed, so built again
 	EXPECT_EQ(text("b"), "Again");
 	lv_area_t area;
 	lv_obj_get_coords(item("a"), &area);
