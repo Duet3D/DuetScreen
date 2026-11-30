@@ -19,6 +19,8 @@
 #include "utils/UnitSystem.h"
 #include <charconv>
 #include <fmt/format.h>
+#include <string>
+#include <vector>
 
 namespace UI::MoveActions
 {
@@ -75,11 +77,78 @@ namespace UI::MoveActions
 							*feedrate));
 		}
 
-		/** Ask for a position for the axis called `letter`, and move there at the chosen jog speed */
-		void askPosition(char letter)
+		/** Whether the printer is a delta, whose towers home together rather than one axis at a time */
+		bool isDelta()
+		{
+			MODEL_LOCK();
+			return Xml::PrinterModel::root()["move"]["kinematics"]["name"].text() == "delta";
+		}
+
+		/**
+		 * The question asked before homing the axis called `letter`, which homes it if agreed
+		 * @param asker The widget asking, which the question goes with; nullptr for none
+		 */
+		Xml::Prompts::QuestionRequest homeQuestion(char letter, lv_obj_t* asker = nullptr)
+		{
+			return {.title = _("move.home_generic_confirm.title", letter),
+					.text = _("move.home_generic_confirm.text", letter),
+					.onYes = [letter]() { home(letter); },
+					.asker = asker};
+		}
+
+		/**
+		 * The question asked before disabling the motors of the axis called `letter` (M18 X), or all of them (M18) if
+		 * it is '\0', which disables them if agreed
+		 * @param asker The widget asking, which the question goes with; nullptr for none
+		 */
+		Xml::Prompts::QuestionRequest disableMotorsQuestion(char letter, lv_obj_t* asker = nullptr)
+		{
+			if (letter == '\0')
+			{
+				return {.title = _("move.disable_motors_confirm.title"),
+						.text = _("move.disable_motors_confirm.text"),
+						.onYes = []() { Xml::Services::sendGcode("M18"); },
+						.asker = asker};
+			}
+			return {.title = _("move.disable_axis_motors_confirm.title", letter),
+					.text = _("move.disable_axis_motors_confirm.text", letter),
+					.onYes =
+						[letter]()
+					{
+						if (hasAxis(letter))
+						{
+							Xml::Services::sendGcode(fmt::format("M18 {:s}\n", Xml::PrinterModel::axisGcode(letter)));
+						}
+					},
+					.asker = asker};
+		}
+
+		/** A number pad's button, `title`, doing what `question` asks about, asked first as the pad's next step */
+		Xml::Prompts::NumberAction padAction(std::string title, Xml::Prompts::QuestionRequest question)
+		{
+			return {.title = std::move(title),
+					.confirmTitle = std::move(question.title),
+					.confirmText = std::move(question.text),
+					.onChoose = std::move(question.onYes)};
+		}
+
+		/**
+		 * Ask for a position for the axis called `letter`, and move there at the chosen jog speed. Homing the axis
+		 * (not on a delta, whose towers home together) and turning its motors off are offered too; until the axis can
+		 * move (homed, or moves before homing allowed), only they can be done.
+		 * @param asker The widget asking, which the prompt goes with; nullptr for none
+		 */
+		void askPosition(char letter, lv_obj_t* asker)
 		{
 			const auto feedrate = Xml::JogSource::feedrateGcode();
 			const bool machine = StorageHelper::getData(ID_MOVE_MACHINE_POSITION_MODE);
+			const std::string axisLetter(1, letter);
+			std::vector<Xml::Prompts::NumberAction> actions;
+			if (!isDelta())
+			{
+				actions.push_back(padAction(_("move.axis_home", axisLetter), homeQuestion(letter)));
+			}
+			actions.push_back(padAction(_("move.axis_motors_off", letter), disableMotorsQuestion(letter)));
 			Xml::Prompts::NumberRequest request;
 			{
 				MODEL_LOCK();
@@ -89,18 +158,23 @@ namespace UI::MoveActions
 					return;
 				}
 				const auto position = static_cast<float>(axis[machine ? "machinePosition" : "userPosition"].number());
+				const bool movable = axis["homed"].boolean() || !Xml::PrinterModel::noMovesBeforeHoming();
 				request = {.header = _("move.set_position", letter),
 						   .min = static_cast<float>(axis["min"].number()),
 						   .max = static_cast<float>(axis["max"].number()),
 						   .value = Units::convertDistanceToCurrentDisplayedUnit(position),
-						   .onConfirm = [letter, machine, feedrate](float value)
+						   .actions = std::move(actions),
+						   .blocked = movable ? std::string() : _("move.home_first", letter),
+						   .onConfirm =
+							   [letter, machine, feedrate](float value)
 						   {
 							   Xml::Services::sendGcode(fmt::format("M120\nG90\n{:s}G1 {:s}{:g} F{:g}\nM121\n",
 																	machine ? "G53 " : "",
 																	Xml::PrinterModel::axisGcode(letter),
 																	Units::convertDisplayedDistanceToDuetUnits(value),
 																	*feedrate));
-						   }};
+						   },
+						   .asker = asker};
 			}
 			Xml::Prompts::askNumber(std::move(request));
 		}
@@ -190,10 +264,7 @@ namespace UI::MoveActions
 			}
 			else if (const char letter = axisOf(args))
 			{
-				Xml::Prompts::confirm({.title = _("move.home_generic_confirm.title", letter),
-									   .text = _("move.home_generic_confirm.text", letter),
-									   .onYes = [letter]() { home(letter); },
-									   .asker = args.target});
+				Xml::Prompts::confirm(homeQuestion(letter, args.target));
 			}
 		}
 	} // namespace
@@ -237,13 +308,14 @@ namespace UI::MoveActions
 								"tr.actions.move_home",
 								homeAction);
 		Xml::Actions::addGlobal("move.set_position",
-								"Ask for a position and move there. `arg` is the axis letter, or raise it from a row "
+								"Ask for a position and move there, offering to home the axis and turn its motors off "
+								"too (only they until it can move). `arg` is the axis letter, or raise it from a row "
 								"of `source.axes.all` or `others`.",
 								[](const Xml::ActionArgs& args)
 								{
 									if (const char letter = axisOf(args))
 									{
-										askPosition(letter);
+										askPosition(letter, args.target);
 									}
 								});
 		Xml::Actions::addGlobal("move.choose_axis",
@@ -288,14 +360,17 @@ namespace UI::MoveActions
 									}
 								});
 		Xml::Actions::addGlobal("move.disable_motors",
-								"Disable the motors (M18), asking first if confirmations are on",
+								"Disable the motors (M18): all of them, or one axis' if `arg` is its letter or it is "
+								"raised from a row of `source.axes.all` or `others`. Asks first if confirmations are "
+								"on.",
 								"tr.actions.move_disable_motors",
 								[](const Xml::ActionArgs& args)
 								{
-									Xml::Prompts::confirm({.title = _("move.disable_motors_confirm.title"),
-														   .text = _("move.disable_motors_confirm.text"),
-														   .onYes = []() { Xml::Services::sendGcode("M18"); },
-														   .asker = args.target});
+									const char letter = axisOf(args);
+									if (letter == '\0' || hasAxis(letter))
+									{
+										Xml::Prompts::confirm(disableMotorsQuestion(letter, args.target));
+									}
 								});
 	}
 } // namespace UI::MoveActions

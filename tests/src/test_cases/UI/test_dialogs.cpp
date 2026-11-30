@@ -6,6 +6,7 @@
  * prompts asked from code (Prompts.h), handing their answers back; and room for the on-screen keyboard.
  */
 
+#include "Storage.h"
 #include "UI/Styles/UiSize.h"
 #include "UI/Xml/Dialogs/Prompts.h"
 #include "UI/Xml/Runtime/XmlUi.h"
@@ -13,6 +14,7 @@
 #include "UI/Xml/View/XmlView.h"
 #include "test_utils/Dialogs.h"
 #include "test_utils/UiTestSuite.h"
+#include "utils/StorageHelper.h"
 #include <filesystem>
 #include <fmt/format.h>
 #include <fstream>
@@ -418,6 +420,104 @@ TEST_F(DialogSurface, TheNumberPadTypesLikeACalculator)
 	ask(-50);
 	TestDialogs::enterOnPad("25-");
 	EXPECT_EQ(numbers, std::vector<float>{-25});
+	runTimers();
+}
+
+TEST_F(DialogSurface, ABlockedNumberPadSaysWhyAndHandsNothingBack)
+{
+	show("dialogs_screen");
+	std::vector<float> numbers;
+	const auto ask = [&](std::string blocked)
+	{
+		UI::Xml::Prompts::askNumber({.header = "X position",
+									 .min = 0,
+									 .max = 100,
+									 .value = 50,
+									 .blocked = std::move(blocked),
+									 .onConfirm = [&](float v) { numbers.push_back(v); }});
+		ASSERT_NE(TestDialogs::shownNamed("dialog_number"), nullptr);
+	};
+	const auto okEnabled = [] { return !lv_obj_has_state(TestDialogs::find("ok"), LV_STATE_DISABLED); };
+
+	// Why, in place of the limits; OK stays off, whatever is typed
+	ask("Home X first");
+	EXPECT_EQ(TestDialogs::text("range"), "Home X first");
+	EXPECT_FALSE(okEnabled());
+	TestDialogs::typeOnPad("25");
+	EXPECT_FALSE(okEnabled());
+	TestDialogs::tap("ok");
+	EXPECT_NE(TestDialogs::shownNamed("dialog_number"), nullptr);
+	TestDialogs::tap("cancel");
+	runTimers();
+	EXPECT_TRUE(numbers.empty());
+
+	// The next number asked for isn't blocked
+	ask("");
+	EXPECT_EQ(TestDialogs::text("range"), "0 to 100");
+	TestDialogs::enterOnPad("25");
+	EXPECT_EQ(numbers, std::vector<float>{25});
+	runTimers();
+}
+
+TEST_F(DialogSurface, TheNumberPadsOtherActionsAskAsItsNextStepThenLeaveIt)
+{
+	show("dialogs_screen");
+	StorageHelper::setData(ID_SHOW_CONFIRMATION_DIALOGS, true);
+	std::vector<float> numbers;
+	std::vector<std::string> done;
+	const auto ask = [&]
+	{
+		UI::Xml::Prompts::askNumber({.header = "X position",
+									 .min = 0,
+									 .max = 100,
+									 .value = 50,
+									 .actions = {{.title = "Home X",
+												  .confirmTitle = "Home X?",
+												  .confirmText = "Really?",
+												  .onChoose = [&] { done.emplace_back("home"); }},
+												 {.title = "Forget", .onChoose = [&] { done.emplace_back("forget"); }}},
+									 .onConfirm = [&](float v) { numbers.push_back(v); }});
+		ASSERT_NE(TestDialogs::shownNamed("dialog_number"), nullptr);
+	};
+	const auto action = [](int32_t index) { return lv_obj_get_child(TestDialogs::find("actions"), index); };
+	ask();
+	ASSERT_NE(TestDialogs::find("actions"), nullptr);
+	ASSERT_EQ(lv_obj_get_child_count(TestDialogs::find("actions")), 2u);
+
+	// Its question is the pad's next step: going back returns to the pad, having done nothing
+	lv_obj_send_event(action(0), LV_EVENT_CLICKED, nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr);
+	EXPECT_EQ(TestDialogs::host().shownSteps(), 2u);
+	EXPECT_EQ(TestDialogs::title(), "Home X?");
+	TestDialogs::tapHeader("back");
+	EXPECT_NE(TestDialogs::shownNamed("dialog_number"), nullptr);
+	EXPECT_TRUE(done.empty());
+
+	// Agreed, the pad goes too, then it is done, handing no number back
+	lv_obj_send_event(action(0), LV_EVENT_CLICKED, nullptr);
+	TestDialogs::tap("yes");
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	EXPECT_EQ(done, std::vector<std::string>{"home"});
+	EXPECT_TRUE(numbers.empty());
+	runTimers();
+
+	// Without confirmations, or without a question, it is done straight away
+	StorageHelper::setData(ID_SHOW_CONFIRMATION_DIALOGS, false);
+	ask();
+	lv_obj_send_event(action(0), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	StorageHelper::setData(ID_SHOW_CONFIRMATION_DIALOGS, true);
+	ask();
+	lv_obj_send_event(action(1), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	EXPECT_EQ(done, (std::vector<std::string>{"home", "home", "forget"}));
+	runTimers();
+
+	// A pad without any shows none
+	UI::Xml::Prompts::askNumber({.header = "Speed", .min = 0, .max = 100});
+	ASSERT_NE(TestDialogs::find("actions"), nullptr);
+	EXPECT_EQ(lv_obj_get_child_count(TestDialogs::find("actions")), 0u);
+	TestDialogs::tap("cancel");
 	runTimers();
 }
 

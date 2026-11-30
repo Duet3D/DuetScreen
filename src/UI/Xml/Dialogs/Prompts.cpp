@@ -46,8 +46,8 @@ namespace UI::Xml::Prompts
 	{
 		const std::string title = request.header;
 		lv_obj_t* asker = request.asker;
-		// Presets go beside the pad
-		const char* width = request.presets.empty() ? "460" : "680";
+		// Presets go beside the pad; other things to do go beside Cancel and OK, more than its footer holds
+		const char* width = request.presets.empty() && request.actions.empty() ? "460" : "680";
 		return open<NumberPrompt>("dialog_number",
 								  title,
 								  {.width = width, .height = "content"},

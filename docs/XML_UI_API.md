@@ -841,12 +841,12 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.job.print_again` | Start the last job again | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
 | `actions.job.resume` | Resume the paused job. Offered to users for their widgets' action settings, as `tr.actions.job_resume`. | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
 | `actions.move.choose_axis` | Choose the axis other than X, Y and Z that is jogged: raise it from a row of `source.axes.others`, or `arg` is its letter, or without either from a <ds_choice> of `source.axes.others_options` (the index picked) | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
-| `actions.move.disable_motors` | Disable the motors (M18), asking first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_disable_motors`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.disable_motors` | Disable the motors (M18): all of them, or one axis' if `arg` is its letter or it is raised from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_disable_motors`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.home` | Home: `arg` is `X`, `Y`, `Z`, `XY` or `all`, or raise it from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_home`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.jog` | Jog by the chosen distance at the chosen speed (source.jog). `arg` is `X+`, `Z-`, …; `other+` or `other-` for the axis chosen from source.axes.others; from a row of `source.axes.all` or `others`, `+` or `-`. Offered to users for their widgets' action settings, as `tr.actions.move_jog`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.open_homing` | Open the shared homing dialog: home all, each axis, motors off. Offered to users for their widgets' action settings, as `tr.actions.move_open_homing`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.open_work_zero` | Open the shared work zero dialog, for a CNC: the workplace in use, and zeroing axes. Offered to users for their widgets' action settings, as `tr.actions.move_open_work_zero`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
-| `actions.move.set_position` | Ask for a position and move there. `arg` is the axis letter, or raise it from a row of `source.axes.all` or `others`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.set_position` | Ask for a position and move there, offering to home the axis and turn its motors off too (only they until it can move). `arg` is the axis letter, or raise it from a row of `source.axes.all` or `others`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.workplace` | Use workplace `arg`, 1-9: G54 to G59, then G59.1 to G59.3. Offered to users for their widgets' action settings, as `tr.actions.move_workplace`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.zero` | Make the current position work zero in the workplace in use (G10 L20): `arg` is the axis letter or `all`, or raise it from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_zero`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.navigation.back` | Close the top modal, or else go back a screen | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
@@ -1065,14 +1065,15 @@ Used by `dialog_number`.
 | Name | Type | Description |
 | --- | --- | --- |
 | `presenter.number.text` | text | What has been typed |
-| `presenter.number.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any |
+| `presenter.number.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any. While none can be used, why, e.g. "Home X first" |
 | `presenter.number.unit` | text | The number's unit, shown after it, e.g. "s"; empty for none |
-| `presenter.number.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots |
+| `presenter.number.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots; 0 while none can be used |
 | `presenter.number.signed` | int | 1 if the number may be negative, so the sign key works |
 | `presenter.number.decimal` | int | 1 if the number may have a fraction, so the dot key works |
 | `presenter.number.steppable` | int | 1 if − and + step the number (`number.step`) |
 | `presenter.presets` | list | Values offered beside the pad, e.g. materials' temperatures |
 | `presenter.has_presets` | int | 1 if there are presets to show |
+| `presenter.actions` | list | Other things to do about what the number is for, offered on the footer's left, e.g. homing the axis whose position is asked for |
 | `presenter.heater` | int | The number of the heater whose target is asked for, its temperature shown above the pad; -1 for none |
 
 Each row of `presenter.presets`:
@@ -1084,8 +1085,16 @@ Each row of `presenter.presets`:
 | `row.value` | text | The value with its unit, e.g. "210 °C" |
 | `row.chosen` | int | 1 while the pad holds its value |
 
+Each row of `presenter.actions`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.title` | text | The button's label, e.g. "Home X" |
+
 | Action | Description |
 | --- | --- |
+| `presenter.number.act` | Do the other thing the row offers: ask about it first as the pad's next step, if actions are confirmed; once agreed, go back without handing a number back, then do it. From a row of `actions`. |
 | `presenter.number.backspace` | Remove the last character shown, whether typed or the value the pad starts with |
 | `presenter.number.cancel` | Go back without handing anything back, as the back button does |
 | `presenter.number.clear` | Empty what is typed |
@@ -1264,9 +1273,9 @@ Used by `notifications`.
 | `presenter.alert.input` | text | The text to start with |
 | `presenter.alert.pad_shown` | int | 1 if a number is asked for, typed on the pad (`alert.pad`) |
 | `presenter.alert.pad.text` | text | What has been typed |
-| `presenter.alert.pad.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any |
+| `presenter.alert.pad.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any. While none can be used, why, e.g. "Home X first" |
 | `presenter.alert.pad.unit` | text | The number's unit, shown after it, e.g. "s"; empty for none |
-| `presenter.alert.pad.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots |
+| `presenter.alert.pad.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots; 0 while none can be used |
 | `presenter.alert.pad.signed` | int | 1 if the number may be negative, so the sign key works |
 | `presenter.alert.pad.decimal` | int | 1 if the number may have a fraction, so the dot key works |
 | `presenter.alert.pad.steppable` | int | 1 if − and + step the number (`alert.pad.step`) |
@@ -3293,6 +3302,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `dialog_choice_row` |  |  | `dialog_choice` | [dialog_choice_row.xml](../assets/ui/components/dialogs/dialog_choice_row.xml) |
 | [`dialog_host`](#dialog_host) | `dialog_host` |  |  | [dialog_host.xml](../assets/ui/components/dialogs/dialog_host.xml) |
 | [`dialog_number`](#dialog_number) | `dialog_number` |  |  | [dialog_number.xml](../assets/ui/components/dialogs/dialog_number.xml) |
+| `dialog_number_action` |  |  | `dialog_number` | [dialog_number_action.xml](../assets/ui/components/dialogs/dialog_number_action.xml) |
 | `dialog_number_preset` |  |  | `dialog_number` | [dialog_number_preset.xml](../assets/ui/components/dialogs/dialog_number_preset.xml) |
 | [`dialog_question`](#dialog_question) | `dialog_question` |  |  | [dialog_question.xml](../assets/ui/components/dialogs/dialog_question.xml) |
 | `fact_row` |  | `title_tag`, `value` | `file_dialog`, `heightmap_statistics`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
@@ -3309,7 +3319,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `file_browser_tile` |  |  | `file_browser` | [file_browser_tile.xml](../assets/ui/components/file_browser/file_browser_tile.xml) |
 | `file_dialog` |  |  | `home` | [file_dialog.xml](../assets/ui/components/modals/file_dialog.xml) |
 | [`files`](#files) |  |  | `home` | [files.xml](../assets/ui/components/files/files.xml) |
-| `flex_pad` |  | `grow` | `dashboard_job_status`, `file_dialog`, `hardware_test`, `move`, `notifications`, `temperature_tool`, `usb_dialog` | [flex_pad.xml](../assets/ui/components/common/flex_pad.xml) |
+| `flex_pad` |  | `grow` | `dashboard_job_status`, `dialog_number`, `file_dialog`, `hardware_test`, `move`, `notifications`, `temperature_tool`, `usb_dialog` | [flex_pad.xml](../assets/ui/components/common/flex_pad.xml) |
 | `gauge_arc` |  | `shown`, `title`, `value`, `text`, `unit`, `min`, `max`, `target`, `detail`, `state`, `grow`, `portrait`, `frame`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `custom_arc`, `extrusion_arc`, `progress_arc`, `speed_arc` | [gauge_arc.xml](../assets/ui/components/gauge/gauge_arc.xml) |
 | `gauge_bar` |  | `shown`, `title`, `value`, `text`, `unit`, `min`, `max`, `target`, `detail`, `state`, `grow`, `portrait`, `frame`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `custom_bar`, `extrusion_bar`, `progress_bar`, `speed_bar` | [gauge_bar.xml](../assets/ui/components/gauge/gauge_bar.xml) |
 | `gauge_beds` |  | `key`, `match`, `look`, `flow`, `grow`, `portrait` | `bed_arc`, `bed_bar`, `bed_value` | [gauge_beds.xml](../assets/ui/components/gauge/gauge_beds.xml) |

@@ -274,6 +274,7 @@
       "distance": "Passo ({:s})",
       "feedrate": "Velocidade ({:s})",
       "disable_motors": "Motores desligados",
+      "axis_motors_off": "Motores {:c} desligados",
       "machine_position": "Pos. máquina ({:s})",
       "set_position": "Definir posição absoluta para o eixo {:c}",
       "tool_position": "Pos. ferramenta ({:s})",
@@ -293,8 +294,13 @@
         "title": "Confirmar desativação dos motores",
         "text": "Tem a certeza de que deseja desativar todos os motores?"
       },
+      "disable_axis_motors_confirm": {
+        "title": "Confirmar desativação dos motores {:c}",
+        "text": "Tem a certeza de que deseja desativar os motores do eixo {:c}?"
+      },
       "homing": "Origem",
       "not_homed": "Sem origem",
+      "home_first": "Primeiro fazer home de {:c}",
       "z_offset": "Desvio Z",
       "work_zero": "Zero da peça aqui",
       "workplace": "Sistema de trabalho",
