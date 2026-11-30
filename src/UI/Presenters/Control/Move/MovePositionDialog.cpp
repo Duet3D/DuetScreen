@@ -17,10 +17,10 @@ namespace UI
 			   "Home the axis (on a delta, every axis): ask first as the dialog's next step, if actions are confirmed; "
 			   "once agreed, go back without moving, then home",
 			   [this](const Xml::ActionArgs& args) { act(m_request.home, args.target); });
-		action("motors_off",
+		action("disable_motors",
 			   "Turn the axis' motors off: ask first as the dialog's next step, if actions are confirmed; once agreed, "
 			   "go back without moving, then turn them off",
-			   [this](const Xml::ActionArgs& args) { act(m_request.motorsOff, args.target); });
+			   [this](const Xml::ActionArgs& args) { act(m_request.disableMotors, args.target); });
 		action("confirm",
 			   "Move to the position typed, if it can be used, and go back",
 			   [this](const Xml::ActionArgs&) { confirm(); });
@@ -42,7 +42,9 @@ namespace UI
 			"movable", m_movable, "1 if the axis can move now: it is homed, or the printer allows moves before homing");
 		f.field("blocked", m_blocked, "Why the axis can't move now, e.g. \"Home X first\"; empty if it can");
 		f.field("home_title", m_homeTitle, "The homing button's label, e.g. \"Home X\", or \"Home all\" on a delta");
-		f.field("motors_off_title", m_motorsOffTitle, "The motors off button's label, e.g. \"X motors off\"");
+		f.field("disable_motors_title",
+				m_disableMotorsTitle,
+				"The disable motors button's label, e.g. \"Disable X motors\"");
 		f.field("confirmable",
 				m_confirmable,
 				"1 if the position typed can be used: the axis can move, and it is within the limits");
@@ -69,7 +71,7 @@ namespace UI
 		m_movable.set(m_request.blocked.empty() ? 1 : 0);
 		m_blocked.set(m_request.blocked);
 		m_homeTitle.set(m_request.homeTitle);
-		m_motorsOffTitle.set(m_request.motorsOffTitle);
+		m_disableMotorsTitle.set(m_request.disableMotorsTitle);
 		// Tells the pad's onChange, which sets `confirmable`
 		m_pad.askNumber(m_request.min, m_request.max, m_request.value);
 		m_confirmable.set(confirmable() ? 1 : 0);

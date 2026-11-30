@@ -1264,15 +1264,15 @@ Used by `move_position_dialog`.
 | `presenter.movable` | int | 1 if the axis can move now: it is homed, or the printer allows moves before homing |
 | `presenter.blocked` | text | Why the axis can't move now, e.g. "Home X first"; empty if it can |
 | `presenter.home_title` | text | The homing button's label, e.g. "Home X", or "Home all" on a delta |
-| `presenter.motors_off_title` | text | The motors off button's label, e.g. "X motors off" |
+| `presenter.disable_motors_title` | text | The disable motors button's label, e.g. "Disable X motors" |
 | `presenter.confirmable` | int | 1 if the position typed can be used: the axis can move, and it is within the limits |
 
 | Action | Description |
 | --- | --- |
 | `presenter.cancel` | Go back without moving, as the back button does |
 | `presenter.confirm` | Move to the position typed, if it can be used, and go back |
+| `presenter.disable_motors` | Turn the axis' motors off: ask first as the dialog's next step, if actions are confirmed; once agreed, go back without moving, then turn them off |
 | `presenter.home` | Home the axis (on a delta, every axis): ask first as the dialog's next step, if actions are confirmed; once agreed, go back without moving, then home |
-| `presenter.motors_off` | Turn the axis' motors off: ask first as the dialog's next step, if actions are confirmed; once agreed, go back without moving, then turn them off |
 | `presenter.number.backspace` | Remove the last character shown, whether typed or the value the pad starts with |
 | `presenter.number.clear` | Empty what is typed |
 | `presenter.number.key` | Type the key `arg`: a digit or a dot. The first key replaces the value the pad starts with. |

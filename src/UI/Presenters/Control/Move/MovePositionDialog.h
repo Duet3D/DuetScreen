@@ -34,8 +34,8 @@ namespace UI
 			std::string blocked{};				   // Why it can't move now (OK off), e.g. "Home X first"; empty if it can
 			std::string homeTitle{};			   // The homing button's label, e.g. "Home X"
 			Xml::Prompts::QuestionRequest home{};  // Asked before homing, which agreeing does
-			std::string motorsOffTitle{};		   // The motors off button's label, e.g. "X motors off"
-			Xml::Prompts::QuestionRequest motorsOff{}; // Asked before turning its motors off, which agreeing does
+			std::string disableMotorsTitle{};		   // The disable motors button's label, e.g. "Disable X motors"
+			Xml::Prompts::QuestionRequest disableMotors{}; // Asked before turning its motors off, which agreeing does
 			std::function<void(float)> onMove{};	   // Called with the position the user confirms
 			lv_obj_t* asker = nullptr;				   // The widget asking, which the dialog goes with
 		};
@@ -70,7 +70,7 @@ namespace UI
 		Request m_request;					 // What is asked
 		Xml::StringSubject<64> m_blocked;	 // `blocked`
 		Xml::StringSubject<64> m_homeTitle;	 // `home_title`
-		Xml::StringSubject<64> m_motorsOffTitle; // `motors_off_title`
+		Xml::StringSubject<64> m_disableMotorsTitle; // `disable_motors_title`
 		Xml::IntSubject m_movable{1};			 // `movable`
 		Xml::IntSubject m_confirmable;			 // `confirmable`
 	};

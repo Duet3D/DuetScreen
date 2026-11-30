@@ -2577,7 +2577,7 @@ TEST_F(TestHomeViewWithData, AnAxisTileAlsoHomesItsAxisAndTurnsItsMotorsOff)
 	// X's dialog offers homing X and turning its motors off, beside the pad that moves it
 	ASSERT_TRUE(openTile(0));
 	EXPECT_EQ(label("home"), _("move.axis_home", "X"));
-	EXPECT_EQ(label("motors_off"), _("move.axis_motors_off", 'X'));
+	EXPECT_EQ(label("disable_motors"), _("move.disable_axis_motors", 'X'));
 	EXPECT_FALSE(shows("blocked"));
 	EXPECT_TRUE(okEnabled());
 	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_position_actions.png");
@@ -2609,7 +2609,7 @@ TEST_F(TestHomeViewWithData, AnAxisTileAlsoHomesItsAxisAndTurnsItsMotorsOff)
 
 	// Turning its motors off asks first, as the dialog's next step, then turns off X's alone
 	ASSERT_TRUE(openTile(0));
-	lv_obj_send_event(TestDialogs::find("motors_off"), LV_EVENT_CLICKED, nullptr);
+	lv_obj_send_event(TestDialogs::find("disable_motors"), LV_EVENT_CLICKED, nullptr);
 	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr);
 	EXPECT_EQ(TestDialogs::host().shownSteps(), 2u) << "a step of the position's dialog";
 	EXPECT_EQ(TestDialogs::title(), _("move.disable_axis_motors_confirm.title", 'X'));
@@ -2637,7 +2637,7 @@ TEST_F(TestHomeViewWithData, AnAxisTileAlsoHomesItsAxisAndTurnsItsMotorsOff)
 	deliverModelEvents();
 	ASSERT_TRUE(openTile(1));
 	EXPECT_EQ(label("home"), _("move.home_all"));
-	EXPECT_EQ(label("motors_off"), _("move.axis_motors_off", 'Y'));
+	EXPECT_EQ(label("disable_motors"), _("move.disable_axis_motors", 'Y'));
 	EXPECT_EQ(TestDialogs::text("blocked"), _("move.home_all_first"));
 	EXPECT_FALSE(okEnabled());
 	lv_obj_send_event(TestDialogs::find("home"), LV_EVENT_CLICKED, nullptr);

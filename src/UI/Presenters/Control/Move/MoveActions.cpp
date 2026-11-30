@@ -197,8 +197,8 @@ namespace UI::MoveActions
 											  : _("move.home_first", letter),
 						   .homeTitle = delta ? _("move.home_all") : _("move.axis_home", std::string(1, letter)),
 						   .home = delta ? homeAllQuestion() : homeQuestion(letter),
-						   .motorsOffTitle = _("move.axis_motors_off", letter),
-						   .motorsOff = disableMotorsQuestion(letter),
+						   .disableMotorsTitle = _("move.disable_axis_motors", letter),
+						   .disableMotors = disableMotorsQuestion(letter),
 						   .onMove =
 							   [letter, machine, feedrate](float value)
 						   {

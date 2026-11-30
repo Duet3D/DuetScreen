@@ -1,7 +1,7 @@
 <!--
   Where to move an axis, asked when its tile is tapped (actions.move.set_position): a number pad (numpad.xml), and
-  beside it the other things to do about the axis: homing it (on a delta, every axis: its towers home together) and
-  turning its motors off. Until the axis can move (homed, or the printer allows moves before homing), it says why over
+  beside it the other things to do about the axis, each with its icon: homing it (on a delta, every axis: its towers
+  home together) and disabling its motors. Until the axis can move (homed, or the printer allows moves before homing), it says why over
   them, homing is the main button, and OK is off. Tapping one asks about it as the dialog's next step, if actions are
   confirmed, then leaves the dialog and does it.
 
@@ -28,7 +28,7 @@
 		<!-- The other things to do and the pad: in the roomiest arrangement in which the pad, what is typed and the
 			 buttons' labels show whole (a ds_fit). Beside, as a number prompt's presets are (dialog_number.xml); above,
 			 where the pad would be too narrow beside them (a portrait screen at the Large size) -->
-		<ds_fit name="columns" arrangements="beside above" must_fit="columns.x readout.x typed.x home.x motors_off.x"
+		<ds_fit name="columns" arrangements="beside above" must_fit="columns.x readout.x typed.x home.x disable_motors.x"
 				width="100%" height="content" scrollable="false">
 			<style name="pad_zero"/>
 			<style name="columns_beside"/>
@@ -42,18 +42,20 @@
 					<style name="text_warning"/>
 					<bind_flag_if_eq subject="presenter.movable" flag="hidden" ref_value="1"/>
 				</lv_label>
-				<ds_button name="home" bind_text="presenter.home_title" style_min_height="48">
+				<ds_button name="home" bind_text="presenter.home_title" icon="home_axis.png" height="content"
+						   style_min_height="48">
 					<style name="dialog_button"/>
 					<style name="side_button_beside"/>
 					<bind_style_if name="side_button_above" cond="fit.above"/>
 					<bind_style name="action_btn" subject="presenter.movable" ref_value="0"/>
 					<action trigger="clicked" name="presenter.home"/>
 				</ds_button>
-				<ds_button name="motors_off" bind_text="presenter.motors_off_title" style_min_height="48">
+				<ds_button name="disable_motors" bind_text="presenter.disable_motors_title" icon="disable_motors.png"
+						   height="content" style_min_height="48">
 					<style name="dialog_button"/>
 					<style name="side_button_beside"/>
 					<bind_style_if name="side_button_above" cond="fit.above"/>
-					<action trigger="clicked" name="presenter.motors_off"/>
+					<action trigger="clicked" name="presenter.disable_motors"/>
 				</ds_button>
 			</lv_obj>
 			<numpad name="pad" pad="number">

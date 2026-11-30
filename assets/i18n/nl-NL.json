@@ -274,7 +274,7 @@
       "distance": "Stap ({:s})",
       "feedrate": "Snelheid ({:s})",
       "disable_motors": "Motoren uit",
-      "axis_motors_off": "Motoren {:c} uit",
+      "disable_axis_motors": "Motoren {:c} uitschakelen",
       "machine_position": "Machinepositie ({:s})",
       "set_position": "Absolute positie instellen voor as {:c}",
       "tool_position": "Gereedschapspositie ({:s})",

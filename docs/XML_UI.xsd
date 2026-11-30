@@ -47,6 +47,7 @@
 			<xs:enumeration value="presenter.controls_shown"/>
 			<xs:enumeration value="presenter.crumbs"/>
 			<xs:enumeration value="presenter.current_object"/>
+			<xs:enumeration value="presenter.disable_motors_title"/>
 			<xs:enumeration value="presenter.empty"/>
 			<xs:enumeration value="presenter.exit_shown"/>
 			<xs:enumeration value="presenter.failed"/>
@@ -67,7 +68,6 @@
 			<xs:enumeration value="presenter.map_options"/>
 			<xs:enumeration value="presenter.message"/>
 			<xs:enumeration value="presenter.mode"/>
-			<xs:enumeration value="presenter.motors_off_title"/>
 			<xs:enumeration value="presenter.movable"/>
 			<xs:enumeration value="presenter.network.connected"/>
 			<xs:enumeration value="presenter.network.known"/>
@@ -688,6 +688,7 @@
 			<xs:enumeration value="presenter.dialog.back"/>
 			<xs:enumeration value="presenter.dialog.close"/>
 			<xs:enumeration value="presenter.dialog.outside"/>
+			<xs:enumeration value="presenter.disable_motors"/>
 			<xs:enumeration value="presenter.files.clear_search"/>
 			<xs:enumeration value="presenter.files.crumb"/>
 			<xs:enumeration value="presenter.files.find"/>
@@ -714,7 +715,6 @@
 			<xs:enumeration value="presenter.heightmap.toggle"/>
 			<xs:enumeration value="presenter.home"/>
 			<xs:enumeration value="presenter.job_status.layout"/>
-			<xs:enumeration value="presenter.motors_off"/>
 			<xs:enumeration value="presenter.number.backspace"/>
 			<xs:enumeration value="presenter.number.cancel"/>
 			<xs:enumeration value="presenter.number.clear"/>
@@ -2246,12 +2246,12 @@
 			<xs:enumeration value="tr.message.update_successful_text"/>
 			<xs:enumeration value="tr.move.all_axes"/>
 			<xs:enumeration value="tr.move.axis_home"/>
-			<xs:enumeration value="tr.move.axis_motors_off"/>
 			<xs:enumeration value="tr.move.choose_axis"/>
 			<xs:enumeration value="tr.move.coordinates"/>
 			<xs:enumeration value="tr.move.coordinates_hint"/>
 			<xs:enumeration value="tr.move.coordinates_options.machine"/>
 			<xs:enumeration value="tr.move.coordinates_options.workplace"/>
+			<xs:enumeration value="tr.move.disable_axis_motors"/>
 			<xs:enumeration value="tr.move.disable_axis_motors_confirm.text"/>
 			<xs:enumeration value="tr.move.disable_axis_motors_confirm.title"/>
 			<xs:enumeration value="tr.move.disable_motors"/>

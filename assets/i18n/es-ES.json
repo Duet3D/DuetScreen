@@ -274,7 +274,7 @@
       "distance": "Paso ({:s})",
       "feedrate": "Velocidad ({:s})",
       "disable_motors": "Apagar motores",
-      "axis_motors_off": "Apagar motores {:c}",
+      "disable_axis_motors": "Desactivar motores {:c}",
       "machine_position": "Pos. máquina ({:s})",
       "set_position": "Establecer posición absoluta para el eje {:c}",
       "tool_position": "Pos. herramienta ({:s})",
