@@ -5,8 +5,8 @@
 #include "DialogHost.h"
 #include "Debug.h"
 #include "DialogHostPresenter.h"
+#include "DialogParts.h"
 #include "DsDialog.h"
-#include "DsDialogFooter.h"
 #include "PromptPresenters.h"
 #include "UI/Lvgl/LvObj.h"
 #include "UI/Lvgl/Transitions.h"
@@ -121,7 +121,10 @@ namespace UI::Xml
 		lv_obj_t* root = m_chrome->getRootPtr();
 		m_card = lv_obj_find_by_name(root, "card");
 		m_body = lv_obj_find_by_name(root, "body");
-		m_footer = lv_obj_find_by_name(root, "footer");
+		for (PartPlace& place : m_parts)
+		{
+			place.place = lv_obj_find_by_name(root, place.name);
+		}
 		if (m_card == nullptr || m_body == nullptr)
 		{
 			LOG_ERROR("The dialog surface's component '{:s}' needs a 'card' with a 'body' in it", CHROME);
@@ -190,7 +193,7 @@ namespace UI::Xml
 					 xmlCreate,
 					 xmlApply);
 		DsDialog::registerXml();
-		DsDialogFooter::registerXml();
+		DialogParts::registerXml();
 	}
 
 	DialogHost& DialogHost::of(lv_obj_t* obj)
@@ -340,11 +343,14 @@ namespace UI::Xml
 
 	void DialogHost::dismissHolding(lv_obj_t* obj)
 	{
-		// The step shown has its footer moved out of its content, under the card's body
+		// The step shown has its parts moved out of its content, onto the card
 		const auto holds = [this, obj](DialogStep* step)
 		{
 			return isInside(obj, step->content()) ||
-				   (step == m_top && m_shownFooter != nullptr && isInside(obj, m_shownFooter));
+				   (step == m_top && std::any_of(m_parts.begin(),
+												 m_parts.end(),
+												 [obj](const PartPlace& place)
+												 { return place.shown != nullptr && isInside(obj, place.shown); }));
 		};
 		auto& stack = shown();
 		for (size_t i = stack.size(); i-- > 0;)
@@ -567,7 +573,7 @@ namespace UI::Xml
 			{
 				lv_obj_t* content = next->content();
 				lv_obj_set_parent(content, m_body);
-				showFooter(content);
+				showParts(content);
 				// Views in it come alive, as they would on a page shown
 				LvObj::setVisible(content, true);
 				lv_obj_set_pos(content, 0, 0);
@@ -577,9 +583,12 @@ namespace UI::Xml
 					lv_obj_update_layout(m_card);
 					const int32_t width = lv_obj_get_width(m_body);
 					slideIn(content, motion == Motion::forward ? width : -width);
-					if (m_shownFooter != nullptr)
+					for (const PartPlace& place : m_parts)
 					{
-						slideIn(m_shownFooter, motion == Motion::forward ? width : -width);
+						if (place.shown != nullptr)
+						{
+							slideIn(place.shown, motion == Motion::forward ? width : -width);
+						}
 					}
 				}
 			}
@@ -616,7 +625,7 @@ namespace UI::Xml
 		}
 		// An edit in it ends as it goes out of sight
 		KeyboardRoom::putAwayFrom(content);
-		returnFooter(content);
+		returnParts(content);
 		lv_anim_delete(content, translateXCb);
 		lv_obj_remove_local_style_prop(content, LV_STYLE_TRANSLATE_X, LV_PART_MAIN);
 		if (home != nullptr && lv_obj_get_parent(content) != home)
@@ -626,48 +635,55 @@ namespace UI::Xml
 		LvObj::setVisible(content, false);
 	}
 
-	void DialogHost::showFooter(lv_obj_t* content)
+	void DialogHost::showParts(lv_obj_t* content)
 	{
-		lv_obj_t* footer = m_footer != nullptr ? DsDialogFooter::in(content) : nullptr;
-		if (footer == nullptr)
+		for (PartPlace& place : m_parts)
 		{
-			if (m_footer != nullptr)
+			lv_obj_t* part = place.place != nullptr ? DialogParts::in(content, place.part) : nullptr;
+			if (part == nullptr)
 			{
-				lv_obj_add_flag(m_footer, LV_OBJ_FLAG_HIDDEN);
+				if (place.place != nullptr)
+				{
+					lv_obj_add_flag(place.place, LV_OBJ_FLAG_HIDDEN);
+				}
+				continue;
 			}
-			return;
+			place.shown = part;
+			place.index = static_cast<uint32_t>(lv_obj_get_index(part));
+			lv_obj_set_parent(part, place.place);
+			lv_obj_add_event_cb(part, partDeletedCb, LV_EVENT_DELETE, this);
+			lv_obj_remove_flag(place.place, LV_OBJ_FLAG_HIDDEN);
 		}
-		m_shownFooter = footer;
-		m_footerIndex = static_cast<uint32_t>(lv_obj_get_index(footer));
-		lv_obj_set_parent(footer, m_footer);
-		lv_obj_add_event_cb(footer, footerDeletedCb, LV_EVENT_DELETE, this);
-		lv_obj_remove_flag(m_footer, LV_OBJ_FLAG_HIDDEN);
 	}
 
-	void DialogHost::returnFooter(lv_obj_t* content)
+	void DialogHost::returnParts(lv_obj_t* content)
 	{
-		if (m_shownFooter == nullptr)
+		// The last first, each back at its index, so the content's children are as they were
+		for (auto place = m_parts.rbegin(); place != m_parts.rend(); ++place)
 		{
-			return;
-		}
-		lv_obj_t* footer = std::exchange(m_shownFooter, nullptr);
-		lv_obj_remove_event_cb_with_user_data(footer, footerDeletedCb, this);
-		lv_anim_delete(footer, translateXCb);
-		lv_obj_remove_local_style_prop(footer, LV_STYLE_TRANSLATE_X, LV_PART_MAIN);
-		lv_obj_set_parent(footer, content);
-		lv_obj_move_to_index(footer, static_cast<int32_t>(m_footerIndex));
-		if (m_footer != nullptr)
-		{
-			lv_obj_add_flag(m_footer, LV_OBJ_FLAG_HIDDEN);
+			if (place->shown == nullptr)
+			{
+				continue;
+			}
+			lv_obj_t* part = std::exchange(place->shown, nullptr);
+			lv_obj_remove_event_cb_with_user_data(part, partDeletedCb, this);
+			lv_anim_delete(part, translateXCb);
+			lv_obj_remove_local_style_prop(part, LV_STYLE_TRANSLATE_X, LV_PART_MAIN);
+			lv_obj_set_parent(part, content);
+			lv_obj_move_to_index(part, static_cast<int32_t>(place->index));
+			lv_obj_add_flag(place->place, LV_OBJ_FLAG_HIDDEN);
 		}
 	}
 
-	void DialogHost::footerDeletedCb(lv_event_t* e)
+	void DialogHost::partDeletedCb(lv_event_t* e)
 	{
 		auto* host = static_cast<DialogHost*>(lv_event_get_user_data(e));
-		if (host->m_shownFooter == lv_event_get_target_obj(e))
+		for (PartPlace& place : host->m_parts)
 		{
-			host->m_shownFooter = nullptr;
+			if (place.shown == lv_event_get_target_obj(e))
+			{
+				place.shown = nullptr;
+			}
 		}
 	}
 

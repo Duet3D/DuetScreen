@@ -23,9 +23,11 @@
 
 #pragma once
 
+#include "DialogParts.h"
 #include "DialogStep.h"
 #include "UI/Core/Navigation.h"
 #include "helix_xml.h"
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -186,14 +188,24 @@ namespace UI::Xml
 		/** Move `step`'s content back home, hidden */
 		void park(DialogStep& step);
 
-		/** Show the footer written in `content`, if any, under the body; else hide the footer's place */
-		void showFooter(lv_obj_t* content);
+		/** A place on the card where a part of the step shown goes (DialogParts.h) */
+		struct PartPlace
+		{
+			DialogParts::Part part;	   // The part that goes there
+			const char* name;		   // The chrome's widget it goes in
+			lv_obj_t* place = nullptr; // That widget; hidden while the step shown has no such part
+			lv_obj_t* shown = nullptr; // The step shown's part, moved there from its content
+			uint32_t index = 0;		   // Where that part goes back to among its content's children
+		};
 
-		/** Put the footer shown back in `content`, where it was written */
-		void returnFooter(lv_obj_t* content);
+		/** Show the parts written in `content` in their places on the card, and hide the places of those it hasn't */
+		void showParts(lv_obj_t* content);
 
-		/** The footer shown was deleted: forget it */
-		static void footerDeletedCb(lv_event_t* e);
+		/** Put the parts shown back in `content`, where they were written */
+		void returnParts(lv_obj_t* content);
+
+		/** A part shown was deleted: forget it */
+		static void partDeletedCb(lv_event_t* e);
 
 		/** Size and place the card for `step`, in the room there is */
 		void layout(DialogStep& step);
@@ -212,9 +224,9 @@ namespace UI::Xml
 		std::shared_ptr<DialogHostPresenter> m_presenter; // The chrome's presenter
 		lv_obj_t* m_card = nullptr;				   // The card
 		lv_obj_t* m_body = nullptr;				   // Where the step's content goes
-		lv_obj_t* m_footer = nullptr;			   // Where the step's footer goes, under the body; hidden without one
-		lv_obj_t* m_shownFooter = nullptr;		   // The footer of the step shown, moved there from its content
-		uint32_t m_footerIndex = 0;				   // Where that footer goes back to among its content's children
+		std::array<PartPlace, 1> m_parts{{
+			{.part = DialogParts::Part::footer, .name = "footer"}, // Its buttons, under the body
+		}}; // Where the step shown's parts go on the card
 		lv_obj_t* m_parking = nullptr;			   // Hidden: where owned steps' contents live while not shown
 		bool m_navigation;						   // Whether navigation goes through it
 
