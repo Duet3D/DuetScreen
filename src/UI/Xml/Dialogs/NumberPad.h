@@ -15,7 +15,8 @@
  * Its fields are `<id>.text`, `<id>.range`, `<id>.confirmable`, `<id>.signed`, `<id>.decimal` and `<id>.steppable`;
  * its actions `<id>.key`, `<id>.backspace`, `<id>.sign`, `<id>.clear` and `<id>.step` (− and + beside the readout,
  * given a step with setStep()). Both are listed in the UI API reference
- * (docs/XML_UI_API.md). The number prompt (PromptPresenters.h) and the printer's alerts asking for a number use one.
+ * (docs/XML_UI_API.md). The number prompt (PromptPresenters.h), the printer's alerts asking for a number and the dialog
+ * asking where to move an axis (src/UI/Presenters/Control/Move/MovePositionDialog.h) use one.
  */
 
 #pragma once

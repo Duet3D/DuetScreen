@@ -4,6 +4,7 @@
 
 #include "ApiLint.h"
 #include "ObjectModel/Tree/Schema.h"
+#include "UI/Widgets/Layout/DsFit.h"
 #include "UI/Widgets/Layout/ItemAttributes.h"
 #include "UI/Xml/Binding/Constants.h"
 #include "UI/Xml/Binding/Names.h"
@@ -562,7 +563,8 @@ namespace UI::Xml::Api
 
 			/**
 			 * `context` inside `fit`, a <ds_fit>: its arrangements' names, `fit.<arrangement>`, besides those of any it
-			 * is inside; and each part it names in `must_fit` must be inside it (or be it)
+			 * is inside; and each part it names in `must_fit` must be inside it (or be it, or be `room`, the room it is
+			 * shown in)
 			 */
 			Context insideFit(const Element& fit, const Context& context)
 			{
@@ -590,7 +592,7 @@ namespace UI::Xml::Api
 						{
 							part.resize(part.size() - 2);
 						}
-						if (!names.contains(part))
+						if (!names.contains(part) && part != DsFit::ROOM)
 						{
 							issue(context, fit, fmt::format("must_fit: nothing inside it is called `{:s}`", part));
 						}

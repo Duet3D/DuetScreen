@@ -90,16 +90,22 @@ From [AxesSource.cpp](../src/UI/Xml/Data/AxesSource.cpp).
 | --- | --- | --- |
 | `source.axes.x.homed` | int | 1 when homed |
 | `source.axes.x.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
-| `source.axes.x.plus_usable` | int | 1 if the axis can be jogged forwards: as jog_usable, but 0 at its maximum while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.x.minus_usable` | int | 1 if the axis can be jogged backwards: as jog_usable, but 0 at its minimum while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.x.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.x.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.x.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.x.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 | `source.axes.y.homed` | int | 1 when homed |
 | `source.axes.y.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
-| `source.axes.y.plus_usable` | int | 1 if the axis can be jogged forwards: as jog_usable, but 0 at its maximum while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.y.minus_usable` | int | 1 if the axis can be jogged backwards: as jog_usable, but 0 at its minimum while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.y.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.y.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.y.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.y.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 | `source.axes.z.homed` | int | 1 when homed |
 | `source.axes.z.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
-| `source.axes.z.plus_usable` | int | 1 if the axis can be jogged forwards: as jog_usable, but 0 at its maximum while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.z.minus_usable` | int | 1 if the axis can be jogged backwards: as jog_usable, but 0 at its minimum while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.z.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.z.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.z.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.z.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 | `source.axes.all` | list | Every axis the user sees, in the printer's order |
 | `source.axes.all_homed` | int | 1 when every axis the user sees is homed |
 | `source.axes.home_all_usable` | int | 1 if all axes can be homed |
@@ -114,8 +120,10 @@ From [AxesSource.cpp](../src/UI/Xml/Data/AxesSource.cpp).
 | `source.axes.work_zero_open` | int | 1 while the shared work zero dialog is open (actions.move.open_work_zero) |
 | `source.axes.other.homed` | int | 1 when homed |
 | `source.axes.other.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
-| `source.axes.other.plus_usable` | int | 1 if the axis can be jogged forwards: as jog_usable, but 0 at its maximum while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.other.minus_usable` | int | 1 if the axis can be jogged backwards: as jog_usable, but 0 at its minimum while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.other.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.other.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.other.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.other.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 
 Each row of `source.axes.all`:
 
@@ -128,6 +136,9 @@ Each row of `source.axes.all`:
 | `row.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `row.home_usable` | int | 1 if it can be homed |
 | `row.chosen` | int | In `source.axes.others`: 1 for the axis chosen to be jogged, else 0 |
+| `row.reversed` | int | 1 if its arrows are swapped: forward (up, or right for X) jogs it backwards (actions.move.reverse_jog) |
+| `row.directions` | text | The ways its forward arrow can jog it, one per line, e.g. "X+" and "X−", for a <ds_choice> of `reversed` (actions.move.reverse_jog) |
+| `row.direction_hint` | text | Which its forward arrow is, translated, for the hint of a choice of `directions`: "What the up arrow jogs", or the right arrow for X |
 
 Each row of `source.axes.others`:
 
@@ -140,6 +151,9 @@ Each row of `source.axes.others`:
 | `row.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `row.home_usable` | int | 1 if it can be homed |
 | `row.chosen` | int | In `source.axes.others`: 1 for the axis chosen to be jogged, else 0 |
+| `row.reversed` | int | 1 if its arrows are swapped: forward (up, or right for X) jogs it backwards (actions.move.reverse_jog) |
+| `row.directions` | text | The ways its forward arrow can jog it, one per line, e.g. "X+" and "X−", for a <ds_choice> of `reversed` (actions.move.reverse_jog) |
+| `row.direction_hint` | text | Which its forward arrow is, translated, for the hint of a choice of `directions`: "What the up arrow jogs", or the right arrow for X |
 
 ### babystep
 
@@ -841,12 +855,13 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.job.print_again` | Start the last job again | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
 | `actions.job.resume` | Resume the paused job. Offered to users for their widgets' action settings, as `tr.actions.job_resume`. | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
 | `actions.move.choose_axis` | Choose the axis other than X, Y and Z that is jogged: raise it from a row of `source.axes.others`, or `arg` is its letter, or without either from a <ds_choice> of `source.axes.others_options` (the index picked) | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
-| `actions.move.disable_motors` | Disable the motors (M18), asking first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_disable_motors`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.disable_motors` | Disable the motors (M18): one axis' if `arg` is its letter alone or it is raised from a row of `source.axes.all` or `others`; all of them for any other `arg`, e.g. none or `all`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_disable_motors`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.home` | Home: `arg` is `X`, `Y`, `Z`, `XY` or `all`, or raise it from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_home`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
-| `actions.move.jog` | Jog by the chosen distance at the chosen speed (source.jog). `arg` is `X+`, `Z-`, …; `other+` or `other-` for the axis chosen from source.axes.others; from a row of `source.axes.all` or `others`, `+` or `-`. Offered to users for their widgets' action settings, as `tr.actions.move_jog`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.jog` | Jog by the chosen distance at the chosen speed (source.jog). `arg` is the axis and the way, `X+`, `Z-`, …, or the arrow pressed, `Y forward` (pointing up, or right for X) or `Y backward`, which jogs the way its `source.axes.<axis>.forward_sign` or `backward_sign` says; `other…` for the axis chosen from source.axes.others; from a row of `source.axes.all` or `others`, just the way or the arrow. Offered to users for their widgets' action settings, as `tr.actions.move_jog`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.open_homing` | Open the shared homing dialog: home all, each axis, motors off. Offered to users for their widgets' action settings, as `tr.actions.move_open_homing`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.open_work_zero` | Open the shared work zero dialog, for a CNC: the workplace in use, and zeroing axes. Offered to users for their widgets' action settings, as `tr.actions.move_open_work_zero`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
-| `actions.move.set_position` | Ask for a position and move there. `arg` is the axis letter, or raise it from a row of `source.axes.all` or `others`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.reverse_jog` | Swap an axis' arrows, so forward (up, or right for X) jogs it backwards, or put them back: from a <ds_choice> of its `directions` in a row of `source.axes.all` or `others`, the index picked (1 swaps them). Kept as a setting of the screen. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.set_position` | Ask for a position and move there, offering to home the axis (on a delta, every axis) and turn its motors off too (only they until it can move). `arg` is the axis letter, or raise it from a row of `source.axes.all` or `others`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.workplace` | Use workplace `arg`, 1-9: G54 to G59, then G59.1 to G59.3. Offered to users for their widgets' action settings, as `tr.actions.move_workplace`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.zero` | Make the current position work zero in the workplace in use (G10 L20): `arg` is the axis letter or `all`, or raise it from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_zero`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.navigation.back` | Close the top modal, or else go back a screen | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
@@ -1232,6 +1247,37 @@ Used by `dashboard_job_status`.
 | Action | Description |
 | --- | --- |
 | `presenter.job_status.layout` | The job's card was laid out (`layout_changed`, on the card): place the thumbnail, whose path is `arg`, above the name if the room the card's growing child gets is at least as tall as the square beside it, else beside it; nowhere if `arg` is empty |
+
+### move_position_dialog
+
+Used by `move_position_dialog`.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `presenter.number.text` | text | What has been typed |
+| `presenter.number.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any |
+| `presenter.number.unit` | text | The number's unit, shown after it, e.g. "s"; empty for none |
+| `presenter.number.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots |
+| `presenter.number.signed` | int | 1 if the number may be negative, so the sign key works |
+| `presenter.number.decimal` | int | 1 if the number may have a fraction, so the dot key works |
+| `presenter.number.steppable` | int | 1 if − and + step the number (`number.step`) |
+| `presenter.movable` | int | 1 if the axis can move now: it is homed, or the printer allows moves before homing |
+| `presenter.blocked` | text | Why the axis can't move now, e.g. "Home X first"; empty if it can |
+| `presenter.home_title` | text | The homing button's label, e.g. "Home X", or "Home all" on a delta |
+| `presenter.disable_motors_title` | text | The disable motors button's label, e.g. "Disable X motors" |
+| `presenter.confirmable` | int | 1 if the position typed can be used: the axis can move, and it is within the limits |
+
+| Action | Description |
+| --- | --- |
+| `presenter.cancel` | Go back without moving, as the back button does |
+| `presenter.confirm` | Move to the position typed, if it can be used, and go back |
+| `presenter.disable_motors` | Turn the axis' motors off: ask first as the dialog's next step, if actions are confirmed; once agreed, go back without moving, then turn them off |
+| `presenter.home` | Home the axis (on a delta, every axis): ask first as the dialog's next step, if actions are confirmed; once agreed, go back without moving, then home |
+| `presenter.number.backspace` | Remove the last character shown, whether typed or the value the pad starts with |
+| `presenter.number.clear` | Empty what is typed |
+| `presenter.number.key` | Type the key `arg`: a digit or a dot. The first key replaces the value the pad starts with. |
+| `presenter.number.sign` | Make the number negative, or positive again, if it may be negative |
+| `presenter.number.step` | Take the step off the number (`arg` -1) or add it (1), within the limits, if it has a step |
 
 ### notifications
 
@@ -1675,7 +1721,7 @@ Also takes every `lv_obj` attribute.
 | Attribute | Description |
 | --- | --- |
 | `arrangements` | The arrangements' names, roomiest first, separated by spaces; each is `fit.<name>` inside it |
-| `must_fit` | The names of the parts that mustn't overflow, separated by spaces: inside it, or its own name; a name checks every part so called, e.g. each item of a list. `name.x` only across, `name.y` only down, for a part meant to scroll the other way |
+| `must_fit` | The names of the parts that mustn't overflow, separated by spaces: inside it, or its own name; a name checks every part so called, e.g. each item of a list. `name.x` only across, `name.y` only down, for a part meant to scroll the other way. `room` is the room it is shown in: the nearest of it and what it is inside that isn't as tall (or as wide) as its content, e.g. a dialog's body, so a ds_fit as tall as what it holds can fit the screen |
 
 ### ds_graph
 
@@ -3342,16 +3388,17 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `job_recent_row` |  |  | `job_ready` | [job_recent_row.xml](../assets/ui/components/dashboard/job_recent_row.xml) |
 | `list_header` |  | `title` | `temperature`, `value_selector` | [list_header.xml](../assets/ui/components/common/list_header.xml) |
 | [`move`](#control) |  |  | `control`, `move` | [move.xml](../assets/ui/components/control/move/move.xml) |
-| `move_axis` |  | `letter`, `axis`, `plus`, `minus`, `choosable`, `options`, `chosen` | `move`, `move_z_card` | [move_axis.xml](../assets/ui/components/control/move/move_axis.xml) |
+| `move_axis` |  | `letter`, `axis`, `jog`, `choosable`, `options`, `chosen` | `move`, `move_z_card` | [move_axis.xml](../assets/ui/components/control/move/move_axis.xml) |
 | `move_compact_settings` |  |  | `move` | [move_compact_settings.xml](../assets/ui/components/control/move/move_compact_settings.xml) |
 | `move_coordinates` |  |  | `move` | [move_coordinates.xml](../assets/ui/components/control/move/move_coordinates.xml) |
 | `move_home_axis` |  |  | `move_homing` | [move_home_axis.xml](../assets/ui/components/control/move/move_home_axis.xml) |
 | `move_homing` |  |  | `homing_dialog`, `move` | [move_homing.xml](../assets/ui/components/control/move/move_homing.xml) |
-| `move_jog_button` |  | `usable`, `jog` | `move_axis`, `move_xy` | [move_jog_button.xml](../assets/ui/components/control/move/move_jog_button.xml) |
+| `move_jog_button` |  | `axis`, `jog`, `arrow`, `letter` | `move_axis`, `move_xy` | [move_jog_button.xml](../assets/ui/components/control/move/move_jog_button.xml) |
 | `move_jog_choices` |  |  | `move`, `move_jog_choices_widget` | [move_jog_choices.xml](../assets/ui/components/control/move/move_jog_choices.xml) |
 | `move_jog_choices_widget` |  |  | `jog_choices` | [move_jog_choices_widget.xml](../assets/ui/components/control/move/move_jog_choices_widget.xml) |
 | `move_overrides` |  |  | `move` | [move_overrides.xml](../assets/ui/components/control/move/move_overrides.xml) |
 | `move_position` |  |  | `move_positions` | [move_position.xml](../assets/ui/components/control/move/move_position.xml) |
+| [`move_position_dialog`](#move_position_dialog) | `move_position_dialog` |  |  | [move_position_dialog.xml](../assets/ui/components/control/move/move_position_dialog.xml) |
 | `move_positions` |  |  | `move`, `move_positions_card` | [move_positions.xml](../assets/ui/components/control/move/move_positions.xml) |
 | `move_positions_card` |  |  | `axes` | [move_positions_card.xml](../assets/ui/components/control/move/move_positions_card.xml) |
 | `move_work_zero` |  |  | `move`, `work_zero_dialog` | [move_work_zero.xml](../assets/ui/components/control/move/move_work_zero.xml) |
@@ -3364,7 +3411,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `notifications_alert_axis` |  |  | `notifications` | [notifications_alert_axis.xml](../assets/ui/components/notifications/notifications_alert_axis.xml) |
 | `notifications_alert_choice` |  |  | `notifications` | [notifications_alert_choice.xml](../assets/ui/components/notifications/notifications_alert_choice.xml) |
 | `notifications_alert_jog` |  | `step` | `notifications_alert_axis` | [notifications_alert_jog.xml](../assets/ui/components/notifications/notifications_alert_jog.xml) |
-| `numpad` |  | `pad` | `dialog_number`, `notifications` | [numpad.xml](../assets/ui/components/dialogs/numpad.xml) |
+| `numpad` |  | `pad` | `dialog_number`, `move_position_dialog`, `notifications` | [numpad.xml](../assets/ui/components/dialogs/numpad.xml) |
 | `numpad_key` |  | `key`, `column`, `row`, `pad` | `numpad` | [numpad_key.xml](../assets/ui/components/dialogs/numpad_key.xml) |
 | [`object_cancel`](#object_cancel) | `object_cancel` |  | `control`, `object_cancel` | [object_cancel.xml](../assets/ui/components/control/object_cancel/object_cancel.xml) |
 | `object_cancel_key` |  | `title_tag`, `current`, `cancelled` | `object_cancel` | [object_cancel_key.xml](../assets/ui/components/control/object_cancel/object_cancel_key.xml) |
@@ -3378,6 +3425,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`settings_developer`](#settings_developer) |  |  | `settings` | [settings_developer.xml](../assets/ui/components/settings/settings_developer.xml) |
 | [`settings_display`](#settings_display) |  |  | `settings` | [settings_display.xml](../assets/ui/components/settings/settings_display.xml) |
 | [`settings_general`](#settings) |  |  | `settings` | [settings_general.xml](../assets/ui/components/settings/settings_general.xml) |
+| `settings_jog_direction` |  |  | `settings_general` | [settings_jog_direction.xml](../assets/ui/components/settings/settings_jog_direction.xml) |
 | [`settings_notifications`](#settings_notifications) |  |  | `settings` | [settings_notifications.xml](../assets/ui/components/settings/settings_notifications.xml) |
 | [`settings_simulator`](#settings_simulator) |  |  | `settings` | [settings_simulator.xml](../assets/ui/components/settings/settings_simulator.xml) |
 | `settings_simulator_axis` |  |  | `settings_simulator` | [settings_simulator_axis.xml](../assets/ui/components/settings/settings_simulator_axis.xml) |
@@ -3508,6 +3556,10 @@ Also shows `customise`, `dashboard`, `dashboard_job_status`, `home_main_window`,
 #### job_ready
 
 ![job_ready](../tests/ref_imgs/xml_ui_api/views/job_ready.png)
+
+#### move_position_dialog
+
+![move_position_dialog](../tests/ref_imgs/xml_ui_api/views/move_position_dialog.png)
 
 #### object_cancel
 

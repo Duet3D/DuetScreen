@@ -274,6 +274,7 @@
       "distance": "Passo ({:s})",
       "feedrate": "Velocità ({:s})",
       "disable_motors": "Motori spenti",
+      "disable_axis_motors": "Disattiva motori {:c}",
       "machine_position": "Pos. macchina ({:s})",
       "set_position": "Imposta posizione assoluta per l'asse {:c}",
       "tool_position": "Pos. utensile ({:s})",
@@ -293,8 +294,14 @@
         "title": "Conferma disattivazione motori",
         "text": "Sei sicuro di voler disattivare tutti i motori?"
       },
+      "disable_axis_motors_confirm": {
+        "title": "Conferma disattivazione motori {:c}",
+        "text": "Sei sicuro di voler disattivare i motori dell'asse {:c}?"
+      },
       "homing": "Azzeramento",
       "not_homed": "Non azzerato",
+      "home_first": "Prima fai home di {:c}",
+      "home_all_first": "Prima fai home di tutti",
       "z_offset": "Offset Z",
       "work_zero": "Zero pezzo qui",
       "workplace": "Sistema di lavoro",
@@ -469,6 +476,7 @@
       "groups": {
         "language_keyboard": "Lingua e tastiera",
         "machine": "Controllo della macchina",
+        "jog_directions": "Direzioni di movimento",
         "screen": "Schermo",
         "appearance": "Aspetto",
         "home": "Schermata iniziale",
@@ -509,6 +517,8 @@
         "confirmations": "Chiedi prima delle azioni che modificano la macchina",
         "units": "Come lo schermo mostra distanze e velocità. I movimenti sono convertiti nelle unità del Duet (G20/G21)",
         "job_progress": "Cosa misura la barra di avanzamento",
+        "jog_right": "Cosa muove la freccia destra",
+        "jog_up": "Cosa muove la freccia su",
         "screensaver": "Secondi senza tocchi prima che lo schermo si attenui; 0 per mai",
         "colours": "Tonalità d'accento e croma",
         "customise": "Aggiungi, sposta e ridimensiona i widget della dashboard",

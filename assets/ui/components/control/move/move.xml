@@ -75,7 +75,7 @@
 					<!-- As wide and tall as there is room for, at most 300: it takes the room before the spacers do -->
 					<move_xy name="xy_control" width="1" flex_grow="20" height="100%" style_min_width="168"
 							 style_max_width="300" style_max_height="300"/>
-					<move_axis name="z_control" letter="'Z'" axis="source.axes.z" plus="Z+" minus="Z-"
+					<move_axis name="z_control" letter="'Z'" axis="source.axes.z" jog="Z"
 							   style_max_height="300"/>
 					<flex_pad>
 						<bind_flag_if_eq subject="source.axes.others_shown" flag="hidden" ref_value="0"/>
@@ -83,7 +83,7 @@
 					<!-- Any other axes: one is jogged, so there is never more than one more column. Its letter is a choice of
 						 which, where there are two or more -->
 					<move_axis name="other_control" letter="source.axes.other.letter" axis="source.axes.other"
-							   plus="other+" minus="other-" choosable="source.axes.others_choice_shown"
+							   jog="other" choosable="source.axes.others_choice_shown"
 							   options="source.axes.others_options" chosen="source.axes.others_index"
 							   style_max_height="300">
 						<bind_flag_if_eq subject="source.axes.others_shown" flag="hidden" ref_value="0"/>

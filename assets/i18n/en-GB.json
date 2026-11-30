@@ -275,7 +275,8 @@
       "axis_home": "Home {:s}",
       "distance": "Step ({:s})",
       "feedrate": "Speed ({:s})",
-      "disable_motors": "Motors off",
+      "disable_motors": "Disable all motors",
+      "disable_axis_motors": "Disable {:c} motors",
       "machine_position": "Machine Pos ({:s})",
       "set_position": "Set absolute position for axis {:c}",
       "tool_position": "Tool Pos ({:s})",
@@ -295,10 +296,16 @@
         "title": "Confirm Disable Motors",
         "text": "Are you sure you want to disable all motors?"
       },
+      "disable_axis_motors_confirm": {
+        "title": "Confirm Disable {:c} Motors",
+        "text": "Are you sure you want to disable the motors of axis {:c}?"
+      },
       "homing": "Homing",
       "open_homing": "Home…",
       "choose_axis": "Axis to jog",
       "not_homed": "Not homed",
+      "home_first": "Home {:c} first",
+      "home_all_first": "Home all first",
       "z_offset": "Z offset",
       "work_zero": "Work zero here",
       "workplace": "Workplace",
@@ -478,6 +485,7 @@
       "groups": {
         "language_keyboard": "Language and keyboard",
         "machine": "Machine control",
+        "jog_directions": "Jog directions",
         "screen": "Screen",
         "appearance": "Appearance",
         "home": "Home screen",
@@ -517,6 +525,8 @@
         "confirmations": "Ask first before actions that change the machine",
         "units": "How the screen shows distances and speeds. Moves are converted to the Duet's own units (G20/G21)",
         "job_progress": "What the progress bar measures",
+        "jog_right": "What the right arrow jogs",
+        "jog_up": "What the up arrow jogs",
         "screensaver": "Seconds without a touch before the screen dims; 0 for never",
         "ui_size": "How large buttons and text are; larger shows less at once",
         "colours": "The accent hues and chroma",

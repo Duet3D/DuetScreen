@@ -40,6 +40,51 @@ namespace UI::Xml
 		}
 
 		/**
+		 * How far `obj`'s content reaches beyond its start: its left (`across`) or its top, by where its children are,
+		 * so however far it is scrolled. LVGL's own scroll_left and scroll_top say only how far it is scrolled (but for
+		 * a right-to-left one's left), as content can't be scrolled to before its start; yet content placed from its
+		 * end (flex_main_place end) reaches there when it is longer than its room.
+		 */
+		int32_t beyondStart(lv_obj_t* obj, bool across)
+		{
+			lv_area_t coords;
+			lv_obj_get_coords(obj, &coords);
+			const int32_t start = across ? coords.x1 + lv_obj_get_style_space_left(obj, LV_PART_MAIN)
+										 : coords.y1 + lv_obj_get_style_space_top(obj, LV_PART_MAIN);
+			int32_t reach = 0;
+			const uint32_t count = lv_obj_get_child_count(obj);
+			for (uint32_t i = 0; i < count; i++)
+			{
+				lv_obj_t* child = lv_obj_get_child(obj, static_cast<int32_t>(i));
+				if (lv_obj_has_flag_any(child, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_HIDDEN | LV_OBJ_FLAG_FLOATING)))
+				{
+					continue;
+				}
+				lv_area_t area;
+				lv_obj_get_coords(child, &area);
+				const int32_t childStart = across ? area.x1 - lv_obj_get_style_margin_left(child, LV_PART_MAIN)
+												  : area.y1 - lv_obj_get_style_margin_top(child, LV_PART_MAIN);
+				reach = std::max(reach, start - childStart);
+			}
+			return reach;
+		}
+
+		/**
+		 * How far `obj`'s content reaches beyond it across (`across`) or down, at both ends together, so however far
+		 * it is scrolled: scrolling only moves how far it reaches beyond one end to the other. Negative where it is
+		 * shorter than its room.
+		 */
+		int32_t beyond(lv_obj_t* obj, bool across)
+		{
+			if (across)
+			{
+				const bool rtl = lv_obj_get_style_base_dir(obj, LV_PART_MAIN) == LV_BASE_DIR_RTL;
+				return (rtl ? lv_obj_get_scroll_left(obj) : beyondStart(obj, true)) + lv_obj_get_scroll_right(obj);
+			}
+			return beyondStart(obj, false) + lv_obj_get_scroll_bottom(obj);
+		}
+
+		/**
 		 * Whether `obj`, a part of the ds_fit `container`, has content reaching beyond it across (`across`) or down
 		 * (`down`). A part that isn't shown, or is inside one that isn't (an arrangement not in use), fits.
 		 */
@@ -56,12 +101,38 @@ namespace UI::Xml
 			{
 				return false;
 			}
-			// How far its content reaches beyond it each way, together: however far it is scrolled, the same
-			if (across && lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj) > 0)
+			return (across && beyond(obj, true) > 0) || (down && beyond(obj, false) > 0);
+		}
+
+		/**
+		 * Whether `obj` is as tall (`down`) or as wide as its content: of no set size nor a share of what it is in, not
+		 * grown or stretched by the layout it is in, and not held to a largest size
+		 */
+		bool followsContent(const lv_obj_t* obj, bool down)
+		{
+			const int32_t size =
+				down ? lv_obj_get_style_height(obj, LV_PART_MAIN) : lv_obj_get_style_width(obj, LV_PART_MAIN);
+			const int32_t largest =
+				down ? lv_obj_get_style_max_height(obj, LV_PART_MAIN) : lv_obj_get_style_max_width(obj, LV_PART_MAIN);
+			const lv_obj_t* parent = lv_obj_get_parent(obj);
+			if (size != LV_SIZE_CONTENT || largest != LV_COORD_MAX || parent == nullptr)
 			{
+				return false;
+			}
+			switch (lv_obj_get_style_layout(parent, LV_PART_MAIN))
+			{
+			case LV_LAYOUT_FLEX:
+			{
+				// Grown along the flex's direction
+				const bool column = (lv_obj_get_style_flex_flow(parent, LV_PART_MAIN) & LV_FLEX_COLUMN) != 0;
+				return column != down || lv_obj_get_style_flex_grow(obj, LV_PART_MAIN) == 0;
+			}
+			case LV_LAYOUT_GRID:
+				return (down ? lv_obj_get_style_grid_cell_y_align(obj, LV_PART_MAIN)
+							 : lv_obj_get_style_grid_cell_x_align(obj, LV_PART_MAIN)) != LV_GRID_ALIGN_STRETCH;
+			default:
 				return true;
 			}
-			return down && lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj) > 0;
 		}
 
 		/** The display whose refresh is followed, so ds_fits choose before it draws; nullptr before any is */
@@ -127,7 +198,9 @@ namespace UI::Xml
 				  {"must_fit",
 				   "The names of the parts that mustn't overflow, separated by spaces: inside it, or its own "
 				   "name; a name checks every part so called, e.g. each item of a list. `name.x` only across, "
-				   "`name.y` only down, for a part meant to scroll the other way"}}},
+				   "`name.y` only down, for a part meant to scroll the other way. `room` is the room it is shown "
+				   "in: the nearest of it and what it is inside that isn't as tall (or as wide) as its content, "
+				   "e.g. a dialog's body, so a ds_fit as tall as what it holds can fit the screen"}}},
 			xmlCreate,
 			xmlApply);
 	}
@@ -197,6 +270,7 @@ namespace UI::Xml
 			{
 				part = {.name = std::string(word.substr(0, word.size() - 2)), .across = false, .down = true};
 			}
+			part.room = part.name == ROOM;
 			m_parts.push_back(std::move(part));
 		}
 		requestFit();
@@ -251,10 +325,48 @@ namespace UI::Xml
 		return found;
 	}
 
+	lv_obj_t* DsFit::room(bool down) const
+	{
+		lv_obj_t* obj = m_container;
+		while (followsContent(obj, down))
+		{
+			obj = lv_obj_get_parent(obj);
+		}
+		return obj;
+	}
+
+	std::vector<lv_obj_t*> DsFit::objectsOf(const Part& part) const
+	{
+		if (!part.room)
+		{
+			return find(part.name);
+		}
+		std::vector<lv_obj_t*> rooms;
+		if (part.down)
+		{
+			rooms.push_back(room(true));
+		}
+		if (part.across && (rooms.empty() || room(false) != rooms.front()))
+		{
+			rooms.push_back(room(false));
+		}
+		return rooms;
+	}
+
 	bool DsFit::fits()
 	{
 		for (const auto& part : m_parts)
 		{
+			// The room: each way it mustn't overflow, what is that way
+			if (part.room)
+			{
+				if ((part.down && overflows(room(true), m_container, false, true)) ||
+					(part.across && overflows(room(false), m_container, true, false)))
+				{
+					return false;
+				}
+				continue;
+			}
 			const auto objs = find(part.name);
 			if (objs.empty())
 			{
@@ -384,15 +496,17 @@ namespace UI::Xml
 	{
 		for (const auto& part : m_parts)
 		{
-			for (lv_obj_t* obj : find(part.name))
+			for (lv_obj_t* obj : objectsOf(part))
 			{
 				if (obj == m_container || std::find(m_watched.begin(), m_watched.end(), obj) != m_watched.end())
 				{
 					continue;
 				}
-				// Laid out again (a flex or grid part), or what is directly inside it resized or hidden (any part)
+				// Laid out again (a flex or grid part), what is directly inside it resized or hidden (any part), or
+				// resized itself (the room it is shown in, say, which the ds_fit's own size needn't follow)
 				lv_obj_add_event_cb(obj, changedCb, LV_EVENT_LAYOUT_CHANGED, this);
 				lv_obj_add_event_cb(obj, changedCb, LV_EVENT_CHILD_CHANGED, this);
+				lv_obj_add_event_cb(obj, changedCb, LV_EVENT_SIZE_CHANGED, this);
 				lv_obj_add_event_cb(obj, partDeletedCb, LV_EVENT_DELETE, this);
 				m_watched.push_back(obj);
 			}
@@ -470,10 +584,7 @@ namespace UI::Xml
 	{
 		// Scrolling moves how far the content reaches beyond one side to the other, so only the totals count: a list
 		// scrolled is no different, and mustn't make it choose again (every frame of a scroll)
-		return {lv_obj_get_width(obj),
-				lv_obj_get_height(obj),
-				lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj),
-				lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj)};
+		return {lv_obj_get_width(obj), lv_obj_get_height(obj), beyond(obj, true), beyond(obj, false)};
 	}
 
 	bool DsFit::changedSinceChosen() const

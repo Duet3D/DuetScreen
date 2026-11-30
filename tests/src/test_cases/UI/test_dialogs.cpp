@@ -6,6 +6,7 @@
  * prompts asked from code (Prompts.h), handing their answers back; and room for the on-screen keyboard.
  */
 
+#include "UI/Styles/UiSize.h"
 #include "UI/Xml/Dialogs/Prompts.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/XmlPresenter.h"
@@ -554,4 +555,104 @@ TEST_F(DialogSurface, ScrollingTheCardKeepsTheKeyboardButTappingOutsidePutsItAwa
 	lv_group_set_default(nullptr);
 	m_view.reset();
 	lv_group_delete(group);
+}
+
+TEST_F(DialogSurface, ALongPresetWrapsSoItsValueShows)
+{
+	// A material named at length, beside the pad: its row is no wider for it
+	show("dialogs_screen");
+	UI::Xml::Prompts::askNumber(
+		{.header = "Nozzle",
+		 .min = 0,
+		 .max = 280,
+		 .presets = {{.title = "Prusament PETG Carbon Fiber Blend", .value = 240}, {.title = "PLA", .value = 210}},
+		 .onConfirm = [](float) {}});
+	lv_refr_now(nullptr);
+	lv_refr_now(nullptr);
+	lv_obj_t* row = lv_obj_get_child(TestDialogs::find("presets"), 0);
+	ASSERT_NE(row, nullptr);
+	EXPECT_EQ(lv_obj_get_scroll_right(row), 0) << "nothing reaches beyond the row";
+
+	// The value whole, at the row's end; the title in what is left, on as many lines as it needs
+	lv_area_t rowArea;
+	lv_area_t valueArea;
+	lv_obj_get_content_coords(row, &rowArea);
+	lv_obj_get_coords(lv_obj_find_by_name(row, "value"), &valueArea);
+	EXPECT_EQ(valueArea.x2, rowArea.x2);
+	lv_obj_t* title = lv_obj_find_by_name(row, "title");
+	lv_obj_t* shortTitle = lv_obj_find_by_name(lv_obj_get_child(TestDialogs::find("presets"), 1), "title");
+	EXPECT_GT(lv_obj_get_height(title), lv_obj_get_height(shortTitle)) << "wrapped";
+	UI::closeDialogs();
+	runTimers();
+}
+
+TEST_F(DialogSurface, TheNumberPadShowsTheEndOfANumberLongerThanItsRoom)
+{
+	// A pad that steps, its − and + beside the readout: as many digits as can be typed are longer than they leave
+	show("dialogs_screen");
+	UI::Xml::Prompts::askNumber({.header = "Nozzle", .min = 0, .max = 280, .step = 5, .onConfirm = [](float) {}});
+	lv_refr_now(nullptr);
+	lv_obj_t* readout = TestDialogs::find("readout");
+	lv_obj_t* typed = TestDialogs::find("typed");
+	const auto right = [](lv_obj_t* obj)
+	{
+		lv_area_t area;
+		lv_obj_get_coords(obj, &area);
+		return area.x2;
+	};
+	const auto contentRight = [](lv_obj_t* obj)
+	{
+		lv_area_t area;
+		lv_obj_get_content_coords(obj, &area);
+		return area.x2;
+	};
+
+	// As many digits as can be typed: the limits stay in the readout, and the last typed shows, the first cut off
+	TestDialogs::typeOnPad("12345678901234567890");
+	lv_refr_now(nullptr);
+	lv_refr_now(nullptr);
+	EXPECT_EQ(lv_obj_get_scroll_right(readout), 0) << "nothing pushed beyond the readout";
+	EXPECT_LE(right(TestDialogs::find("range")), contentRight(readout));
+	EXPECT_LE(right(TestDialogs::find("text")), contentRight(typed)) << "its end shows";
+	lv_area_t textArea;
+	lv_area_t typedArea;
+	lv_obj_get_coords(TestDialogs::find("text"), &textArea);
+	lv_obj_get_content_coords(typed, &typedArea);
+	EXPECT_LT(textArea.x1, typedArea.x1) << "its start is cut off";
+
+	// Cleared, a number shows whole again, at the readout's start
+	lv_obj_send_event(TestDialogs::find("clear"), LV_EVENT_CLICKED, nullptr);
+	TestDialogs::typeOnPad("25");
+	lv_refr_now(nullptr);
+	lv_refr_now(nullptr);
+	lv_obj_get_coords(TestDialogs::find("text"), &textArea);
+	lv_obj_get_content_coords(typed, &typedArea);
+	EXPECT_EQ(textArea.x1, typedArea.x1) << "whole";
+	lv_area_t rangeArea;
+	lv_obj_get_coords(TestDialogs::find("range"), &rangeArea);
+	EXPECT_LT(right(typed), rangeArea.x1 - lv_obj_get_width(typed)) << "whole, at the start, not grown to the limits";
+	UI::closeDialogs();
+	runTimers();
+}
+
+TEST_F(DialogSurface, ACardsWidthInPixelsIsDrawnAtTheUiSize)
+{
+	// The number prompt's card is 460 wide at the Standard size: 125% of that at the Large size, as the pad in it is
+	const auto cardWidth = [this](const char* size)
+	{
+		m_view.reset();
+		UI::UiSize::set(size);
+		runTimers();
+		show("dialogs_screen");
+		UI::Xml::Prompts::askNumber({.header = "Speed", .min = 0, .max = 100, .onConfirm = [](float) {}});
+		lv_obj_update_layout(lv_screen_active());
+		const int32_t width = lv_obj_get_width(chrome("card"));
+		UI::closeDialogs();
+		runTimers();
+		return width;
+	};
+	EXPECT_EQ(cardWidth("standard"), 460);
+	EXPECT_EQ(cardWidth("large"), 575);
+	UI::UiSize::set("standard"); // For the tests after this one in the same process
+	runTimers();
 }

@@ -274,6 +274,7 @@
       "distance": "Pas ({:s})",
       "feedrate": "Vitesse ({:s})",
       "disable_motors": "Moteurs coupés",
+      "disable_axis_motors": "Désactiver les moteurs {:c}",
       "machine_position": "Pos. machine ({:s})",
       "set_position": "Définir la position absolue pour l'axe {:c}",
       "tool_position": "Pos. outil ({:s})",
@@ -293,8 +294,14 @@
         "title": "Confirmer la désactivation des moteurs",
         "text": "Voulez-vous vraiment désactiver tous les moteurs ?"
       },
+      "disable_axis_motors_confirm": {
+        "title": "Confirmer la désactivation des moteurs {:c}",
+        "text": "Voulez-vous vraiment désactiver les moteurs de l'axe {:c} ?"
+      },
       "homing": "Origine",
       "not_homed": "Origine non faite",
+      "home_first": "Référencer {:c} d'abord",
+      "home_all_first": "Tout référencer d'abord",
       "z_offset": "Décalage Z",
       "work_zero": "Zéro pièce ici",
       "workplace": "Repère de travail",
@@ -469,6 +476,7 @@
       "groups": {
         "language_keyboard": "Langue et clavier",
         "machine": "Contrôle de la machine",
+        "jog_directions": "Sens de déplacement",
         "screen": "Écran",
         "appearance": "Apparence",
         "home": "Écran d'accueil",
@@ -508,6 +516,8 @@
         "confirmations": "Demander avant les actions qui modifient la machine",
         "units": "Comment l'écran affiche distances et vitesses. Les mouvements sont convertis dans les unités du Duet (G20/G21)",
         "job_progress": "Ce que mesure la barre de progression",
+        "jog_right": "Ce que déplace la flèche droite",
+        "jog_up": "Ce que déplace la flèche haut",
         "screensaver": "Secondes sans toucher avant que l'écran ne s'assombrisse ; 0 pour jamais",
         "colours": "Teintes d'accent et chroma",
         "customise": "Ajouter, déplacer et redimensionner les widgets du tableau de bord",

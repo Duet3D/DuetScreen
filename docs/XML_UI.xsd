@@ -27,6 +27,7 @@
 			<xs:enumeration value="presenter.alert.text_shown"/>
 			<xs:enumeration value="presenter.alert.title"/>
 			<xs:enumeration value="presenter.alert.warning"/>
+			<xs:enumeration value="presenter.blocked"/>
 			<xs:enumeration value="presenter.can_close"/>
 			<xs:enumeration value="presenter.can_go_back"/>
 			<xs:enumeration value="presenter.can_save"/>
@@ -42,9 +43,11 @@
 			<xs:enumeration value="presenter.chroma"/>
 			<xs:enumeration value="presenter.colour"/>
 			<xs:enumeration value="presenter.colour_shown"/>
+			<xs:enumeration value="presenter.confirmable"/>
 			<xs:enumeration value="presenter.controls_shown"/>
 			<xs:enumeration value="presenter.crumbs"/>
 			<xs:enumeration value="presenter.current_object"/>
+			<xs:enumeration value="presenter.disable_motors_title"/>
 			<xs:enumeration value="presenter.empty"/>
 			<xs:enumeration value="presenter.exit_shown"/>
 			<xs:enumeration value="presenter.failed"/>
@@ -57,6 +60,7 @@
 			<xs:enumeration value="presenter.has_saved"/>
 			<xs:enumeration value="presenter.header_shown"/>
 			<xs:enumeration value="presenter.heater"/>
+			<xs:enumeration value="presenter.home_title"/>
 			<xs:enumeration value="presenter.in_subfolder"/>
 			<xs:enumeration value="presenter.ip"/>
 			<xs:enumeration value="presenter.levelling_usable"/>
@@ -64,6 +68,7 @@
 			<xs:enumeration value="presenter.map_options"/>
 			<xs:enumeration value="presenter.message"/>
 			<xs:enumeration value="presenter.mode"/>
+			<xs:enumeration value="presenter.movable"/>
 			<xs:enumeration value="presenter.network.connected"/>
 			<xs:enumeration value="presenter.network.known"/>
 			<xs:enumeration value="presenter.network.open"/>
@@ -158,6 +163,8 @@
 			<xs:enumeration value="row.current"/>
 			<xs:enumeration value="row.description"/>
 			<xs:enumeration value="row.detail"/>
+			<xs:enumeration value="row.direction_hint"/>
+			<xs:enumeration value="row.directions"/>
 			<xs:enumeration value="row.extruders"/>
 			<xs:enumeration value="row.fans"/>
 			<xs:enumeration value="row.fault"/>
@@ -196,6 +203,7 @@
 			<xs:enumeration value="row.presets"/>
 			<xs:enumeration value="row.print_time"/>
 			<xs:enumeration value="row.reverse"/>
+			<xs:enumeration value="row.reversed"/>
 			<xs:enumeration value="row.role"/>
 			<xs:enumeration value="row.secured"/>
 			<xs:enumeration value="row.selected"/>
@@ -224,29 +232,37 @@
 			<xs:enumeration value="source.axes.disable_motors_usable"/>
 			<xs:enumeration value="source.axes.home_all_usable"/>
 			<xs:enumeration value="source.axes.homing_open"/>
+			<xs:enumeration value="source.axes.other.backward_sign"/>
+			<xs:enumeration value="source.axes.other.backward_usable"/>
+			<xs:enumeration value="source.axes.other.forward_sign"/>
+			<xs:enumeration value="source.axes.other.forward_usable"/>
 			<xs:enumeration value="source.axes.other.homed"/>
 			<xs:enumeration value="source.axes.other.jog_usable"/>
 			<xs:enumeration value="source.axes.other.letter"/>
-			<xs:enumeration value="source.axes.other.minus_usable"/>
-			<xs:enumeration value="source.axes.other.plus_usable"/>
 			<xs:enumeration value="source.axes.others"/>
 			<xs:enumeration value="source.axes.others_choice_shown"/>
 			<xs:enumeration value="source.axes.others_index"/>
 			<xs:enumeration value="source.axes.others_options"/>
 			<xs:enumeration value="source.axes.others_shown"/>
 			<xs:enumeration value="source.axes.work_zero_open"/>
+			<xs:enumeration value="source.axes.x.backward_sign"/>
+			<xs:enumeration value="source.axes.x.backward_usable"/>
+			<xs:enumeration value="source.axes.x.forward_sign"/>
+			<xs:enumeration value="source.axes.x.forward_usable"/>
 			<xs:enumeration value="source.axes.x.homed"/>
 			<xs:enumeration value="source.axes.x.jog_usable"/>
-			<xs:enumeration value="source.axes.x.minus_usable"/>
-			<xs:enumeration value="source.axes.x.plus_usable"/>
+			<xs:enumeration value="source.axes.y.backward_sign"/>
+			<xs:enumeration value="source.axes.y.backward_usable"/>
+			<xs:enumeration value="source.axes.y.forward_sign"/>
+			<xs:enumeration value="source.axes.y.forward_usable"/>
 			<xs:enumeration value="source.axes.y.homed"/>
 			<xs:enumeration value="source.axes.y.jog_usable"/>
-			<xs:enumeration value="source.axes.y.minus_usable"/>
-			<xs:enumeration value="source.axes.y.plus_usable"/>
+			<xs:enumeration value="source.axes.z.backward_sign"/>
+			<xs:enumeration value="source.axes.z.backward_usable"/>
+			<xs:enumeration value="source.axes.z.forward_sign"/>
+			<xs:enumeration value="source.axes.z.forward_usable"/>
 			<xs:enumeration value="source.axes.z.homed"/>
 			<xs:enumeration value="source.axes.z.jog_usable"/>
-			<xs:enumeration value="source.axes.z.minus_usable"/>
-			<xs:enumeration value="source.axes.z.plus_usable"/>
 			<xs:enumeration value="source.babystep.dialog_open"/>
 			<xs:enumeration value="source.babystep.step.choices"/>
 			<xs:enumeration value="source.babystep.step.open"/>
@@ -593,6 +609,7 @@
 			<xs:enumeration value="actions.move.jog"/>
 			<xs:enumeration value="actions.move.open_homing"/>
 			<xs:enumeration value="actions.move.open_work_zero"/>
+			<xs:enumeration value="actions.move.reverse_jog"/>
 			<xs:enumeration value="actions.move.set_position"/>
 			<xs:enumeration value="actions.move.workplace"/>
 			<xs:enumeration value="actions.move.zero"/>
@@ -648,7 +665,9 @@
 			<xs:enumeration value="presenter.alert.pad.key"/>
 			<xs:enumeration value="presenter.alert.pad.sign"/>
 			<xs:enumeration value="presenter.alert.pad.step"/>
+			<xs:enumeration value="presenter.cancel"/>
 			<xs:enumeration value="presenter.choice.choose"/>
+			<xs:enumeration value="presenter.confirm"/>
 			<xs:enumeration value="presenter.customise.add"/>
 			<xs:enumeration value="presenter.customise.ask_delete"/>
 			<xs:enumeration value="presenter.customise.cancel"/>
@@ -669,6 +688,7 @@
 			<xs:enumeration value="presenter.dialog.back"/>
 			<xs:enumeration value="presenter.dialog.close"/>
 			<xs:enumeration value="presenter.dialog.outside"/>
+			<xs:enumeration value="presenter.disable_motors"/>
 			<xs:enumeration value="presenter.files.clear_search"/>
 			<xs:enumeration value="presenter.files.crumb"/>
 			<xs:enumeration value="presenter.files.find"/>
@@ -693,6 +713,7 @@
 			<xs:enumeration value="presenter.heightmap.open_statistics"/>
 			<xs:enumeration value="presenter.heightmap.show"/>
 			<xs:enumeration value="presenter.heightmap.toggle"/>
+			<xs:enumeration value="presenter.home"/>
 			<xs:enumeration value="presenter.job_status.layout"/>
 			<xs:enumeration value="presenter.number.backspace"/>
 			<xs:enumeration value="presenter.number.cancel"/>
@@ -820,6 +841,7 @@
 			<xs:enumeration value="hardware_test"/>
 			<xs:enumeration value="heightmap"/>
 			<xs:enumeration value="job_status"/>
+			<xs:enumeration value="move_position_dialog"/>
 			<xs:enumeration value="notifications"/>
 			<xs:enumeration value="object_cancel"/>
 			<xs:enumeration value="settings_theme_preview"/>
@@ -932,6 +954,7 @@
 			<xs:enumeration value="move_jog_choices_widget"/>
 			<xs:enumeration value="move_overrides"/>
 			<xs:enumeration value="move_position"/>
+			<xs:enumeration value="move_position_dialog"/>
 			<xs:enumeration value="move_positions"/>
 			<xs:enumeration value="move_positions_card"/>
 			<xs:enumeration value="move_work_zero"/>
@@ -958,6 +981,7 @@
 			<xs:enumeration value="settings_developer"/>
 			<xs:enumeration value="settings_display"/>
 			<xs:enumeration value="settings_general"/>
+			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -1125,6 +1149,7 @@
 			<xs:enumeration value="move_jog_choices_widget"/>
 			<xs:enumeration value="move_overrides"/>
 			<xs:enumeration value="move_position"/>
+			<xs:enumeration value="move_position_dialog"/>
 			<xs:enumeration value="move_positions"/>
 			<xs:enumeration value="move_positions_card"/>
 			<xs:enumeration value="move_work_zero"/>
@@ -1151,6 +1176,7 @@
 			<xs:enumeration value="settings_developer"/>
 			<xs:enumeration value="settings_display"/>
 			<xs:enumeration value="settings_general"/>
+			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -1378,6 +1404,7 @@
 			<xs:enumeration value="move_jog_choices_widget"/>
 			<xs:enumeration value="move_overrides"/>
 			<xs:enumeration value="move_position"/>
+			<xs:enumeration value="move_position_dialog"/>
 			<xs:enumeration value="move_positions"/>
 			<xs:enumeration value="move_positions_card"/>
 			<xs:enumeration value="move_work_zero"/>
@@ -1405,6 +1432,7 @@
 			<xs:enumeration value="settings_developer"/>
 			<xs:enumeration value="settings_display"/>
 			<xs:enumeration value="settings_general"/>
+			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -2223,6 +2251,9 @@
 			<xs:enumeration value="tr.move.coordinates_hint"/>
 			<xs:enumeration value="tr.move.coordinates_options.machine"/>
 			<xs:enumeration value="tr.move.coordinates_options.workplace"/>
+			<xs:enumeration value="tr.move.disable_axis_motors"/>
+			<xs:enumeration value="tr.move.disable_axis_motors_confirm.text"/>
+			<xs:enumeration value="tr.move.disable_axis_motors_confirm.title"/>
 			<xs:enumeration value="tr.move.disable_motors"/>
 			<xs:enumeration value="tr.move.disable_motors_confirm.text"/>
 			<xs:enumeration value="tr.move.disable_motors_confirm.title"/>
@@ -2232,6 +2263,8 @@
 			<xs:enumeration value="tr.move.home_all"/>
 			<xs:enumeration value="tr.move.home_all_confirm.text"/>
 			<xs:enumeration value="tr.move.home_all_confirm.title"/>
+			<xs:enumeration value="tr.move.home_all_first"/>
+			<xs:enumeration value="tr.move.home_first"/>
 			<xs:enumeration value="tr.move.home_generic_confirm.text"/>
 			<xs:enumeration value="tr.move.home_generic_confirm.title"/>
 			<xs:enumeration value="tr.move.home_xy_confirm.text"/>
@@ -2325,6 +2358,7 @@
 			<xs:enumeration value="tr.settings.groups.duet"/>
 			<xs:enumeration value="tr.settings.groups.erase"/>
 			<xs:enumeration value="tr.settings.groups.home"/>
+			<xs:enumeration value="tr.settings.groups.jog_directions"/>
 			<xs:enumeration value="tr.settings.groups.language_keyboard"/>
 			<xs:enumeration value="tr.settings.groups.logging"/>
 			<xs:enumeration value="tr.settings.groups.machine"/>
@@ -2346,6 +2380,8 @@
 			<xs:enumeration value="tr.settings.hints.erase"/>
 			<xs:enumeration value="tr.settings.hints.hardware_test"/>
 			<xs:enumeration value="tr.settings.hints.job_progress"/>
+			<xs:enumeration value="tr.settings.hints.jog_right"/>
+			<xs:enumeration value="tr.settings.hints.jog_up"/>
 			<xs:enumeration value="tr.settings.hints.language"/>
 			<xs:enumeration value="tr.settings.hints.notification_level"/>
 			<xs:enumeration value="tr.settings.hints.poll_interval"/>
@@ -3831,7 +3867,7 @@
 			<xs:annotation><xs:documentation>The arrangements' names, roomiest first, separated by spaces; each is `fit.&lt;name&gt;` inside it</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="must_fit" type="xs:string">
-			<xs:annotation><xs:documentation>The names of the parts that mustn't overflow, separated by spaces: inside it, or its own name; a name checks every part so called, e.g. each item of a list. `name.x` only across, `name.y` only down, for a part meant to scroll the other way</xs:documentation></xs:annotation>
+			<xs:annotation><xs:documentation>The names of the parts that mustn't overflow, separated by spaces: inside it, or its own name; a name checks every part so called, e.g. each item of a list. `name.x` only across, `name.y` only down, for a part meant to scroll the other way. `room` is the room it is shown in: the nearest of it and what it is inside that isn't as tall (or as wide) as its content, e.g. a dialog's body, so a ds_fit as tall as what it holds can fit the screen</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_graph.attributes">
@@ -6272,11 +6308,8 @@
 		<xs:attribute name="axis" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `axis` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
-		<xs:attribute name="plus" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `plus` (string)</xs:documentation></xs:annotation>
-		</xs:attribute>
-		<xs:attribute name="minus" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `minus` (string)</xs:documentation></xs:annotation>
+		<xs:attribute name="jog" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `jog` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="choosable" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `choosable` (string)</xs:documentation></xs:annotation>
@@ -6289,11 +6322,17 @@
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="move_jog_button.attributes">
-		<xs:attribute name="usable" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `usable` (string)</xs:documentation></xs:annotation>
+		<xs:attribute name="axis" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `axis` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="jog" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `jog` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="arrow" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `arrow` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="letter" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `letter` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="move_workplace.attributes">
@@ -14909,6 +14948,14 @@
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>
+	<xs:element name="move_position_dialog">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/move/move_position_dialog.xml, with presenter move_position_dialog.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
 	<xs:element name="move_positions">
 		<xs:annotation><xs:documentation>Component from assets/ui/components/control/move/move_positions.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
@@ -18226,6 +18273,15 @@
 		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_general.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="settings_jog_direction">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_jog_direction.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="ds_setting.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
