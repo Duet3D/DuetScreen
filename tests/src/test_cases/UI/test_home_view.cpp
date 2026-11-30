@@ -243,6 +243,32 @@ class TestHomeView : public UiTestSuite
 		runTimers();
 		picture("settings_colours");
 
+		// The number pads, whole: a fan's speed (the pad alone) and an M291 alert's number (its message over the pad).
+		// Last, as the alert's object model changes the machine's state
+		auto numberPad = [&picture](std::string_view name)
+		{
+			ASSERT_NE(TestDialogs::shown(), nullptr) << name;
+			lv_refr_now(nullptr);
+			picture(name);
+			lv_obj_t* body = lv_obj_find_by_name(TestDialogs::host().root(), "body");
+			EXPECT_LE(lv_obj_get_scroll_top(body) + lv_obj_get_scroll_bottom(body), 0) << name << " scrolls down";
+			EXPECT_LE(lv_obj_get_scroll_left(body) + lv_obj_get_scroll_right(body), 0) << name << " scrolls across";
+			UI::closeDialogs();
+		};
+		openControlTab(4);
+		lv_obj_send_event(static_cast<UI::Slider&>(
+							  *UI::LvObj::fromPtr(lv_obj_find_by_name(page<UI::LvObj>("fans").getRootPtr(), "slider")))
+							  .getInput()
+							  .getRootPtr(),
+						  LV_EVENT_CLICKED,
+						  nullptr);
+		numberPad("dialog_number_fan");
+		load_model_data_from_file("tests/object_model/m291/s5_limits.json");
+		notifications().newAlertData(alertInObjectModel());
+		numberPad("dialog_number_alert");
+		TestDialogs::tap("ok"); // An alert stays until it is answered
+		EXPECT_EQ(TestDialogs::shown(), nullptr);
+
 		UI::FontManager::setActiveTypeface(typeface);
 	}
 
