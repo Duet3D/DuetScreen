@@ -195,7 +195,7 @@ Every name starts with where it comes from, so a reader knows where to look, and
 
 | Written | Is |
 | --- | --- |
-| `row.<field>` | the row the widget is in, inside a `<ds_list>` (or a `<ds_scope>`'s item) |
+| `row.<field>` | the row the widget is in, inside a `<ds_list>` |
 | `parent.<field>` | the row that row is in (`parent.parent.<field>` the one around that, ...) |
 | `presenter.<field>` | the view's presenter's |
 | `widget.<field>` | the room the widget's place gives it (see [Widgets](#widgets)) |
@@ -272,8 +272,6 @@ An empty `key` shows every row, so a component can leave the choice to a prop.
 <ds_list list="om.fans" item="gauge_bar" item.title="row.name|default:tr.fine_tune.fan"
          item.value="row.actualValue|percent" item.flex_grow="1" flex_flow="column"/>
 ```
-
-`<ds_scope>` takes `item.*` the same way.
 
 Each item is still a row of the list, so its names and actions work as in the full list. The list watches every row's key, so it follows the data: an item appears when its fan does and goes when it goes, and stays right when the rows are refilled (removing fan 1 moves fan 2 into fan 1's row). Key on the item's number rather than its position (for an object model list, `row.index` is both). Any field of the rows can be a key, and every row that matches is shown, so `key="row.state" value="active"` shows every active heater. A keyed list can't be windowed.
 

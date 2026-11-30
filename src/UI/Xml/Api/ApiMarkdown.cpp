@@ -181,8 +181,6 @@ namespace UI::Xml::Api
 				   "model to another: `om.heat.heaters[{row.value}].current` in a row of a tool's heaters, or "
 				   "`om.tools[{om.state.currentTool}].name`. The name follows when the index changes; nothing is "
 				   "rebuilt.\n"
-				   "- `<ds_scope path=\"om.…\" item=\"…\">` builds a component in a row of one item: its fields are "
-				   "`row.*`, as in a list row.\n"
 				   "- The name sets what the subject holds: the value as text, or after `|` what a converter makes of "
 				   "it: `om.fans[0].actualValue|percent`. A converter's argument follows `:`, as in `|fixed:1`.\n\n";
 			out += "Each row of an object model list:\n\n| Name | Type | Description |\n| --- | --- | --- |\n";
@@ -649,7 +647,7 @@ namespace UI::Xml::Api
 			"| `om.<path>` | the printer's object model | [Object model](#object-model) |\n"
 			"| `source.<source>.<field>` | a data source's | [Global data](#global-data), `<Source>Source.cpp` |\n"
 			"| `presenter.<field>` | the presenter of the view the widget is in | [Presenters](#presenters) |\n"
-			"| `row.<field>` | the list row (or `<ds_scope>` item) the widget is in | its list |\n"
+			"| `row.<field>` | the list row the widget is in | its list |\n"
 			"| `parent.<field>` | the row around that one (`parent.parent.…` further out) | its list |\n"
 			"| `size.<field>` | the shape of the view the widget is in | [A view's shape](#a-views-shape) |\n"
 			"| `fit.<arrangement>` | 1 while the `<ds_fit>` the widget is in uses that arrangement | "

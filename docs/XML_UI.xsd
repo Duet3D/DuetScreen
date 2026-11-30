@@ -1292,7 +1292,6 @@
 			<xs:enumeration value="ds_plot"/>
 			<xs:enumeration value="ds_plot_layer"/>
 			<xs:enumeration value="ds_plot_rect"/>
-			<xs:enumeration value="ds_scope"/>
 			<xs:enumeration value="ds_setting"/>
 			<xs:enumeration value="ds_setting_group"/>
 			<xs:enumeration value="ds_slider"/>
@@ -4082,14 +4081,6 @@
 		</xs:attribute>
 		<xs:attribute name="bind_y2" type="subject">
 			<xs:annotation><xs:documentation>Follow an int subject for `y2`</xs:documentation></xs:annotation>
-		</xs:attribute>
-	</xs:attributeGroup>
-	<xs:attributeGroup name="ds_scope.attributes">
-		<xs:attribute name="path" type="subject">
-			<xs:annotation><xs:documentation>The element (required): an `om.` path, whose indices may be `{name}`, a subject's value</xs:documentation></xs:annotation>
-		</xs:attribute>
-		<xs:attribute name="item" type="component">
-			<xs:annotation><xs:documentation>The component built (required)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_setting.attributes">
@@ -8376,15 +8367,6 @@
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="ds_plot_rect.attributes"/>
-			<xs:attributeGroup ref="lv_obj.attributes"/>
-			<xs:anyAttribute processContents="lax"/>
-		</xs:complexType>
-	</xs:element>
-	<xs:element name="ds_scope">
-		<xs:annotation><xs:documentation>Builds one component in a scope where names are relative to an object model element, as in a row of an object model list: `current`, `model.pid.p`, `heaters` as a list. When an index of the path is a subject's value, the names follow the element it points at, without rebuilding. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
-		<xs:complexType>
-			<xs:group ref="anyContent"/>
-			<xs:attributeGroup ref="ds_scope.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>

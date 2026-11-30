@@ -15,8 +15,8 @@
  * An index may be another subject's value, `om.heat.heaters[{value}].current` (see OmPath.h): such a name gets a
  * forwarder (see OmForward.h), kept by the scope it was made for, which follows the field the path points at.
  *
- * The names are given on demand through the globals' resolver (see Binding/Resolver.h); rows of object model lists,
- * and `<ds_scope>`, give names relative to their item (see OmItemNames.h).
+ * The names are given on demand through the globals' resolver (see Binding/Resolver.h); rows of object model lists
+ * give names relative to their item (see OmItemNames.h).
  */
 
 #pragma once

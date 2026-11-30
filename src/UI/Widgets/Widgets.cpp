@@ -29,7 +29,6 @@
 #include "UI/Widgets/Layout/DsList.h"
 #include "UI/Widgets/Layout/DsMoveHandle.h"
 #include "UI/Widgets/Layout/DsPages.h"
-#include "UI/Widgets/Layout/DsScope.h"
 #include "UI/Widgets/Layout/DsSetting.h"
 #include "UI/Widgets/Layout/DsSettingGroup.h"
 #include "UI/Widgets/Layout/DsTabs.h"
@@ -90,7 +89,6 @@ namespace UI::Xml::Widgets
 		DsPlot::registerXml();
 		DsPlotLayer::registerXml();
 		DsPlotRect::registerXml();
-		DsScope::registerXml();
 		DsSetting::registerXml();
 		DsSettingGroup::registerXml();
 		DsTabs::registerXml();

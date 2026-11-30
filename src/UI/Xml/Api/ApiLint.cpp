@@ -45,10 +45,10 @@ namespace UI::Xml::Api
 			NameSet consts{};							// Consts it defines in `<consts>`
 		};
 
-		/** A row a component is built in: of a C++ list, of an object model list, or a <ds_scope>'s item */
+		/** A row a component is built in: of a C++ list or of an object model list */
 		struct Row
 		{
-			const std::vector<Field>* fields = nullptr; // Its fields (`row.*`), or nullptr for none
+			const std::vector<Field>* fields = nullptr; // Its fields (`row.*`)
 			std::optional<OM::Path> item{};				// For an object model row, its item, any index as 0
 		};
 
@@ -734,19 +734,6 @@ namespace UI::Xml::Api
 						scope.rows.insert(scope.rows.begin(),
 										  Row{.fields = field ? &field->rowFields : &m_reference.omRowFields,
 											  .item = omList ? std::optional(omList->index(0)) : std::nullopt});
-						instance(component->second, scope, itemPropsOf(element, component->second, context));
-					}
-				}
-				else if (widget == "ds_scope")
-				{
-					auto item = valueOf(element, "item", context);
-					auto path = valueOf(element, "path", context);
-					auto element_ = path ? omPath(*path, context, false) : std::nullopt;
-					auto component = item ? m_components.find(*item) : m_components.end();
-					if (component != m_components.end() && element_)
-					{
-						Scope scope = context.scope;
-						scope.rows.insert(scope.rows.begin(), Row{.fields = nullptr, .item = *element_});
 						instance(component->second, scope, itemPropsOf(element, component->second, context));
 					}
 				}

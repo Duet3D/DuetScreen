@@ -422,8 +422,8 @@ TEST_F(XmlUiApi, LintFindsNamesTheUiDoesNotProvide)
 	EXPECT_EQ(found, expected) << fmt::format("{}", fmt::join(found, "\n"));
 }
 
-/* Object model names are checked against the schema: absolute ones, and inside an object model list or <ds_scope>,
- * names relative to the item, looked up innermost item first */
+/* Object model names are checked against the schema: absolute ones, including those indexed by a subject, and inside
+ * an object model list, names relative to the item, looked up innermost item first */
 TEST_F(XmlUiApi, LintChecksObjectModelNames)
 {
 	namespace fs = std::filesystem;
@@ -442,7 +442,7 @@ TEST_F(XmlUiApi, LintChecksObjectModelNames)
 		<bind_flag_if cond="om.state.currentTool|int lt 0 or om.state.curentTool|int lt 0" flag="hidden"/>
 		<ds_list list="om.heat.heaters[1].current" item="lint_om_tool"/>
 		<ds_list list="om.tools" item="lint_om_tool"/>
-		<ds_scope path="om.heat.heaters[{om.state.currentTool}]" item="lint_om_heater"/>
+		<lv_label bind_text="om.heat.heaters[{om.state.currentTool}].currnt"/>
 	</view>
 </component>)";
 
@@ -463,12 +463,6 @@ TEST_F(XmlUiApi, LintChecksObjectModelNames)
 		<lv_label bind_text="row.active[{row.index}]"/>
 	</view>
 </component>)";
-	std::ofstream(userDir / "test" / "components" / "lint_om_heater.xml") << R"(<component>
-	<view extends="lv_obj">
-		<lv_label bind_text="row.current"/>
-		<lv_label bind_text="row.currnt"/>
-	</view>
-</component>)";
 
 	UI::Xml::deinit();
 	UI::Xml::init(UI::Xml::Paths{.builtin = "assets/ui", .user = userDir});
@@ -485,13 +479,13 @@ TEST_F(XmlUiApi, LintChecksObjectModelNames)
 		}
 	}
 	const std::vector<std::string> expected = {
-		"lint_om_heater.xml:4: no subject `row.currnt` (in lint_om_screen › lint_om_heater)",
 		"lint_om_screen.xml:4: no subject `om.heat.heaters[1].curent` (in lint_om_screen)",
 		"lint_om_screen.xml:5: `om.heat.heaters[1].current|nonsense`: no converter `nonsense` (in lint_om_screen)",
 		"lint_om_screen.xml:6: `no_such_index`: names are written with where they come from (row., parent., "
 		"presenter., size., fit., source., om.) (in lint_om_screen)",
 		"lint_om_screen.xml:7: no subject `om.state.curentTool|int` (in lint_om_screen)",
 		"lint_om_screen.xml:8: no list `om.heat.heaters[1].current` (in lint_om_screen)",
+		"lint_om_screen.xml:10: no subject `om.heat.heaters[{om.state.currentTool}].currnt` (in lint_om_screen)",
 		"lint_om_tool.xml:4: no subject `row.nme` (in lint_om_screen › lint_om_tool)",
 		"lint_om_tool_heater.xml:6: no subject `row.active[{row.index}]` (in lint_om_screen › lint_om_tool › "
 		"lint_om_tool_heater)",

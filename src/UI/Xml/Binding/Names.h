@@ -3,8 +3,8 @@
  *
  * Every name XML uses for a subject or a list starts with where it comes from, so a reader knows where to look:
  *
- *     row.<field>                  the list row (or <ds_scope> item) the widget is in: its row's fields, or, for an
- *                                  object model row, the item's fields (`row.current`, `row.value|int`)
+ *     row.<field>                  the list row the widget is in: its row's fields, or, for an object model row, the
+ *                                  item's fields (`row.current`, `row.value|int`)
  *     parent.<field>               the row around that one (`parent.parent.<field>` the one around that, ...)
  *     presenter.<field>            the presenter of the view the widget is in (src/UI/Presenters/)
  *     size.<field>                 the size of the view the widget is in (View/SizeScope.h)

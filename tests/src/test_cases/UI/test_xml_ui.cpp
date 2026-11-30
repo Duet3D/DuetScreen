@@ -1599,8 +1599,6 @@ TEST_F(TestXmlUi, ItemAttributesReachEveryItemAsPropsOrRootAttributes)
 			<view extends="lv_obj" width="100%" height="100%" flex_flow="column">
 				<ds_list name="fans" list="om.fans" key="" value="" item="fan_line" item.speed="row.actualValue|percent"
 						 item.prefix="'Fan'" item.height="40" width="100%" height="content" flex_flow="column"/>
-				<ds_scope name="one" path="om.fans[1]" item="fan_line" item.speed="row.requestedValue|percent"
-						  item.prefix="tr.fan.title" width="100%" height="content"/>
 			</view>
 		</component>)");
 	writeFile(bundleFile("components/fan_line.xml"), R"(
@@ -1629,10 +1627,6 @@ TEST_F(TestXmlUi, ItemAttributesReachEveryItemAsPropsOrRootAttributes)
 	EXPECT_EQ(text(second, "speed"), "50");
 	EXPECT_EQ(text(lv_obj_get_child(fans, 0), "speed"), "30");
 	EXPECT_EQ(lv_obj_get_style_height(second, LV_PART_MAIN), 40);
-
-	lv_obj_t* one = find(view, "one");
-	EXPECT_EQ(text(one, "prefix"), _("fan.title"));
-	EXPECT_EQ(text(one, "speed"), "50");
 }
 
 TEST_F(TestXmlUi, ListFlowPlacesItemsInARowOrAPageAtATime)
@@ -1724,35 +1718,6 @@ TEST_F(TestXmlUi, ActionsCanComeFromPropsAndAnEmptyOneIsNone)
 	EXPECT_TRUE(m_sent.empty());
 	lv_obj_send_event(find(view, "sends"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(m_sent, std::vector<std::string>{"G28\n"});
-}
-
-TEST_F(TestXmlUi, AScopeWhosePathsUseItsOwnFieldsIsDeletedCleanly)
-{
-	// A path indexed by a field of the scope (row.spindle) observes that field's subject: deleting the scope must
-	// delete it first
-	writeFile(bundleFile("manifest.json"), manifest());
-	writeFile(bundleFile("components/scope_screen.xml"), R"(
-		<component>
-			<view extends="lv_obj" width="100%" height="100%">
-				<ds_scope name="current" path="om.tools[{om.state.currentTool}]" item="scoped_spindle"/>
-			</view>
-		</component>)");
-	writeFile(bundleFile("components/scoped_spindle.xml"), R"(
-		<component>
-			<view extends="lv_label" bind_text="om.spindles[{row.spindle}].max|int"/>
-		</component>)");
-	restartWithUserBundles();
-	EXPECT_TRUE(UI::Xml::getIssues().empty());
-	load_model_data(
-		R"({"key":"","flags":"d99f","result":{"state":{"currentTool":0},"tools":[{"number":0,"spindle":0}],"spindles":[{"max":24000}]}})"
-		"\n");
-	deliverModelEvents();
-
-	auto& view = makeView("scope_screen");
-	lv_obj_t* label = lv_obj_get_child(find(view, "current"), 0);
-	ASSERT_NE(label, nullptr);
-	EXPECT_STREQ(lv_label_get_text(label), "24000");
-	m_views.clear(); // Crashed when the scope deleted row.spindle before the path observing it
 }
 
 TEST_F(TestXmlUi, HeaterAndFanActionsWorkFromAnyHeaterOrFanTheyAreGiven)

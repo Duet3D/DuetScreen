@@ -11,7 +11,7 @@ Every name starts with where it comes from, so a reader knows where to look ([Na
 | `om.<path>` | the printer's object model | [Object model](#object-model) |
 | `source.<source>.<field>` | a data source's | [Global data](#global-data), `<Source>Source.cpp` |
 | `presenter.<field>` | the presenter of the view the widget is in | [Presenters](#presenters) |
-| `row.<field>` | the list row (or `<ds_scope>` item) the widget is in | its list |
+| `row.<field>` | the list row the widget is in | its list |
 | `parent.<field>` | the row around that one (`parent.parent.…` further out) | its list |
 | `size.<field>` | the shape of the view the widget is in | [A view's shape](#a-views-shape) |
 | `fit.<arrangement>` | 1 while the `<ds_fit>` the widget is in uses that arrangement | [ds_fit](#ds_fit) |
@@ -38,7 +38,6 @@ Every field of the printer's object model has a name, written as RepRapFirmware 
 - Only what is used is fetched: a top-level part of the object model (`heat`, `move`, `global`, …) is asked for once a name, list or watcher refers to it, and kept up to date while one does. Through an SBC (DSF), which sends the whole model, all of it is there.
 - An array is a list: `<ds_list list="om.heat.heaters" item="…">` makes a row per item, nulls included, so a row's `row.index` is the item's index (the heater number). Inside a row, the item's fields are `row.*`, `row.current` or `row.model.pid.p`, and its arrays are lists: `<ds_list list="row.heaters">` in a row of `om.tools`. The row around it is `parent.*`, so in a row of a tool's `heaters`, `parent.active[{row.index}]` is the tool's target for that heater.
 - An index can be another subject's value, written `{name}`, which joins one part of the object model to another: `om.heat.heaters[{row.value}].current` in a row of a tool's heaters, or `om.tools[{om.state.currentTool}].name`. The name follows when the index changes; nothing is rebuilt.
-- `<ds_scope path="om.…" item="…">` builds a component in a row of one item: its fields are `row.*`, as in a list row.
 - The name sets what the subject holds: the value as text, or after `|` what a converter makes of it: `om.fans[0].actualValue|percent`. A converter's argument follows `:`, as in `|fixed:1`.
 
 Each row of an object model list:
@@ -1971,24 +1970,6 @@ Also takes every `lv_obj` attribute.
 | `bind_y1` | Follow an int subject for `y1` |
 | `bind_x2` | Follow an int subject for `x2` |
 | `bind_y2` | Follow an int subject for `y2` |
-
-### ds_scope
-
-Builds one component in a scope where names are relative to an object model element, as in a row of an object model list: `current`, `model.pid.p`, `heaters` as a list. When an index of the path is a subject's value, the names follow the element it points at, without rebuilding.
-
-Also takes every `lv_obj` attribute.
-
-```xml
-<ds_scope path="om.tools[{om.state.currentTool}]" item="tools_current" width="300"/>
-```
-
-![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_scope.png)
-
-| Attribute | Description |
-| --- | --- |
-| `path` | The element (required): an `om.` path, whose indices may be `{name}`, a subject's value |
-| `item` | The component built (required) |
-| `item.<attribute>` | Given to the item as if written where it is used: a prop of the item component, or an attribute of its root. Its names are looked up in the item's scope. |
 
 ### ds_setting
 
