@@ -161,9 +161,11 @@
 
 		<!-- The statistics, where the side column has no room for them -->
 		<ds_dialog name="statistics_dialog" bind_open="presenter.statistics_open" title_tag="tr.heightmap.last_probe"
-				   width="50%" height="content">
+				   width="50%" height="content" flush="true">
+			<!-- The box is the dialog's body -->
 			<lv_obj name="box" width="100%" height="content" scrollable="false">
 				<style name="setting_group"/>
+				<style name="setting_group_flush"/>
 				<heightmap_statistics name="table"/>
 			</lv_obj>
 		</ds_dialog>
