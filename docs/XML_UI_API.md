@@ -1675,7 +1675,7 @@ Also takes every `lv_obj` attribute.
 | Attribute | Description |
 | --- | --- |
 | `arrangements` | The arrangements' names, roomiest first, separated by spaces; each is `fit.<name>` inside it |
-| `must_fit` | The names of the parts that mustn't overflow, separated by spaces: inside it, or its own name; a name checks every part so called, e.g. each item of a list. `name.x` only across, `name.y` only down, for a part meant to scroll the other way |
+| `must_fit` | The names of the parts that mustn't overflow, separated by spaces: inside it, or its own name; a name checks every part so called, e.g. each item of a list. `name.x` only across, `name.y` only down, for a part meant to scroll the other way. `room` is the room it is shown in: the nearest of it and what it is inside that isn't as tall (or as wide) as its content, e.g. a dialog's body, so a ds_fit as tall as what it holds can fit the screen |
 
 ### ds_graph
 

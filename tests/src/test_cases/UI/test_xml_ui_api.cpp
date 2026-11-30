@@ -356,10 +356,10 @@ TEST_F(XmlUiApi, LintFindsNamesTheUiDoesNotProvide)
 
 	// A ds_fit's names are for what is inside it, and the parts it must fit must be there. A component used inside it
 	// names a part as it is used; what its own actions are called (`$action`) is no part, and no prop of the ds_fit's.
-	// A list's items are inside it too, each naming its parts (`cell`)
+	// A list's items are inside it too, each naming its parts (`cell`). `room` is the room it is shown in, no part
 	std::ofstream(userDir / "test" / "components" / "lint_fit.xml") << R"(<component>
 	<view extends="lv_obj">
-		<ds_fit name="fit" arrangements="wide narrow" must_fit="row.x fit choice cell.x nowhere">
+		<ds_fit name="fit" arrangements="wide narrow" must_fit="row.x fit choice cell.x room.y nowhere">
 			<lv_obj name="row"><bind_flag_if cond="fit.narrow" flag="hidden"/></lv_obj>
 			<option_button name="choice" action="actions.gcode.send" arg="G28"/>
 			<lv_label text="Ok"><bind_flag_if cond="fit.tiny" flag="hidden"/></lv_label>

@@ -164,6 +164,62 @@ TEST_F(TestFit, ItChoosesAgainWhenItsOwnContentChanges)
 	lv_xml_component_unregister("test_fit_rows");
 }
 
+TEST_F(TestFit, ItFitsTheRoomItIsShownIn)
+{
+	// A ds_fit as tall as its rows, 40 tall (`tall`) or 20 (`short`), in a box as tall as what it holds, in a box 100
+	// tall: the room it is shown in, as a dialog's body is
+	constexpr const char* ROOM = R"(
+		<component>
+			<styles>
+				<style name="tall" height="40"/>
+				<style name="short" height="20"/>
+			</styles>
+			<view extends="lv_obj" width="400" height="300" style_pad_all="0">
+				<lv_obj name="box" width="100%" height="100" style_pad_all="0" style_border_width="0">
+					<lv_obj name="around" width="100%" height="content" style_pad_all="0" style_border_width="0">
+						<ds_fit name="fit" arrangements="tall short" must_fit="room.y" width="100%" height="content"
+								flex_flow="column" style_pad_all="0" style_pad_row="0" style_border_width="0">
+							<lv_obj name="first" width="100%">
+								<style name="tall"/>
+								<bind_style_if name="short" cond="fit.short"/>
+							</lv_obj>
+							<lv_obj name="second" width="100%">
+								<style name="tall"/>
+								<bind_style_if name="short" cond="fit.short"/>
+							</lv_obj>
+							<lv_obj name="third" width="100%" hidden="true">
+								<style name="tall"/>
+								<bind_style_if name="short" cond="fit.short"/>
+							</lv_obj>
+						</ds_fit>
+					</lv_obj>
+				</lv_obj>
+			</view>
+		</component>)";
+	lv_xml_register_component_from_data("test_fit_room", ROOM);
+	{
+		UI::Xml::XmlView view("room", screen, "test_fit_room");
+		view.show();
+		lv_refr_now(nullptr);
+		UI::Xml::DsFit& fit = *UI::Xml::DsFit::of(lv_obj_find_by_name(view.getRootPtr(), "fit"));
+		lv_obj_t* box = lv_obj_find_by_name(view.getRootPtr(), "box");
+		lv_obj_t* third = lv_obj_find_by_name(view.getRootPtr(), "third");
+		EXPECT_EQ(fit.chosen(), "tall") << "two tall rows fit the box";
+
+		// Three tall rows would make the box scroll, though nothing around the ds_fit is any shorter than it
+		lv_obj_remove_flag(third, LV_OBJ_FLAG_HIDDEN);
+		lv_refr_now(nullptr);
+		EXPECT_EQ(fit.chosen(), "short");
+		EXPECT_LE(lv_obj_get_scroll_bottom(box), 0) << "nothing to scroll";
+
+		// The room taller (a screen turned, say): the tall rows again
+		lv_obj_set_height(box, 150);
+		lv_refr_now(nullptr);
+		EXPECT_EQ(fit.chosen(), "tall");
+	}
+	lv_xml_component_unregister("test_fit_room");
+}
+
 TEST_F(TestFit, EveryPartSoNamedMustFit)
 {
 	// Two rows called `row`, as a list's items are alike, 200 wide: two boxes 100 wide each (`wide`) or one (`one`);

@@ -64,6 +64,37 @@ namespace UI::Xml
 			return down && lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj) > 0;
 		}
 
+		/**
+		 * Whether `obj` is as tall (`down`) or as wide as its content: of no set size nor a share of what it is in, not
+		 * grown or stretched by the layout it is in, and not held to a largest size
+		 */
+		bool followsContent(const lv_obj_t* obj, bool down)
+		{
+			const int32_t size =
+				down ? lv_obj_get_style_height(obj, LV_PART_MAIN) : lv_obj_get_style_width(obj, LV_PART_MAIN);
+			const int32_t largest =
+				down ? lv_obj_get_style_max_height(obj, LV_PART_MAIN) : lv_obj_get_style_max_width(obj, LV_PART_MAIN);
+			const lv_obj_t* parent = lv_obj_get_parent(obj);
+			if (size != LV_SIZE_CONTENT || largest != LV_COORD_MAX || parent == nullptr)
+			{
+				return false;
+			}
+			switch (lv_obj_get_style_layout(parent, LV_PART_MAIN))
+			{
+			case LV_LAYOUT_FLEX:
+			{
+				// Grown along the flex's direction
+				const bool column = (lv_obj_get_style_flex_flow(parent, LV_PART_MAIN) & LV_FLEX_COLUMN) != 0;
+				return column != down || lv_obj_get_style_flex_grow(obj, LV_PART_MAIN) == 0;
+			}
+			case LV_LAYOUT_GRID:
+				return (down ? lv_obj_get_style_grid_cell_y_align(obj, LV_PART_MAIN)
+							 : lv_obj_get_style_grid_cell_x_align(obj, LV_PART_MAIN)) != LV_GRID_ALIGN_STRETCH;
+			default:
+				return true;
+			}
+		}
+
 		/** The display whose refresh is followed, so ds_fits choose before it draws; nullptr before any is */
 		lv_display_t* s_followed = nullptr;
 	} // namespace
@@ -127,7 +158,9 @@ namespace UI::Xml
 				  {"must_fit",
 				   "The names of the parts that mustn't overflow, separated by spaces: inside it, or its own "
 				   "name; a name checks every part so called, e.g. each item of a list. `name.x` only across, "
-				   "`name.y` only down, for a part meant to scroll the other way"}}},
+				   "`name.y` only down, for a part meant to scroll the other way. `room` is the room it is shown "
+				   "in: the nearest of it and what it is inside that isn't as tall (or as wide) as its content, "
+				   "e.g. a dialog's body, so a ds_fit as tall as what it holds can fit the screen"}}},
 			xmlCreate,
 			xmlApply);
 	}
@@ -197,6 +230,7 @@ namespace UI::Xml
 			{
 				part = {.name = std::string(word.substr(0, word.size() - 2)), .across = false, .down = true};
 			}
+			part.room = part.name == ROOM;
 			m_parts.push_back(std::move(part));
 		}
 		requestFit();
@@ -251,10 +285,48 @@ namespace UI::Xml
 		return found;
 	}
 
+	lv_obj_t* DsFit::room(bool down) const
+	{
+		lv_obj_t* obj = m_container;
+		while (followsContent(obj, down))
+		{
+			obj = lv_obj_get_parent(obj);
+		}
+		return obj;
+	}
+
+	std::vector<lv_obj_t*> DsFit::objectsOf(const Part& part) const
+	{
+		if (!part.room)
+		{
+			return find(part.name);
+		}
+		std::vector<lv_obj_t*> rooms;
+		if (part.down)
+		{
+			rooms.push_back(room(true));
+		}
+		if (part.across && (rooms.empty() || room(false) != rooms.front()))
+		{
+			rooms.push_back(room(false));
+		}
+		return rooms;
+	}
+
 	bool DsFit::fits()
 	{
 		for (const auto& part : m_parts)
 		{
+			// The room: each way it mustn't overflow, what is that way
+			if (part.room)
+			{
+				if ((part.down && overflows(room(true), m_container, false, true)) ||
+					(part.across && overflows(room(false), m_container, true, false)))
+				{
+					return false;
+				}
+				continue;
+			}
 			const auto objs = find(part.name);
 			if (objs.empty())
 			{
@@ -384,15 +456,17 @@ namespace UI::Xml
 	{
 		for (const auto& part : m_parts)
 		{
-			for (lv_obj_t* obj : find(part.name))
+			for (lv_obj_t* obj : objectsOf(part))
 			{
 				if (obj == m_container || std::find(m_watched.begin(), m_watched.end(), obj) != m_watched.end())
 				{
 					continue;
 				}
-				// Laid out again (a flex or grid part), or what is directly inside it resized or hidden (any part)
+				// Laid out again (a flex or grid part), what is directly inside it resized or hidden (any part), or
+				// resized itself (the room it is shown in, say, which the ds_fit's own size needn't follow)
 				lv_obj_add_event_cb(obj, changedCb, LV_EVENT_LAYOUT_CHANGED, this);
 				lv_obj_add_event_cb(obj, changedCb, LV_EVENT_CHILD_CHANGED, this);
+				lv_obj_add_event_cb(obj, changedCb, LV_EVENT_SIZE_CHANGED, this);
 				lv_obj_add_event_cb(obj, partDeletedCb, LV_EVENT_DELETE, this);
 				m_watched.push_back(obj);
 			}
