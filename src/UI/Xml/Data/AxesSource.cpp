@@ -97,8 +97,10 @@ namespace UI::Xml
 		const bool usable = connected && exists && canMove(axis);
 		homed.set(exists && axis["homed"].boolean() ? 1 : 0);
 		jogUsable.set(usable ? 1 : 0);
-		plusUsable.set(usable && !atLimit(axis, true) ? 1 : 0);
-		minusUsable.set(usable && !atLimit(axis, false) ? 1 : 0);
+		forwardUsable.set(usable && !atLimit(axis, true) ? 1 : 0);
+		backwardUsable.set(usable && !atLimit(axis, false) ? 1 : 0);
+		forwardSign.set("+");
+		backwardSign.set("−");
 	}
 
 	AxesSource::AxesSource()
@@ -141,14 +143,20 @@ namespace UI::Xml
 		f.field(fmt::format("{}.jog_usable", prefix),
 				axis.jogUsable,
 				"1 if the axis can be jogged or set (homed, or moves before homing allowed)");
-		f.field(fmt::format("{}.plus_usable", prefix),
-				axis.plusUsable,
-				"1 if the axis can be jogged forwards: as jog_usable, but 0 at its maximum while the printer keeps "
-				"axes within their limits (M564 S1)");
-		f.field(fmt::format("{}.minus_usable", prefix),
-				axis.minusUsable,
-				"1 if the axis can be jogged backwards: as jog_usable, but 0 at its minimum while the printer keeps "
-				"axes within their limits (M564 S1)");
+		f.field(fmt::format("{}.forward_usable", prefix),
+				axis.forwardUsable,
+				"1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end "
+				"it jogs towards while the printer keeps axes within their limits (M564 S1)");
+		f.field(fmt::format("{}.backward_usable", prefix),
+				axis.backwardUsable,
+				"1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the "
+				"end it jogs towards while the printer keeps axes within their limits (M564 S1)");
+		f.field(fmt::format("{}.forward_sign", prefix),
+				axis.forwardSign,
+				"The way its forward arrow jogs the axis, for its label: \"+\"");
+		f.field(fmt::format("{}.backward_sign", prefix),
+				axis.backwardSign,
+				"The way its backward arrow jogs the axis, for its label: \"−\"");
 	}
 
 	void AxesSource::onInit()

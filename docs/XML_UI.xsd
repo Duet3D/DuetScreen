@@ -224,29 +224,37 @@
 			<xs:enumeration value="source.axes.disable_motors_usable"/>
 			<xs:enumeration value="source.axes.home_all_usable"/>
 			<xs:enumeration value="source.axes.homing_open"/>
+			<xs:enumeration value="source.axes.other.backward_sign"/>
+			<xs:enumeration value="source.axes.other.backward_usable"/>
+			<xs:enumeration value="source.axes.other.forward_sign"/>
+			<xs:enumeration value="source.axes.other.forward_usable"/>
 			<xs:enumeration value="source.axes.other.homed"/>
 			<xs:enumeration value="source.axes.other.jog_usable"/>
 			<xs:enumeration value="source.axes.other.letter"/>
-			<xs:enumeration value="source.axes.other.minus_usable"/>
-			<xs:enumeration value="source.axes.other.plus_usable"/>
 			<xs:enumeration value="source.axes.others"/>
 			<xs:enumeration value="source.axes.others_choice_shown"/>
 			<xs:enumeration value="source.axes.others_index"/>
 			<xs:enumeration value="source.axes.others_options"/>
 			<xs:enumeration value="source.axes.others_shown"/>
 			<xs:enumeration value="source.axes.work_zero_open"/>
+			<xs:enumeration value="source.axes.x.backward_sign"/>
+			<xs:enumeration value="source.axes.x.backward_usable"/>
+			<xs:enumeration value="source.axes.x.forward_sign"/>
+			<xs:enumeration value="source.axes.x.forward_usable"/>
 			<xs:enumeration value="source.axes.x.homed"/>
 			<xs:enumeration value="source.axes.x.jog_usable"/>
-			<xs:enumeration value="source.axes.x.minus_usable"/>
-			<xs:enumeration value="source.axes.x.plus_usable"/>
+			<xs:enumeration value="source.axes.y.backward_sign"/>
+			<xs:enumeration value="source.axes.y.backward_usable"/>
+			<xs:enumeration value="source.axes.y.forward_sign"/>
+			<xs:enumeration value="source.axes.y.forward_usable"/>
 			<xs:enumeration value="source.axes.y.homed"/>
 			<xs:enumeration value="source.axes.y.jog_usable"/>
-			<xs:enumeration value="source.axes.y.minus_usable"/>
-			<xs:enumeration value="source.axes.y.plus_usable"/>
+			<xs:enumeration value="source.axes.z.backward_sign"/>
+			<xs:enumeration value="source.axes.z.backward_usable"/>
+			<xs:enumeration value="source.axes.z.forward_sign"/>
+			<xs:enumeration value="source.axes.z.forward_usable"/>
 			<xs:enumeration value="source.axes.z.homed"/>
 			<xs:enumeration value="source.axes.z.jog_usable"/>
-			<xs:enumeration value="source.axes.z.minus_usable"/>
-			<xs:enumeration value="source.axes.z.plus_usable"/>
 			<xs:enumeration value="source.babystep.dialog_open"/>
 			<xs:enumeration value="source.babystep.step.choices"/>
 			<xs:enumeration value="source.babystep.step.open"/>
@@ -6272,11 +6280,8 @@
 		<xs:attribute name="axis" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `axis` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
-		<xs:attribute name="plus" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `plus` (string)</xs:documentation></xs:annotation>
-		</xs:attribute>
-		<xs:attribute name="minus" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `minus` (string)</xs:documentation></xs:annotation>
+		<xs:attribute name="jog" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `jog` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="choosable" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `choosable` (string)</xs:documentation></xs:annotation>
@@ -6289,11 +6294,17 @@
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="move_jog_button.attributes">
-		<xs:attribute name="usable" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `usable` (string)</xs:documentation></xs:annotation>
+		<xs:attribute name="axis" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `axis` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="jog" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `jog` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="arrow" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `arrow` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="letter" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `letter` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="move_workplace.attributes">
