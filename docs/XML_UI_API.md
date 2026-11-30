@@ -3246,10 +3246,6 @@ At its smallest, 240×130 px:
 
 ![tools at its smallest](../tests/ref_imgs/xml_ui_api/widgets/tools_smallest.png)
 
-| Setting | Shown as | Takes | Default |
-| --- | --- | --- | --- |
-| `style` | Style | one of `0`, `1`, `2` | `0` |
-
 ## Components
 
 The components of the built-in bundle. A user bundle replaces one by giving its own the same name; a component is used as an element (`<fan_row/>`) or as a list's `item`.
@@ -3295,7 +3291,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `dashboard_tool_card` |  | `tool` | `tool` | [dashboard_tool_card.xml](../assets/ui/components/dashboard/dashboard_tool_card.xml) |
 | `dashboard_tool_tile` |  | `tap`, `tap_arg`, `shown`, `across` | `dashboard_current_tool`, `dashboard_tool_card`, `tools_summary`, `tools_tiles` | [dashboard_tool_tile.xml](../assets/ui/components/dashboard/dashboard_tool_tile.xml) |
 | `dashboard_tool_tile_heater` |  | `heater`, `across` | `dashboard_tool_tile` | [dashboard_tool_tile_heater.xml](../assets/ui/components/dashboard/dashboard_tool_tile_heater.xml) |
-| `dashboard_tools` |  | `style` | `tools` | [dashboard_tools.xml](../assets/ui/components/dashboard/dashboard_tools.xml) |
+| `dashboard_tools` |  |  | `tools` | [dashboard_tools.xml](../assets/ui/components/dashboard/dashboard_tools.xml) |
 | `dialog_choice` | `dialog_choice` |  |  | [dialog_choice.xml](../assets/ui/components/dialogs/dialog_choice.xml) |
 | `dialog_choice_row` |  |  | `dialog_choice` | [dialog_choice_row.xml](../assets/ui/components/dialogs/dialog_choice_row.xml) |
 | [`dialog_host`](#dialog_host) | `dialog_host` |  |  | [dialog_host.xml](../assets/ui/components/dialogs/dialog_host.xml) |
@@ -3424,13 +3420,13 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `tools_current` |  | `compact` | `tools` | [tools_current.xml](../assets/ui/components/control/tools/tools_current.xml) |
 | `tools_extrude_buttons` |  |  | `tools_current` | [tools_extrude_buttons.xml](../assets/ui/components/control/tools/tools_extrude_buttons.xml) |
 | `tools_extrusion_factor` |  |  | `tools_current` | [tools_extrusion_factor.xml](../assets/ui/components/control/tools/tools_extrusion_factor.xml) |
-| `tools_list` |  | `compact`, `columns` | `dashboard_tools`, `tools_overview` | [tools_list.xml](../assets/ui/components/control/tools/tools_list.xml) |
+| `tools_list` |  | `compact`, `columns` | `tools_overview` | [tools_list.xml](../assets/ui/components/control/tools/tools_list.xml) |
 | `tools_overview` |  | `compact` | `dashboard_tools`, `tools` | [tools_overview.xml](../assets/ui/components/control/tools/tools_overview.xml) |
 | `tools_slot_heater` |  | `label_tag`, `compact` | `tool_dialogs`, `tools_beds` | [tools_slot_heater.xml](../assets/ui/components/control/tools/tools_slot_heater.xml) |
 | `tools_spindle_preset` |  |  | `tools_spindle_setup` | [tools_spindle_preset.xml](../assets/ui/components/control/tools/tools_spindle_preset.xml) |
 | `tools_spindle_setup` |  |  | `tools`, `tools_current` | [tools_spindle_setup.xml](../assets/ui/components/control/tools/tools_spindle_setup.xml) |
 | `tools_state_chip` |  | `state`, `text` | `dashboard_tool_tile` | [tools_state_chip.xml](../assets/ui/components/control/tools/tools_state_chip.xml) |
-| `tools_summary` |  | `compact` | `dashboard_tools`, `tools_overview` | [tools_summary.xml](../assets/ui/components/control/tools/tools_summary.xml) |
+| `tools_summary` |  | `compact` | `tools_overview` | [tools_summary.xml](../assets/ui/components/control/tools/tools_summary.xml) |
 | `tools_tiles` |  | `across`, `min_width` | `tools_overview` | [tools_tiles.xml](../assets/ui/components/control/tools/tools_tiles.xml) |
 | `tools_tool` |  | `compact`, `column` | `dashboard_current_tool`, `dashboard_tool_card`, `tool_dialogs`, `tools_list`, `tools_summary` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
 | `tools_tool_heater` |  | `compact` | `tools_tool` | [tools_tool_heater.xml](../assets/ui/components/control/tools/tools_tool_heater.xml) |

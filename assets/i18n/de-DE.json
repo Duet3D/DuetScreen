@@ -987,11 +987,7 @@
       "button": "Schaltfläche",
       "button_desc": "Eine Schaltfläche, die beim Tippen oder Halten tut, was Sie wählen",
       "sidebar_button_desc": "Eine Seitenleisten-Schaltfläche, die beim Tippen oder Halten tut, was Sie wählen",
-      "status_button_desc": "Eine kleine Schaltfläche, die beim Tippen oder Halten tut, was Sie wählen",
-      "tools_style": "Darstellung",
-      "tools_style_auto": "Automatisch",
-      "tools_style_equal": "Alle gleich",
-      "tools_style_summary": "Eines, die übrigen zusammengefasst"
+      "status_button_desc": "Eine kleine Schaltfläche, die beim Tippen oder Halten tut, was Sie wählen"
     },
     "actions": { /* Actions a user may choose for a widget */
       "none": "Nichts",

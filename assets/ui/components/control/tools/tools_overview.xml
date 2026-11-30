@@ -9,7 +9,7 @@
       to a line where the room is wide
     - tiles: the same as a grid of tiles; scrolling, as the last resort, where even those don't fit
 
-  The Control page's Tools tab, and the dashboard's tools widget in its automatic style (dashboard_tools.xml).
+  The Control page's Tools tab (tools.xml), and the dashboard's tools widget, compact (dashboard_tools.xml).
 
   Props:    compact  an expression: while it is true, a card leaves out its filament and spindle rows
 -->

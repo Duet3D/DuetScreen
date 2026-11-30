@@ -1,36 +1,13 @@
 <!--
-  The dashboard's tools widget (widgets/temperature/tools.json): the tools, beds and chambers, in the style its
-  setting picks:
+  The dashboard's tools widget (widgets/temperature/tools.json): the tools, beds and chambers as the Control page's
+  Tools tab shows them (tools_overview.xml), compact: in the roomiest arrangement that fits the widget, from every
+  tool's card down to a tile each opening its full control in a dialog.
 
-    - automatic (0): the roomiest arrangement that fits the widget (tools_overview.xml): every tool's card; one tool's,
-      with the rest summarised as tiles; or a tile per tool, bed and chamber, each opening its full control in a dialog
-    - all equally (1): every tool's card, compact, then the beds' and chambers' heaters (tools_list.xml), scrolling if
-      they don't fit
-    - one, with the rest summarised (2): a column of tiles beside the card of the tool shown in detail
-      (tools_summary.xml)
-
-  Tapping a tile shows a tool, or opens it; Select, on its card, makes it the tool in use.
-
-  Props:    style: 0 automatic, 1 all equally, 2 one with the rest summarised
   Data:     source.tool.* (src/UI/Xml/Data/ToolSource.h); om.tools
 -->
 <component>
-	<api>
-		<prop name="style" type="int" default="0"/>
-	</api>
-
 	<view extends="lv_obj" width="100%" height="100%" flex_flow="column" scrollable="false">
 		<style name="card"/>
-		<tools_overview name="automatic" compact="1">
-			<bind_flag_if cond="${style} ne 0" flag="hidden"/>
-		</tools_overview>
-		<lv_obj name="equal" width="100%" height="100%" flex_flow="column" scroll_dir="ver">
-			<style name="pad_zero"/>
-			<bind_flag_if cond="${style} ne 1" flag="hidden"/>
-			<tools_list name="list" compact="1"/>
-		</lv_obj>
-		<tools_summary name="summary" compact="1">
-			<bind_flag_if cond="${style} ne 2" flag="hidden"/>
-		</tools_summary>
+		<tools_overview name="overview" compact="1"/>
 	</view>
 </component>

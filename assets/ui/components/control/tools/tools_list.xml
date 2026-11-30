@@ -1,7 +1,6 @@
 <!--
   The tools and the heaters beside them: a card for every tool (tools_tool.xml), then the beds' and chambers' heaters
-  (tools_beds.xml). The Control page's Tools tab lists them; so does the dashboard's tools widget, compact, when it
-  shows every tool equally (dashboard_tools.xml).
+  (tools_beds.xml). A tools list's roomiest arrangements (tools_overview.xml).
 
   Props:    compact  an expression: while it is true, a tool's card leaves out its filament and spindle rows
             columns  "1" for the cards side by side, as many to a line as fit, each at least 260 wide; else one to a

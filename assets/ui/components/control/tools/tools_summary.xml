@@ -1,8 +1,7 @@
 <!--
   One tool, with the rest summarised: a column of tiles, one per tool (dashboard_tool_tile.xml), beside the card of
   the tool shown in detail, then the beds and chambers: the tool in use, until another's tile is tapped (tapping the
-  tool in use's goes back); each scrolls on its own. The tools widget's second style (dashboard_tools.xml), and a
-  tools list's middle arrangement (tools_overview.xml).
+  tool in use's goes back); each scrolls on its own. A tools list's middle arrangement (tools_overview.xml).
 
   Props:    compact  an expression: while it is true, the card leaves out its filament and spindle rows
   Data:     source.tool.tiles, source.tool.shown (src/UI/Xml/Data/ToolSource.h); om.tools

@@ -2890,10 +2890,6 @@
 			<xs:enumeration value="tr.widget.tool_value"/>
 			<xs:enumeration value="tr.widget.tools"/>
 			<xs:enumeration value="tr.widget.tools_desc"/>
-			<xs:enumeration value="tr.widget.tools_style"/>
-			<xs:enumeration value="tr.widget.tools_style_auto"/>
-			<xs:enumeration value="tr.widget.tools_style_equal"/>
-			<xs:enumeration value="tr.widget.tools_style_summary"/>
 		</xs:restriction>
 	</xs:simpleType>
 	<xs:simpleType name="translation">
@@ -3701,11 +3697,6 @@
 		</xs:attribute>
 		<xs:attribute name="across" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `across` (string)</xs:documentation></xs:annotation>
-		</xs:attribute>
-	</xs:attributeGroup>
-	<xs:attributeGroup name="dashboard_tools.attributes">
-		<xs:attribute name="style" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `style` (int)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_arc.attributes">
@@ -10974,7 +10965,6 @@
 		<xs:annotation><xs:documentation>Component from assets/ui/components/dashboard/dashboard_tools.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
-			<xs:attributeGroup ref="dashboard_tools.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>

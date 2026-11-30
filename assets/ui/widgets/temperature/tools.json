@@ -16,27 +16,5 @@
       240,
       130
     ]
-  },
-  "settings": [
-    {
-      "name": "style",
-      "kind": "choice",
-      "title_tag": "tr.widget.tools_style",
-      "default": 0,
-      "options": [
-        {
-          "value": 0,
-          "title_tag": "tr.widget.tools_style_auto"
-        },
-        {
-          "value": 1,
-          "title_tag": "tr.widget.tools_style_equal"
-        },
-        {
-          "value": 2,
-          "title_tag": "tr.widget.tools_style_summary"
-        }
-      ]
-    }
-  ]
+  }
 }

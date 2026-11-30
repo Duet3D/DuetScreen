@@ -1637,7 +1637,7 @@ TEST_F(TestHomeViewWithData, Dashboard)
 	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/temperature_graph.png");
 
 	/* Open the tool list numberpad */
-	// The first tool's first heater row, as dashboard_tools.xml builds it
+	// The first tool's first heater row, in the cards of the widget's overview (tools_overview.xml)
 	lv_obj_t* toolList = dashboardToolList();
 	lv_obj_t* firstHeater = lv_obj_find_by_name(lv_obj_find_by_name(toolList, "tools"), "heaters");
 	lv_obj_send_event(lv_obj_find_by_name(firstHeater, "active"), LV_EVENT_CLICKED, nullptr);
@@ -1674,48 +1674,35 @@ TEST_F(TestHomeViewWithData, GraphKeyShowsAndHidesItsSeries)
 	EXPECT_TRUE(lv_obj_has_state(key, LV_STATE_CHECKED));
 }
 
-TEST_F(TestHomeViewWithData, ToolsWidgetShowsToolsInTheStyleChosen)
+TEST_F(TestHomeViewWithData, ToolsWidgetShowsToolsAsTheToolsTabDoes)
 {
 	deliverModelEvents();
 	lv_refr_now(nullptr);
-	const auto hidden = [](lv_obj_t* widget, const char* name)
-	{ return lv_obj_has_flag(lv_obj_find_by_name(widget, name), LV_OBJ_FLAG_HIDDEN); };
 
-	// Automatic: the roomiest arrangement that fits the widget; here, too short for every tool's card, even side by
-	// side, one's beside the others' tiles, or a row each: a tile each (WithoutRoomForTheirCards… shows what they
-	// open), all of them without scrolling
-	lv_obj_t* widget = dashboardToolList();
-	EXPECT_FALSE(hidden(widget, "automatic"));
-	EXPECT_TRUE(hidden(widget, "equal"));
-	EXPECT_TRUE(hidden(widget, "summary"));
-	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(widget, "fit"));
+	// The Tools tab's overview, compact, in the roomiest arrangement that fits the widget: here, too short for every
+	// tool's card, even side by side, one's beside the others' tiles, or a row each: a tile each
+	// (WithoutRoomForTheirCards… shows what they open), all of them without scrolling
+	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(dashboardToolList(), "fit"));
 	ASSERT_NE(fit, nullptr);
 	EXPECT_EQ(fit->chosen(), "tiles");
 	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/tools_tiles.png");
+}
 
-	// All equally, the widget's setting: every tool's card
-	auto& editor = UI::Xml::LayoutEditor::get();
-	editor.begin();
-	editor.select("dashboard", "tools");
-	ASSERT_TRUE(editor.setSetting("style", 1));
-	widget = dashboardToolList();
-	EXPECT_FALSE(hidden(widget, "equal"));
-	EXPECT_TRUE(hidden(widget, "automatic"));
-	EXPECT_TRUE(hidden(widget, "summary"));
-
-	// One with the rest summarised: a column of tiles beside the tool in use's card
-	ASSERT_TRUE(editor.setSetting("style", 2));
-	widget = dashboardToolList();
-	EXPECT_FALSE(hidden(widget, "summary"));
-	EXPECT_TRUE(hidden(widget, "automatic"));
-	EXPECT_TRUE(hidden(widget, "equal"));
-	lv_obj_t* summary = lv_obj_find_by_name(widget, "summary");
+TEST_F(TestHomeViewWithData, WhereTheToolsDontAllFitOnesCardIsShownBesideTheOthersTiles)
+{
+	// The Tools tab: too short for every tool's card, but with room for one's beside a column of tiles
+	deliverModelEvents();
+	openControlTab(1);
+	lv_obj_t* tab = page<UI::LvObj>("tools").getRootPtr();
+	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(tab, "fit"));
+	ASSERT_NE(fit, nullptr);
+	ASSERT_EQ(fit->chosen(), "summary");
+	lv_obj_t* summary = lv_obj_find_by_name(tab, "summary");
 	lv_obj_t* tiles = lv_obj_find_by_name(summary, "summary_tiles");
 	lv_obj_t* shown = lv_obj_find_by_name(summary, "shown");
 	ASSERT_EQ(lv_obj_get_child_count(tiles), 4u) << "a tile per tool";
 	ASSERT_EQ(shownChildren(shown), 1u) << "the tool in use, in detail";
-	lv_refr_now(nullptr);
-	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/tools_summary.png");
+	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(shownChild(shown), "name")), "Tool 0");
 
 	// Tapping a tile shows that tool without selecting it; tapping the tool in use's follows the tool in use again
 	std::vector<std::string> sent;
@@ -1724,11 +1711,9 @@ TEST_F(TestHomeViewWithData, ToolsWidgetShowsToolsInTheStyleChosen)
 	EXPECT_TRUE(sent.empty()) << "looking isn't selecting";
 	ASSERT_EQ(shownChildren(shown), 1u);
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(shownChild(shown), "name")), "Dual drive");
-	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/tools_summary_other.png");
 	lv_obj_send_event(lv_obj_get_child(tiles, 0), LV_EVENT_CLICKED, nullptr);
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(shownChild(shown), "name")), "Tool 0");
 	UI::Xml::Services::setGcodeSender(nullptr);
-	editor.cancel();
 }
 
 TEST_F(TestHomeViewWithData, ToolsWidgetFollowsTheToolsAsTheyChange)
