@@ -584,8 +584,9 @@ namespace UI::Xml
 		// placed in it: from its topmost child's top to its bottommost's bottom, with its padding and border
 		const auto contentHeight = [](lv_obj_t* item)
 		{
+			// The screen's coordinates: above its top (scrolled out of sight), negative
 			std::optional<int32_t> top;
-			int32_t bottom = 0;
+			std::optional<int32_t> bottom;
 			const uint32_t count = lv_obj_get_child_count(item);
 			for (uint32_t i = 0; i < count; i++)
 			{
@@ -597,10 +598,10 @@ namespace UI::Xml
 					const int32_t childTop = area.y1 - lv_obj_get_style_margin_top(child, LV_PART_MAIN);
 					const int32_t childBottom = area.y2 + lv_obj_get_style_margin_bottom(child, LV_PART_MAIN);
 					top = top ? std::min(*top, childTop) : childTop;
-					bottom = std::max(bottom, childBottom);
+					bottom = bottom ? std::max(*bottom, childBottom) : childBottom;
 				}
 			}
-			int32_t height = (top ? bottom - *top + 1 : 0) + lv_obj_get_style_pad_top(item, LV_PART_MAIN) +
+			int32_t height = (top ? *bottom - *top + 1 : 0) + lv_obj_get_style_pad_top(item, LV_PART_MAIN) +
 							 lv_obj_get_style_pad_bottom(item, LV_PART_MAIN);
 			const lv_border_side_t sides = lv_obj_get_style_border_side(item, LV_PART_MAIN);
 			const int32_t border = lv_obj_get_style_border_width(item, LV_PART_MAIN);

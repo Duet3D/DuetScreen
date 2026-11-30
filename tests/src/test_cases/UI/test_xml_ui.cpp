@@ -1447,6 +1447,31 @@ TEST_F(TestXmlUi, ListItemsShareEachLineEquallyInWidthAndHeight)
 	}
 }
 
+TEST_F(TestXmlUi, ListLinesAboveTheScreenAreAsTallAsTheirItems)
+{
+	installKeyedScreens();
+	auto& view = makeView("shared_screen");
+	auto& presenter = static_cast<DialogPresenter&>(*view.getPresenter());
+	lv_obj_t* shared = find(view, "shared");
+	const auto item = [&](int32_t i) { return lv_obj_get_child(shared, i); };
+	presenter.setValues({0, 5, 5, 5, 5});
+
+	// Scrolled out of sight above the screen's top, where its items' coordinates are negative: the first line is as
+	// tall as its tallest item still, the second as its own (an item's height measured to the screen's top instead
+	// made lines of centred items taller and shorter in turn, so the layout never finished)
+	lv_obj_set_y(shared, -200);
+	lv_obj_update_layout(shared);
+	for (int32_t i = 0; i < 3; i++)
+	{
+		EXPECT_EQ(lv_obj_get_height(item(i)), 50) << "item " << i;
+	}
+	EXPECT_EQ(lv_obj_get_height(item(3)), 20);
+	EXPECT_EQ(lv_obj_get_height(item(4)), 20);
+	lv_area_t last;
+	lv_obj_get_coords(item(4), &last);
+	EXPECT_LT(last.y2, 0) << "every line above the screen";
+}
+
 TEST_F(TestXmlUi, KeyedListFollowsKeysThatChange)
 {
 	installKeyedScreens();
