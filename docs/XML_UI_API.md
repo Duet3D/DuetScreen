@@ -1065,9 +1065,9 @@ Used by `dialog_number`.
 | Name | Type | Description |
 | --- | --- | --- |
 | `presenter.number.text` | text | What has been typed |
-| `presenter.number.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any |
+| `presenter.number.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any. While none can be used, why, e.g. "Home X first" |
 | `presenter.number.unit` | text | The number's unit, shown after it, e.g. "s"; empty for none |
-| `presenter.number.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots |
+| `presenter.number.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots; 0 while none can be used |
 | `presenter.number.signed` | int | 1 if the number may be negative, so the sign key works |
 | `presenter.number.decimal` | int | 1 if the number may have a fraction, so the dot key works |
 | `presenter.number.steppable` | int | 1 if − and + step the number (`number.step`) |
@@ -1273,9 +1273,9 @@ Used by `notifications`.
 | `presenter.alert.input` | text | The text to start with |
 | `presenter.alert.pad_shown` | int | 1 if a number is asked for, typed on the pad (`alert.pad`) |
 | `presenter.alert.pad.text` | text | What has been typed |
-| `presenter.alert.pad.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any |
+| `presenter.alert.pad.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any. While none can be used, why, e.g. "Home X first" |
 | `presenter.alert.pad.unit` | text | The number's unit, shown after it, e.g. "s"; empty for none |
-| `presenter.alert.pad.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots |
+| `presenter.alert.pad.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots; 0 while none can be used |
 | `presenter.alert.pad.signed` | int | 1 if the number may be negative, so the sign key works |
 | `presenter.alert.pad.decimal` | int | 1 if the number may have a fraction, so the dot key works |
 | `presenter.alert.pad.steppable` | int | 1 if − and + step the number (`alert.pad.step`) |

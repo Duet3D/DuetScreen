@@ -133,6 +133,7 @@ namespace UI::Xml
 		m_text.reset();
 		m_pad.askNumber(request.min, request.max, request.value, false, request.unit);
 		m_pad.setStep(request.step);
+		m_pad.block(request.blocked);
 		m_heater.set(request.heater);
 		m_number = std::move(request);
 		showPresets();

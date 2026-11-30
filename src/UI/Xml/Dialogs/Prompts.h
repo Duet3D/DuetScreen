@@ -57,6 +57,7 @@ namespace UI::Xml::Prompts
 		float step = 0.0f;							  // What − and + beside the number take off or add; none if 0
 		int32_t heater = -1;						  // A heater whose temperature shows above the pad, for its targets
 		std::vector<NumberAction> actions{};		  // Offered on the footer's left: choosing one leaves the pad
+		std::string blocked{};						  // Why no number can be used now (OK off), e.g. "Home X first"
 		std::function<void(float)> onConfirm{};	  // Called with the value the user confirms
 		lv_obj_t* asker = nullptr;				  // The widget asking, which the prompt goes with
 	};

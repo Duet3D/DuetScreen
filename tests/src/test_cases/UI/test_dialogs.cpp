@@ -422,6 +422,42 @@ TEST_F(DialogSurface, TheNumberPadTypesLikeACalculator)
 	runTimers();
 }
 
+TEST_F(DialogSurface, ABlockedNumberPadSaysWhyAndHandsNothingBack)
+{
+	show("dialogs_screen");
+	std::vector<float> numbers;
+	const auto ask = [&](std::string blocked)
+	{
+		UI::Xml::Prompts::askNumber({.header = "X position",
+									 .min = 0,
+									 .max = 100,
+									 .value = 50,
+									 .blocked = std::move(blocked),
+									 .onConfirm = [&](float v) { numbers.push_back(v); }});
+		ASSERT_NE(TestDialogs::shownNamed("dialog_number"), nullptr);
+	};
+	const auto okEnabled = [] { return !lv_obj_has_state(TestDialogs::find("ok"), LV_STATE_DISABLED); };
+
+	// Why, in place of the limits; OK stays off, whatever is typed
+	ask("Home X first");
+	EXPECT_EQ(TestDialogs::text("range"), "Home X first");
+	EXPECT_FALSE(okEnabled());
+	TestDialogs::typeOnPad("25");
+	EXPECT_FALSE(okEnabled());
+	TestDialogs::tap("ok");
+	EXPECT_NE(TestDialogs::shownNamed("dialog_number"), nullptr);
+	TestDialogs::tap("cancel");
+	runTimers();
+	EXPECT_TRUE(numbers.empty());
+
+	// The next number asked for isn't blocked
+	ask("");
+	EXPECT_EQ(TestDialogs::text("range"), "0 to 100");
+	TestDialogs::enterOnPad("25");
+	EXPECT_EQ(numbers, std::vector<float>{25});
+	runTimers();
+}
+
 TEST_F(DialogSurface, TheNumberPadsOtherActionsAskAsItsNextStepThenLeaveIt)
 {
 	show("dialogs_screen");
