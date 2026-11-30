@@ -116,6 +116,19 @@ namespace UI::MoveActions
 		}
 
 		/**
+		 * The axis whose motors `actions.move.disable_motors` turns off: its row's, the chosen other axis', or the one
+		 * its `arg` names by its letter alone; '\0', every motor, for any other `arg` (none, `all`, `XY`, …) or a
+		 * letter the printer has no axis called
+		 */
+		char motorsAxisOf(const Xml::ActionArgs& args)
+		{
+			const bool oneAxis =
+				args.row<Xml::AxisRow>() != nullptr || args.arg.starts_with("other") || args.arg.size() == 1;
+			const char letter = oneAxis ? axisOf(args) : '\0';
+			return letter != '\0' && hasAxis(letter) ? letter : '\0';
+		}
+
+		/**
 		 * The question asked before disabling the motors of the axis called `letter` (M18 X), or all of them (M18) if
 		 * it is '\0', which disables them if agreed
 		 * @param asker The widget asking, which the question goes with; nullptr for none
@@ -394,17 +407,11 @@ namespace UI::MoveActions
 									}
 								});
 		Xml::Actions::addGlobal("move.disable_motors",
-								"Disable the motors (M18): all of them, or one axis' if `arg` is its letter or it is "
-								"raised from a row of `source.axes.all` or `others`. Asks first if confirmations are "
-								"on.",
+								"Disable the motors (M18): one axis' if `arg` is its letter alone or it is raised "
+								"from a row of `source.axes.all` or `others`; all of them for any other `arg`, e.g. "
+								"none or `all`. Asks first if confirmations are on.",
 								"tr.actions.move_disable_motors",
 								[](const Xml::ActionArgs& args)
-								{
-									const char letter = axisOf(args);
-									if (letter == '\0' || hasAxis(letter))
-									{
-										Xml::Prompts::confirm(disableMotorsQuestion(letter, args.target));
-									}
-								});
+								{ Xml::Prompts::confirm(disableMotorsQuestion(motorsAxisOf(args), args.target)); });
 	}
 } // namespace UI::MoveActions

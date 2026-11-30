@@ -2630,6 +2630,29 @@ TEST_F(TestHomeViewWithData, AnAxisTileAlsoHomesItsAxisAndTurnsItsMotorsOff)
 	UI::Xml::Services::setGcodeSender(nullptr);
 }
 
+TEST_F(TestHomeViewWithData, TurningMotorsOffTurnsOffOneAxisOnlyWhenItsLetterAloneIsGiven)
+{
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	StorageHelper::setData(ID_SHOW_CONFIRMATION_DIALOGS, false);
+	const auto disable = [&](std::string_view arg)
+	{
+		sent.clear();
+		UI::Xml::Actions::dispatch(lv_screen_active(), "actions.move.disable_motors", arg);
+		return sent.empty() ? std::string("nothing") : sent.back();
+	};
+
+	// An axis' letter alone turns off its motors
+	EXPECT_EQ(disable("X"), "M18 X\n");
+	// Anything else turns them all off, e.g. what a user's button kept from homing ("all", whose 'a' is no axis's)
+	EXPECT_EQ(disable(""), "M18\n");
+	EXPECT_EQ(disable("all"), "M18\n");
+	EXPECT_EQ(disable("XY"), "M18\n");
+	// A letter the printer has no axis called, too
+	EXPECT_EQ(disable("Q"), "M18\n");
+	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
 TEST_F(TestHomeViewWithData, EveryIconFollowsTheIconSetChosen)
 {
 	// The Control page's Tools tab shows icons of every kind: the sidebar's, the tabs', drawn ones and buttons'
