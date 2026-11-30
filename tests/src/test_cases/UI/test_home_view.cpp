@@ -2616,6 +2616,46 @@ TEST_F(TestHomeViewWithData, AnAxisWithItsArrowsSwappedJogsTheOtherWay)
 	UI::Xml::Services::setGcodeSender(nullptr);
 }
 
+TEST_F(TestHomeViewWithData, EachAxisArrowsAreSwappedInTheGeneralSettings)
+{
+	UI::openScreen(std::string_view("settings"));
+	settingsPage().setActiveTab(SETTINGS_GENERAL);
+	deliverModelEvents();
+	lv_obj_t* group = lv_obj_find_by_name(UI::findView("settings_general")->getRootPtr(), "jog_directions");
+	ASSERT_NE(group, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(group, LV_OBJ_FLAG_HIDDEN)) << "shown while connected";
+	lv_obj_t* list = lv_obj_find_by_name(group, "list");
+	ASSERT_EQ(lv_obj_get_child_count(list), 3u) << "a row for each of X, Y and Z";
+	const auto text = [](lv_obj_t* parent, const char* name)
+	{ return std::string(lv_label_get_text(lv_obj_find_by_name(parent, name))); };
+
+	// Each row: the axis, which arrow is its forward one, and what that jogs, the first while not swapped
+	lv_obj_t* x = lv_obj_get_child(list, 0);
+	lv_obj_t* z = lv_obj_get_child(list, 2);
+	EXPECT_EQ(text(x, "title"), "X");
+	EXPECT_EQ(text(x, "hint"), _("settings.hints.jog_right"));
+	EXPECT_EQ(text(z, "hint"), _("settings.hints.jog_up"));
+	EXPECT_EQ(text(lv_obj_find_by_name(z, "option_0"), "label"), "Z+");
+	EXPECT_EQ(text(lv_obj_find_by_name(z, "option_1"), "label"), "Z−");
+	EXPECT_TRUE(lv_obj_has_state(lv_obj_find_by_name(z, "option_0"), LV_STATE_CHECKED));
+
+	// Z's up arrow jogs Z− once chosen, on the Move tab too, and back
+	lv_obj_send_event(lv_obj_find_by_name(z, "option_1"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "Z");
+	EXPECT_TRUE(lv_obj_has_state(lv_obj_find_by_name(z, "option_1"), LV_STATE_CHECKED));
+	openControlTab(0);
+	lv_obj_t* column = lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "z_control");
+	EXPECT_EQ(text(lv_obj_find_by_name(column, "up"), "label"), "−");
+	lv_obj_send_event(lv_obj_find_by_name(z, "option_0"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "");
+	EXPECT_EQ(text(lv_obj_find_by_name(column, "up"), "label"), "+");
+
+	// Its axes are the machine's: none while it isn't connected
+	OM::SetStatus(OM::PrinterStatus::disconnected);
+	deliverModelEvents();
+	EXPECT_TRUE(lv_obj_has_flag(group, LV_OBJ_FLAG_HIDDEN));
+}
+
 TEST_F(TestHomeViewWithData, MacroView)
 {
 	openFilesTab(0);
@@ -2640,6 +2680,8 @@ TEST_F(TestHomeViewWithData, SettingsView)
 
 	settings.setActiveTab(SETTINGS_GENERAL);
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/general.png")
+	scrollToEnd("settings_general"); // Every axis' jog direction
+	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/general_end.png")
 
 	settings.setActiveTab(SETTINGS_DISPLAY);
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/display.png")

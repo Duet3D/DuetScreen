@@ -253,6 +253,18 @@ namespace UI::MoveActions
 					jog(letter, jogsPositive(args.arg, letter));
 				}
 			});
+		Xml::Actions::addGlobal("move.reverse_jog",
+								"Swap an axis' arrows, so forward (up, or right for X) jogs it backwards, or put them "
+								"back: from a <ds_choice> of its `directions` in a row of `source.axes.all` or "
+								"`others`, the index picked (1 swaps them). Kept as a setting of the screen.",
+								[](const Xml::ActionArgs& args)
+								{
+									const auto picked = args.edited();
+									if (args.row<Xml::AxisRow>() != nullptr && picked)
+									{
+										Xml::AxesSource::reverse(axisOf(args), *picked >= 1);
+									}
+								});
 		Xml::Actions::addGlobal("move.home",
 								"Home: `arg` is `X`, `Y`, `Z`, `XY` or `all`, or raise it from a row of "
 								"`source.axes.all` or `others`. Asks first if confirmations are on.",

@@ -469,6 +469,7 @@
       "groups": {
         "language_keyboard": "Idioma e teclado",
         "machine": "Controlo da máquina",
+        "jog_directions": "Sentidos de deslocação",
         "screen": "Ecrã",
         "appearance": "Aspeto",
         "home": "Ecrã inicial",
@@ -508,6 +509,8 @@
         "confirmations": "Perguntar antes de ações que alteram a máquina",
         "units": "Como o ecrã mostra distâncias e velocidades. Os movimentos são convertidos para as unidades do Duet (G20/G21)",
         "job_progress": "O que a barra de progresso mede",
+        "jog_right": "O que a seta para a direita move",
+        "jog_up": "O que a seta para cima move",
         "screensaver": "Segundos sem toque até o ecrã escurecer; 0 para nunca",
         "colours": "Tons de destaque e croma",
         "customise": "Adicionar, mover e redimensionar os widgets do painel",

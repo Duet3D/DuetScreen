@@ -9,6 +9,7 @@
 #include "PrinterModel.h"
 #include "Storage.h"
 #include "UI/Core/Model.h"
+#include "i18n/i18n.h"
 #include "utils/StorageHelper.h"
 #include "utils/UnitSystem.h"
 #include <algorithm>
@@ -90,6 +91,18 @@ namespace UI::Xml
 		f.field("jog_usable", jogUsable, "1 if the axis can be jogged or set (homed, or moves before homing allowed)");
 		f.field("home_usable", homeUsable, "1 if it can be homed");
 		f.field("chosen", chosen, "In `source.axes.others`: 1 for the axis chosen to be jogged, else 0");
+		f.field(
+			"reversed",
+			reversed,
+			"1 if its arrows are swapped: forward (up, or right for X) jogs it backwards (actions.move.reverse_jog)");
+		f.field("directions",
+				directions,
+				"The ways its forward arrow can jog it, one per line, e.g. \"X+\" and \"X−\", for a <ds_choice> of "
+				"`reversed` (actions.move.reverse_jog)");
+		f.field("direction_hint",
+				directionHint,
+				"Which its forward arrow is, translated, for the hint of a choice of `directions`: \"What the up "
+				"arrow jogs\", or the right arrow for X");
 	}
 
 	void AxesSource::NamedAxis::show(const OM::Node& axis, bool connected, bool reversed)
@@ -214,6 +227,9 @@ namespace UI::Xml
 			row.homed.set(axis["homed"].boolean() ? 1 : 0);
 			row.jogUsable.set(canMove(axis) ? 1 : 0);
 			row.homeUsable.set(homeable ? 1 : 0);
+			row.reversed.set(reversed(letter) ? 1 : 0);
+			row.directions.set(fmt::format("{0}+\n{0}−", letter));
+			row.directionHint.set(letter == 'X' ? _("settings.hints.jog_right") : _("settings.hints.jog_up"));
 		};
 		m_all.sync(all.size(), [&](AxisRow& row, size_t i) { show(row, all[i]); });
 

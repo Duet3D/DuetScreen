@@ -136,6 +136,9 @@ Each row of `source.axes.all`:
 | `row.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `row.home_usable` | int | 1 if it can be homed |
 | `row.chosen` | int | In `source.axes.others`: 1 for the axis chosen to be jogged, else 0 |
+| `row.reversed` | int | 1 if its arrows are swapped: forward (up, or right for X) jogs it backwards (actions.move.reverse_jog) |
+| `row.directions` | text | The ways its forward arrow can jog it, one per line, e.g. "X+" and "X−", for a <ds_choice> of `reversed` (actions.move.reverse_jog) |
+| `row.direction_hint` | text | Which its forward arrow is, translated, for the hint of a choice of `directions`: "What the up arrow jogs", or the right arrow for X |
 
 Each row of `source.axes.others`:
 
@@ -148,6 +151,9 @@ Each row of `source.axes.others`:
 | `row.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `row.home_usable` | int | 1 if it can be homed |
 | `row.chosen` | int | In `source.axes.others`: 1 for the axis chosen to be jogged, else 0 |
+| `row.reversed` | int | 1 if its arrows are swapped: forward (up, or right for X) jogs it backwards (actions.move.reverse_jog) |
+| `row.directions` | text | The ways its forward arrow can jog it, one per line, e.g. "X+" and "X−", for a <ds_choice> of `reversed` (actions.move.reverse_jog) |
+| `row.direction_hint` | text | Which its forward arrow is, translated, for the hint of a choice of `directions`: "What the up arrow jogs", or the right arrow for X |
 
 ### babystep
 
@@ -854,6 +860,7 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.move.jog` | Jog by the chosen distance at the chosen speed (source.jog). `arg` is the axis and the way, `X+`, `Z-`, …, or the arrow pressed, `Y forward` (pointing up, or right for X) or `Y backward`, which jogs the way its `source.axes.<axis>.forward_sign` or `backward_sign` says; `other…` for the axis chosen from source.axes.others; from a row of `source.axes.all` or `others`, just the way or the arrow. Offered to users for their widgets' action settings, as `tr.actions.move_jog`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.open_homing` | Open the shared homing dialog: home all, each axis, motors off. Offered to users for their widgets' action settings, as `tr.actions.move_open_homing`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.open_work_zero` | Open the shared work zero dialog, for a CNC: the workplace in use, and zeroing axes. Offered to users for their widgets' action settings, as `tr.actions.move_open_work_zero`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.reverse_jog` | Swap an axis' arrows, so forward (up, or right for X) jogs it backwards, or put them back: from a <ds_choice> of its `directions` in a row of `source.axes.all` or `others`, the index picked (1 swaps them). Kept as a setting of the screen. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.set_position` | Ask for a position and move there. `arg` is the axis letter, or raise it from a row of `source.axes.all` or `others`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.workplace` | Use workplace `arg`, 1-9: G54 to G59, then G59.1 to G59.3. Offered to users for their widgets' action settings, as `tr.actions.move_workplace`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.zero` | Make the current position work zero in the workplace in use (G10 L20): `arg` is the axis letter or `all`, or raise it from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_zero`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
@@ -3386,6 +3393,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`settings_developer`](#settings_developer) |  |  | `settings` | [settings_developer.xml](../assets/ui/components/settings/settings_developer.xml) |
 | [`settings_display`](#settings_display) |  |  | `settings` | [settings_display.xml](../assets/ui/components/settings/settings_display.xml) |
 | [`settings_general`](#settings) |  |  | `settings` | [settings_general.xml](../assets/ui/components/settings/settings_general.xml) |
+| `settings_jog_direction` |  |  | `settings_general` | [settings_jog_direction.xml](../assets/ui/components/settings/settings_jog_direction.xml) |
 | [`settings_notifications`](#settings_notifications) |  |  | `settings` | [settings_notifications.xml](../assets/ui/components/settings/settings_notifications.xml) |
 | [`settings_simulator`](#settings_simulator) |  |  | `settings` | [settings_simulator.xml](../assets/ui/components/settings/settings_simulator.xml) |
 | `settings_simulator_axis` |  |  | `settings_simulator` | [settings_simulator_axis.xml](../assets/ui/components/settings/settings_simulator_axis.xml) |

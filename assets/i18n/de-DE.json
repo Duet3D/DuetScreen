@@ -469,6 +469,7 @@
       "groups": {
         "language_keyboard": "Sprache und Tastatur",
         "machine": "Maschinensteuerung",
+        "jog_directions": "Verfahrrichtungen",
         "screen": "Bildschirm",
         "appearance": "Erscheinungsbild",
         "home": "Startbildschirm",
@@ -508,6 +509,8 @@
         "confirmations": "Vor Aktionen, die die Maschine verändern, zuerst nachfragen",
         "units": "Wie der Bildschirm Wege und Geschwindigkeiten zeigt. Bewegungen werden in die Einheiten des Duet umgerechnet (G20/G21)",
         "job_progress": "Was der Fortschrittsbalken misst",
+        "jog_right": "Was der Pfeil nach rechts verfährt",
+        "jog_up": "Was der Pfeil nach oben verfährt",
         "screensaver": "Sekunden ohne Berührung, bis der Bildschirm dunkler wird; 0 für nie",
         "colours": "Akzentfarbtöne und Chroma",
         "customise": "Widgets des Dashboards hinzufügen, verschieben und skalieren",

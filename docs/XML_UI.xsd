@@ -158,6 +158,8 @@
 			<xs:enumeration value="row.current"/>
 			<xs:enumeration value="row.description"/>
 			<xs:enumeration value="row.detail"/>
+			<xs:enumeration value="row.direction_hint"/>
+			<xs:enumeration value="row.directions"/>
 			<xs:enumeration value="row.extruders"/>
 			<xs:enumeration value="row.fans"/>
 			<xs:enumeration value="row.fault"/>
@@ -196,6 +198,7 @@
 			<xs:enumeration value="row.presets"/>
 			<xs:enumeration value="row.print_time"/>
 			<xs:enumeration value="row.reverse"/>
+			<xs:enumeration value="row.reversed"/>
 			<xs:enumeration value="row.role"/>
 			<xs:enumeration value="row.secured"/>
 			<xs:enumeration value="row.selected"/>
@@ -601,6 +604,7 @@
 			<xs:enumeration value="actions.move.jog"/>
 			<xs:enumeration value="actions.move.open_homing"/>
 			<xs:enumeration value="actions.move.open_work_zero"/>
+			<xs:enumeration value="actions.move.reverse_jog"/>
 			<xs:enumeration value="actions.move.set_position"/>
 			<xs:enumeration value="actions.move.workplace"/>
 			<xs:enumeration value="actions.move.zero"/>
@@ -966,6 +970,7 @@
 			<xs:enumeration value="settings_developer"/>
 			<xs:enumeration value="settings_display"/>
 			<xs:enumeration value="settings_general"/>
+			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -1159,6 +1164,7 @@
 			<xs:enumeration value="settings_developer"/>
 			<xs:enumeration value="settings_display"/>
 			<xs:enumeration value="settings_general"/>
+			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -1413,6 +1419,7 @@
 			<xs:enumeration value="settings_developer"/>
 			<xs:enumeration value="settings_display"/>
 			<xs:enumeration value="settings_general"/>
+			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -2333,6 +2340,7 @@
 			<xs:enumeration value="tr.settings.groups.duet"/>
 			<xs:enumeration value="tr.settings.groups.erase"/>
 			<xs:enumeration value="tr.settings.groups.home"/>
+			<xs:enumeration value="tr.settings.groups.jog_directions"/>
 			<xs:enumeration value="tr.settings.groups.language_keyboard"/>
 			<xs:enumeration value="tr.settings.groups.logging"/>
 			<xs:enumeration value="tr.settings.groups.machine"/>
@@ -2354,6 +2362,8 @@
 			<xs:enumeration value="tr.settings.hints.erase"/>
 			<xs:enumeration value="tr.settings.hints.hardware_test"/>
 			<xs:enumeration value="tr.settings.hints.job_progress"/>
+			<xs:enumeration value="tr.settings.hints.jog_right"/>
+			<xs:enumeration value="tr.settings.hints.jog_up"/>
 			<xs:enumeration value="tr.settings.hints.language"/>
 			<xs:enumeration value="tr.settings.hints.notification_level"/>
 			<xs:enumeration value="tr.settings.hints.poll_interval"/>
@@ -18237,6 +18247,15 @@
 		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_general.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="settings_jog_direction">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_jog_direction.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="ds_setting.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>

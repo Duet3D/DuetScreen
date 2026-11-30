@@ -43,6 +43,9 @@ namespace UI::Xml
 		IntSubject jogUsable;		// 1 if it can be jogged
 		IntSubject homeUsable;		// 1 if it can be homed
 		IntSubject chosen;			// In `others`: 1 for the axis chosen to be jogged
+		IntSubject reversed;		// 1 if its arrows are swapped: forward (up, or right for X) jogs it backwards
+		StringSubject<16> directions; // The ways its forward arrow can jog it, "X+" and "X−", one per line
+		StringSubject<96> directionHint; // Which its forward arrow is, translated: "What the up arrow jogs"
 	};
 
 	/** Publishes `source.axes.*` */
