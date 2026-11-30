@@ -1226,6 +1226,7 @@ Used by `heightmap`.
 | `presenter.stats.max` | text | Highest deviation in the displayed unit |
 | `presenter.stats.mean` | text | Mean error in the displayed unit |
 | `presenter.stats.rms` | text | RMS error in the displayed unit |
+| `presenter.stats.shown` | int | 1 if there are statistics to show: a mesh with points is shown |
 | `presenter.statistics_open` | int | 1 while the statistics' dialog is open (heightmap.open_statistics), which empties it |
 | `presenter.mode` | int | How values are coloured: 0 fixed (±0.25 mm), 1 auto (the map's own range) |
 | `presenter.levelling_usable` | int | 1 if the bed can be levelled or probed: connected and no job running |

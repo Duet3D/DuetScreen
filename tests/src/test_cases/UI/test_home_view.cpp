@@ -2285,6 +2285,10 @@ TEST_F(TestHomeViewWithData, BedMeshListsSavedMeshesShowsOneAndColoursIt)
 		R"({"type":"f","name":"textured.csv","size":400,"date":"2025-01-03T10:00:00"}],"next":0})"));
 	deliverModelEvents();
 	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(page, "no_maps"), LV_OBJ_FLAG_HIDDEN));
+	// No mesh is shown yet: rather than statistics of nothing, how to get one
+	lv_obj_t* noStatistics = lv_obj_find_by_name(page, "no_statistics");
+	ASSERT_NE(noStatistics, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(noStatistics, LV_OBJ_FLAG_HIDDEN));
 
 	// The mesh shown is picked from those saved in a choice dialog; this printer's own is shown at first
 	lv_obj_send_event(choice, LV_EVENT_CLICKED, nullptr);
@@ -2307,6 +2311,7 @@ TEST_F(TestHomeViewWithData, BedMeshListsSavedMeshesShowsOneAndColoursIt)
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(page, "detail")), "textured.csv")
 		<< "the mesh shown is named above it";
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(lv_obj_find_by_name(page, "points"), "value")), "9");
+	EXPECT_TRUE(lv_obj_has_flag(noStatistics, LV_OBJ_FLAG_HIDDEN));
 	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/heightmap_fixed.png");
 
 	// Coloured by a fixed scale, or by the mesh's own range

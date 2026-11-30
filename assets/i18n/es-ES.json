@@ -214,6 +214,7 @@
       "level_bed_hint": "Ejecuta bed.g (G32)",
       "level": "Nivelar",
       "no_maps": "Aún no hay mallas guardadas: sondea la cama para crear una",
+      "no_statistics": "No hay malla que mostrar: sondea la cama o elige una malla guardada",
       "mesh": "Malla:",
       "no_mesh": "Ninguna",
       "select_mesh": "Elige una malla"

@@ -214,6 +214,7 @@
       "level_bed_hint": "Exécute bed.g (G32)",
       "level": "Niveler",
       "no_maps": "Aucun maillage enregistré : palpez le plateau pour en créer un",
+      "no_statistics": "Aucun maillage à afficher : palpez le plateau ou choisissez un maillage enregistré",
       "mesh": "Maillage :",
       "no_mesh": "Aucun",
       "select_mesh": "Choisir un maillage"

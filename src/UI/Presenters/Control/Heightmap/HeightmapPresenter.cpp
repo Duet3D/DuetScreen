@@ -81,6 +81,7 @@ namespace UI
 		f.field("stats.max", m_max, "Highest deviation in the displayed unit");
 		f.field("stats.mean", m_mean, "Mean error in the displayed unit");
 		f.field("stats.rms", m_rms, "RMS error in the displayed unit");
+		f.field("stats.shown", m_statsShown, "1 if there are statistics to show: a mesh with points is shown");
 		f.field("statistics_open",
 				m_statisticsOpen,
 				"1 while the statistics' dialog is open (heightmap.open_statistics), which empties it");
@@ -235,6 +236,7 @@ namespace UI
 		m_max.set(_("heightmap.max_error", distance(max), unit));
 		m_mean.set(_("heightmap.mean_error", distance(mean), unit));
 		m_rms.set(_("heightmap.std_dev", distance(rms), unit));
+		m_statsShown.set(points > 0 ? 1 : 0);
 	}
 
 	void HeightmapPresenter::clear()

@@ -130,6 +130,7 @@
 			<xs:enumeration value="presenter.stats.min"/>
 			<xs:enumeration value="presenter.stats.points"/>
 			<xs:enumeration value="presenter.stats.rms"/>
+			<xs:enumeration value="presenter.stats.shown"/>
 			<xs:enumeration value="presenter.status"/>
 			<xs:enumeration value="presenter.surface"/>
 			<xs:enumeration value="presenter.swatches"/>
@@ -2191,6 +2192,7 @@
 			<xs:enumeration value="tr.heightmap.min_error"/>
 			<xs:enumeration value="tr.heightmap.no_maps"/>
 			<xs:enumeration value="tr.heightmap.no_mesh"/>
+			<xs:enumeration value="tr.heightmap.no_statistics"/>
 			<xs:enumeration value="tr.heightmap.not_supported"/>
 			<xs:enumeration value="tr.heightmap.num_points"/>
 			<xs:enumeration value="tr.heightmap.points"/>

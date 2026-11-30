@@ -214,6 +214,7 @@
       "level_bed_hint": "Executa bed.g (G32)",
       "level": "Nivelar",
       "no_maps": "Ainda não há malhas guardadas: sonde a mesa para criar uma",
+      "no_statistics": "Nenhuma malha para mostrar: sonde a mesa ou escolha uma malha guardada",
       "mesh": "Malha:",
       "no_mesh": "Nenhuma",
       "select_mesh": "Escolha uma malha"
