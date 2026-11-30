@@ -8,6 +8,7 @@
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/View/Actions.h"
 #include "src/xml/parsers/lv_xml_obj_parser.h"
+#include <algorithm>
 #include <map>
 
 namespace UI::Xml::DialogParts
@@ -16,10 +17,17 @@ namespace UI::Xml::DialogParts
 
 	namespace
 	{
-		/** Every part, and which it is */
-		std::map<lv_obj_t*, Part>& parts()
+		/** A part: which it is, and the content it is written in */
+		struct Written
 		{
-			static std::map<lv_obj_t*, Part> s_parts;
+			Part part;		   // Which part it is
+			lv_obj_t* content; // The content it is written in, wherever it is shown
+		};
+
+		/** Every part */
+		std::map<lv_obj_t*, Written>& parts()
+		{
+			static std::map<lv_obj_t*, Written> s_parts;
 			return s_parts;
 		}
 
@@ -39,9 +47,15 @@ namespace UI::Xml::DialogParts
 			lv_obj_remove_flag(obj, LV_OBJ_FLAG_SCROLLABLE);
 			// Shown on the card rather than in the content, its actions still look outwards from it
 			Actions::setOwner(obj, content);
-			parts()[obj] = part;
+			parts()[obj] = {.part = part, .content = content};
 			lv_obj_add_event_cb(obj, deletedCb, LV_EVENT_DELETE, nullptr);
 			return obj;
+		}
+
+		/** `<ds_dialog_header>` create callback: a row, between the header's title and its close button */
+		void* headerCreate(lv_xml_parser_state_t* state, const char** /* attrs */)
+		{
+			return create(state, Part::header, Themes::getComponentStyles().dialog_header_items);
 		}
 
 		/** `<ds_dialog_footer>` create callback: a row of buttons, the main one last */
@@ -59,6 +73,24 @@ namespace UI::Xml::DialogParts
 
 	void registerXml()
 	{
+		Widgets::add(
+			{.name = "ds_dialog_header",
+			 .extends = "lv_obj",
+			 .description =
+				 "What a dialog step has to say or do about all of it, written in a `<ds_dialog>` or a prompt: a row, "
+				 "shown in the card's header between the step's title and the close button while the step shows, "
+				 "e.g. the state of what the dialog is about and a button acting on it. Styled `dialog_header_items`.",
+			 .example = R"(<ds_dialog_header>
+	<lv_label name="in_use" translation_tag="tr.tools.in_use">
+		<style name="chip"/>
+	</lv_label>
+	<ds_button name="select" translation_tag="tr.tools.select">
+		<style name="dialog_button"/>
+		<style name="action_btn"/>
+	</ds_button>
+</ds_dialog_header>)"},
+			headerCreate,
+			xmlApply);
 		Widgets::add(
 			{.name = "ds_dialog_footer",
 			 .extends = "lv_obj",
@@ -83,15 +115,10 @@ namespace UI::Xml::DialogParts
 
 	lv_obj_t* in(lv_obj_t* content, Part part)
 	{
-		const uint32_t count = content != nullptr ? lv_obj_get_child_count(content) : 0;
-		for (uint32_t i = 0; i < count; i++)
-		{
-			lv_obj_t* child = lv_obj_get_child(content, static_cast<int32_t>(i));
-			if (const auto found = parts().find(child); found != parts().end() && found->second == part)
-			{
-				return child;
-			}
-		}
-		return nullptr;
+		const auto found = std::find_if(parts().begin(),
+										parts().end(),
+										[content, part](const auto& written)
+										{ return written.second.content == content && written.second.part == part; });
+		return content != nullptr && found != parts().end() ? found->first : nullptr;
 	}
 } // namespace UI::Xml::DialogParts

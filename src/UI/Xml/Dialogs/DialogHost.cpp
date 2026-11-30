@@ -585,7 +585,7 @@ namespace UI::Xml
 					slideIn(content, motion == Motion::forward ? width : -width);
 					for (const PartPlace& place : m_parts)
 					{
-						if (place.shown != nullptr)
+						if (place.shown != nullptr && place.slides)
 						{
 							slideIn(place.shown, motion == Motion::forward ? width : -width);
 						}
@@ -770,12 +770,16 @@ namespace UI::Xml
 		const auto& stack = shown();
 		if (stack.empty())
 		{
-			m_presenter->show(nullptr, nullptr, false, false, false);
+			m_presenter->show({});
 			return;
 		}
 		DialogStep* top = stack.back().step;
-		lv_subject_t* from = stack.size() > 1 ? stack[stack.size() - 2].step->title() : nullptr;
-		m_presenter->show(top->title(), from, stack.size() > 1 && !top->blocking(), !anyBlocking(stack), top->flush());
+		m_presenter->show({.title = top->title(),
+						   .from = stack.size() > 1 ? stack[stack.size() - 2].step->title() : nullptr,
+						   .canGoBack = stack.size() > 1 && !top->blocking(),
+						   .canClose = !anyBlocking(stack),
+						   .items = DialogParts::in(top->content(), DialogParts::Part::header) != nullptr,
+						   .flush = top->flush()});
 	}
 
 	void DialogHost::notifyNavigation() const

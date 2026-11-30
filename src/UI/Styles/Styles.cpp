@@ -368,6 +368,7 @@ namespace UI::Themes
 		{"dialog_title", &ComponentStyles::dialog_title},
 		{"dialog_from", &ComponentStyles::dialog_from},
 		{"dialog_icon_button", &ComponentStyles::dialog_icon_button},
+		{"dialog_header_items", &ComponentStyles::dialog_header_items},
 		{"dialog_body", &ComponentStyles::dialog_body},
 		{"dialog_body_flush", &ComponentStyles::dialog_body_flush},
 		{"dialog_footer", &ComponentStyles::dialog_footer},

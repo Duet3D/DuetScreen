@@ -374,6 +374,7 @@ namespace UI::Themes
 		Style dialog_title;		  // The step's title
 		Style dialog_from;		  // The title of the step it came from, under it
 		Style dialog_icon_button; // The back and close buttons
+		Style dialog_header_items; // A step's own widgets in the header (ds_dialog_header), before the close button
 		Style dialog_body;		  // Around the step's content
 		Style dialog_body_flush;  // Around a flush step's content (ds_dialog flush): nothing
 		Style dialog_footer;	  // A row of a step's buttons, its main one last

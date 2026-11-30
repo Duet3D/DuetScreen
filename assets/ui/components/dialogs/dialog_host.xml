@@ -1,9 +1,11 @@
 <!--
   The dialog surface's chrome: a dimmed backdrop and one card on it, with a header (the back button from a dialog's
-  second step, the step's title and the one it came from, the close button) and the body the step's content goes in.
+  second step, the step's title and the one it came from, the step's own widgets for it, the close button), the body
+  the step's content goes in, and under it the step's footer.
   Each <ds_dialog_host> (the home screen's, over its main window) builds one; it places and sizes the card itself, and
   moves each step's content in and out of the body (src/UI/Xml/Dialogs/DialogHost.h). The parts it uses are found by
-  name: `backdrop`, `card` and `body`.
+  name: `backdrop`, `card` and `body`, and `header_items` and `footer` for the step's own parts
+  (src/UI/Xml/Dialogs/DialogParts.h).
 
   Fields and actions: src/UI/Xml/Dialogs/DialogHostPresenter.h
 -->
@@ -42,6 +44,10 @@
 						<style name="dialog_from"/>
 						<bind_flag_if_eq subject="presenter.from" flag="hidden" ref_value=""/>
 					</lv_label>
+				</lv_obj>
+				<!-- The step's own widgets for the header (its <ds_dialog_header>), before the close button -->
+				<lv_obj name="header_items" width="content" height="content" scrollable="false" hidden="true">
+					<style name="pad_zero"/>
 				</lv_obj>
 				<ds_button name="close" icon="close.png">
 					<style name="dialog_icon_button"/>

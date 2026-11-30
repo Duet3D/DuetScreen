@@ -34,7 +34,10 @@ namespace TestDialogs
 				   : nullptr;
 	}
 
-	/** The widget called `name` in the step shown or its footer (kept under it, outside it), or nullptr */
+	/**
+	 * The widget called `name` in the step shown, or in its parts shown on the card outside it (its header's widgets,
+	 * its footer), or nullptr
+	 */
 	inline lv_obj_t* find(const char* name)
 	{
 		lv_obj_t* content = shown();
@@ -42,8 +45,16 @@ namespace TestDialogs
 		{
 			return nullptr;
 		}
-		lv_obj_t* found = lv_obj_find_by_name(content, name);
-		return found != nullptr ? found : lv_obj_find_by_name(lv_obj_find_by_name(host().root(), "footer"), name);
+		for (lv_obj_t* in : {content,
+							 lv_obj_find_by_name(host().root(), "header_items"),
+							 lv_obj_find_by_name(host().root(), "footer")})
+		{
+			if (lv_obj_t* found = in != nullptr ? lv_obj_find_by_name(in, name) : nullptr)
+			{
+				return found;
+			}
+		}
+		return nullptr;
 	}
 
 	/** The text of the label called `name` in the step shown, or empty */

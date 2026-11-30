@@ -1066,7 +1066,7 @@ Used by `dialog_host`.
 | `presenter.can_go_back` | int | 1 if the back button shows: a later step that isn't blocking |
 | `presenter.can_close` | int | 1 if the close button shows: no step of the dialog is blocking |
 | `presenter.flush` | int | 1 if the step's content is flush (a ds_dialog's `flush`): rows reaching the card's edges, with no padding around them |
-| `presenter.header_shown` | int | 1 if the header has anything to show: a title, or a button (a blocking step without a title has none) |
+| `presenter.header_shown` | int | 1 if the header has anything to show: a title, a button or the step's own widgets (a blocking step with neither a title nor a <ds_dialog_header> has none) |
 
 | Action | Description |
 | --- | --- |
@@ -1671,6 +1671,26 @@ Also takes every `lv_obj` attribute.
 ```
 
 ![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_dialog_footer.png)
+
+### ds_dialog_header
+
+What a dialog step has to say or do about all of it, written in a `<ds_dialog>` or a prompt: a row, shown in the card's header between the step's title and the close button while the step shows, e.g. the state of what the dialog is about and a button acting on it. Styled `dialog_header_items`.
+
+Also takes every `lv_obj` attribute.
+
+```xml
+<ds_dialog_header>
+	<lv_label name="in_use" translation_tag="tr.tools.in_use">
+		<style name="chip"/>
+	</lv_label>
+	<ds_button name="select" translation_tag="tr.tools.select">
+		<style name="dialog_button"/>
+		<style name="action_btn"/>
+	</ds_button>
+</ds_dialog_header>
+```
+
+![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_dialog_header.png)
 
 ### ds_dialog_host
 
@@ -3804,6 +3824,7 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `dialog_title` | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_title.png) | text_color=#text_header text_font=font_header |
 | `dialog_from` | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_from.png) | text_color=#text_muted text_font=font_subdued |
 | `dialog_icon_button` |  | width=40 height=40 pad_all=8 |
+| `dialog_header_items` | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_header_items.png) | width=content height=content layout=flex flex_flow=row flex_cross_place=center flex_track_place=center pad_all=0 pad_column=8 |
 | `dialog_body` |  | pad_hor=14 pad_ver=12 |
 | `dialog_body_flush` |  | pad_all=0 |
 | `dialog_footer` | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_footer.png) | width=100% height=content layout=flex flex_flow=row flex_main_place=end pad_hor=14 pad_top=0 pad_bottom=12 pad_column=8 |

@@ -193,6 +193,7 @@ namespace UI::Xml
 		{
 			DialogParts::Part part;	   // The part that goes there
 			const char* name;		   // The chrome's widget it goes in
+			bool slides;			   // Whether it slides with the content to another step, as the title doesn't
 			lv_obj_t* place = nullptr; // That widget; hidden while the step shown has no such part
 			lv_obj_t* shown = nullptr; // The step shown's part, moved there from its content
 			uint32_t index = 0;		   // Where that part goes back to among its content's children
@@ -224,8 +225,9 @@ namespace UI::Xml
 		std::shared_ptr<DialogHostPresenter> m_presenter; // The chrome's presenter
 		lv_obj_t* m_card = nullptr;				   // The card
 		lv_obj_t* m_body = nullptr;				   // Where the step's content goes
-		std::array<PartPlace, 1> m_parts{{
-			{.part = DialogParts::Part::footer, .name = "footer"}, // Its buttons, under the body
+		std::array<PartPlace, 2> m_parts{{
+			{.part = DialogParts::Part::header, .name = "header_items", .slides = false}, // Beside the title
+			{.part = DialogParts::Part::footer, .name = "footer", .slides = true},		  // Its buttons, under the body
 		}}; // Where the step shown's parts go on the card
 		lv_obj_t* m_parking = nullptr;			   // Hidden: where owned steps' contents live while not shown
 		bool m_navigation;						   // Whether navigation goes through it

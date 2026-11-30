@@ -59,23 +59,25 @@ namespace UI::Xml
 				"padding around them");
 		f.field("header_shown",
 				m_headerShown,
-				"1 if the header has anything to show: a title, or a button (a blocking step without a title has "
-				"none)");
+				"1 if the header has anything to show: a title, a button or the step's own widgets (a blocking "
+				"step with neither a title nor a <ds_dialog_header> has none)");
 	}
 
-	void DialogHostPresenter::show(lv_subject_t* title, lv_subject_t* from, bool canGoBack, bool canClose, bool flush)
+	void DialogHostPresenter::show(const Header& header)
 	{
-		m_titleMirror.follow(title);
-		m_fromMirror.follow(from);
-		m_canGoBack.set(canGoBack ? 1 : 0);
-		m_canClose.set(canClose ? 1 : 0);
-		m_flush.set(flush ? 1 : 0);
+		m_titleMirror.follow(header.title);
+		m_fromMirror.follow(header.from);
+		m_canGoBack.set(header.canGoBack ? 1 : 0);
+		m_canClose.set(header.canClose ? 1 : 0);
+		m_items = header.items;
+		m_flush.set(header.flush ? 1 : 0);
 		updateHeaderShown();
 	}
 
 	void DialogHostPresenter::updateHeaderShown()
 	{
-		const bool shown = !std::string_view(m_title.get()).empty() || m_canGoBack.get() != 0 || m_canClose.get() != 0;
+		const bool shown =
+			!std::string_view(m_title.get()).empty() || m_canGoBack.get() != 0 || m_canClose.get() != 0 || m_items;
 		m_headerShown.set(shown ? 1 : 0);
 	}
 

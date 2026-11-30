@@ -53,6 +53,7 @@ namespace
 			f.field("untitled", untitled, "Opens the blocking dialog without a title");
 			f.field("form", form, "Opens the form; open from the start");
 			f.field("flush", flush, "Opens the flush dialog");
+			f.field("headed", headed, "Opens the dialog with widgets in its header");
 		}
 
 		/** The subject opening the dialog called `name` */
@@ -65,10 +66,11 @@ namespace
 		UI::Xml::IntSubject untitled;
 		UI::Xml::IntSubject form{1};
 		UI::Xml::IntSubject flush;
+		UI::Xml::IntSubject headed;
 		std::vector<std::string> calls;
 	};
 
-	/* The surface, two dialogs, a blocking one, a flush one and an alert */
+	/* The surface, two dialogs, a blocking one, a flush one, one with widgets in its header and an alert */
 	constexpr std::string_view DIALOGS_SCREEN = R"(
 		<component presenter="test_dialogs">
 			<view extends="lv_obj" width="100%" height="100%" style_pad_all="0">
@@ -92,6 +94,12 @@ namespace
 					<ds_dialog_footer name="footer">
 						<ds_button name="flush_done" text="Done"/>
 					</ds_dialog_footer>
+				</ds_dialog>
+				<ds_dialog name="headed" bind_open="presenter.headed" title="Headed">
+					<ds_dialog_header name="header_part">
+						<ds_button name="act" text="Act"/>
+					</ds_dialog_header>
+					<lv_label name="text" text="Headed"/>
 				</ds_dialog>
 				<ds_dialog name="alert" bind_open="presenter.alert" title="Alert" alert="true">
 					<action trigger="dismissed" name="presenter.test.dismissed_alert"/>
@@ -258,6 +266,39 @@ TEST_F(DialogSurface, AFlushStepsContentReachesTheCardsEdges)
 	TestDialogs::tapHeader("back");
 	ASSERT_NE(TestDialogs::shownNamed("flush"), nullptr);
 	EXPECT_EQ(inset(), 0);
+}
+
+TEST_F(DialogSurface, AStepsHeaderWidgetsShowInTheHeaderWhileItIsShown)
+{
+	show("dialogs_screen");
+	presenter().headed.set(1);
+	ASSERT_NE(TestDialogs::shownNamed("headed"), nullptr);
+	lv_obj_t* headed = TestDialogs::shown();
+	lv_obj_t* act = TestDialogs::find("act");
+	ASSERT_NE(act, nullptr);
+	EXPECT_EQ(lv_obj_get_parent(lv_obj_get_parent(act)), chrome("header_items")) << "beside the title";
+	EXPECT_TRUE(chromeShows("header_items"));
+	lv_obj_update_layout(lv_screen_active());
+	lv_area_t title;
+	lv_area_t button;
+	lv_area_t close;
+	lv_obj_get_coords(chrome("title"), &title);
+	lv_obj_get_coords(act, &button);
+	lv_obj_get_coords(chrome("close"), &close);
+	EXPECT_LT(title.x2, button.x1);
+	EXPECT_LT(button.x2, close.x1) << "before the close button";
+
+	// A step opened from it has none: they go back into the step, and come back with it
+	presenter().b.set(1);
+	EXPECT_FALSE(chromeShows("header_items"));
+	EXPECT_EQ(lv_obj_get_parent(lv_obj_get_parent(act)), headed);
+	TestDialogs::tapHeader("back");
+	EXPECT_EQ(lv_obj_get_parent(lv_obj_get_parent(act)), chrome("header_items"));
+
+	// Closed, they are back where they were written
+	TestDialogs::tapHeader("close");
+	EXPECT_EQ(lv_obj_get_parent(lv_obj_get_parent(act)), headed);
+	EXPECT_EQ(lv_obj_get_index(lv_obj_get_parent(act)), 0);
 }
 
 TEST_F(DialogSurface, ClosingAStepByItsSubjectTakesTheStepsAboveIt)
