@@ -3061,8 +3061,7 @@ TEST_F(TestHomeViewWithData, ToolsTabSelectsToolsAndTurnsAPrintersSpindle)
 		lv_obj_find_by_name(lv_obj_find_by_name(card(4), "spindle"), "faster"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(sent.back(), "M568 P4 F6000\n") << "1000 rpm faster";
 
-	// The panel for the tool in use (a ds_scope builds it beside itself, so it is found from the page): Start turns
-	// it the way chosen
+	// The panel for the tool in use: Start turns it the way chosen
 	lv_obj_t* start = lv_obj_find_by_name(tools, "start");
 	ASSERT_NE(start, nullptr);
 	lv_obj_send_event(start, LV_EVENT_CLICKED, nullptr);

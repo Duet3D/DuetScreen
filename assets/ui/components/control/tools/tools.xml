@@ -50,8 +50,7 @@
 				<style name="side"/>
 				<bind_style_if name="side_stacked" cond="fit.stacked"/>
 				<style name="card"/>
-				<ds_scope name="in_use" path="om.tools[{om.state.currentTool}]" item="tools_current"
-						  item.compact="not fit.side" width="100%" height="content"/>
+				<tools_current name="in_use" compact="not fit.side" width="100%" height="content"/>
 			</lv_obj>
 		</ds_fit>
 

@@ -4,8 +4,8 @@
   opening its dialog; its extrusion factor; and turning its spindle, if it has one, at the speed its card sets. With no tool in use, it says to select
   one.
 
-  Fields:   the tool in use, om.tools[{om.state.currentTool}], in a ds_scope: row.extruders, row.spindle,
-            row.spindleRpm; its number is om.state.currentTool, -1 while there is none
+  Fields:   the tool in use, om.tools[{om.state.currentTool}]: its extruders; its number is om.state.currentTool, -1
+            while there is none
   Props:    compact  an expression: while it is true, the amount and speed are a row each, and the spindle's quick
             speeds and direction one, opening their dialogs (value_selector_dialogs.xml; the spindle's, tools.xml)
   Data:     source.extruder.* (the amount and speed); each extruder's factor, om.move.extruders[…].factor;
@@ -33,7 +33,7 @@
 
 		<!-- With room, the amount and speed each a title over its presets -->
 		<ds_setting_group name="extrude" title_tag="tr.tools.extrude" width="100%">
-			<bind_flag_if_eq subject="row.extruders|count" flag="hidden" ref_value="0"/>
+			<bind_flag_if_eq subject="om.tools[{om.state.currentTool}].extruders|count" flag="hidden" ref_value="0"/>
 			<bind_flag_if cond="${compact}" flag="hidden"/>
 			<!-- Its title over its presets, which have the panel's width -->
 			<lv_obj name="amount" height="content" flex_flow="column" scrollable="false">
@@ -72,7 +72,7 @@
 
 		<!-- Short of room, the amount and speed a row each, showing the value, opening its dialog (tools.xml) -->
 		<ds_setting_group name="extrude_compact" title_tag="tr.tools.extrude" width="100%">
-			<bind_flag_if_eq subject="row.extruders|count" flag="hidden" ref_value="0"/>
+			<bind_flag_if_eq subject="om.tools[{om.state.currentTool}].extruders|count" flag="hidden" ref_value="0"/>
 			<bind_flag_if cond="not (${compact})" flag="hidden"/>
 			<ds_setting name="amount_row" title_tag="tr.tools.amount">
 				<style name="setting_row_compact"/>
@@ -95,8 +95,8 @@
 
 		<!-- Each of the tool's extruders' factor, as a value and a thin bar; tap one to change them -->
 		<ds_setting_group name="extrusion_factors" title_tag="tr.tools.extrusion_factor" width="100%">
-			<bind_flag_if cond="row.extruders|count lt 1" flag="hidden"/>
-			<ds_list name="list" list="row.extruders" item="tools_extrusion_factor">
+			<bind_flag_if cond="om.tools[{om.state.currentTool}].extruders|count lt 1" flag="hidden"/>
+			<ds_list name="list" list="om.tools[{om.state.currentTool}].extruders" item="tools_extrusion_factor">
 				<style name="setting_list"/>
 			</ds_list>
 		</ds_setting_group>
