@@ -92,20 +92,20 @@ From [AxesSource.cpp](../src/UI/Xml/Data/AxesSource.cpp).
 | `source.axes.x.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `source.axes.x.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
 | `source.axes.x.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.x.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+" |
-| `source.axes.x.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−" |
+| `source.axes.x.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.x.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 | `source.axes.y.homed` | int | 1 when homed |
 | `source.axes.y.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `source.axes.y.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
 | `source.axes.y.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.y.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+" |
-| `source.axes.y.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−" |
+| `source.axes.y.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.y.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 | `source.axes.z.homed` | int | 1 when homed |
 | `source.axes.z.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `source.axes.z.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
 | `source.axes.z.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.z.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+" |
-| `source.axes.z.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−" |
+| `source.axes.z.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.z.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 | `source.axes.all` | list | Every axis the user sees, in the printer's order |
 | `source.axes.all_homed` | int | 1 when every axis the user sees is homed |
 | `source.axes.home_all_usable` | int | 1 if all axes can be homed |
@@ -122,8 +122,8 @@ From [AxesSource.cpp](../src/UI/Xml/Data/AxesSource.cpp).
 | `source.axes.other.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `source.axes.other.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
 | `source.axes.other.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.other.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+" |
-| `source.axes.other.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−" |
+| `source.axes.other.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.other.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 
 Each row of `source.axes.all`:
 

@@ -25,6 +25,7 @@
 #include "UI/Widgets/Layout/DsLayout.h"
 #include "UI/Widgets/Layout/DsPages.h"
 #include "UI/Widgets/Layout/TabView.h"
+#include "UI/Xml/Data/AxesSource.h"
 #include "UI/Xml/Data/DataSources.h"
 #include "UI/Xml/Data/PrinterModel.h"
 #include "UI/Xml/Data/SettingsSource.h"
@@ -2554,6 +2555,65 @@ TEST_F(TestHomeViewWithData, MoveTabDoesNotJogPastALimit)
 	axes("true", "false");
 	EXPECT_FALSE(disabled(move, "x_right"));
 	EXPECT_FALSE(disabled(z, "down"));
+}
+
+TEST_F(TestHomeViewWithData, AnAxisWithItsArrowsSwappedJogsTheOtherWay)
+{
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	openControlTab(0);
+	lv_obj_t* move = page<UI::LvObj>("move").getRootPtr();
+	lv_obj_t* z = lv_obj_find_by_name(move, "z_control");
+	const auto label = [](lv_obj_t* parent, const char* name)
+	{ return std::string(lv_label_get_text(lv_obj_find_by_name(lv_obj_find_by_name(parent, name), "label"))); };
+	const auto disabled = [](lv_obj_t* parent, const char* name)
+	{ return lv_obj_has_state(lv_obj_find_by_name(parent, name), LV_STATE_DISABLED); };
+	const auto press = [&](lv_obj_t* parent, const char* name)
+	{
+		lv_obj_send_event(lv_obj_find_by_name(parent, name), LV_EVENT_CLICKED, nullptr);
+		return sent.empty() ? std::string() : sent.back();
+	};
+	// Z homed at its lowest, kept within its limits
+	load_model_data(
+		R"({"key":"","flags":"d99f","result":{"move":{"limitAxes":true,"noMovesBeforeHoming":false,"axes":[)"
+		R"({"homed":true,"min":0,"max":200,"machinePosition":100,"userPosition":100},)"
+		R"({"homed":true,"min":0,"max":200,"machinePosition":100,"userPosition":100},)"
+		R"({"homed":true,"min":0,"max":180,"machinePosition":0,"userPosition":0}]}}})"
+		"\n");
+	deliverModelEvents();
+	EXPECT_EQ(label(z, "up"), "+");
+	EXPECT_FALSE(disabled(z, "up"));
+	EXPECT_TRUE(disabled(z, "down"));
+
+	// Swapped, as for a bed that drops as Z rises: up lowers Z, so it is the arrow stopped at the limit, and says so
+	UI::Xml::AxesSource::reverse('Z', true);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "Z");
+	EXPECT_EQ(label(z, "up"), "−");
+	EXPECT_EQ(label(z, "down"), "+");
+	EXPECT_TRUE(disabled(z, "up"));
+	EXPECT_FALSE(disabled(z, "down"));
+	EXPECT_NE(press(z, "down").find("G1 Z10 "), std::string::npos) << sent.back();
+
+	// X too: its right arrow jogs it backwards; Y, not swapped, is as it was
+	UI::Xml::AxesSource::reverse('X', true);
+	EXPECT_EQ(label(move, "x_right"), "X−");
+	EXPECT_EQ(label(move, "x_left"), "X+");
+	EXPECT_EQ(label(move, "y_up"), "Y+");
+	EXPECT_NE(press(move, "x_right").find("G1 X-10 "), std::string::npos) << sent.back();
+	EXPECT_NE(press(move, "y_up").find("G1 Y10 "), std::string::npos) << sent.back();
+
+	// A button made to jog a way, not an arrow, still jogs that way
+	UI::Xml::Actions::dispatch(move, "actions.move.jog", "X+");
+	EXPECT_NE(sent.back().find("G1 X10 "), std::string::npos) << sent.back();
+
+	// Put back, each on its own
+	UI::Xml::AxesSource::reverse('Z', false);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "X");
+	EXPECT_EQ(label(z, "up"), "+");
+	UI::Xml::AxesSource::reverse('X', false);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "");
+	EXPECT_EQ(label(move, "x_right"), "X+");
+	UI::Xml::Services::setGcodeSender(nullptr);
 }
 
 TEST_F(TestHomeViewWithData, MacroView)

@@ -6,10 +6,11 @@
  * position in the displayed unit (degrees for a rotary axis), whether it is homed and what can be done with it now,
  * allowing for the printer being disconnected or busy, so a view only binds. X, Y and Z also have names of their own,
  * for the XY pad and the Z column, saying too which way each arrow jogs and whether it can: not past a limit the
- * printer keeps to. Every other axis is a row of `others`, and one of them is chosen (`other.*`) to be jogged in a
- * single column, so a machine with many axes still shows only one more column. The chosen axis is shared by every
- * view, and lasts until the screen restarts. The global actions `actions.move.*` act on them
- * (src/UI/Presenters/Control/Move/MoveActions.h).
+ * printer keeps to. An axis' arrows can be swapped, so that up moves up what the user sees, e.g. a bed that drops as
+ * Z rises: the choice is the screen's, kept as a setting. Every other axis is a row of `others`, and one of them is
+ * chosen (`other.*`) to be jogged in a single column, so a machine with many axes still shows only one more column.
+ * The chosen axis is shared by every view, and lasts until the screen restarts. The global actions `actions.move.*`
+ * act on them (src/UI/Presenters/Control/Move/MoveActions.h).
  *
  * The names it publishes are declared in fields(), and listed in the UI API reference (docs/XML_UI_API.md).
  */
@@ -69,6 +70,13 @@ namespace UI::Xml
 		/** Choose the axis other than X, Y and Z to be jogged: the `index`th of `others`, if there is one */
 		static void chooseOther(size_t index);
 
+		/** Whether the arrows of the axis called `letter` are swapped, so forward (up, or right for X) jogs it backwards
+		 */
+		static bool reversed(char letter);
+
+		/** Swap the arrows of the axis called `letter`, or put them back, and keep that for every view and restart */
+		static void reverse(char letter, bool on);
+
 		/** Open the shared homing dialog (modals/homing_dialog.xml) */
 		static void openHoming();
 
@@ -90,12 +98,12 @@ namespace UI::Xml
 			IntSubject jogUsable;		  // 1 if it can be jogged
 			IntSubject forwardUsable;	  // 1 if its forward arrow can jog it: as jogUsable, unless at that end
 			IntSubject backwardUsable;	  // 1 if its backward arrow can jog it: as jogUsable, unless at that end
-			StringSubject<4> forwardSign; // The way its forward arrow jogs it: "+"
-			StringSubject<4> backwardSign; // The way its backward arrow jogs it: "−"
+			StringSubject<4> forwardSign; // The way its forward arrow jogs it: "+", or "−" if reversed
+			StringSubject<4> backwardSign; // The way its backward arrow jogs it: "−", or "+" if reversed
 
-			/** Show what can be done with `axis`, which may not exist; `connected` if the printer is (model lock held)
-			 */
-			void show(const OM::Node& axis, bool connected);
+			/** Show what can be done with `axis`, which may not exist; `connected` if the printer is; `reversed` if
+			 * its arrows are swapped (model lock held) */
+			void show(const OM::Node& axis, bool connected, bool reversed);
 		};
 
 		/** Declare the fields of `axis`, named `<prefix>.homed`, `.jog_usable`, `.forward_usable`, `.backward_usable`,

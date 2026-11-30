@@ -60,18 +60,19 @@ namespace UI::MoveActions
 		}
 
 		/**
-		 * Whether a jog of `actions.move.jog` goes the positive way: its `arg` ends with the arrow pressed, `forward`
-		 * (pointing up, or right for X) or `backward`, or else with the way itself, `+` or `-`
+		 * Whether a jog of `actions.move.jog` of the axis called `letter` goes the positive way: its `arg` ends with
+		 * the arrow pressed, `forward` (pointing up, or right for X) or `backward`, which jog the other way while the
+		 * axis' arrows are swapped, or else with the way itself, `+` or `-`
 		 */
-		bool jogsPositive(std::string_view arg)
+		bool jogsPositive(std::string_view arg, char letter)
 		{
 			if (arg.ends_with("forward"))
 			{
-				return true;
+				return !Xml::AxesSource::reversed(letter);
 			}
 			if (arg.ends_with("backward"))
 			{
-				return false;
+				return Xml::AxesSource::reversed(letter);
 			}
 			return !arg.ends_with('-');
 		}
@@ -249,7 +250,7 @@ namespace UI::MoveActions
 			{
 				if (const char letter = axisOf(args))
 				{
-					jog(letter, jogsPositive(args.arg));
+					jog(letter, jogsPositive(args.arg, letter));
 				}
 			});
 		Xml::Actions::addGlobal("move.home",
