@@ -4,7 +4,7 @@
   (src/UI/Xml/Dialogs/NumberPad.h) of the presenter around it called `pad`, e.g. the number prompt's (dialog_number.xml)
   or an alert's (notifications.xml). In the roomiest arrangement that keeps what it is shown in (a dialog's body) from
   scrolling (a ds_fit): full, or compact (keys as short as a dialog's buttons, what is typed a size smaller), e.g. on
-  a short screen at the Large size. As wide as what it is in, up to 420.
+  a short screen at the Large size. As wide as what it is in.
 
   Fields and actions: a NumberPad's, under `pad`: ${pad}.text, ${pad}.unit, ${pad}.range, ${pad}.signed,
   ${pad}.decimal; ${pad}.key, ${pad}.backspace, ${pad}.sign, ${pad}.clear
@@ -22,7 +22,7 @@
 		<style name="value_compact" text_font="font_large"/>
 	</styles>
 
-	<view extends="lv_obj" width="100%" height="content" style_max_width="420" scrollable="false">
+	<view extends="lv_obj" width="100%" height="content" scrollable="false">
 		<style name="pad_zero"/>
 		<ds_fit name="fit" arrangements="full compact" must_fit="room.y" width="100%" height="content"
 				flex_flow="column" scrollable="false">
@@ -42,23 +42,29 @@
 					<bind_flag_if_eq subject="presenter.${pad}.steppable" flag="hidden" ref_value="0"/>
 					<action trigger="clicked" name="presenter.${pad}.step" arg="-1"/>
 				</ds_button>
+				<!-- What is typed in its unit at the start, the numbers that can be at the end. Neither wraps: too
+					 narrow, they reach beyond the readout, so what the pad is in can tell it has no room -->
 				<lv_obj name="readout" height="content" flex_grow="1" flex_flow="row" scrollable="false"
 						style_flex_main_place="space_between" style_flex_cross_place="center" style_flex_track_place="center">
 					<style name="numpad_readout"/>
-					<lv_label name="text" bind_text="presenter.${pad}.text" long_mode="dots">
-						<style name="numpad_value"/>
-						<bind_style_if name="value_compact" cond="fit.compact"/>
-						<bind_flag_if_eq subject="presenter.${pad}.text" flag="hidden" ref_value=""/>
-					</lv_label>
-					<!-- Nothing typed is 0 -->
-					<lv_label name="zero" text="0" style_text_opa="50%">
-						<style name="numpad_value"/>
-						<bind_style_if name="value_compact" cond="fit.compact"/>
-						<bind_flag_if_not_eq subject="presenter.${pad}.text" flag="hidden" ref_value=""/>
-					</lv_label>
-					<lv_label name="unit" bind_text="presenter.${pad}.unit" flex_grow="1">
-						<style name="numpad_unit"/>
-					</lv_label>
+					<lv_obj name="typed" width="content" height="content" flex_flow="row" scrollable="false"
+							style_flex_cross_place="center" style_flex_track_place="center">
+						<style name="pad_zero"/>
+						<lv_label name="text" bind_text="presenter.${pad}.text">
+							<style name="numpad_value"/>
+							<bind_style_if name="value_compact" cond="fit.compact"/>
+							<bind_flag_if_eq subject="presenter.${pad}.text" flag="hidden" ref_value=""/>
+						</lv_label>
+						<!-- Nothing typed is 0 -->
+						<lv_label name="zero" text="0" style_text_opa="50%">
+							<style name="numpad_value"/>
+							<bind_style_if name="value_compact" cond="fit.compact"/>
+							<bind_flag_if_not_eq subject="presenter.${pad}.text" flag="hidden" ref_value=""/>
+						</lv_label>
+						<lv_label name="unit" bind_text="presenter.${pad}.unit">
+							<style name="numpad_unit"/>
+						</lv_label>
+					</lv_obj>
 					<lv_label name="range" bind_text="presenter.${pad}.range">
 						<style name="text_muted"/>
 						<bind_flag_if_eq subject="presenter.${pad}.range" flag="hidden" ref_value=""/>

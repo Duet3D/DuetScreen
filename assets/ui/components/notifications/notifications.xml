@@ -19,8 +19,8 @@
 				<bind_flag_if_eq subject="presenter.alert.text" flag="hidden" ref_value=""/>
 			</lv_label>
 
-			<!-- A number to type, on the pad -->
-			<numpad name="pad" pad="alert.pad">
+			<!-- A number to type, on the pad: no wider than a pad needs, in an alert wider than that -->
+			<numpad name="pad" pad="alert.pad" style_max_width="420">
 				<bind_flag_if_eq subject="presenter.alert.pad_shown" flag="hidden" ref_value="0"/>
 			</numpad>
 

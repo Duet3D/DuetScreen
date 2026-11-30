@@ -243,8 +243,9 @@ class TestHomeView : public UiTestSuite
 		runTimers();
 		picture("settings_colours");
 
-		// The number pads, whole: a fan's speed (the pad alone) and an M291 alert's number (its message over the pad).
-		// Last, as the alert's object model changes the machine's state
+		// The number pads, whole: a heater's target (its temperature, and materials beside or over the pad), a fan's
+		// speed (the pad alone) and an M291 alert's number (its message over the pad). Last, as the alert's object
+		// model changes the machine's state
 		auto numberPad = [&picture](std::string_view name)
 		{
 			ASSERT_NE(TestDialogs::shown(), nullptr) << name;
@@ -255,6 +256,10 @@ class TestHomeView : public UiTestSuite
 			EXPECT_LE(lv_obj_get_scroll_left(body) + lv_obj_get_scroll_right(body), 0) << name << " scrolls across";
 			UI::closeDialogs();
 		};
+		openControlTab(1);
+		lv_obj_send_event(
+			lv_obj_find_by_name(page<UI::LvObj>("tools").getRootPtr(), "active"), LV_EVENT_CLICKED, nullptr);
+		numberPad("dialog_number_heater");
 		openControlTab(4);
 		lv_obj_send_event(static_cast<UI::Slider&>(
 							  *UI::LvObj::fromPtr(lv_obj_find_by_name(page<UI::LvObj>("fans").getRootPtr(), "slider")))
