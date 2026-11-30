@@ -1835,7 +1835,7 @@ Also takes every `lv_obj` attribute.
 | `follow_end` | "true" to keep a list that isn't windowed showing its last rows as rows are added, like a log, unless the user has scrolled back (default false) |
 | `key` | A field of the rows, written `row.<field>`: only the rows whose `key` is `value` are shown, as the data changes. Not with `windowed`. Empty for every row, so a component can leave it to a prop. |
 | `value` | With `key`, the value shown rows have, as XML writes one: `2` for an int, the text for a text, e.g. `<ds_list list="om.fans" key="row.index" value="2" item="…"/>` shows fan 2 |
-| `bind_value` | With `key`, instead of `value`: follow a subject for the value shown rows have, e.g. `bind_value="om.state.currentTool"` with `key="row.index"` shows the tool in use |
+| `bind_value` | With `key`, instead of `value`: follow a subject for the value shown rows have, e.g. `bind_value="om.state.currentTool"` with `key="row.index"` shows the tool in use. An empty `value` leaves it to `bind_value`, so a component can take either from a prop. |
 | `item.<attribute>` | Given to every item as if written where it is used: a prop of the item component, e.g. `item.title="row.name"`, or an attribute of its root, e.g. `item.flex_grow="1"`. Its names are looked up in the item's row. |
 
 ### ds_move_handle

@@ -281,20 +281,25 @@ namespace
 			</view>
 		</component>)";
 
-	/* One fan, picked by a prop, with the built-in fan card */
+	/* One fan, picked by a prop, with the built-in fan card; and one picked by following a subject, the tool in use */
 	constexpr std::string_view ONE_FAN_SCREEN = R"(
 		<component>
 			<view extends="lv_obj" width="100%" height="100%">
 				<fan_pick name="pick" fan="2"/>
+				<fan_pick name="followed" follow="om.state.currentTool|int"/>
 			</view>
 		</component>)";
 
+	/* A fan picked by its number, `fan`, or by following a subject, `follow` */
 	constexpr std::string_view FAN_PICK = R"(
 		<component>
-			<api><prop name="fan" type="int"/></api>
+			<api>
+				<prop name="fan" type="string" default=""/>
+				<prop name="follow" type="string" default=""/>
+			</api>
 			<view extends="lv_obj" width="100%" height="content">
-				<ds_list name="list" list="om.fans" key="row.index" value="$fan" item="fan_row" width="100%"
-						 height="content"/>
+				<ds_list name="list" list="om.fans" key="row.index" value="$fan" bind_value="$follow" item="fan_row"
+						 width="100%" height="content"/>
 			</view>
 		</component>)";
 
@@ -1526,6 +1531,24 @@ TEST_F(TestXmlUi, KeyedListShowsOneFanWithItsActions)
 	load_model_data(THREE_FANS);
 	deliverModelEvents();
 	EXPECT_EQ(lv_obj_get_child_count(list), 1u);
+}
+
+TEST_F(TestXmlUi, KeyedListGivenNoValueFollowsItsBoundValue)
+{
+	installKeyedScreens();
+	auto& view = makeView("one_fan_screen");
+	lv_obj_t* list = find(find(view, "followed"), "list");
+	load_model_data(THREE_FANS);
+	load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"currentTool":1}}})"
+					"\n");
+	deliverModelEvents();
+
+	// The prop left `value` empty: the fan whose number the subject holds is shown, following it
+	EXPECT_EQ(itemNames(list), (std::vector<std::string>{"1"}));
+	load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"currentTool":2}}})"
+					"\n");
+	deliverModelEvents();
+	EXPECT_EQ(itemNames(list), (std::vector<std::string>{"2"}));
 }
 
 TEST_F(TestXmlUi, UserBundleAddsWidgetsAndLayouts)

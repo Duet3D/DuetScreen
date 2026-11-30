@@ -160,7 +160,8 @@ namespace UI::Xml
 				   "e.g. `<ds_list list=\"om.fans\" key=\"row.index\" value=\"2\" item=\"…\"/>` shows fan 2"},
 				  {"bind_value",
 				   "With `key`, instead of `value`: follow a subject for the value shown rows have, e.g. "
-				   "`bind_value=\"om.state.currentTool\"` with `key=\"row.index\"` shows the tool in use",
+				   "`bind_value=\"om.state.currentTool\"` with `key=\"row.index\"` shows the tool in use. An empty "
+				   "`value` leaves it to `bind_value`, so a component can take either from a prop.",
 				   AttributeKind::Subject},
 				  {"item.<attribute>",
 				   "Given to every item as if written where it is used: a prop of the item component, e.g. "
@@ -268,10 +269,10 @@ namespace UI::Xml
 		std::optional<Key> key;
 		const char* keyField = lv_xml_get_value_of(attrs, "key");
 		const char* keyValue = lv_xml_get_value_of(attrs, "value");
-		// The value may follow a subject instead
+		// The value may follow a subject instead; an empty value, which a prop may give, leaves it to the subject
 		lv_subject_t* valueSubject = findSubject(state, attrs, "bind_value");
 		const std::string boundValue = valueSubject != nullptr ? valueText(valueSubject) : std::string();
-		if (valueSubject != nullptr && keyValue == nullptr)
+		if (valueSubject != nullptr && (keyValue == nullptr || keyValue[0] == '\0'))
 		{
 			keyValue = boundValue.c_str();
 		}

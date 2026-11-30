@@ -3961,7 +3961,7 @@
 			<xs:annotation><xs:documentation>With `key`, the value shown rows have, as XML writes one: `2` for an int, the text for a text, e.g. `&lt;ds_list list=&quot;om.fans&quot; key=&quot;row.index&quot; value=&quot;2&quot; item=&quot;…&quot;/&gt;` shows fan 2</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="bind_value" type="subject">
-			<xs:annotation><xs:documentation>With `key`, instead of `value`: follow a subject for the value shown rows have, e.g. `bind_value=&quot;om.state.currentTool&quot;` with `key=&quot;row.index&quot;` shows the tool in use</xs:documentation></xs:annotation>
+			<xs:annotation><xs:documentation>With `key`, instead of `value`: follow a subject for the value shown rows have, e.g. `bind_value=&quot;om.state.currentTool&quot;` with `key=&quot;row.index&quot;` shows the tool in use. An empty `value` leaves it to `bind_value`, so a component can take either from a prop.</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_pages.attributes">
