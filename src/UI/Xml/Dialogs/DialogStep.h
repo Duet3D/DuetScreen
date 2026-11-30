@@ -48,6 +48,12 @@ namespace UI::Xml
 		virtual bool alert() const = 0;
 
 		/**
+		 * Whether its content is flush: rows, as a settings group's, reaching the card's edges with no padding around
+		 * them, so their own padding lines them up with the title
+		 */
+		virtual bool flush() const { return false; }
+
+		/**
 		 * The user left the step without answering it (the close or back button, tapping outside, the back key, the
 		 * page changing): tell its owner. The host has already taken it off the surface.
 		 */

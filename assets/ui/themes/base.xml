@@ -79,6 +79,11 @@
 		<style name="dialog_body" pad_hor="14" pad_ver="12"/>
 		<style name="dialog_footer" width="100%" height="content" layout="flex" flex_flow="row" flex_main_place="end"
 			   pad_hor="14" pad_top="0" pad_bottom="12" pad_column="8"/>
+		<!-- A flush step (<ds_dialog flush>), whose content is rows, as a settings group's: they reach the card's
+			 edges, so their own padding lines them up with the title; a footer keeps the gap the body's padding would
+			 have left over it -->
+		<style name="dialog_body_flush" pad_all="0"/>
+		<style name="dialog_footer_flush" pad_top="12"/>
 		<style name="dialog_button" min_width="120" min_height="40" pad_hor="16"/>
 		<!-- A list in a dialog reads as rows, a rule under each, rather than as a stack of buttons -->
 		<style name="dialog_row" min_height="44" pad_hor="4" pad_ver="4" pad_column="10" radius="0" bg_opa="0"

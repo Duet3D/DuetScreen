@@ -2,8 +2,8 @@
  * DialogHostPresenter.h
  *
  * The presenter of the dialog surface's chrome (assets/ui/components/dialogs/dialog_host.xml): what its header shows,
- * and its buttons. Each DialogHost makes its own and tells it what to show; without one (the UI API reference makes
- * it on its own) the buttons do nothing.
+ * its buttons, and whether the step's body is flush. Each DialogHost makes its own and tells it what to show; without
+ * one (the UI API reference makes it on its own) the buttons do nothing.
  *
  * Its names and actions are declared in fields() and its constructor, and listed in the UI API reference
  * (docs/XML_UI_API.md).
@@ -36,9 +36,10 @@ namespace UI::Xml
 
 		/**
 		 * Show the header of a step: following its `title` and the title of the step it came from (`from`), either of
-		 * which may be nullptr, with the back and close buttons if `canGoBack` and `canClose`
+		 * which may be nullptr, with the back and close buttons if `canGoBack` and `canClose`; and whether its body is
+		 * `flush` (DialogStep::flush())
 		 */
-		void show(lv_subject_t* title, lv_subject_t* from, bool canGoBack, bool canClose);
+		void show(lv_subject_t* title, lv_subject_t* from, bool canGoBack, bool canClose, bool flush);
 
 	  private:
 		/** Show the header if it has anything to show: a title, or a button */
@@ -80,6 +81,7 @@ namespace UI::Xml
 		StringSubject<128> m_from;	  // `from`
 		IntSubject m_canGoBack;		  // `can_go_back`
 		IntSubject m_canClose;		  // `can_close`
+		IntSubject m_flush;			  // `flush`
 		Mirror m_titleMirror{m_title}; // Keeps `title` the step's title
 		Mirror m_fromMirror{m_from};   // Keeps `from` the previous step's title
 		IntSubject m_headerShown;	   // `header_shown`

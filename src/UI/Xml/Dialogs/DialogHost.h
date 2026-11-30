@@ -201,7 +201,7 @@ namespace UI::Xml
 		/** Slide `content` in from `fromX` (pixels) to its place in the body */
 		void slideIn(lv_obj_t* content, int32_t fromX);
 
-		/** Tell the chrome's presenter what the header shows */
+		/** Tell the chrome's presenter what the header shows, and whether the step's body is flush */
 		void updateHeader();
 
 		/** Tell navigation whether a dialog is open */

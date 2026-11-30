@@ -1065,6 +1065,7 @@ Used by `dialog_host`.
 | `presenter.from` | text | The title of the step it came from; empty on a dialog's first step |
 | `presenter.can_go_back` | int | 1 if the back button shows: a later step that isn't blocking |
 | `presenter.can_close` | int | 1 if the close button shows: no step of the dialog is blocking |
+| `presenter.flush` | int | 1 if the step's content is flush (a ds_dialog's `flush`): rows reaching the card's edges, with no padding around them |
 | `presenter.header_shown` | int | 1 if the header has anything to show: a title, or a button (a blocking step without a title has none) |
 
 | Action | Description |
@@ -1646,6 +1647,7 @@ Also takes every `lv_obj` attribute.
 | `height` | The card's height: `content` (default) to fit the content, scrolling once it reaches the room there is, or a percentage or pixels for a card of a set height whose content fills it |
 | `blocking` | "true" if it must be answered: no close or back button, and tapping outside or the back key do nothing, for it and the steps under it (default false) |
 | `alert` | "true" for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false) |
+| `flush` | "true" for content that is rows, as a settings group's: no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false) |
 
 ### ds_dialog_footer
 
@@ -3801,7 +3803,9 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `dialog_from` | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_from.png) | text_color=#text_muted text_font=font_subdued |
 | `dialog_icon_button` |  | width=40 height=40 pad_all=8 |
 | `dialog_body` |  | pad_hor=14 pad_ver=12 |
+| `dialog_body_flush` |  | pad_all=0 |
 | `dialog_footer` | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_footer.png) | width=100% height=content layout=flex flex_flow=row flex_main_place=end pad_hor=14 pad_top=0 pad_bottom=12 pad_column=8 |
+| `dialog_footer_flush` | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_footer_flush.png) | pad_top=12 |
 | `dialog_button` |  | min_width=120 min_height=40 pad_hor=16 |
 | `dialog_row` | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_row.png) | min_height=44 pad_hor=4 pad_ver=4 pad_column=10 radius=0 bg_opa=0 border_side=bottom border_width=1 border_color=#border_muted border_opa=100% |
 | `dialog_row_chosen` | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_row_chosen.png) | text_color=#primary |

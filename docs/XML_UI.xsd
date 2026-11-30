@@ -53,6 +53,7 @@
 			<xs:enumeration value="presenter.failed"/>
 			<xs:enumeration value="presenter.file"/>
 			<xs:enumeration value="presenter.files"/>
+			<xs:enumeration value="presenter.flush"/>
 			<xs:enumeration value="presenter.from"/>
 			<xs:enumeration value="presenter.gcodes"/>
 			<xs:enumeration value="presenter.has_maps"/>
@@ -1573,8 +1574,10 @@
 			<xs:enumeration value="dialog"/>
 			<xs:enumeration value="dialog_backdrop"/>
 			<xs:enumeration value="dialog_body"/>
+			<xs:enumeration value="dialog_body_flush"/>
 			<xs:enumeration value="dialog_button"/>
 			<xs:enumeration value="dialog_footer"/>
+			<xs:enumeration value="dialog_footer_flush"/>
 			<xs:enumeration value="dialog_from"/>
 			<xs:enumeration value="dialog_header"/>
 			<xs:enumeration value="dialog_icon_button"/>
@@ -3843,6 +3846,9 @@
 		</xs:attribute>
 		<xs:attribute name="alert" type="xs:string">
 			<xs:annotation><xs:documentation>&quot;true&quot; for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="flush" type="xs:string">
+			<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's: no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_drag_button.attributes">
@@ -11078,6 +11084,9 @@
 			</xs:attribute>
 			<xs:attribute name="alert" type="xs:string">
 				<xs:annotation><xs:documentation>&quot;true&quot; for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false)</xs:documentation></xs:annotation>
+			</xs:attribute>
+			<xs:attribute name="flush" type="xs:string">
+				<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's: no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
 			</xs:attribute>
 			<xs:attribute name="name" type="xs:string">
 				<xs:annotation><xs:documentation>Object name (for lv_obj_find_by_name or debugging)</xs:documentation></xs:annotation>
@@ -20886,6 +20895,9 @@
 			</xs:attribute>
 			<xs:attribute name="alert" type="xs:string">
 				<xs:annotation><xs:documentation>&quot;true&quot; for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false)</xs:documentation></xs:annotation>
+			</xs:attribute>
+			<xs:attribute name="flush" type="xs:string">
+				<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's: no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
 			</xs:attribute>
 			<xs:attribute name="name" type="xs:string">
 				<xs:annotation><xs:documentation>Object name (for lv_obj_find_by_name or debugging)</xs:documentation></xs:annotation>

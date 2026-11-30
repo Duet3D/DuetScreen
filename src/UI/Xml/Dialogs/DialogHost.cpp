@@ -754,12 +754,12 @@ namespace UI::Xml
 		const auto& stack = shown();
 		if (stack.empty())
 		{
-			m_presenter->show(nullptr, nullptr, false, false);
+			m_presenter->show(nullptr, nullptr, false, false, false);
 			return;
 		}
-		const DialogStep* top = stack.back().step;
+		DialogStep* top = stack.back().step;
 		lv_subject_t* from = stack.size() > 1 ? stack[stack.size() - 2].step->title() : nullptr;
-		m_presenter->show(stack.back().step->title(), from, stack.size() > 1 && !top->blocking(), !anyBlocking(stack));
+		m_presenter->show(top->title(), from, stack.size() > 1 && !top->blocking(), !anyBlocking(stack), top->flush());
 	}
 
 	void DialogHost::notifyNavigation() const

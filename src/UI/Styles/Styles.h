@@ -375,7 +375,9 @@ namespace UI::Themes
 		Style dialog_from;		  // The title of the step it came from, under it
 		Style dialog_icon_button; // The back and close buttons
 		Style dialog_body;		  // Around the step's content
+		Style dialog_body_flush;  // Around a flush step's content (ds_dialog flush): nothing
 		Style dialog_footer;	  // A row of a step's buttons, its main one last
+		Style dialog_footer_flush; // Where a flush step's footer goes: the gap over it
 		Style dialog_button;	  // A button in that row
 		Style dialog_row;		  // A row of a list in a dialog (settings, choices): a rule under it
 		Style dialog_row_chosen;  // The value chosen in a list of choices

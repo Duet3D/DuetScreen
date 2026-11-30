@@ -53,18 +53,23 @@ namespace UI::Xml
 		f.field("from", m_from, "The title of the step it came from; empty on a dialog's first step");
 		f.field("can_go_back", m_canGoBack, "1 if the back button shows: a later step that isn't blocking");
 		f.field("can_close", m_canClose, "1 if the close button shows: no step of the dialog is blocking");
+		f.field("flush",
+				m_flush,
+				"1 if the step's content is flush (a ds_dialog's `flush`): rows reaching the card's edges, with no "
+				"padding around them");
 		f.field("header_shown",
 				m_headerShown,
 				"1 if the header has anything to show: a title, or a button (a blocking step without a title has "
 				"none)");
 	}
 
-	void DialogHostPresenter::show(lv_subject_t* title, lv_subject_t* from, bool canGoBack, bool canClose)
+	void DialogHostPresenter::show(lv_subject_t* title, lv_subject_t* from, bool canGoBack, bool canClose, bool flush)
 	{
 		m_titleMirror.follow(title);
 		m_fromMirror.follow(from);
 		m_canGoBack.set(canGoBack ? 1 : 0);
 		m_canClose.set(canClose ? 1 : 0);
+		m_flush.set(flush ? 1 : 0);
 		updateHeaderShown();
 	}
 
