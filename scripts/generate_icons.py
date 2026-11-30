@@ -325,12 +325,36 @@ def draw_heightmap(c: Canvas) -> None:
             c.line(points)
 
 
+def draw_babystep_bars(c: Canvas) -> None:
+    """The two bars across the middle that the babystepping arrows close on or split from: the nozzle and the bed"""
+    for y in (10, 14):
+        c.line([(4, y), (20, y)])
+
+
+def draw_babystep_decrement(c: Canvas) -> None:
+    """Babystepping down, as Duet Web Control pictures it (mdi-arrow-collapse-vertical): two bars, an arrow from
+    above and one from below closing on them"""
+    draw_babystep_bars(c)
+    draw_arrow(c, 12, 1.5, 7)
+    draw_arrow(c, 12, 22.5, 17)
+
+
+def draw_babystep_increment(c: Canvas) -> None:
+    """Babystepping up, as Duet Web Control pictures it (mdi-arrow-split-horizontal): two bars, an arrow up and one
+    down splitting away from them"""
+    draw_babystep_bars(c)
+    draw_arrow(c, 12, 7, 1.5)
+    draw_arrow(c, 12, 17, 22.5)
+
+
 DRAWINGS: dict[str, Callable[[Canvas], None]] = {
     "tools": draw_tools,
     "extrude": draw_extrude,
     "retract": draw_retract,
     "bed": draw_bed,
     "heightmap": draw_heightmap,
+    "babystep_decrement": draw_babystep_decrement,
+    "babystep_increment": draw_babystep_increment,
 }
 
 # ---------------------------------------------------------------------------
@@ -380,8 +404,8 @@ ICONS: dict[str, Icon] = {
     "arrow_right": Icon("Jogging right (X+)", "arrow_circle_right", "arrow-circle-right"),
     "distance": Icon("The jog step and speed", "straighten", "ruler"),
     "babystep": Icon("Babystepping, the Z offset", "vertical_align_center", "arrows-in-line-vertical"),
-    "babystep_increment": Icon("Babystepping up", "vertical_align_top", "arrow-line-up"),
-    "babystep_decrement": Icon("Babystepping down", "vertical_align_bottom", "arrow-line-down"),
+    "babystep_increment": Icon("Babystepping up", drawing="babystep_increment"),
+    "babystep_decrement": Icon("Babystepping down", drawing="babystep_decrement"),
     # Tools and temperatures
     "temperature": Icon("Temperatures and sensors", "thermometer", "thermometer"),
     "bed": Icon("Beds", drawing="bed"),
@@ -491,8 +515,8 @@ def write_set(icon_set: IconSet, cache: Path) -> dict[str, Image.Image]:
             old.unlink()
     (folder / "LICENSE.txt").write_text(
         f"The icons in this folder are made by scripts/generate_icons.py from {icon_set.font.homepage},\n"
-        f"used under the {icon_set.font.license_name}, below. The nozzle, extruding, bed and bed mesh icons are\n"
-        f"drawn by that script.\n\n{font.license_text}",
+        f"used under the {icon_set.font.license_name}, below. The nozzle, extruding, bed, bed mesh and\n"
+        f"babystepping up and down icons are drawn by that script.\n\n{font.license_text}",
         encoding="utf-8")
     print(f"{icon_set.name}: {len(images)} icons")
     return images

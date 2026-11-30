@@ -1,6 +1,6 @@
 The icons in this folder are made by scripts/generate_icons.py from https://github.com/google/material-design-icons (Material Symbols Outlined),
-used under the Apache License 2.0, below. The nozzle, extruding, bed and bed mesh icons are
-drawn by that script.
+used under the Apache License 2.0, below. The nozzle, extruding, bed, bed mesh and
+babystepping up and down icons are drawn by that script.
 
 
                                  Apache License

@@ -352,7 +352,8 @@ The console's G-codes and their descriptions (`gcodes` in the language files) ar
   colour doesn't matter: icons are recoloured at runtime to match the theme.
 - An icon is named for what it means where it is used (`fan.png`, `estop.png`, `heightmap.png`), not for its picture.
 - The sets are made by `scripts/generate_icons.py`, from icon fonts it downloads at pinned versions (Material Symbols,
-  Phosphor), plus a few pictures it draws itself for what no font has (a nozzle, extruding, a heated bed, a bed mesh).
+  Phosphor), plus a few pictures it draws itself for what no font has (a nozzle, extruding, a heated bed, a bed mesh,
+  babystepping down and up).
   To change or add an icon, change `ICONS` in the script and run it; it writes every set. `--sheet <png>` also writes
   a contact sheet of every icon in every set to look over.
 - To add a set, add it to `SETS` in the script, and a human readable name for it in the `i18n` language files under
