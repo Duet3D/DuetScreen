@@ -1675,7 +1675,7 @@ Also takes every `lv_obj` attribute.
 | Attribute | Description |
 | --- | --- |
 | `arrangements` | The arrangements' names, roomiest first, separated by spaces; each is `fit.<name>` inside it |
-| `must_fit` | The names of the parts that mustn't overflow, separated by spaces: inside it, or its own name. `name.x` only across, `name.y` only down, for a part meant to scroll the other way |
+| `must_fit` | The names of the parts that mustn't overflow, separated by spaces: inside it, or its own name; a name checks every part so called, e.g. each item of a list. `name.x` only across, `name.y` only down, for a part meant to scroll the other way |
 
 ### ds_graph
 

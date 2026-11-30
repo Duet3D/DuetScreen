@@ -164,6 +164,49 @@ TEST_F(TestFit, ItChoosesAgainWhenItsOwnContentChanges)
 	lv_xml_component_unregister("test_fit_rows");
 }
 
+TEST_F(TestFit, EveryPartSoNamedMustFit)
+{
+	// Two rows called `row`, as a list's items are alike, 200 wide: two boxes 100 wide each (`wide`) or one (`one`);
+	// the second row's first box can grow
+	constexpr const char* ROWS = R"(
+		<component>
+			<styles>
+				<style name="box" width="100" height="40" pad_all="0" border_width="0" radius="0"/>
+				<style name="row" width="200" height="content" pad_all="0" pad_column="0" border_width="0"/>
+			</styles>
+			<view extends="lv_obj" width="400" height="300" style_pad_all="0">
+				<ds_fit name="fit" arrangements="wide one" must_fit="row.x" width="100%" height="content"
+						flex_flow="column" style_pad_all="0" style_border_width="0">
+					<lv_obj name="row" flex_flow="row"><style name="row"/>
+						<lv_obj><style name="box"/></lv_obj>
+						<lv_obj><style name="box"/><bind_flag_if cond="fit.one" flag="hidden"/></lv_obj>
+					</lv_obj>
+					<lv_obj name="row" flex_flow="row"><style name="row"/>
+						<lv_obj name="growing"><style name="box"/></lv_obj>
+						<lv_obj><style name="box"/><bind_flag_if cond="fit.one" flag="hidden"/></lv_obj>
+					</lv_obj>
+				</ds_fit>
+			</view>
+		</component>)";
+	lv_xml_register_component_from_data("test_fit_named_rows", ROWS);
+	{
+		UI::Xml::XmlView view("rows", screen, "test_fit_named_rows");
+		view.show();
+		lv_refr_now(nullptr);
+		UI::Xml::DsFit& fit = *UI::Xml::DsFit::of(lv_obj_find_by_name(view.getRootPtr(), "fit"));
+		EXPECT_EQ(fit.chosen(), "wide");
+
+		// Only the second row overflowing is enough, and it is followed as the first one is
+		lv_obj_set_width(lv_obj_find_by_name(view.getRootPtr(), "growing"), 150);
+		lv_refr_now(nullptr);
+		EXPECT_EQ(fit.chosen(), "one");
+		lv_obj_set_width(lv_obj_find_by_name(view.getRootPtr(), "growing"), 100);
+		lv_refr_now(nullptr);
+		EXPECT_EQ(fit.chosen(), "wide");
+	}
+	lv_xml_component_unregister("test_fit_named_rows");
+}
+
 TEST_F(TestFit, ItsNamesAreOnlyForWhatIsInsideIt)
 {
 	// The label after it was built outside it: `fit.wide` was no name there, so it keeps its own text

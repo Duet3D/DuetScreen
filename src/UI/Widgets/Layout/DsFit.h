@@ -125,8 +125,8 @@ namespace UI::Xml
 		/** Whether no part overflows as the screen is laid out now */
 		bool fits();
 
-		/** The part called `name`: the ds_fit itself, or the first inside it so named; nullptr if there is none */
-		lv_obj_t* find(std::string_view name) const;
+		/** The parts called `name`: the ds_fit itself, or every one inside it so named (none if there is none) */
+		std::vector<lv_obj_t*> find(std::string_view name) const;
 
 		/** The nearest ds_fit it is inside, or nullptr */
 		DsFit* outer() const;

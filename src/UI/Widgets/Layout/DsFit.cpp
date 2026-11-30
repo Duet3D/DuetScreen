@@ -11,6 +11,7 @@
 #include "src/xml/lv_xml_parser.h"
 #include "src/xml/parsers/lv_xml_obj_parser.h"
 #include <algorithm>
+#include <functional>
 
 namespace UI::Xml
 {
@@ -125,7 +126,8 @@ namespace UI::Xml
 				   "inside it"},
 				  {"must_fit",
 				   "The names of the parts that mustn't overflow, separated by spaces: inside it, or its own "
-				   "name. `name.x` only across, `name.y` only down, for a part meant to scroll the other way"}}},
+				   "name; a name checks every part so called, e.g. each item of a list. `name.x` only across, "
+				   "`name.y` only down, for a part meant to scroll the other way"}}},
 			xmlCreate,
 			xmlApply);
 	}
@@ -224,29 +226,47 @@ namespace UI::Xml
 		}
 	}
 
-	lv_obj_t* DsFit::find(std::string_view name) const
+	std::vector<lv_obj_t*> DsFit::find(std::string_view name) const
 	{
 		const char* own = lv_obj_get_name(m_container);
 		if (own != nullptr && name == own)
 		{
-			return m_container;
+			return {m_container};
 		}
-		return lv_obj_find_by_name(m_container, std::string(name).c_str());
+		std::vector<lv_obj_t*> found;
+		const std::function<void(lv_obj_t*)> collect = [&](lv_obj_t* parent)
+		{
+			for (uint32_t i = 0; i < lv_obj_get_child_count(parent); i++)
+			{
+				lv_obj_t* child = lv_obj_get_child(parent, static_cast<int32_t>(i));
+				const char* childName = lv_obj_get_name(child);
+				if (childName != nullptr && name == childName)
+				{
+					found.push_back(child);
+				}
+				collect(child);
+			}
+		};
+		collect(m_container);
+		return found;
 	}
 
 	bool DsFit::fits()
 	{
 		for (const auto& part : m_parts)
 		{
-			lv_obj_t* obj = find(part.name);
-			if (obj == nullptr)
+			const auto objs = find(part.name);
+			if (objs.empty())
 			{
 				LOG_WARN("<ds_fit must_fit>: no part called '{:s}'", part.name);
 				continue;
 			}
-			if (overflows(obj, m_container, part.across, part.down))
+			for (lv_obj_t* obj : objs)
 			{
-				return false;
+				if (overflows(obj, m_container, part.across, part.down))
+				{
+					return false;
+				}
 			}
 		}
 		return true;
@@ -364,17 +384,18 @@ namespace UI::Xml
 	{
 		for (const auto& part : m_parts)
 		{
-			lv_obj_t* obj = find(part.name);
-			if (obj == nullptr || obj == m_container ||
-				std::find(m_watched.begin(), m_watched.end(), obj) != m_watched.end())
+			for (lv_obj_t* obj : find(part.name))
 			{
-				continue;
+				if (obj == m_container || std::find(m_watched.begin(), m_watched.end(), obj) != m_watched.end())
+				{
+					continue;
+				}
+				// Laid out again (a flex or grid part), or what is directly inside it resized or hidden (any part)
+				lv_obj_add_event_cb(obj, changedCb, LV_EVENT_LAYOUT_CHANGED, this);
+				lv_obj_add_event_cb(obj, changedCb, LV_EVENT_CHILD_CHANGED, this);
+				lv_obj_add_event_cb(obj, partDeletedCb, LV_EVENT_DELETE, this);
+				m_watched.push_back(obj);
 			}
-			// Laid out again (a flex or grid part), or what is directly inside it resized or hidden (any part)
-			lv_obj_add_event_cb(obj, changedCb, LV_EVENT_LAYOUT_CHANGED, this);
-			lv_obj_add_event_cb(obj, changedCb, LV_EVENT_CHILD_CHANGED, this);
-			lv_obj_add_event_cb(obj, partDeletedCb, LV_EVENT_DELETE, this);
-			m_watched.push_back(obj);
 		}
 	}
 
