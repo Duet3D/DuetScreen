@@ -56,9 +56,11 @@
 
 		<!-- The spindle's quick speeds and direction, which its compact row opens -->
 		<ds_dialog name="spindle_dialog" bind_open="source.spindle.dialog_open" bind_title="source.spindle.title"
-				   width="70%" height="content">
+				   width="70%" height="content" flush="true">
+			<!-- The box is the dialog's body -->
 			<lv_obj name="box" width="100%" height="content" scrollable="false">
 				<style name="setting_group"/>
+				<style name="setting_group_flush"/>
 				<tools_spindle_setup name="setup"/>
 			</lv_obj>
 		</ds_dialog>
