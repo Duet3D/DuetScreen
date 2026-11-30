@@ -6,6 +6,7 @@
  * prompts asked from code (Prompts.h), handing their answers back; and room for the on-screen keyboard.
  */
 
+#include "UI/Styles/UiSize.h"
 #include "UI/Xml/Dialogs/Prompts.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/XmlPresenter.h"
@@ -554,4 +555,26 @@ TEST_F(DialogSurface, ScrollingTheCardKeepsTheKeyboardButTappingOutsidePutsItAwa
 	lv_group_set_default(nullptr);
 	m_view.reset();
 	lv_group_delete(group);
+}
+
+TEST_F(DialogSurface, ACardsWidthInPixelsIsDrawnAtTheUiSize)
+{
+	// The number prompt's card is 460 wide at the Standard size: 125% of that at the Large size, as the pad in it is
+	const auto cardWidth = [this](const char* size)
+	{
+		m_view.reset();
+		UI::UiSize::set(size);
+		runTimers();
+		show("dialogs_screen");
+		UI::Xml::Prompts::askNumber({.header = "Speed", .min = 0, .max = 100, .onConfirm = [](float) {}});
+		lv_obj_update_layout(lv_screen_active());
+		const int32_t width = lv_obj_get_width(chrome("card"));
+		UI::closeDialogs();
+		runTimers();
+		return width;
+	};
+	EXPECT_EQ(cardWidth("standard"), 460);
+	EXPECT_EQ(cardWidth("large"), 575);
+	UI::UiSize::set("standard"); // For the tests after this one in the same process
+	runTimers();
 }
