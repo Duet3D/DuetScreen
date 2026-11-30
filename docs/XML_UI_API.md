@@ -3255,7 +3255,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`babystep`](#babystep) |  | `hide_title` | `babystep_dialog`, `move` | [babystep.xml](../assets/ui/components/common/babystep.xml) |
 | `babystep_dialog` |  |  | `home` | [babystep_dialog.xml](../assets/ui/components/modals/babystep_dialog.xml) |
 | `card_view` |  | `view`, `presenter` | `babystep`, `extrude`, `job_status`, `jobs`, `macros` | [card_view.xml](../assets/ui/components/common/card_view.xml) |
-| `chevron` |  |  | `customise_setting`, `dashboard_tool_tile`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move`, `tools_current` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
+| `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move`, `tools_current`, `tools_tile` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
 | `chevron_button` |  |  | `settings_connection`, `settings_display`, `settings_wifi_network` | [chevron_button.xml](../assets/ui/components/common/chevron_button.xml) |
 | [`console`](#console) | `gcode_reference` |  | `home`, `console` | [console.xml](../assets/ui/components/console/console.xml) |
 | `console_command_list` | `gcode_reference` |  | `console_command_list` | [console_command_list.xml](../assets/ui/components/console/console_command_list.xml) |
@@ -3289,8 +3289,6 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `dashboard_temperature_graph` |  | `seconds`, `legend` | `temperature_graph` | [dashboard_temperature_graph.xml](../assets/ui/components/dashboard/dashboard_temperature_graph.xml) |
 | `dashboard_text` |  | `text`, `size`, `colour`, `align`, `background` | `text` | [dashboard_text.xml](../assets/ui/components/dashboard/dashboard_text.xml) |
 | `dashboard_tool_card` |  | `tool` | `tool` | [dashboard_tool_card.xml](../assets/ui/components/dashboard/dashboard_tool_card.xml) |
-| `dashboard_tool_tile` |  | `tap`, `tap_arg`, `shown`, `across` | `dashboard_current_tool`, `dashboard_tool_card`, `tools_summary`, `tools_tiles` | [dashboard_tool_tile.xml](../assets/ui/components/dashboard/dashboard_tool_tile.xml) |
-| `dashboard_tool_tile_heater` |  | `heater`, `across` | `dashboard_tool_tile` | [dashboard_tool_tile_heater.xml](../assets/ui/components/dashboard/dashboard_tool_tile_heater.xml) |
 | `dashboard_tools` |  |  | `tools` | [dashboard_tools.xml](../assets/ui/components/dashboard/dashboard_tools.xml) |
 | `dialog_choice` | `dialog_choice` |  |  | [dialog_choice.xml](../assets/ui/components/dialogs/dialog_choice.xml) |
 | `dialog_choice_row` |  |  | `dialog_choice` | [dialog_choice_row.xml](../assets/ui/components/dialogs/dialog_choice_row.xml) |
@@ -3330,7 +3328,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`hardware_test`](#hardware_test) | `hardware_test` |  |  | [hardware_test.xml](../assets/ui/components/hardware_test/hardware_test.xml) |
 | `hardware_test_answers` |  | `action`, `usable` | `hardware_test` | [hardware_test_answers.xml](../assets/ui/components/hardware_test/hardware_test_answers.xml) |
 | `hardware_test_result` |  |  | `hardware_test` | [hardware_test_result.xml](../assets/ui/components/hardware_test/hardware_test_result.xml) |
-| `heater_bar` |  | `heater` | `dashboard_tool_tile_heater`, `dialog_number`, `heater_row` | [heater_bar.xml](../assets/ui/components/common/heater_bar.xml) |
+| `heater_bar` |  | `heater` | `dialog_number`, `heater_row`, `tools_tile_heater` | [heater_bar.xml](../assets/ui/components/common/heater_bar.xml) |
 | `heater_row` |  | `label`, `active`, `standby`, `compact` | `tools_slot_heater`, `tools_tool_heater` | [heater_row.xml](../assets/ui/components/common/heater_row.xml) |
 | [`heightmap`](#heightmap) | `heightmap` |  | `control`, `heightmap` | [heightmap.xml](../assets/ui/components/control/heightmap/heightmap.xml) |
 | `heightmap_colours` |  |  | `heightmap` | [heightmap_colours.xml](../assets/ui/components/control/heightmap/heightmap_colours.xml) |
@@ -3425,8 +3423,10 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `tools_slot_heater` |  | `label_tag`, `compact` | `tool_dialogs`, `tools_beds` | [tools_slot_heater.xml](../assets/ui/components/control/tools/tools_slot_heater.xml) |
 | `tools_spindle_preset` |  |  | `tools_spindle_setup` | [tools_spindle_preset.xml](../assets/ui/components/control/tools/tools_spindle_preset.xml) |
 | `tools_spindle_setup` |  |  | `tools`, `tools_current` | [tools_spindle_setup.xml](../assets/ui/components/control/tools/tools_spindle_setup.xml) |
-| `tools_state_chip` |  | `state`, `text` | `dashboard_tool_tile` | [tools_state_chip.xml](../assets/ui/components/control/tools/tools_state_chip.xml) |
+| `tools_state_chip` |  | `state`, `text` | `tools_tile` | [tools_state_chip.xml](../assets/ui/components/control/tools/tools_state_chip.xml) |
 | `tools_summary` |  | `compact` | `tools_overview` | [tools_summary.xml](../assets/ui/components/control/tools/tools_summary.xml) |
+| `tools_tile` |  | `tap`, `tap_arg`, `shown`, `across` | `dashboard_current_tool`, `dashboard_tool_card`, `tools_summary`, `tools_tiles` | [tools_tile.xml](../assets/ui/components/control/tools/tools_tile.xml) |
+| `tools_tile_heater` |  | `heater`, `across` | `tools_tile` | [tools_tile_heater.xml](../assets/ui/components/control/tools/tools_tile_heater.xml) |
 | `tools_tiles` |  | `across`, `min_width` | `tools_overview` | [tools_tiles.xml](../assets/ui/components/control/tools/tools_tiles.xml) |
 | `tools_tool` |  | `compact`, `column` | `dashboard_current_tool`, `dashboard_tool_card`, `tool_dialogs`, `tools_list`, `tools_summary` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
 | `tools_tool_heater` |  | `compact` | `tools_tool` | [tools_tool_heater.xml](../assets/ui/components/control/tools/tools_tool_heater.xml) |

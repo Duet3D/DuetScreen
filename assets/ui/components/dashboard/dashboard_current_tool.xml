@@ -1,7 +1,7 @@
 <!--
   The tool in use, as the Control page's Tools tab shows it, compact (tools_tool.xml): the `current_tool` widget
   (widgets/temperature/current_tool.json). Where the widget is too small for that card, as the tools widget's tile
-  (dashboard_tool_tile.xml): its heaters' temperatures and targets. Says so when there is none.
+  (tools_tile.xml): its heaters' temperatures and targets. Says so when there is none.
 
   Data:     the object model: state.currentTool, and that tool
 -->
@@ -20,7 +20,7 @@
 				<bind_flag_if cond="fit.tile" flag="hidden"/>
 			</ds_list>
 			<ds_list name="tile" list="source.tool.tiles" key="row.number" bind_value="om.state.currentTool|int"
-					 item="dashboard_tool_tile" width="100%" height="content" style_pad_all="0" scrollable="false">
+					 item="tools_tile" width="100%" height="content" style_pad_all="0" scrollable="false">
 				<bind_flag_if cond="fit.card" flag="hidden"/>
 			</ds_list>
 		</ds_fit>

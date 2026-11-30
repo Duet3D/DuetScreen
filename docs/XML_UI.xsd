@@ -869,8 +869,6 @@
 			<xs:enumeration value="dashboard_temperature_graph"/>
 			<xs:enumeration value="dashboard_text"/>
 			<xs:enumeration value="dashboard_tool_card"/>
-			<xs:enumeration value="dashboard_tool_tile"/>
-			<xs:enumeration value="dashboard_tool_tile_heater"/>
 			<xs:enumeration value="dashboard_tools"/>
 			<xs:enumeration value="dialog_choice"/>
 			<xs:enumeration value="dialog_choice_row"/>
@@ -1007,6 +1005,8 @@
 			<xs:enumeration value="tools_spindle_setup"/>
 			<xs:enumeration value="tools_state_chip"/>
 			<xs:enumeration value="tools_summary"/>
+			<xs:enumeration value="tools_tile"/>
+			<xs:enumeration value="tools_tile_heater"/>
 			<xs:enumeration value="tools_tiles"/>
 			<xs:enumeration value="tools_tool"/>
 			<xs:enumeration value="tools_tool_heater"/>
@@ -1063,8 +1063,6 @@
 			<xs:enumeration value="dashboard_temperature_graph"/>
 			<xs:enumeration value="dashboard_text"/>
 			<xs:enumeration value="dashboard_tool_card"/>
-			<xs:enumeration value="dashboard_tool_tile"/>
-			<xs:enumeration value="dashboard_tool_tile_heater"/>
 			<xs:enumeration value="dashboard_tools"/>
 			<xs:enumeration value="dialog_choice"/>
 			<xs:enumeration value="dialog_choice_row"/>
@@ -1201,6 +1199,8 @@
 			<xs:enumeration value="tools_spindle_setup"/>
 			<xs:enumeration value="tools_state_chip"/>
 			<xs:enumeration value="tools_summary"/>
+			<xs:enumeration value="tools_tile"/>
+			<xs:enumeration value="tools_tile_heater"/>
 			<xs:enumeration value="tools_tiles"/>
 			<xs:enumeration value="tools_tool"/>
 			<xs:enumeration value="tools_tool_heater"/>
@@ -1257,8 +1257,6 @@
 			<xs:enumeration value="dashboard_temperature_graph"/>
 			<xs:enumeration value="dashboard_text"/>
 			<xs:enumeration value="dashboard_tool_card"/>
-			<xs:enumeration value="dashboard_tool_tile"/>
-			<xs:enumeration value="dashboard_tool_tile_heater"/>
 			<xs:enumeration value="dashboard_tools"/>
 			<xs:enumeration value="dialog_choice"/>
 			<xs:enumeration value="dialog_choice_row"/>
@@ -1456,6 +1454,8 @@
 			<xs:enumeration value="tools_spindle_setup"/>
 			<xs:enumeration value="tools_state_chip"/>
 			<xs:enumeration value="tools_summary"/>
+			<xs:enumeration value="tools_tile"/>
+			<xs:enumeration value="tools_tile_heater"/>
 			<xs:enumeration value="tools_tiles"/>
 			<xs:enumeration value="tools_tool"/>
 			<xs:enumeration value="tools_tool_heater"/>
@@ -3675,28 +3675,6 @@
 	<xs:attributeGroup name="dashboard_tool_card.attributes">
 		<xs:attribute name="tool" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `tool` (int)</xs:documentation></xs:annotation>
-		</xs:attribute>
-	</xs:attributeGroup>
-	<xs:attributeGroup name="dashboard_tool_tile.attributes">
-		<xs:attribute name="tap" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `tap` (string)</xs:documentation></xs:annotation>
-		</xs:attribute>
-		<xs:attribute name="tap_arg" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `tap_arg` (string)</xs:documentation></xs:annotation>
-		</xs:attribute>
-		<xs:attribute name="shown" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `shown` (string)</xs:documentation></xs:annotation>
-		</xs:attribute>
-		<xs:attribute name="across" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `across` (string)</xs:documentation></xs:annotation>
-		</xs:attribute>
-	</xs:attributeGroup>
-	<xs:attributeGroup name="dashboard_tool_tile_heater.attributes">
-		<xs:attribute name="heater" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `heater` (string)</xs:documentation></xs:annotation>
-		</xs:attribute>
-		<xs:attribute name="across" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `across` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_arc.attributes">
@@ -6923,6 +6901,28 @@
 	<xs:attributeGroup name="tools_summary.attributes">
 		<xs:attribute name="compact" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `compact` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="tools_tile.attributes">
+		<xs:attribute name="tap" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `tap` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="tap_arg" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `tap_arg` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="shown" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `shown` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="across" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `across` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="tools_tile_heater.attributes">
+		<xs:attribute name="heater" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `heater` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="across" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `across` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="tools_tiles.attributes">
@@ -10939,24 +10939,6 @@
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="dashboard_tool_card.attributes"/>
-			<xs:attributeGroup ref="lv_obj.attributes"/>
-			<xs:anyAttribute processContents="lax"/>
-		</xs:complexType>
-	</xs:element>
-	<xs:element name="dashboard_tool_tile">
-		<xs:annotation><xs:documentation>Component from assets/ui/components/dashboard/dashboard_tool_tile.xml.</xs:documentation></xs:annotation>
-		<xs:complexType>
-			<xs:group ref="anyContent"/>
-			<xs:attributeGroup ref="dashboard_tool_tile.attributes"/>
-			<xs:attributeGroup ref="lv_obj.attributes"/>
-			<xs:anyAttribute processContents="lax"/>
-		</xs:complexType>
-	</xs:element>
-	<xs:element name="dashboard_tool_tile_heater">
-		<xs:annotation><xs:documentation>Component from assets/ui/components/dashboard/dashboard_tool_tile_heater.xml.</xs:documentation></xs:annotation>
-		<xs:complexType>
-			<xs:group ref="anyContent"/>
-			<xs:attributeGroup ref="dashboard_tool_tile_heater.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
@@ -20209,6 +20191,24 @@
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="tools_summary.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="tools_tile">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools_tile.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="tools_tile.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="tools_tile_heater">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/control/tools/tools_tile_heater.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="tools_tile_heater.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>

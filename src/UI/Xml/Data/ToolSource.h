@@ -19,7 +19,7 @@
 
 namespace UI::Xml
 {
-	/** One tool, or one bed's or chamber's heater, as a tile (dashboard_tool_tile.xml) */
+	/** One tool, or one bed's or chamber's heater, as a tile (tools_tile.xml) */
 	class ToolTileRow : public Row
 	{
 	  public:

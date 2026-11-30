@@ -1,6 +1,6 @@
 <!--
   One tool as a tile: its number and "In use" if it is, its name, then each of its heaters' temperature and target over
-  a thin bar (dashboard_tool_tile_heater.xml); its state on its edge (any fault marks it). Or, in a row of
+  a thin bar (tools_tile_heater.xml); its state on its edge (any fault marks it). Or, in a row of
   source.tool.overview, a bed's or chamber's heater alike: its name, then its heater's. Down (the default) it is a
   tile; across, a row: number, name, its state in words (tools_state_chip.xml), the heaters side by side at its end
   (so rows' line up), and a chevron. Tinted while it is the tool shown in
@@ -78,16 +78,16 @@
 		<tools_state_chip name="state" state="row.state" text="row.state_text">
 			<bind_flag_if cond="not (${across})" flag="hidden"/>
 		</tools_state_chip>
-		<ds_list name="heaters" list="om.tools[{row.number}].heaters" item="dashboard_tool_tile_heater"
+		<ds_list name="heaters" list="om.tools[{row.number}].heaters" item="tools_tile_heater"
 				 item.across="${across}" height="content" style_pad_all="0" scrollable="false" clickable="false">
 			<style name="heaters_down"/>
 			<bind_style_if name="heaters_across" cond="${across}"/>
 			<bind_flag_if cond="row.heater ge 0" flag="hidden"/>
 		</ds_list>
 		<!-- A bed's or chamber's heater -->
-		<dashboard_tool_tile_heater name="heater" heater="row.heater" across="${across}" clickable="false">
+		<tools_tile_heater name="heater" heater="row.heater" across="${across}" clickable="false">
 			<bind_flag_if cond="row.heater lt 0" flag="hidden"/>
-		</dashboard_tool_tile_heater>
+		</tools_tile_heater>
 		<chevron name="chevron" clickable="false">
 			<bind_flag_if cond="not (${across})" flag="hidden"/>
 		</chevron>

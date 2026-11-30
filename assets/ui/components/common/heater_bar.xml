@@ -1,7 +1,7 @@
 <!--
   A heater's temperature as a thin bar, from 0 to the heater's maximum: its temperature over what it heats to, muted,
   coloured by its state as a bar gauge is (gauge_track.xml). Under each heater on the Tools tab (heater_row.xml), on a
-  tool's tile (dashboard_tool_tile_heater.xml), and above the number pad when one of its targets is set
+  tool's tile (tools_tile_heater.xml), and above the number pad when one of its targets is set
   (dialog_number.xml).
 
       <heater_bar heater="row.value"/>

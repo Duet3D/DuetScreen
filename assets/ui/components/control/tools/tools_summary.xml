@@ -1,5 +1,5 @@
 <!--
-  One tool, with the rest summarised: a column of tiles, one per tool (dashboard_tool_tile.xml), beside the card of
+  One tool, with the rest summarised: a column of tiles, one per tool (tools_tile.xml), beside the card of
   the tool shown in detail, then the beds and chambers: the tool in use, until another's tile is tapped (tapping the
   tool in use's goes back); each scrolls on its own. A tools list's middle arrangement (tools_overview.xml).
 
@@ -16,7 +16,7 @@
 		<style name="pad_gap"/>
 		<!-- The tiles in a column of their own, scrolling apart from the tool shown beside them; its scrollbar runs in the
 			 padding on its right, clear of the tiles -->
-		<ds_list name="summary_tiles" list="source.tool.tiles" item="dashboard_tool_tile" width="22%" height="100%"
+		<ds_list name="summary_tiles" list="source.tool.tiles" item="tools_tile" width="22%" height="100%"
 				 flex_flow="column" scroll_dir="ver" style_min_width="104" style_max_width="128" style_pad_all="0"
 				 style_pad_right="8" style_pad_row="8"/>
 		<!-- The tool shown, and beside it where there is room (else under it) the beds and chambers. The card keeps at

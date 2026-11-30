@@ -1,5 +1,5 @@
 <!--
-  Every tool, then every bed and chamber, each a tile summing it up (dashboard_tool_tile.xml): its heaters'
+  Every tool, then every bed and chamber, each a tile summing it up (tools_tile.xml): its heaters'
   temperatures and targets, its state on its edge. Tap one to open its full control in a shared dialog
   (modals/tool_dialogs.xml). Shown where there is no room for their cards (tools_overview.xml): down, a grid of tiles;
   across, rows.
@@ -17,7 +17,7 @@
 		<prop name="across" type="string" default="0"/>
 		<prop name="min_width" type="string" default="120"/>
 	</api>
-	<view extends="ds_list" list="source.tool.overview" item="dashboard_tool_tile" item.tap="actions.tool.open_tile"
+	<view extends="ds_list" list="source.tool.overview" item="tools_tile" item.tap="actions.tool.open_tile"
 		  item.tap_arg="{row.index}" item.shown="0" item.across="$across"
 		  flow="row_wrap" item_min_width="$min_width" width="100%" height="content" style_pad_all="0"
 		  style_pad_row="8" style_pad_column="8" scrollable="false"/>

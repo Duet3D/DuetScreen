@@ -1,5 +1,5 @@
 <!--
-  A tool's or heater's state in words, as a chip (the theme's chip_active, chip_standby, chip_fault) tinted as its tile's edge is (dashboard_tool_tile.xml,
+  A tool's or heater's state in words, as a chip (the theme's chip_active, chip_standby, chip_fault) tinted as its tile's edge is (tools_tile.xml,
   tools_heater_tile.xml): "Active", "Standby" or "Fault"; nothing while it is off, so idle rows stay quiet.
 
       <tools_state_chip state="row.state" text="row.state_text"/>

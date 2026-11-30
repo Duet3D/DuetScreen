@@ -1,5 +1,5 @@
 <!--
-  One heater on a tile (dashboard_tool_tile.xml), a tool's or a bed's or chamber's: its temperature and, muted, what
+  One heater on a tile (tools_tile.xml), a tool's or a bed's or chamber's: its temperature and, muted, what
   it heats to, on one line over its thin bar (heater_bar.xml), as the heater rows show it. Down a tile it is the
   tile's width; across a row, as wide as its text, at least wide enough for a temperature and a target.
 
