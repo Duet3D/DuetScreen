@@ -1688,6 +1688,58 @@ TEST_F(TestHomeViewWithData, ToolsWidgetShowsToolsAsTheToolsTabDoes)
 	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/tools_tiles.png");
 }
 
+TEST_F(TestHomeViewWithData, ToolWidgetsShowTheToolChosenOrTheToolInUse)
+{
+	deliverModelEvents();
+	auto& editor = UI::Xml::LayoutEditor::get();
+	editor.begin();
+	for (const char* id : {"tools", "temperature_graph", "job"})
+	{
+		editor.select("dashboard", id);
+		editor.removeSelected();
+	}
+	editor.selectPlace("dashboard");
+	const auto chosen = editor.add("tool");
+	ASSERT_TRUE(chosen.has_value());
+	ASSERT_TRUE(editor.setSetting("tool", 2));
+	editor.selectPlace("dashboard");
+	const auto inUse = editor.add("current_tool");
+	ASSERT_TRUE(inUse.has_value());
+	lv_refr_now(nullptr);
+	lv_refr_now(nullptr);
+	const auto widget = [](const std::string& id) { return UI::Xml::DsLayout::find("dashboard")->findItem(id); };
+	// The name on the widget's card
+	const auto shownName = [](lv_obj_t* widget)
+	{
+		lv_obj_t* list = lv_obj_find_by_name(widget, "list");
+		return shownChildren(list) == 1 ? std::string(lv_label_get_text(lv_obj_find_by_name(shownChild(list), "name")))
+										: std::string();
+	};
+	const auto saysNoTool = [](lv_obj_t* widget)
+	{ return !lv_obj_has_flag(lv_obj_find_by_name(widget, "no_tool"), LV_OBJ_FLAG_HIDDEN); };
+
+	// The tool chosen by its number, and the test bench's tool in use, the first
+	EXPECT_EQ(shownName(widget(*chosen)), "Dual drive");
+	EXPECT_FALSE(saysNoTool(widget(*chosen)));
+	EXPECT_EQ(shownName(widget(*inUse)), "Tool 0");
+	EXPECT_FALSE(saysNoTool(widget(*inUse)));
+
+	// The tool in use followed as it changes; with none, the widget says so
+	const auto use = [](int32_t tool)
+	{
+		load_model_data(
+			fmt::format(R"({{"key":"","flags":"d99f","result":{{"state":{{"currentTool":{:d}}}}}}})", tool) + "\n");
+		deliverModelEvents();
+	};
+	use(3);
+	EXPECT_EQ(shownName(widget(*inUse)), "Empty");
+	use(-1);
+	EXPECT_EQ(shownName(widget(*inUse)), "");
+	EXPECT_TRUE(saysNoTool(widget(*inUse)));
+	EXPECT_EQ(shownName(widget(*chosen)), "Dual drive") << "the tool chosen stays";
+	editor.cancel();
+}
+
 TEST_F(TestHomeViewWithData, WhereTheToolsDontAllFitOnesCardIsShownBesideTheOthersTiles)
 {
 	// The Tools tab: too short for every tool's card, but with room for one's beside a column of tiles

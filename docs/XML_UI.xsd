@@ -860,7 +860,6 @@
 			<xs:enumeration value="customise_setting"/>
 			<xs:enumeration value="dashboard"/>
 			<xs:enumeration value="dashboard_button"/>
-			<xs:enumeration value="dashboard_current_tool"/>
 			<xs:enumeration value="dashboard_fan"/>
 			<xs:enumeration value="dashboard_files"/>
 			<xs:enumeration value="dashboard_job"/>
@@ -1054,7 +1053,6 @@
 			<xs:enumeration value="customise_setting"/>
 			<xs:enumeration value="dashboard"/>
 			<xs:enumeration value="dashboard_button"/>
-			<xs:enumeration value="dashboard_current_tool"/>
 			<xs:enumeration value="dashboard_fan"/>
 			<xs:enumeration value="dashboard_files"/>
 			<xs:enumeration value="dashboard_job"/>
@@ -1248,7 +1246,6 @@
 			<xs:enumeration value="customise_setting"/>
 			<xs:enumeration value="dashboard"/>
 			<xs:enumeration value="dashboard_button"/>
-			<xs:enumeration value="dashboard_current_tool"/>
 			<xs:enumeration value="dashboard_fan"/>
 			<xs:enumeration value="dashboard_files"/>
 			<xs:enumeration value="dashboard_job"/>
@@ -3674,7 +3671,13 @@
 	</xs:attributeGroup>
 	<xs:attributeGroup name="dashboard_tool_card.attributes">
 		<xs:attribute name="tool" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `tool` (int)</xs:documentation></xs:annotation>
+			<xs:annotation><xs:documentation>Prop `tool` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="follow" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `follow` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="missing" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `missing` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_arc.attributes">
@@ -10350,14 +10353,6 @@
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="dashboard_button.attributes"/>
-			<xs:attributeGroup ref="lv_obj.attributes"/>
-			<xs:anyAttribute processContents="lax"/>
-		</xs:complexType>
-	</xs:element>
-	<xs:element name="dashboard_current_tool">
-		<xs:annotation><xs:documentation>Component from assets/ui/components/dashboard/dashboard_current_tool.xml.</xs:documentation></xs:annotation>
-		<xs:complexType>
-			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>

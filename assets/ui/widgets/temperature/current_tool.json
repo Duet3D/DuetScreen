@@ -1,5 +1,9 @@
 {
-  "component": "dashboard_current_tool",
+  "component": "dashboard_tool_card",
+  "props": {
+    "follow": "om.state.currentTool|int",
+    "missing": "om.state.currentTool|exists eq 0 or om.state.currentTool|int lt 0"
+  },
   "title_tag": "tr.widget.current_tool",
   "description_tag": "tr.widget.current_tool_desc",
   "category_tag": "tr.widget.category_temperature",

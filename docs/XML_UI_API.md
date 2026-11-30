@@ -2419,7 +2419,7 @@ At its smallest, 200×136 px:
 
 **Current tool**: The tool in use, with its heaters' temperatures
 
-In Temperatures; placed in `dashboard`; component `dashboard_current_tool` ([current_tool.json](../assets/ui/widgets/temperature/current_tool.json)). In a free layout it is 458×184 px, and at least 240×130 px.
+In Temperatures; placed in `dashboard`; component `dashboard_tool_card` ([current_tool.json](../assets/ui/widgets/temperature/current_tool.json)). In a free layout it is 458×184 px, and at least 240×130 px.
 
 ![current_tool](../tests/ref_imgs/xml_ui_api/widgets/current_tool.png)
 
@@ -3280,7 +3280,6 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `customise_setting` |  |  | `customise` | [customise_setting.xml](../assets/ui/components/customise/customise_setting.xml) |
 | [`dashboard`](#home) |  |  | `home` | [dashboard.xml](../assets/ui/components/dashboard/dashboard.xml) |
 | `dashboard_button` |  | `label`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `button`, `gcode_button` | [dashboard_button.xml](../assets/ui/components/dashboard/dashboard_button.xml) |
-| `dashboard_current_tool` |  |  | `current_tool` | [dashboard_current_tool.xml](../assets/ui/components/dashboard/dashboard_current_tool.xml) |
 | `dashboard_fan` |  | `fan` | `fan` | [dashboard_fan.xml](../assets/ui/components/dashboard/dashboard_fan.xml) |
 | `dashboard_files` |  |  | `files` | [dashboard_files.xml](../assets/ui/components/dashboard/dashboard_files.xml) |
 | `dashboard_job` |  | `macros` | `job` | [dashboard_job.xml](../assets/ui/components/dashboard/dashboard_job.xml) |
@@ -3288,7 +3287,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`dashboard_job_status`](#home) | `job_status` |  | `dashboard_files`, `dashboard_job` | [dashboard_job_status.xml](../assets/ui/components/dashboard/dashboard_job_status.xml) |
 | `dashboard_temperature_graph` |  | `seconds`, `legend` | `temperature_graph` | [dashboard_temperature_graph.xml](../assets/ui/components/dashboard/dashboard_temperature_graph.xml) |
 | `dashboard_text` |  | `text`, `size`, `colour`, `align`, `background` | `text` | [dashboard_text.xml](../assets/ui/components/dashboard/dashboard_text.xml) |
-| `dashboard_tool_card` |  | `tool` | `tool` | [dashboard_tool_card.xml](../assets/ui/components/dashboard/dashboard_tool_card.xml) |
+| `dashboard_tool_card` |  | `tool`, `follow`, `missing` | `current_tool`, `tool` | [dashboard_tool_card.xml](../assets/ui/components/dashboard/dashboard_tool_card.xml) |
 | `dashboard_tools` |  |  | `tools` | [dashboard_tools.xml](../assets/ui/components/dashboard/dashboard_tools.xml) |
 | `dialog_choice` | `dialog_choice` |  |  | [dialog_choice.xml](../assets/ui/components/dialogs/dialog_choice.xml) |
 | `dialog_choice_row` |  |  | `dialog_choice` | [dialog_choice_row.xml](../assets/ui/components/dialogs/dialog_choice_row.xml) |
@@ -3425,10 +3424,10 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `tools_spindle_setup` |  |  | `tools`, `tools_current` | [tools_spindle_setup.xml](../assets/ui/components/control/tools/tools_spindle_setup.xml) |
 | `tools_state_chip` |  | `state`, `text` | `tools_tile` | [tools_state_chip.xml](../assets/ui/components/control/tools/tools_state_chip.xml) |
 | `tools_summary` |  | `compact` | `tools_overview` | [tools_summary.xml](../assets/ui/components/control/tools/tools_summary.xml) |
-| `tools_tile` |  | `tap`, `tap_arg`, `shown`, `across` | `dashboard_current_tool`, `dashboard_tool_card`, `tools_summary`, `tools_tiles` | [tools_tile.xml](../assets/ui/components/control/tools/tools_tile.xml) |
+| `tools_tile` |  | `tap`, `tap_arg`, `shown`, `across` | `dashboard_tool_card`, `tools_summary`, `tools_tiles` | [tools_tile.xml](../assets/ui/components/control/tools/tools_tile.xml) |
 | `tools_tile_heater` |  | `heater`, `across` | `tools_tile` | [tools_tile_heater.xml](../assets/ui/components/control/tools/tools_tile_heater.xml) |
 | `tools_tiles` |  | `across`, `min_width` | `tools_overview` | [tools_tiles.xml](../assets/ui/components/control/tools/tools_tiles.xml) |
-| `tools_tool` |  | `compact`, `column` | `dashboard_current_tool`, `dashboard_tool_card`, `tool_dialogs`, `tools_list`, `tools_summary` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
+| `tools_tool` |  | `compact`, `column` | `dashboard_tool_card`, `tool_dialogs`, `tools_list`, `tools_summary` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
 | `tools_tool_heater` |  | `compact` | `tools_tool` | [tools_tool_heater.xml](../assets/ui/components/control/tools/tools_tool_heater.xml) |
 | `transfer_progress` |  |  | `usb_dialog` | [transfer_progress.xml](../assets/ui/components/common/transfer_progress.xml) |
 | `usb_dialog` |  |  | `home` | [usb_dialog.xml](../assets/ui/components/modals/usb_dialog.xml) |
