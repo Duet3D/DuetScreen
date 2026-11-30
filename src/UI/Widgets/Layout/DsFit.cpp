@@ -40,6 +40,51 @@ namespace UI::Xml
 		}
 
 		/**
+		 * How far `obj`'s content reaches beyond its start: its left (`across`) or its top, by where its children are,
+		 * so however far it is scrolled. LVGL's own scroll_left and scroll_top say only how far it is scrolled (but for
+		 * a right-to-left one's left), as content can't be scrolled to before its start; yet content placed from its
+		 * end (flex_main_place end) reaches there when it is longer than its room.
+		 */
+		int32_t beyondStart(lv_obj_t* obj, bool across)
+		{
+			lv_area_t coords;
+			lv_obj_get_coords(obj, &coords);
+			const int32_t start = across ? coords.x1 + lv_obj_get_style_space_left(obj, LV_PART_MAIN)
+										 : coords.y1 + lv_obj_get_style_space_top(obj, LV_PART_MAIN);
+			int32_t reach = 0;
+			const uint32_t count = lv_obj_get_child_count(obj);
+			for (uint32_t i = 0; i < count; i++)
+			{
+				lv_obj_t* child = lv_obj_get_child(obj, static_cast<int32_t>(i));
+				if (lv_obj_has_flag_any(child, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_HIDDEN | LV_OBJ_FLAG_FLOATING)))
+				{
+					continue;
+				}
+				lv_area_t area;
+				lv_obj_get_coords(child, &area);
+				const int32_t childStart = across ? area.x1 - lv_obj_get_style_margin_left(child, LV_PART_MAIN)
+												  : area.y1 - lv_obj_get_style_margin_top(child, LV_PART_MAIN);
+				reach = std::max(reach, start - childStart);
+			}
+			return reach;
+		}
+
+		/**
+		 * How far `obj`'s content reaches beyond it across (`across`) or down, at both ends together, so however far
+		 * it is scrolled: scrolling only moves how far it reaches beyond one end to the other. Negative where it is
+		 * shorter than its room.
+		 */
+		int32_t beyond(lv_obj_t* obj, bool across)
+		{
+			if (across)
+			{
+				const bool rtl = lv_obj_get_style_base_dir(obj, LV_PART_MAIN) == LV_BASE_DIR_RTL;
+				return (rtl ? lv_obj_get_scroll_left(obj) : beyondStart(obj, true)) + lv_obj_get_scroll_right(obj);
+			}
+			return beyondStart(obj, false) + lv_obj_get_scroll_bottom(obj);
+		}
+
+		/**
 		 * Whether `obj`, a part of the ds_fit `container`, has content reaching beyond it across (`across`) or down
 		 * (`down`). A part that isn't shown, or is inside one that isn't (an arrangement not in use), fits.
 		 */
@@ -56,12 +101,7 @@ namespace UI::Xml
 			{
 				return false;
 			}
-			// How far its content reaches beyond it each way, together: however far it is scrolled, the same
-			if (across && lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj) > 0)
-			{
-				return true;
-			}
-			return down && lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj) > 0;
+			return (across && beyond(obj, true) > 0) || (down && beyond(obj, false) > 0);
 		}
 
 		/**
@@ -544,10 +584,7 @@ namespace UI::Xml
 	{
 		// Scrolling moves how far the content reaches beyond one side to the other, so only the totals count: a list
 		// scrolled is no different, and mustn't make it choose again (every frame of a scroll)
-		return {lv_obj_get_width(obj),
-				lv_obj_get_height(obj),
-				lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj),
-				lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj)};
+		return {lv_obj_get_width(obj), lv_obj_get_height(obj), beyond(obj, true), beyond(obj, false)};
 	}
 
 	bool DsFit::changedSinceChosen() const

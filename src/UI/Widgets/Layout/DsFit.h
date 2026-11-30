@@ -19,8 +19,8 @@
  * inside it (and the components that builds): a ds_fit inside another hides the outer one's.
  *
  * Choosing: each arrangement is tried in turn, roomiest first, and the first in which no part overflows is used; if
- * none fits, the last is. A part overflows where its content reaches beyond it (it would scroll, or is cut off): in
- * both directions, or only across (`name.x`) or down (`name.y`) for a part meant to scroll the other way. A part is
+ * none fits, the last is. A part overflows where its content reaches beyond it (it would scroll, or is cut off),
+ * at its end or at its start (content placed from its end, longer than its room): in both directions, or only across (`name.x`) or down (`name.y`) for a part meant to scroll the other way. A part is
  * found by its name among what is inside the ds_fit, or is the ds_fit itself. A part that is hidden, or is inside
  * something hidden (an arrangement not in use), fits.
  *

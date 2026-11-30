@@ -108,6 +108,18 @@ TEST_F(TestFit, TheRoomiestArrangementThatFitsIsUsed)
 	EXPECT_EQ(std::string(lv_label_get_text(part("inside"))), "1");
 }
 
+TEST_F(TestFit, ContentPlacedFromItsEndOverflowsBeyondItsStart)
+{
+	// The row placed from its end: three boxes in 250 reach 50 beyond its left, which LVGL can't scroll to
+	lv_obj_set_style_flex_main_place(part("row"), LV_FLEX_ALIGN_END, LV_PART_MAIN);
+	resize(250);
+	EXPECT_EQ(fit().chosen(), "two");
+
+	// Room again: back to the roomiest
+	resize(300);
+	EXPECT_EQ(fit().chosen(), "wide");
+}
+
 TEST_F(TestFit, ItChoosesAgainWhenItsContentChanges)
 {
 	// A part growing (a longer value, another axis) makes the roomiest overflow, though the ds_fit's size is the same
