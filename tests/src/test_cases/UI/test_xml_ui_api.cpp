@@ -355,15 +355,22 @@ TEST_F(XmlUiApi, LintFindsNamesTheUiDoesNotProvide)
 </component>)";
 
 	// A ds_fit's names are for what is inside it, and the parts it must fit must be there. A component used inside it
-	// names a part as it is used; what its own actions are called (`$action`) is no part, and no prop of the ds_fit's
+	// names a part as it is used; what its own actions are called (`$action`) is no part, and no prop of the ds_fit's.
+	// A list's items are inside it too, each naming its parts (`cell`)
 	std::ofstream(userDir / "test" / "components" / "lint_fit.xml") << R"(<component>
 	<view extends="lv_obj">
-		<ds_fit name="fit" arrangements="wide narrow" must_fit="row.x fit choice nowhere">
+		<ds_fit name="fit" arrangements="wide narrow" must_fit="row.x fit choice cell.x nowhere">
 			<lv_obj name="row"><bind_flag_if cond="fit.narrow" flag="hidden"/></lv_obj>
 			<option_button name="choice" action="actions.gcode.send" arg="G28"/>
 			<lv_label text="Ok"><bind_flag_if cond="fit.tiny" flag="hidden"/></lv_label>
+			<ds_list list="om.fans" item="lint_fit_item"/>
 		</ds_fit>
 		<lv_label text="After"><bind_flag_if cond="fit.wide" flag="hidden"/></lv_label>
+	</view>
+</component>)";
+	std::ofstream(userDir / "test" / "components" / "lint_fit_item.xml") << R"(<component>
+	<view extends="lv_obj">
+		<lv_obj name="cell"/>
 	</view>
 </component>)";
 	std::ofstream(userDir / "test" / "widgets" / "lint_shrink.json")
@@ -399,7 +406,7 @@ TEST_F(XmlUiApi, LintFindsNamesTheUiDoesNotProvide)
 		"lint_fan_speed.xml:4: no subject `row.rpmz` (in lint_screen › lint_fan_speed)",
 		"lint_fit.xml:3: must_fit: nothing inside it is called `nowhere` (in lint_fit)",
 		"lint_fit.xml:6: no subject `fit.tiny` (in lint_fit)",
-		"lint_fit.xml:8: no subject `fit.wide` (in lint_fit)",
+		"lint_fit.xml:9: no subject `fit.wide` (in lint_fit)",
 		"lint_screen.xml:3: no subject `presenter.no_such_subject` (in lint_screen)",
 		"lint_screen.xml:4: no style `no_such_style` (in lint_screen)",
 		"lint_screen.xml:5: no translation `tr.no.such.key` (in lint_screen)",

@@ -636,10 +636,38 @@ namespace UI::Xml::Api
 						if (const Element* view = component->second.root.child("view"))
 						{
 							namesInside(*view, context, names, depth + 1, true);
+							// A component that is a list builds its items inside it too
+							if (const Element* item = listItemView(*view))
+							{
+								namesInside(*item, context, names, depth + 1, true);
+							}
 						}
+					}
+					// A list builds its item component inside it, once a row: what that names is inside it too
+					if (const Element* item = listItemView(child))
+					{
+						namesInside(*item, context, names, depth + 1, true);
 					}
 					namesInside(child, context, names, depth + 1, inComponent);
 				}
+			}
+
+			/**
+			 * The view of the component `element` builds for each row, if it is a <ds_list> (or a component's view
+			 * extending one) whose `item` is written literally; nullptr otherwise
+			 */
+			const Element* listItemView(const Element& element) const
+			{
+				const std::string* extends = element.attr("extends");
+				const bool list =
+					element.tag == "ds_list" || (element.tag == "view" && extends != nullptr && *extends == "ds_list");
+				const std::string* item = element.attr("item");
+				if (!list || item == nullptr || item->find('$') != std::string::npos)
+				{
+					return nullptr;
+				}
+				auto component = m_components.find(*item);
+				return component != m_components.end() ? component->second.root.child("view") : nullptr;
 			}
 
 			/** The words of `text`, separated by spaces */
