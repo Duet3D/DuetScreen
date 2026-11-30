@@ -29,7 +29,9 @@
  * Trying is done before the screen is drawn (the display's LV_EVENT_REFR_START), laying the screen out for each
  * arrangement tried, so only the one chosen is ever drawn. It is done again, from the roomiest, when the ds_fit
  * changes size, the theme, the typeface, the UI size or the language changes, or a part's content changes (another
- * axis, a longer value); what trying itself changes doesn't count.
+ * axis, a longer value, a tool more or fewer), the ds_fit's own included; what trying itself changes doesn't count.
+ * Its size and the parts are compared with how they were when it chose once the screen is laid out, before it is
+ * drawn: laid out again but no different (scrolled, say), it doesn't choose again.
  *
  * Text that wraps never overflows, so a part holding some must keep it from wrapping too narrow with a minimum
  * width of its own; the theme's setting rows do.
@@ -74,7 +76,10 @@ namespace UI::Xml
 		/** The ds_fit whose widget is `container`, or nullptr */
 		static DsFit* of(const lv_obj_t* container);
 
-		/** Whether it will choose again before the screen is next drawn, e.g. in a test that it has settled */
+		/**
+		 * Whether it will choose again before the screen is next drawn, e.g. in a test that it has settled; as the
+		 * screen is laid out now
+		 */
 		bool waiting() const;
 
 	  private:
@@ -157,12 +162,15 @@ namespace UI::Xml
 		/** Remember the ds_fit's and the watched parts' extents as it has chosen */
 		void remember();
 
-		/** The display is about to draw: choose for every ds_fit that asked to */
+		/** If its size or a part may have changed since it chose: lay its screen out, and choose again if either did */
+		void checkChanged();
+
+		/** The display is about to draw: choose for every ds_fit that asked to, or whose size or parts changed */
 		static void refrStartCb(lv_event_t* e);
 
 		/**
-		 * The ds_fit changed size, or a part's content was laid out again: choose again, unless all is as it was when
-		 * it last chose (laid out again by another ds_fit's trying, say)
+		 * The ds_fit changed size, or its or a part's content was laid out again or changed: check before the screen
+		 * is drawn whether all is as it was when it last chose (see checkChanged())
 		 */
 		static void changedCb(lv_event_t* e);
 
@@ -181,6 +189,7 @@ namespace UI::Xml
 		size_t m_chosen = SIZE_MAX;						   // Index of the arrangement in use; SIZE_MAX before one is
 		bool m_pending = false;							   // Whether to choose before the screen is next drawn
 		bool m_fitting = false;							   // While choosing: what it changes isn't a reason to choose
+		bool m_toCheck = false;							   // Its size or parts may have changed since it chose
 		size_t m_themeListener;							   // Our id with the theme (see Themes::addThemeListener)
 
 		static std::vector<DsFit*> s_live; // Every ds_fit, for refrStartCb()

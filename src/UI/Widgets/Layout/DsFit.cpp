@@ -74,7 +74,11 @@ namespace UI::Xml
 		, m_themeListener(Themes::addThemeListener([this] { requestFit(); }))
 	{
 		s_live.push_back(this);
+		// Its size, and its content (it is a part, often): laid out again, or what is directly inside it resized or
+		// hidden
 		lv_obj_add_event_cb(container, changedCb, LV_EVENT_SIZE_CHANGED, this);
+		lv_obj_add_event_cb(container, changedCb, LV_EVENT_LAYOUT_CHANGED, this);
+		lv_obj_add_event_cb(container, changedCb, LV_EVENT_CHILD_CHANGED, this);
 		lv_obj_add_event_cb(container, languageChangedCb, LV_EVENT_TRANSLATION_LANGUAGE_CHANGED, this);
 		// The display may have been made again since (a test's): follow the one there is now
 		lv_display_t* display = lv_display_get_default();
@@ -288,7 +292,7 @@ namespace UI::Xml
 
 	bool DsFit::waiting() const
 	{
-		return m_pending;
+		return m_pending || (m_toCheck && shown() && changedSinceChosen());
 	}
 
 	DsFit* DsFit::of(const lv_obj_t* container)
@@ -346,6 +350,7 @@ namespace UI::Xml
 		}
 		watchParts();
 		remember();
+		m_toCheck = false; // What trying changed: as it is now, which it remembers
 		m_fitting = false;
 		if (chosen != before)
 		{
@@ -365,9 +370,26 @@ namespace UI::Xml
 			{
 				continue;
 			}
+			// Laid out again (a flex or grid part), or what is directly inside it resized or hidden (any part)
 			lv_obj_add_event_cb(obj, changedCb, LV_EVENT_LAYOUT_CHANGED, this);
+			lv_obj_add_event_cb(obj, changedCb, LV_EVENT_CHILD_CHANGED, this);
 			lv_obj_add_event_cb(obj, partDeletedCb, LV_EVENT_DELETE, this);
 			m_watched.push_back(obj);
+		}
+	}
+
+	void DsFit::checkChanged()
+	{
+		if (!m_toCheck || !shown())
+		{
+			return; // Hidden, it is checked once it is shown
+		}
+		m_toCheck = false;
+		// Laid out as it will be drawn, so its extents are final
+		lv_obj_update_layout(lv_obj_get_screen(m_container));
+		if (changedSinceChosen())
+		{
+			requestFit();
 		}
 	}
 
@@ -379,6 +401,14 @@ namespace UI::Xml
 		lv_obj_update_layout(lv_display_get_screen_active(display));
 		for (int round = 0; round < MAX_ROUNDS; round++)
 		{
+			// Those whose size or parts may have changed ask if they did (laying out may make or delete a ds_fit)
+			for (DsFit* fit : std::vector<DsFit*>(s_live))
+			{
+				if (std::find(s_live.begin(), s_live.end(), fit) != s_live.end())
+				{
+					fit->checkChanged();
+				}
+			}
 			// A ds_fit choosing can make another ask (one inside it changing size): those are done next round
 			const std::vector<DsFit*> asking = []
 			{
@@ -453,12 +483,10 @@ namespace UI::Xml
 
 	void DsFit::changedCb(lv_event_t* e)
 	{
-		auto* fit = static_cast<DsFit*>(lv_event_get_user_data(e));
-		// Laid out again, it may be just as it was when it chose (another ds_fit trying its arrangements, say)
-		if (fit->changedSinceChosen())
-		{
-			fit->requestFit();
-		}
+		// Checked before the screen is drawn, not now: what is inside may be part way through being laid out (a child
+		// just hidden, its siblings not yet moved up), and may end just as it was when it chose (another ds_fit trying
+		// its arrangements, say)
+		static_cast<DsFit*>(lv_event_get_user_data(e))->m_toCheck = true;
 	}
 
 	void DsFit::languageChangedCb(lv_event_t* e)
@@ -470,6 +498,7 @@ namespace UI::Xml
 	{
 		auto* fit = static_cast<DsFit*>(lv_event_get_user_data(e));
 		std::erase(fit->m_watched, static_cast<lv_obj_t*>(lv_event_get_current_target(e)));
-		fit->m_extents.clear(); // No longer matching the parts watched: whatever happens next is a change
+		fit->m_extents.clear(); // No longer matching the parts watched: a change, so it chooses again
+		fit->m_toCheck = true;
 	}
 } // namespace UI::Xml

@@ -1731,6 +1731,28 @@ TEST_F(TestHomeViewWithData, ToolsWidgetShowsToolsInTheStyleChosen)
 	editor.cancel();
 }
 
+TEST_F(TestHomeViewWithData, ToolsWidgetFollowsTheToolsAsTheyChange)
+{
+	deliverModelEvents();
+	lv_refr_now(nullptr);
+	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(dashboardToolList(), "fit"));
+	ASSERT_NE(fit, nullptr);
+	ASSERT_EQ(fit->chosen(), "tiles") << "too short for the test bench's tools any other way";
+
+	// Down to one tool, the widget is the same size, but has room for a row each for it, the bed and the chamber
+	load_model_data(
+		R"({"key":"tools","flags":"v","result":[{"active":[200],"heaters":[2],"name":"Solo","number":0,"standby":[150],"state":"active"}]})");
+	deliverModelEvents();
+	lv_refr_now(nullptr);
+	EXPECT_EQ(fit->chosen(), "rows");
+
+	// The tools back: tiles again
+	load_model_data_from_file("tests/object_model/test_bench/model_tools_v.json");
+	deliverModelEvents();
+	lv_refr_now(nullptr);
+	EXPECT_EQ(fit->chosen(), "tiles");
+}
+
 TEST_F(TestHomeViewWithData, WithoutRoomForTheirCardsToolsBedsAndChambersAreTilesOpeningTheirFullControl)
 {
 	// A portrait screen's Tools tab at the Large size: too short for every tool's card, even side by side, for one's

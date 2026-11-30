@@ -119,6 +119,51 @@ TEST_F(TestFit, ItChoosesAgainWhenItsContentChanges)
 	EXPECT_EQ(fit().chosen(), "wide");
 }
 
+TEST_F(TestFit, ItChoosesAgainWhenItsOwnContentChanges)
+{
+	// A ds_fit that is its own part, the same size whatever it holds: rows 40 tall (`tall`) or 20 (`short`), in 100
+	constexpr const char* ROWS = R"(
+		<component>
+			<styles>
+				<style name="short" height="20"/>
+			</styles>
+			<view extends="lv_obj" width="400" height="300" style_pad_all="0">
+				<ds_fit name="fit" arrangements="tall short" must_fit="fit" width="100%" height="100"
+						flex_flow="column" style_pad_all="0" style_pad_row="0" style_border_width="0">
+					<lv_obj name="first" width="100%" height="40">
+						<bind_style_if name="short" cond="fit.short"/>
+					</lv_obj>
+					<lv_obj name="second" width="100%" height="40">
+						<bind_style_if name="short" cond="fit.short"/>
+					</lv_obj>
+					<lv_obj name="third" width="100%" height="40" hidden="true">
+						<bind_style_if name="short" cond="fit.short"/>
+					</lv_obj>
+				</ds_fit>
+			</view>
+		</component>)";
+	lv_xml_register_component_from_data("test_fit_rows", ROWS);
+	{
+		UI::Xml::XmlView view("rows", screen, "test_fit_rows");
+		view.show();
+		lv_refr_now(nullptr);
+		UI::Xml::DsFit& fit = *UI::Xml::DsFit::of(lv_obj_find_by_name(view.getRootPtr(), "fit"));
+		lv_obj_t* third = lv_obj_find_by_name(view.getRootPtr(), "third");
+		EXPECT_EQ(fit.chosen(), "tall");
+
+		// Another row (another tool, once the printer's are known): three tall ones overflow, so the short ones
+		lv_obj_remove_flag(third, LV_OBJ_FLAG_HIDDEN);
+		lv_refr_now(nullptr);
+		EXPECT_EQ(fit.chosen(), "short");
+
+		// The row gone again (a tool removed): room for the tall ones
+		lv_obj_add_flag(third, LV_OBJ_FLAG_HIDDEN);
+		lv_refr_now(nullptr);
+		EXPECT_EQ(fit.chosen(), "tall");
+	}
+	lv_xml_component_unregister("test_fit_rows");
+}
+
 TEST_F(TestFit, ItsNamesAreOnlyForWhatIsInsideIt)
 {
 	// The label after it was built outside it: `fit.wide` was no name there, so it keeps its own text
