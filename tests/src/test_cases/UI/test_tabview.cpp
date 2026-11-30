@@ -151,6 +151,32 @@ TEST_F(TestTabview, TabsWithIconsShowOnlyThemWhereATitleWouldBeCutShort)
 	EXPECT_TRUE(titlesShown());
 }
 
+TEST_F(TestTabview, TabsShowingOnlyTheirIconsKeepToThemWhenAnotherTabIsSelected)
+{
+	// Settings in a portrait view: each title was cut to "…" as the bar was first laid out, and a label's text, read
+	// back, is what it shows. Measured by that, every title fit when a tab was selected, so they all came back cut
+	// short
+	TabView tv("tv", screen);
+	tv.setSize(240, LV_PCT(100));
+	tv.addTab("Move");
+	tv.addTab("Temperatures");
+	tv.addTab("Fans");
+	tv.setTabIcon(0, "move.png");
+	tv.setTabIcon(1, "temperature.png");
+	tv.setTabIcon(2, "fan.png");
+	lv_refr_now(nullptr);
+	for (size_t selected : {1u, 2u, 0u})
+	{
+		tv.setActiveTab(selected, false);
+		lv_refr_now(nullptr);
+		for (size_t i = 0; i < tv.getTabCount(); i++)
+		{
+			EXPECT_TRUE(tv.getTabButton(i)->getLabel().hasFlag(LV_OBJ_FLAG_HIDDEN))
+				<< "tab " << i << "'s title, with tab " << selected << " selected";
+		}
+	}
+}
+
 // ─── Tab switching ──────────────────────────────────────────────────────────
 
 TEST_F(TestTabview, SetActiveTab)

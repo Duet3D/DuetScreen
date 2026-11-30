@@ -280,10 +280,12 @@ namespace UI
 						{
 							return;
 						}
+						// The whole title: the label's own text is what it shows, perhaps already cut to "…"
 						lv_obj_t* label = button.getLabel().getRootPtr();
+						const std::string title(button.getText());
 						lv_point_t text{};
 						lv_text_get_size(&text,
-										 lv_label_get_text(label),
+										 title.c_str(),
 										 lv_obj_get_style_text_font(label, LV_PART_MAIN),
 										 lv_obj_get_style_text_letter_space(label, LV_PART_MAIN),
 										 0,

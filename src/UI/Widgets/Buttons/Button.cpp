@@ -52,7 +52,9 @@ namespace UI
 
 		// Its least size is the theme's (the `btn` style), so a style such as a dialog's buttons can make it larger
 
-		// Initialise the label obj
+		// Initialise the label obj: it starts with LVGL's placeholder text, but a button has none until given some
+		m_label.setText("");
+		m_label.hide();
 		setText(text);
 		m_label.setSize(LV_SIZE_CONTENT, LV_SIZE_CONTENT);
 		m_label.setStyleTextAlign(LV_TEXT_ALIGN_CENTER);
@@ -92,10 +94,11 @@ namespace UI
 	{
 		ZoneScoped;
 		UI_LOCK();
-		if (text == m_label.getText())
+		if (text == m_text)
 		{
 			return;
 		}
+		m_text = text;
 		m_label.setText(text);
 		m_label.setVisible(!text.empty());
 	}

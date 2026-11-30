@@ -17,7 +17,7 @@ namespace UI
 		Button(const std::string& name, lv_obj_t* parent, std::string_view text);
 
 		void setText(std::string_view text);
-		std::string_view getText() const { return m_label.getText(); }
+		std::string_view getText() const { return m_text; }
 		void addClickedCallback(lv_event_cb_t event_cb, void* user_data);
 		void addClickedCallback(std::function<void(lv_event_t*)> event_cb);
 		void setIcon(std::string_view icon_path);
@@ -54,6 +54,7 @@ namespace UI
 
 		Icon m_icon;
 		LvLabel m_label;
+		std::string m_text;		// The text given to setText(), whole (getText())
 		bool m_oneLine = false; // Whether the text is kept to one line (setOneLine())
 	};
 } // namespace UI
