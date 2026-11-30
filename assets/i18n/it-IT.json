@@ -475,6 +475,7 @@
       "groups": {
         "language_keyboard": "Lingua e tastiera",
         "machine": "Controllo della macchina",
+        "jog_directions": "Direzioni di movimento",
         "screen": "Schermo",
         "appearance": "Aspetto",
         "home": "Schermata iniziale",
@@ -515,6 +516,8 @@
         "confirmations": "Chiedi prima delle azioni che modificano la macchina",
         "units": "Come lo schermo mostra distanze e velocità. I movimenti sono convertiti nelle unità del Duet (G20/G21)",
         "job_progress": "Cosa misura la barra di avanzamento",
+        "jog_right": "Cosa muove la freccia destra",
+        "jog_up": "Cosa muove la freccia su",
         "screensaver": "Secondi senza tocchi prima che lo schermo si attenui; 0 per mai",
         "colours": "Tonalità d'accento e croma",
         "customise": "Aggiungi, sposta e ridimensiona i widget della dashboard",

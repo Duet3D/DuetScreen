@@ -20,6 +20,7 @@
 #include <charconv>
 #include <fmt/format.h>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace UI::MoveActions
@@ -60,8 +61,26 @@ namespace UI::MoveActions
 			}
 		}
 
-		/** Jog the axis called `letter` by the chosen distance at the chosen speed, forwards or backwards */
-		void jog(char letter, bool forward)
+		/**
+		 * Whether a jog of `actions.move.jog` of the axis called `letter` goes the positive way: its `arg` ends with
+		 * the arrow pressed, `forward` (pointing up, or right for X) or `backward`, which jog the other way while the
+		 * axis' arrows are swapped, or else with the way itself, `+` or `-`
+		 */
+		bool jogsPositive(std::string_view arg, char letter)
+		{
+			if (arg.ends_with("forward"))
+			{
+				return !Xml::AxesSource::reversed(letter);
+			}
+			if (arg.ends_with("backward"))
+			{
+				return Xml::AxesSource::reversed(letter);
+			}
+			return !arg.ends_with('-');
+		}
+
+		/** Jog the axis called `letter` by the chosen distance at the chosen speed, the `positive` way or back */
+		void jog(char letter, bool positive)
 		{
 			const auto distance = Xml::JogSource::distance();
 			const auto feedrate = Xml::JogSource::feedrateGcode();
@@ -73,7 +92,7 @@ namespace UI::MoveActions
 			Xml::Services::sendGcode(
 				fmt::format("M120\nG91\nG1 {:s}{:g} F{:g}\nM121\n",
 							Xml::PrinterModel::axisGcode(letter),
-							Units::convertDisplayedDistanceToDuetUnits((forward ? 1.0f : -1.0f) * *distance),
+							Units::convertDisplayedDistanceToDuetUnits((positive ? 1.0f : -1.0f) * *distance),
 							*feedrate));
 		}
 
@@ -290,16 +309,31 @@ namespace UI::MoveActions
 									{_("move.coordinates_options.workplace"), _("move.coordinates_options.machine")});
 							}});
 
-		Xml::Actions::addGlobal("move.jog",
-								"Jog by the chosen distance at the chosen speed (source.jog). `arg` is `X+`, `Z-`, …; "
-								"`other+` or `other-` for the axis chosen from source.axes.others; from a row of "
-								"`source.axes.all` or `others`, `+` or `-`.",
-								"tr.actions.move_jog",
+		Xml::Actions::addGlobal(
+			"move.jog",
+			"Jog by the chosen distance at the chosen speed (source.jog). `arg` is the axis and "
+			"the way, `X+`, `Z-`, …, or the arrow pressed, `Y forward` (pointing up, or right for "
+			"X) or `Y backward`, which jogs the way its `source.axes.<axis>.forward_sign` or "
+			"`backward_sign` says; `other…` for the axis chosen from source.axes.others; from a row "
+			"of `source.axes.all` or `others`, just the way or the arrow.",
+			"tr.actions.move_jog",
+			[](const Xml::ActionArgs& args)
+			{
+				if (const char letter = axisOf(args))
+				{
+					jog(letter, jogsPositive(args.arg, letter));
+				}
+			});
+		Xml::Actions::addGlobal("move.reverse_jog",
+								"Swap an axis' arrows, so forward (up, or right for X) jogs it backwards, or put them "
+								"back: from a <ds_choice> of its `directions` in a row of `source.axes.all` or "
+								"`others`, the index picked (1 swaps them). Kept as a setting of the screen.",
 								[](const Xml::ActionArgs& args)
 								{
-									if (const char letter = axisOf(args))
+									const auto picked = args.edited();
+									if (args.row<Xml::AxisRow>() != nullptr && picked)
 									{
-										jog(letter, !args.arg.ends_with('-'));
+										Xml::AxesSource::reverse(axisOf(args), *picked >= 1);
 									}
 								});
 		Xml::Actions::addGlobal("move.home",

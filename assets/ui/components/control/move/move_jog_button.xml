@@ -1,22 +1,28 @@
 <!--
-  A button that jogs one axis one way by the jog step (the global source.jog.*), in the accent colour, disabled while
-  that axis can't be jogged that way: the arrows of the XY pad (move_xy.xml) and of an axis' column (move_axis.xml).
-  Give it its icon and text.
+  An arrow that jogs one axis by the jog step (the global source.jog.*), in the accent colour: the arrows of the XY pad
+  (move_xy.xml) and of an axis' column (move_axis.xml). Each axis has two, named for the way they point: forward, up
+  (right for X), and backward, down (left for X). Its label is the way it jogs the axis, after `letter`; it is disabled
+  while it can't jog that way, e.g. at a limit. Give it its icon.
 
-      <move_jog_button name="y_increment" icon="arrow_up.png" text="Y+" usable="source.axes.y.plus_usable" jog="Y+"/>
+      <move_jog_button name="y_up" icon="arrow_up.png" axis="source.axes.y" jog="Y" arrow="forward" letter="Y"/>
 
-  Props:    usable  the name of an int: 1 while the axis can be jogged that way
-            jog     the arg of actions.move.jog: the axis and the way, e.g. Y+, Z-, other+
+  Props:    axis    where the axis' fields are, e.g. source.axes.y (src/UI/Xml/Data/AxesSource.h): it is usable while
+                    <axis>.<arrow>_usable is 1, and labelled <axis>.<arrow>_sign
+            jog     the axis as actions.move.jog names it: its letter, e.g. Y, or `other`
+            arrow   which arrow it is: forward or backward
+            letter  shown before the way it jogs, e.g. Y for "Y+" (default none: just "+")
   Actions:  actions.move.jog (src/UI/Presenters/Control/Move/MoveActions.h)
 -->
 <component>
 	<api>
-		<prop name="usable" type="string"/>
+		<prop name="axis" type="string"/>
 		<prop name="jog" type="string"/>
+		<prop name="arrow" type="string"/>
+		<prop name="letter" type="string" default=""/>
 	</api>
-	<view extends="ds_button">
+	<view extends="ds_button" bind_text="${axis}.${arrow}_sign" bind_text-fmt="${letter}%s">
 		<style name="action_btn"/>
-		<bind_state_if_eq subject="$usable" state="disabled" ref_value="0"/>
-		<action trigger="clicked" name="actions.move.jog" arg="$jog"/>
+		<bind_state_if_eq subject="${axis}.${arrow}_usable" state="disabled" ref_value="0"/>
+		<action trigger="clicked" name="actions.move.jog" arg="${jog} ${arrow}"/>
 	</view>
 </component>

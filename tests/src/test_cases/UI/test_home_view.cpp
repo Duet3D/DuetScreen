@@ -25,6 +25,7 @@
 #include "UI/Widgets/Layout/DsLayout.h"
 #include "UI/Widgets/Layout/DsPages.h"
 #include "UI/Widgets/Layout/TabView.h"
+#include "UI/Xml/Data/AxesSource.h"
 #include "UI/Xml/Data/DataSources.h"
 #include "UI/Xml/Data/PrinterModel.h"
 #include "UI/Xml/Data/SettingsSource.h"
@@ -2485,7 +2486,7 @@ TEST_F(TestHomeViewWithData, TheScreenShowsItsOwnUnitsWhateverTheDuetUses)
 
 	// The step is from the inch presets (0.5 in), not the millimetre ones read as inches; a jog goes to the Duet in its
 	// millimetres, at the 100 ipm chosen made mm/min
-	lv_obj_send_event(lv_obj_find_by_name(move, "x_increment"), LV_EVENT_CLICKED, nullptr);
+	lv_obj_send_event(lv_obj_find_by_name(move, "x_right"), LV_EVENT_CLICKED, nullptr);
 	ASSERT_FALSE(sent.empty());
 	EXPECT_NE(sent.back().find("X12.7 F2540"), std::string::npos) << sent.back();
 
@@ -2672,22 +2673,121 @@ TEST_F(TestHomeViewWithData, MoveTabDoesNotJogPastALimit)
 
 	// Kept within the limits: X can't go further forwards, nor Z backwards; each can go the other way, as can Y
 	axes("true", "true");
-	EXPECT_TRUE(disabled(move, "x_increment"));
-	EXPECT_FALSE(disabled(move, "x_decrement"));
-	EXPECT_FALSE(disabled(move, "y_increment"));
-	EXPECT_FALSE(disabled(move, "y_decrement"));
-	EXPECT_FALSE(disabled(z, "increment"));
-	EXPECT_TRUE(disabled(z, "decrement"));
+	EXPECT_TRUE(disabled(move, "x_right"));
+	EXPECT_FALSE(disabled(move, "x_left"));
+	EXPECT_FALSE(disabled(move, "y_up"));
+	EXPECT_FALSE(disabled(move, "y_down"));
+	EXPECT_FALSE(disabled(z, "up"));
+	EXPECT_TRUE(disabled(z, "down"));
 
 	// Limits off (M564 S0): every way
 	axes("false", "true");
-	EXPECT_FALSE(disabled(move, "x_increment"));
-	EXPECT_FALSE(disabled(z, "decrement"));
+	EXPECT_FALSE(disabled(move, "x_right"));
+	EXPECT_FALSE(disabled(z, "down"));
 
 	// Limits apply only once an axis is homed
 	axes("true", "false");
-	EXPECT_FALSE(disabled(move, "x_increment"));
-	EXPECT_FALSE(disabled(z, "decrement"));
+	EXPECT_FALSE(disabled(move, "x_right"));
+	EXPECT_FALSE(disabled(z, "down"));
+}
+
+TEST_F(TestHomeViewWithData, AnAxisWithItsArrowsSwappedJogsTheOtherWay)
+{
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	openControlTab(0);
+	lv_obj_t* move = page<UI::LvObj>("move").getRootPtr();
+	lv_obj_t* z = lv_obj_find_by_name(move, "z_control");
+	const auto label = [](lv_obj_t* parent, const char* name)
+	{ return std::string(lv_label_get_text(lv_obj_find_by_name(lv_obj_find_by_name(parent, name), "label"))); };
+	const auto disabled = [](lv_obj_t* parent, const char* name)
+	{ return lv_obj_has_state(lv_obj_find_by_name(parent, name), LV_STATE_DISABLED); };
+	const auto press = [&](lv_obj_t* parent, const char* name)
+	{
+		lv_obj_send_event(lv_obj_find_by_name(parent, name), LV_EVENT_CLICKED, nullptr);
+		return sent.empty() ? std::string() : sent.back();
+	};
+	// Z homed at its lowest, kept within its limits
+	load_model_data(
+		R"({"key":"","flags":"d99f","result":{"move":{"limitAxes":true,"noMovesBeforeHoming":false,"axes":[)"
+		R"({"homed":true,"min":0,"max":200,"machinePosition":100,"userPosition":100},)"
+		R"({"homed":true,"min":0,"max":200,"machinePosition":100,"userPosition":100},)"
+		R"({"homed":true,"min":0,"max":180,"machinePosition":0,"userPosition":0}]}}})"
+		"\n");
+	deliverModelEvents();
+	EXPECT_EQ(label(z, "up"), "+");
+	EXPECT_FALSE(disabled(z, "up"));
+	EXPECT_TRUE(disabled(z, "down"));
+
+	// Swapped, as for a bed that drops as Z rises: up lowers Z, so it is the arrow stopped at the limit, and says so
+	UI::Xml::AxesSource::reverse('Z', true);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "Z");
+	EXPECT_EQ(label(z, "up"), "−");
+	EXPECT_EQ(label(z, "down"), "+");
+	EXPECT_TRUE(disabled(z, "up"));
+	EXPECT_FALSE(disabled(z, "down"));
+	EXPECT_NE(press(z, "down").find("G1 Z10 "), std::string::npos) << sent.back();
+
+	// X too: its right arrow jogs it backwards; Y, not swapped, is as it was
+	UI::Xml::AxesSource::reverse('X', true);
+	EXPECT_EQ(label(move, "x_right"), "X−");
+	EXPECT_EQ(label(move, "x_left"), "X+");
+	EXPECT_EQ(label(move, "y_up"), "Y+");
+	EXPECT_NE(press(move, "x_right").find("G1 X-10 "), std::string::npos) << sent.back();
+	EXPECT_NE(press(move, "y_up").find("G1 Y10 "), std::string::npos) << sent.back();
+
+	// A button made to jog a way, not an arrow, still jogs that way
+	UI::Xml::Actions::dispatch(move, "actions.move.jog", "X+");
+	EXPECT_NE(sent.back().find("G1 X10 "), std::string::npos) << sent.back();
+
+	// Put back, each on its own
+	UI::Xml::AxesSource::reverse('Z', false);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "X");
+	EXPECT_EQ(label(z, "up"), "+");
+	UI::Xml::AxesSource::reverse('X', false);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "");
+	EXPECT_EQ(label(move, "x_right"), "X+");
+	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
+TEST_F(TestHomeViewWithData, EachAxisArrowsAreSwappedInTheGeneralSettings)
+{
+	UI::openScreen(std::string_view("settings"));
+	settingsPage().setActiveTab(SETTINGS_GENERAL);
+	deliverModelEvents();
+	lv_obj_t* group = lv_obj_find_by_name(UI::findView("settings_general")->getRootPtr(), "jog_directions");
+	ASSERT_NE(group, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(group, LV_OBJ_FLAG_HIDDEN)) << "shown while connected";
+	lv_obj_t* list = lv_obj_find_by_name(group, "list");
+	ASSERT_EQ(lv_obj_get_child_count(list), 3u) << "a row for each of X, Y and Z";
+	const auto text = [](lv_obj_t* parent, const char* name)
+	{ return std::string(lv_label_get_text(lv_obj_find_by_name(parent, name))); };
+
+	// Each row: the axis, which arrow is its forward one, and what that jogs, the first while not swapped
+	lv_obj_t* x = lv_obj_get_child(list, 0);
+	lv_obj_t* z = lv_obj_get_child(list, 2);
+	EXPECT_EQ(text(x, "title"), "X");
+	EXPECT_EQ(text(x, "hint"), _("settings.hints.jog_right"));
+	EXPECT_EQ(text(z, "hint"), _("settings.hints.jog_up"));
+	EXPECT_EQ(text(lv_obj_find_by_name(z, "option_0"), "label"), "Z+");
+	EXPECT_EQ(text(lv_obj_find_by_name(z, "option_1"), "label"), "Z−");
+	EXPECT_TRUE(lv_obj_has_state(lv_obj_find_by_name(z, "option_0"), LV_STATE_CHECKED));
+
+	// Z's up arrow jogs Z− once chosen, on the Move tab too, and back
+	lv_obj_send_event(lv_obj_find_by_name(z, "option_1"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "Z");
+	EXPECT_TRUE(lv_obj_has_state(lv_obj_find_by_name(z, "option_1"), LV_STATE_CHECKED));
+	openControlTab(0);
+	lv_obj_t* column = lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "z_control");
+	EXPECT_EQ(text(lv_obj_find_by_name(column, "up"), "label"), "−");
+	lv_obj_send_event(lv_obj_find_by_name(z, "option_0"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "");
+	EXPECT_EQ(text(lv_obj_find_by_name(column, "up"), "label"), "+");
+
+	// Its axes are the machine's: none while it isn't connected
+	OM::SetStatus(OM::PrinterStatus::disconnected);
+	deliverModelEvents();
+	EXPECT_TRUE(lv_obj_has_flag(group, LV_OBJ_FLAG_HIDDEN));
 }
 
 TEST_F(TestHomeViewWithData, MacroView)
@@ -2714,6 +2814,8 @@ TEST_F(TestHomeViewWithData, SettingsView)
 
 	settings.setActiveTab(SETTINGS_GENERAL);
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/general.png")
+	scrollToEnd("settings_general"); // Every axis' jog direction
+	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/general_end.png")
 
 	settings.setActiveTab(SETTINGS_DISPLAY);
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/display.png")

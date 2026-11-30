@@ -475,6 +475,7 @@
       "groups": {
         "language_keyboard": "Taal en toetsenbord",
         "machine": "Machinebediening",
+        "jog_directions": "Jogrichtingen",
         "screen": "Beeldscherm",
         "appearance": "Weergave",
         "home": "Startscherm",
@@ -514,6 +515,8 @@
         "confirmations": "Eerst vragen bij handelingen die de machine veranderen",
         "units": "Hoe het scherm afstanden en snelheden toont. Bewegingen worden omgerekend naar de eenheden van de Duet (G20/G21)",
         "job_progress": "Wat de voortgangsbalk meet",
+        "jog_right": "Wat de pijl naar rechts verplaatst",
+        "jog_up": "Wat de pijl omhoog verplaatst",
         "screensaver": "Seconden zonder aanraking voordat het scherm dimt; 0 voor nooit",
         "colours": "Accenttinten en chroma",
         "customise": "Widgets van het dashboard toevoegen, verplaatsen en schalen",
