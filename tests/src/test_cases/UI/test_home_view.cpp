@@ -1926,7 +1926,8 @@ TEST_F(TestHomeViewWithData, WhereTallEnoughToolsBedsAndChambersAreRowsSayingThe
 	lv_obj_update_layout(rows);
 	const auto row = [&](int32_t i) { return lv_obj_get_child(rows, i); };
 
-	// Every row as tall, across the tab; each heater's temperature at the end, so they line up down the rows
+	// Every row across the tab, as tall but for a tool with two heaters (Dual drive's), whose heaters are one above
+	// the other; each heater's temperature at the end, so they line up down the rows
 	lv_area_t lastTool;
 	lv_area_t bed;
 	lv_obj_get_coords(lv_obj_get_child(lv_obj_find_by_name(row(0), "heaters"), 0), &lastTool);
@@ -1934,9 +1935,21 @@ TEST_F(TestHomeViewWithData, WhereTallEnoughToolsBedsAndChambersAreRowsSayingThe
 	EXPECT_EQ(bed.x2, lastTool.x2) << "the bed's temperature under the tool's";
 	for (int32_t i = 1; i < 6; i++)
 	{
-		EXPECT_EQ(lv_obj_get_height(row(i)), lv_obj_get_height(row(0))) << "row " << i;
+		if (i != 1)
+		{
+			EXPECT_EQ(lv_obj_get_height(row(i)), lv_obj_get_height(row(0))) << "row " << i;
+		}
 		EXPECT_EQ(lv_obj_get_width(row(i)), lv_obj_get_content_width(rows)) << "row " << i;
 	}
+	lv_obj_t* dualHeaters = lv_obj_find_by_name(row(1), "heaters");
+	lv_area_t first;
+	lv_area_t second;
+	lv_obj_get_coords(lv_obj_get_child(dualHeaters, 0), &first);
+	lv_obj_get_coords(lv_obj_get_child(dualHeaters, 1), &second);
+	EXPECT_GT(second.y1, first.y2) << "one above the other";
+	EXPECT_EQ(second.x2, first.x2);
+	EXPECT_EQ(first.x2, bed.x2) << "in line with the other rows' temperatures";
+	EXPECT_GT(lv_obj_get_height(row(1)), lv_obj_get_height(row(0)));
 
 	// Each says its state in words, but for the tools that are off
 	const auto state = [&](int32_t i) { return lv_obj_find_by_name(row(i), "state"); };

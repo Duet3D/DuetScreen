@@ -2,8 +2,8 @@
   One tool as a tile: its number and "In use" if it is, its name, then each of its heaters' temperature and target
   over a thin bar (tools_tile_heater.xml); its state on its edge (any fault marks it). Or, in a row of
   source.tool.overview, a bed's or chamber's heater alike: its name, then its heater's. Down (the default) it is a
-  tile; across, a row: number, name, its state in words (tools_state_chip.xml), the heaters side by side at its end
-  (so rows' line up), and a chevron. Its parts are in `parts`, which a ds_fit can keep from overflowing
+  tile; across, a row: number, name, its state in words (tools_state_chip.xml), the heaters one above another at its
+  end (so rows' line up), and a chevron. Its parts are in `parts`, which a ds_fit can keep from overflowing
   (tools_overview.xml). Tinted while it is the tool shown in detail. Tap it to show it, without selecting it; tapping
   the tool in use's follows the tool in use again. Or, where it stands for the tool's card (tools_tiles.xml), tap it
   to open the card in the shared tool dialog (`tap`, `tap_arg`).
@@ -34,15 +34,20 @@
 		<style name="name_down" width="100%" flex_grow="0"/>
 		<style name="heaters_down" width="100%" layout="flex" flex_flow="column" pad_row="4"/>
 		<!-- Across: one line, the name taking what the number, the state, the heaters and the chevron leave; every row
-			 as tall, as easy to tap as a button (taller only for a name that wraps), its parts centred down it -->
-		<style name="tile_across" height="56" layout="flex" flex_flow="column" flex_main_place="center" pad_ver="8"/>
+			 at least as tall as a button, as easy to tap (taller for a tool with several heaters, or a name that
+			 wraps), its parts centred down it -->
+		<style name="tile_across" height="content" min_height="56" layout="flex" flex_flow="column"
+			   flex_main_place="center" pad_ver="8"/>
 		<style name="parts_across" layout="flex" flex_flow="row" flex_cross_place="center" flex_track_place="center"
 			   pad_column="12"/>
-		<style name="head_across" width="content"/>
+		<!-- As tall as a button, less the row's padding: a row's least height, as a list sharing its lines sets each
+			 item's (ds_list item_min_width) -->
+		<style name="head_across" width="content" min_height="40"/>
 		<style name="label_across" flex_grow="0"/>
 		<!-- At least wide enough for a short name: a row too full for it overflows, so it is shown another way -->
 		<style name="name_across" width="1" flex_grow="1" min_width="72"/>
-		<style name="heaters_across" width="content" layout="flex" flex_flow="row" pad_column="12"/>
+		<style name="heaters_across" width="content" layout="flex" flex_flow="column" flex_cross_place="end"
+			   pad_row="4"/>
 	</styles>
 	<view extends="lv_obj" width="100%" scrollable="false">
 		<style name="tool_tile"/>
