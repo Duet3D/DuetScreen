@@ -10,9 +10,10 @@
 	<!-- Takes no room: its dialogs open on the dialog surface -->
 	<view extends="lv_obj" width="0" height="0" floating="true">
 		<ds_dialog name="tool_dialog" bind_open="source.tool.dialog_open" bind_title="source.tool.dialog_title"
-				   width="80%" height="content">
+				   width="80%" height="content" flush="true">
+			<!-- The tool's card is the dialog's body -->
 			<ds_list name="tool" list="om.tools" key="row.index" bind_value="source.tool.dialog_tool" item="tools_tool"
-					 width="100%" height="content" style_pad_all="0" scrollable="false"/>
+					 item.dialog="1" width="100%" height="content" style_pad_all="0" scrollable="false"/>
 		</ds_dialog>
 		<ds_dialog name="heater_dialog" bind_open="source.tool.heater_dialog_open" title_tag="tr.tools.bed_and_chamber"
 				   width="80%" height="content" flush="true">

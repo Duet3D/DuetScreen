@@ -1948,6 +1948,16 @@ TEST_F(TestHomeViewWithData, WithoutRoomForTheirCardsToolsBedsAndChambersAreTile
 	EXPECT_EQ(sent.back(), "T2\n");
 	UI::closeDialogs();
 
+	// The tool in use's card isn't outlined there, as it is on the tab: the outline would edge the dialog's body
+	lv_obj_send_event(tile(0), LV_EVENT_CLICKED, nullptr);
+	toolDialog = TestDialogs::shownNamed("tool_dialog");
+	ASSERT_NE(toolDialog, nullptr);
+	lv_obj_t* inUseCard = lv_obj_get_parent(lv_obj_find_by_name(toolDialog, "header"));
+	ASSERT_NE(inUseCard, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(toolDialog, "in_use"), LV_OBJ_FLAG_HIDDEN)) << "it is in use";
+	EXPECT_FALSE(lv_obj_has_state(inUseCard, LV_STATE_CHECKED));
+	UI::closeDialogs();
+
 	// The bed's tile opens its heater's row, with its state and targets
 	lv_obj_send_event(tile(4), LV_EVENT_CLICKED, nullptr);
 	lv_obj_t* heaterDialog = TestDialogs::shownNamed("heater_dialog");

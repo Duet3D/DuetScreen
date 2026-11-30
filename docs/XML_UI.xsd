@@ -6994,6 +6994,9 @@
 		<xs:attribute name="column" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `column` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
+		<xs:attribute name="dialog" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `dialog` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="tools_tool_heater.attributes">
 		<xs:attribute name="compact" type="xs:string">

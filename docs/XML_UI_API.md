@@ -3479,7 +3479,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `tools_tile` |  | `tap`, `tap_arg`, `shown`, `across` | `dashboard_tool_card`, `tools_summary`, `tools_tiles` | [tools_tile.xml](../assets/ui/components/control/tools/tools_tile.xml) |
 | `tools_tile_heater` |  | `heater`, `across` | `tools_tile` | [tools_tile_heater.xml](../assets/ui/components/control/tools/tools_tile_heater.xml) |
 | `tools_tiles` |  | `across`, `min_width` | `tools_overview` | [tools_tiles.xml](../assets/ui/components/control/tools/tools_tiles.xml) |
-| `tools_tool` |  | `compact`, `column` | `dashboard_tool_card`, `tool_dialogs`, `tools_list`, `tools_summary` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
+| `tools_tool` |  | `compact`, `column`, `dialog` | `dashboard_tool_card`, `tool_dialogs`, `tools_list`, `tools_summary` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
 | `tools_tool_heater` |  | `compact` | `tools_tool` | [tools_tool_heater.xml](../assets/ui/components/control/tools/tools_tool_heater.xml) |
 | `transfer_progress` |  |  | `usb_dialog` | [transfer_progress.xml](../assets/ui/components/common/transfer_progress.xml) |
 | `usb_dialog` |  |  | `home` | [usb_dialog.xml](../assets/ui/components/modals/usb_dialog.xml) |
