@@ -686,6 +686,55 @@ TEST_F(DialogSurface, ALongPresetWrapsSoItsValueShows)
 	runTimers();
 }
 
+TEST_F(DialogSurface, TheNumberPadShowsTheEndOfANumberLongerThanItsRoom)
+{
+	// A pad that steps, its − and + beside the readout: as many digits as can be typed are longer than they leave
+	show("dialogs_screen");
+	UI::Xml::Prompts::askNumber({.header = "Nozzle", .min = 0, .max = 280, .step = 5, .onConfirm = [](float) {}});
+	lv_refr_now(nullptr);
+	lv_obj_t* readout = TestDialogs::find("readout");
+	lv_obj_t* typed = TestDialogs::find("typed");
+	const auto right = [](lv_obj_t* obj)
+	{
+		lv_area_t area;
+		lv_obj_get_coords(obj, &area);
+		return area.x2;
+	};
+	const auto contentRight = [](lv_obj_t* obj)
+	{
+		lv_area_t area;
+		lv_obj_get_content_coords(obj, &area);
+		return area.x2;
+	};
+
+	// As many digits as can be typed: the limits stay in the readout, and the last typed shows, the first cut off
+	TestDialogs::typeOnPad("12345678901234567890");
+	lv_refr_now(nullptr);
+	lv_refr_now(nullptr);
+	EXPECT_EQ(lv_obj_get_scroll_right(readout), 0) << "nothing pushed beyond the readout";
+	EXPECT_LE(right(TestDialogs::find("range")), contentRight(readout));
+	EXPECT_LE(right(TestDialogs::find("text")), contentRight(typed)) << "its end shows";
+	lv_area_t textArea;
+	lv_area_t typedArea;
+	lv_obj_get_coords(TestDialogs::find("text"), &textArea);
+	lv_obj_get_content_coords(typed, &typedArea);
+	EXPECT_LT(textArea.x1, typedArea.x1) << "its start is cut off";
+
+	// Cleared, a number shows whole again, at the readout's start
+	lv_obj_send_event(TestDialogs::find("clear"), LV_EVENT_CLICKED, nullptr);
+	TestDialogs::typeOnPad("25");
+	lv_refr_now(nullptr);
+	lv_refr_now(nullptr);
+	lv_obj_get_coords(TestDialogs::find("text"), &textArea);
+	lv_obj_get_content_coords(typed, &typedArea);
+	EXPECT_EQ(textArea.x1, typedArea.x1) << "whole";
+	lv_area_t rangeArea;
+	lv_obj_get_coords(TestDialogs::find("range"), &rangeArea);
+	EXPECT_LT(right(typed), rangeArea.x1 - lv_obj_get_width(typed)) << "whole, at the start, not grown to the limits";
+	UI::closeDialogs();
+	runTimers();
+}
+
 TEST_F(DialogSurface, ACardsWidthInPixelsIsDrawnAtTheUiSize)
 {
 	// The number prompt's card is 460 wide at the Standard size: 125% of that at the Large size, as the pad in it is

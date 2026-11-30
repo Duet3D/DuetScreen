@@ -4,7 +4,8 @@
   (src/UI/Xml/Dialogs/NumberPad.h) of the presenter around it called `pad`, e.g. the number prompt's (dialog_number.xml)
   or an alert's (notifications.xml). In the roomiest arrangement that keeps what it is shown in (a dialog's body) from
   scrolling (a ds_fit): full, or compact (keys as short as a dialog's buttons, what is typed a size smaller), e.g. on
-  a short screen at the Large size. As wide as what it is in.
+  a short screen at the Large size. As wide as what it is in. What is typed shows whole, or, where it is longer than
+  its room, its end: the last typed.
 
   Fields and actions: a NumberPad's, under `pad`: ${pad}.text, ${pad}.unit, ${pad}.range, ${pad}.signed,
   ${pad}.decimal; ${pad}.key, ${pad}.backspace, ${pad}.sign, ${pad}.clear
@@ -20,6 +21,10 @@
 		<style name="step_full" height="56"/>
 		<style name="step_compact" height="40"/>
 		<style name="value_compact" text_font="font_large"/>
+		<!-- What is typed: whole, as wide as itself; or, where there is no room for it, the room the numbers that can
+			 be leave, placed from its end, so its start is cut off -->
+		<style name="typed_whole" width="content" flex_grow="0" flex_main_place="start"/>
+		<style name="typed_end" width="1" flex_grow="1" flex_main_place="end"/>
 	</styles>
 
 	<view extends="lv_obj" width="100%" height="content" scrollable="false">
@@ -43,13 +48,19 @@
 					<action trigger="clicked" name="presenter.${pad}.step" arg="-1"/>
 				</ds_button>
 				<!-- What is typed in its unit at the start, the numbers that can be at the end. Neither wraps: too
-					 narrow, they reach beyond the readout, so what the pad is in can tell it has no room -->
-				<lv_obj name="readout" height="content" flex_grow="1" flex_flow="row" scrollable="false"
-						style_flex_main_place="space_between" style_flex_cross_place="center" style_flex_track_place="center">
+					 narrow, they reach beyond the readout, so what the pad is in can tell it has no room (a ds_fit
+					 inside, whole or end). Where none is left, what is typed has the room the numbers leave, and shows
+					 its end, the last typed, cut off at its start: it still reaches beyond its room, so what the pad is
+					 in can tell -->
+				<ds_fit name="readout" arrangements="whole end" must_fit="readout.x typed.x" height="content"
+						flex_grow="1" flex_flow="row" scrollable="false" style_flex_main_place="space_between"
+						style_flex_cross_place="center" style_flex_track_place="center">
 					<style name="numpad_readout"/>
-					<lv_obj name="typed" width="content" height="content" flex_flow="row" scrollable="false"
+					<lv_obj name="typed" height="content" flex_flow="row" scrollable="false"
 							style_flex_cross_place="center" style_flex_track_place="center">
 						<style name="pad_zero"/>
+						<style name="typed_whole"/>
+						<bind_style_if name="typed_end" cond="fit.end"/>
 						<lv_label name="text" bind_text="presenter.${pad}.text">
 							<style name="numpad_value"/>
 							<bind_style_if name="value_compact" cond="fit.compact"/>
@@ -69,7 +80,7 @@
 						<style name="text_muted"/>
 						<bind_flag_if_eq subject="presenter.${pad}.range" flag="hidden" ref_value=""/>
 					</lv_label>
-				</lv_obj>
+				</ds_fit>
 				<ds_button name="step_up" text="+" width="64" style_margin_left="8">
 					<style name="numpad_key"/>
 					<style name="numpad_key_side"/>

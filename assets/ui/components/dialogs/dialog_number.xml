@@ -38,7 +38,7 @@
 			 whole (a ds_fit). Beside, the presets in a column as tall as the pad, scrolling if there are more; above,
 			 sharing lines over it, where the pad would be too narrow beside them (a portrait screen at the Large
 			 size). No gap where there are no presets: a hidden item leaves none -->
-		<ds_fit name="columns" arrangements="beside above" must_fit="readout.x" width="100%" height="content"
+		<ds_fit name="columns" arrangements="beside above" must_fit="readout.x typed.x" width="100%" height="content"
 				scrollable="false">
 			<style name="pad_zero"/>
 			<style name="columns_beside"/>
