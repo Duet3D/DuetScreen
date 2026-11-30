@@ -4,7 +4,7 @@
   + step it; tap it to type it), on a printer's tool too. Outlined while it is the tool in use. A gap in the tools (a
   null item) isn't shown. `compact` leaves out the filament and spindle rows. Nothing that would change the job can be
   pressed while printing. In its dialog (modals/tool_dialogs.xml) it is the dialog's body: drawn flush, not outlined,
-  and without its name's row, the dialog titled with its name and selecting it from its footer.
+  and without its name's row, the dialog titled with its name and selecting it from its header.
 
   Props:    compact  an expression, e.g. from tools_list.xml
             dialog   an expression: it is its dialog's content

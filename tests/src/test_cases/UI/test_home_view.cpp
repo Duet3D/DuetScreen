@@ -1942,33 +1942,33 @@ TEST_F(TestHomeViewWithData, WithoutRoomForTheirCardsToolsBedsAndChambersAreTile
 		<< "the full card: its heaters' targets";
 	lv_refr_now(nullptr);
 	EXPECT_EQUAL_PICTURE("home_view/large_portrait/dialog_tool.png");
-	// The dialog's title names the tool, so the card doesn't; its footer selects it, the main button
+	// The dialog's title names the tool, so the card doesn't; beside the title, the dialog selects it
 	lv_obj_t* header = lv_obj_find_by_name(toolDialog, "header");
 	ASSERT_NE(header, nullptr);
 	EXPECT_TRUE(lv_obj_has_flag(header, LV_OBJ_FLAG_HIDDEN));
-	const auto footer = [](const char* name)
-	{ return lv_obj_find_by_name(lv_obj_find_by_name(TestDialogs::host().root(), "footer"), name); };
-	ASSERT_NE(footer("select"), nullptr);
-	EXPECT_FALSE(lv_obj_has_flag(footer("select"), LV_OBJ_FLAG_HIDDEN));
-	EXPECT_TRUE(lv_obj_has_flag(footer("deselect"), LV_OBJ_FLAG_HIDDEN));
-	EXPECT_TRUE(lv_obj_has_flag(footer("in_use"), LV_OBJ_FLAG_HIDDEN));
-	lv_obj_send_event(footer("select"), LV_EVENT_CLICKED, nullptr);
+	const auto beside = [](const char* name)
+	{ return lv_obj_find_by_name(lv_obj_find_by_name(TestDialogs::host().root(), "header_items"), name); };
+	ASSERT_NE(beside("select"), nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(beside("select"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(beside("deselect"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(beside("in_use"), LV_OBJ_FLAG_HIDDEN));
+	lv_obj_send_event(beside("select"), LV_EVENT_CLICKED, nullptr);
 	ASSERT_FALSE(sent.empty());
 	EXPECT_EQ(sent.back(), "T2\n");
 	UI::closeDialogs();
 
-	// The tool in use: its footer says so and deselects it. Its card isn't outlined there, as it is on the tab: the
-	// outline would edge the dialog's body
+	// The tool in use: beside its title, the dialog says so and deselects it. Its card isn't outlined there, as it is
+	// on the tab: the outline would edge the dialog's body
 	lv_obj_send_event(tile(0), LV_EVENT_CLICKED, nullptr);
 	toolDialog = TestDialogs::shownNamed("tool_dialog");
 	ASSERT_NE(toolDialog, nullptr);
-	EXPECT_FALSE(lv_obj_has_flag(footer("in_use"), LV_OBJ_FLAG_HIDDEN));
-	EXPECT_FALSE(lv_obj_has_flag(footer("deselect"), LV_OBJ_FLAG_HIDDEN));
-	EXPECT_TRUE(lv_obj_has_flag(footer("select"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_flag(beside("in_use"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_flag(beside("deselect"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(beside("select"), LV_OBJ_FLAG_HIDDEN));
 	EXPECT_FALSE(lv_obj_has_state(lv_obj_get_parent(lv_obj_find_by_name(toolDialog, "header")), LV_STATE_CHECKED));
 	lv_refr_now(nullptr);
 	EXPECT_EQUAL_PICTURE("home_view/large_portrait/dialog_tool_in_use.png");
-	lv_obj_send_event(footer("deselect"), LV_EVENT_CLICKED, nullptr);
+	lv_obj_send_event(beside("deselect"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(sent.back(), "T-1\n");
 	UI::closeDialogs();
 
