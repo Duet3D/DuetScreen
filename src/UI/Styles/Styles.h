@@ -387,6 +387,7 @@ namespace UI::Themes
 		Style setting_section;	   // A group: its title over its box
 		Style setting_group;	   // A group's box of rows: its background shows in the gaps between them, as rules
 		Style setting_group_title; // The title over a group's box
+		Style setting_group_flush;	// A group's box that is a flush dialog's content, on top of setting_group
 		Style setting_group_danger; // A group whose actions can't be undone, on top of setting_group
 		Style setting_list;		   // Rows listed in a group's box (a ds_list), ruled as the box's own rows are
 		Style setting_row;		   // A row (ds_setting): its title and hint, then its control

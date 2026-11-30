@@ -379,6 +379,7 @@ namespace UI::Themes
 		{"setting_section", &ComponentStyles::setting_section},
 		{"setting_group", &ComponentStyles::setting_group},
 		{"setting_group_title", &ComponentStyles::setting_group_title},
+		{"setting_group_flush", &ComponentStyles::setting_group_flush},
 		{"setting_group_danger", &ComponentStyles::setting_group_danger},
 		{"setting_list", &ComponentStyles::setting_list},
 		{"setting_row", &ComponentStyles::setting_row},

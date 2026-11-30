@@ -1684,6 +1684,7 @@
 			<xs:enumeration value="setting_group"/>
 			<xs:enumeration value="setting_group_across"/>
 			<xs:enumeration value="setting_group_danger"/>
+			<xs:enumeration value="setting_group_flush"/>
 			<xs:enumeration value="setting_group_title"/>
 			<xs:enumeration value="setting_hint"/>
 			<xs:enumeration value="setting_list"/>
@@ -3848,7 +3849,7 @@
 			<xs:annotation><xs:documentation>&quot;true&quot; for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false)</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="flush" type="xs:string">
-			<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's: no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
+			<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_drag_button.attributes">
@@ -4144,6 +4145,9 @@
 		</xs:attribute>
 		<xs:attribute name="fill" type="xs:string">
 			<xs:annotation><xs:documentation>&quot;true&quot; for a box that fills the group's height rather than its rows' (give the group a height, or flex_grow), e.g. for a list that scrolls in it</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="flush" type="xs:string">
+			<xs:annotation><xs:documentation>&quot;true&quot; for a group that is a flush dialog's content (`&lt;ds_dialog flush&gt;`), which titles it: the box has no edge or corners (`setting_group_flush`), its rows reaching the card's edges</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_slider.attributes">
@@ -11086,7 +11090,7 @@
 				<xs:annotation><xs:documentation>&quot;true&quot; for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false)</xs:documentation></xs:annotation>
 			</xs:attribute>
 			<xs:attribute name="flush" type="xs:string">
-				<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's: no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
+				<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
 			</xs:attribute>
 			<xs:attribute name="name" type="xs:string">
 				<xs:annotation><xs:documentation>Object name (for lv_obj_find_by_name or debugging)</xs:documentation></xs:annotation>
@@ -20897,7 +20901,7 @@
 				<xs:annotation><xs:documentation>&quot;true&quot; for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false)</xs:documentation></xs:annotation>
 			</xs:attribute>
 			<xs:attribute name="flush" type="xs:string">
-				<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's: no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
+				<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
 			</xs:attribute>
 			<xs:attribute name="name" type="xs:string">
 				<xs:annotation><xs:documentation>Object name (for lv_obj_find_by_name or debugging)</xs:documentation></xs:annotation>

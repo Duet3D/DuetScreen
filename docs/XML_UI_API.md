@@ -1647,7 +1647,7 @@ Also takes every `lv_obj` attribute.
 | `height` | The card's height: `content` (default) to fit the content, scrolling once it reaches the room there is, or a percentage or pixels for a card of a set height whose content fills it |
 | `blocking` | "true" if it must be answered: no close or back button, and tapping outside or the back key do nothing, for it and the steps under it (default false) |
 | `alert` | "true" for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false) |
-| `flush` | "true" for content that is rows, as a settings group's: no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false) |
+| `flush` | "true" for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false) |
 
 ### ds_dialog_footer
 
@@ -2076,6 +2076,7 @@ Also takes every `lv_obj` attribute.
 | `note_tag` | Translation key for the note, e.g. who sets the settings; follows language changes |
 | `danger` | "true" for a group whose actions can't be undone, such as erasing every setting: the box is edged in the error colour (`setting_group_danger`) |
 | `fill` | "true" for a box that fills the group's height rather than its rows' (give the group a height, or flex_grow), e.g. for a list that scrolls in it |
+| `flush` | "true" for a group that is a flush dialog's content (`<ds_dialog flush>`), which titles it: the box has no edge or corners (`setting_group_flush`), its rows reaching the card's edges |
 
 ### ds_slider
 
@@ -3813,6 +3814,7 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `setting_section` | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_section.png) | width=100% height=content layout=flex flex_flow=column pad_all=0 pad_row=6 bg_opa=0 border_width=0 |
 | `setting_group` | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_group.png) | width=100% height=content layout=flex flex_flow=column pad_all=0 pad_row=#border_width bg_color=#border_muted bg_opa=100% radius=#radius clip_corner=true border_color=#border_muted border_width=#border_width border_opa=100% |
 | `setting_group_title` | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_group_title.png) | text_color=#text_muted text_font=font_emphasis text_letter_space=1 pad_left=4 |
+| `setting_group_flush` |  | radius=0 border_width=0 |
 | `setting_group_danger` |  | bg_color=#error border_color=#error |
 | `setting_list` | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_list.png) | width=100% height=content layout=flex flex_flow=column pad_all=0 pad_row=#border_width bg_opa=0 border_width=0 |
 | `setting_row` | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_row.png) | width=100% min_height=56 pad_hor=14 pad_ver=8 pad_column=16 radius=0 bg_color=lighten(#bg, 0.025) bg_opa=100% border_width=0 |

@@ -101,6 +101,9 @@
 			   border_color="#border_muted" border_width="#border_width" border_opa="100%"/>
 		<style name="setting_group_title" text_color="#text_muted" text_font="font_emphasis" text_letter_space="1"
 			   pad_left="4"/>
+		<!-- A group's box that is a flush dialog's content (<ds_dialog flush>): no edge or corners of its own, its rows
+			 reaching the card's edges, ruled as ever -->
+		<style name="setting_group_flush" radius="0" border_width="0"/>
 		<!-- A group whose actions can't be undone: edged, and ruled, in the error colour -->
 		<style name="setting_group_danger" bg_color="#error" border_color="#error"/>
 		<!-- Rows listed in a group's box (a ds_list): ruled as the box's own rows are -->

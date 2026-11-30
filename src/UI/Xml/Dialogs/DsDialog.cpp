@@ -94,8 +94,9 @@ namespace UI::Xml
 				   "\"true\" for an alert: shown before everything else, setting the user's dialog aside until it is "
 				   "answered; alerts wait their turn (default false)"},
 				  {"flush",
-				   "\"true\" for content that is rows, as a settings group's: no padding around it, so the rows "
-				   "reach the card's edges and their own padding lines them up with the title (default false)"}}},
+				   "\"true\" for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no "
+				   "padding around it, so the rows reach the card's edges and their own padding lines them up with "
+				   "the title (default false)"}}},
 			xmlCreate,
 			xmlApply);
 	}
