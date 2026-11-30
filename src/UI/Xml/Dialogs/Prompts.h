@@ -12,16 +12,25 @@
  *
  * Each prompt is an XML component with a presenter of its own (assets/ui/components/dialogs/dialog_*.xml,
  * PromptPresenters.h). A prompt asked for by a widget (`asker`) goes when the widget does, handing back nothing.
+ * Code with a question of its own asks it the same way, with its own component and presenter: open().
  */
 
 #pragma once
 
+#include "DialogStep.h"
 #include "helix_xml.h"
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
+
+namespace UI::Xml
+{
+	class PromptStep;
+	class XmlPresenter;
+} // namespace UI::Xml
 
 namespace UI::Xml::Prompts
 {
@@ -30,19 +39,6 @@ namespace UI::Xml::Prompts
 	{
 		std::string title{}; // What it is for, e.g. "PLA"
 		float value = 0.0f;	 // The value it puts in the pad
-	};
-
-	/**
-	 * Something else to do about what a number is asked for, offered on the number pad, e.g. homing an axis. Chosen, it
-	 * is asked about first, as the pad's next step, if the user has actions confirmed (the setting): agreeing does it,
-	 * and the pad goes too; going back returns to the pad.
-	 */
-	struct NumberAction
-	{
-		std::string title{};			  // The button's label, e.g. "Home X"
-		std::string confirmTitle{};		  // The title of the question asked first, e.g. "Confirm Home X"
-		std::string confirmText{};		  // The question asked first; nothing is asked if it and its title are empty
-		std::function<void()> onChoose{}; // Called, once the pad has gone, to do it
 	};
 
 	/** A number to ask for */
@@ -56,8 +52,6 @@ namespace UI::Xml::Prompts
 		std::vector<NumberPreset> presets{};		  // Offered beside the pad: tapping one types its value; none if empty
 		float step = 0.0f;							  // What − and + beside the number take off or add; none if 0
 		int32_t heater = -1;						  // A heater whose temperature shows above the pad, for its targets
-		std::vector<NumberAction> actions{};		  // Offered on the footer's left: choosing one leaves the pad
-		std::string blocked{};						  // Why no number can be used now (OK off), e.g. "Home X first"
 		std::function<void(float)> onConfirm{};	  // Called with the value the user confirms
 		lv_obj_t* asker = nullptr;				  // The widget asking, which the prompt goes with
 	};
@@ -112,6 +106,24 @@ namespace UI::Xml::Prompts
 
 	/** Ask a yes or no question. @return false if it couldn't be shown */
 	bool askQuestion(QuestionRequest request);
+
+	/**
+	 * Ask with a prompt of one's own: build `component` with `presenter` as a step of the dialog surface of `asker`'s
+	 * screen (the screen shown if it is nullptr), give the presenter the question and the step it answers through
+	 * with `ask`, and open it
+	 * @param title The step's title, shown in the card's header
+	 * @param size The card's size while it shows
+	 * @param asker The widget asking, which the prompt goes with; nullptr for none
+	 * @param onDismissed Called if the user leaves without answering; nullptr for nothing
+	 * @return false if it couldn't be shown
+	 */
+	bool open(const std::string& component,
+			  std::shared_ptr<XmlPresenter> presenter,
+			  const std::string& title,
+			  DialogStep::Size size,
+			  lv_obj_t* asker,
+			  const std::function<void(PromptStep&)>& ask,
+			  std::function<void()> onDismissed = nullptr);
 
 	/**
 	 * Ask the question if the user has actions confirmed first (the setting), else go straight on with `onYes`

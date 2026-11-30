@@ -4,6 +4,7 @@
 
 #include "MoveActions.h"
 #include "Debug.h"
+#include "MovePositionDialog.h"
 #include "Storage.h"
 #include "UI/Core/Model.h"
 #include "UI/Xml/Data/AxesSource.h"
@@ -21,7 +22,6 @@
 #include <fmt/format.h>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace UI::MoveActions
 {
@@ -167,15 +167,6 @@ namespace UI::MoveActions
 					.asker = asker};
 		}
 
-		/** A number pad's button, `title`, doing what `question` asks about, asked first as the pad's next step */
-		Xml::Prompts::NumberAction padAction(std::string title, Xml::Prompts::QuestionRequest question)
-		{
-			return {.title = std::move(title),
-					.confirmTitle = std::move(question.title),
-					.confirmText = std::move(question.text),
-					.onChoose = std::move(question.onYes)};
-		}
-
 		/**
 		 * Ask for a position for the axis called `letter`, and move there at the chosen jog speed. Homing the axis
 		 * (on a delta, every axis: its towers home together) and turning its motors off are offered too; until the
@@ -187,11 +178,7 @@ namespace UI::MoveActions
 			const auto feedrate = Xml::JogSource::feedrateGcode();
 			const bool machine = StorageHelper::getData(ID_MOVE_MACHINE_POSITION_MODE);
 			const bool delta = isDelta();
-			std::vector<Xml::Prompts::NumberAction> actions;
-			actions.push_back(delta ? padAction(_("move.home_all"), homeAllQuestion())
-									: padAction(_("move.axis_home", std::string(1, letter)), homeQuestion(letter)));
-			actions.push_back(padAction(_("move.axis_motors_off", letter), disableMotorsQuestion(letter)));
-			Xml::Prompts::NumberRequest request;
+			MovePositionDialog::Request request;
 			{
 				MODEL_LOCK();
 				const OM::Node& axis = Xml::PrinterModel::axis(letter);
@@ -205,11 +192,14 @@ namespace UI::MoveActions
 						   .min = static_cast<float>(axis["min"].number()),
 						   .max = static_cast<float>(axis["max"].number()),
 						   .value = Units::convertDistanceToCurrentDisplayedUnit(position),
-						   .actions = std::move(actions),
 						   .blocked = movable ? std::string()
 									  : delta ? _("move.home_all_first")
 											  : _("move.home_first", letter),
-						   .onConfirm =
+						   .homeTitle = delta ? _("move.home_all") : _("move.axis_home", std::string(1, letter)),
+						   .home = delta ? homeAllQuestion() : homeQuestion(letter),
+						   .motorsOffTitle = _("move.axis_motors_off", letter),
+						   .motorsOff = disableMotorsQuestion(letter),
+						   .onMove =
 							   [letter, machine, feedrate](float value)
 						   {
 							   Xml::Services::sendGcode(fmt::format("M120\nG90\n{:s}G1 {:s}{:g} F{:g}\nM121\n",
@@ -220,7 +210,7 @@ namespace UI::MoveActions
 						   },
 						   .asker = asker};
 			}
-			Xml::Prompts::askNumber(std::move(request));
+			MovePositionDialog::ask(std::move(request));
 		}
 
 		/** The G-code that selects workplace `number`, 1-9: G54 to G59, then G59.1 to G59.3 */

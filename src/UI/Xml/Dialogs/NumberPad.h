@@ -15,7 +15,8 @@
  * Its fields are `<id>.text`, `<id>.range`, `<id>.confirmable`, `<id>.signed`, `<id>.decimal` and `<id>.steppable`;
  * its actions `<id>.key`, `<id>.backspace`, `<id>.sign`, `<id>.clear` and `<id>.step` (− and + beside the readout,
  * given a step with setStep()). Both are listed in the UI API reference
- * (docs/XML_UI_API.md). The number prompt (PromptPresenters.h) and the printer's alerts asking for a number use one.
+ * (docs/XML_UI_API.md). The number prompt (PromptPresenters.h), the printer's alerts asking for a number and the dialog
+ * asking where to move an axis (src/UI/Presenters/Control/Move/MovePositionDialog.h) use one.
  */
 
 #pragma once
@@ -51,12 +52,6 @@ namespace UI::Xml
 		/** Let − and + take `step` off the number or add it, within the limits; 0 for no − and + */
 		void setStep(float step);
 
-		/**
-		 * Let no number be used for now, saying `why` in place of the limits, e.g. "Home X first"; empty to let one be
-		 * used again. Asking for another number or text lets one be used.
-		 */
-		void block(std::string_view why);
-
 		/** Show `value`, as a value started with is: the next key typed replaces it, e.g. a preset tapped */
 		void put(float value);
 
@@ -69,7 +64,7 @@ namespace UI::Xml
 		/** What has been typed, as a number: nothing typed (or only a sign or a dot) is 0 */
 		float value() const;
 
-		/** Whether what is typed can be used: a number within the limits, or any digits and dots; never while blocked */
+		/** Whether what is typed can be used: a number within the limits, or any digits and dots */
 		bool confirmable() const;
 
 		/**
@@ -94,7 +89,6 @@ namespace UI::Xml
 		float m_max = 0.0f;					// The most number that can be typed
 		bool m_fresh = false;				// Showing the value it started with: a key replaces it
 		float m_step = 0.0f;				// What − and + take off or add; 0 for none
-		std::string m_blocked;				// Why no number can be used now; empty if one can
 		std::function<void()> m_onChange;	// Told when what is typed changes
 
 		StringSubject<32> m_typed;	// `<id>.text`

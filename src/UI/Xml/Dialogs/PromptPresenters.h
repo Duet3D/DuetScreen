@@ -39,16 +39,6 @@ namespace UI::Xml
 		IntSubject chosen;		 // 1 while the pad holds its value
 	};
 
-	/** One of the other things to do offered on a NumberPrompt (Prompts::NumberAction) */
-	class NumberActionRow : public Row
-	{
-	  public:
-		/** Declare the row's fields */
-		void fields(FieldVisitor& f) override;
-
-		StringSubject<64> title; // The button's label, e.g. "Home X"
-	};
-
 	/** Behind dialog_number.xml: a number pad (NumberPad.h, its id `number`), whose OK hands the number back */
 	class NumberPrompt : public XmlPresenter
 	{
@@ -72,21 +62,11 @@ namespace UI::Xml
 		/** Show the presets asked for, if any, marking the one the pad holds */
 		void showPresets();
 
-		/** Show the other things to do asked for, if any */
-		void showActions();
-
-		/**
-		 * Do `action`, chosen with `button`: asking about it first, as the pad's next step, if actions are confirmed,
-		 * then leaving the pad and doing it
-		 */
-		void act(const Prompts::NumberAction& action, lv_obj_t* button);
-
 		NumberPad m_pad;								// The keys, and what they have typed
 		PromptStep* m_step = nullptr;				   // Where the answer goes
 		std::optional<Prompts::NumberRequest> m_number; // The number asked for, if it is one
 		std::optional<Prompts::TextRequest> m_text;	   // The text asked for, if it is text
 		List<NumberPresetRow> m_presets;			   // `presets`: offered beside the pad
-		List<NumberActionRow> m_actions;			   // `actions`: offered on the footer's left
 		IntSubject m_hasPresets;					   // `has_presets`
 		IntSubject m_heater{-1};					   // `heater`: shown above the pad, or -1
 	};

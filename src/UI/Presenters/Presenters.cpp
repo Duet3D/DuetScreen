@@ -9,6 +9,7 @@
 #include "Control/Fans/FanActions.h"
 #include "Control/Heightmap/HeightmapPresenter.h"
 #include "Control/Move/MoveActions.h"
+#include "Control/Move/MovePositionDialog.h"
 #include "Control/ObjectCancel/ObjectCancelPresenter.h"
 #include "Control/Temperature/ExtruderActions.h"
 #include "Control/Temperature/FilamentActions.h"
@@ -88,6 +89,7 @@ namespace UI
 		Xml::Presenters::add<TemperaturePresenter>("temperature");
 		Xml::Presenters::add<HeightmapPresenter>("heightmap");
 		Xml::Presenters::add<ObjectCancelPresenter>("object_cancel");
+		Xml::Presenters::add<MovePositionDialog>("move_position_dialog");
 		Xml::Presenters::add<WifiPresenter>("settings_wifi");
 		Xml::Presenters::add<ThemePreviewPresenter>("settings_theme_preview");
 

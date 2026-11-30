@@ -3,9 +3,7 @@
   Prompts::askNumber() or askText() (src/UI/Xml/Dialogs/Prompts.h); a slider with numberpad="true" asks it when its
   value is tapped. What is asked for is the step's title. Presets, if it is given any (a material's temperature, say),
   are listed beside the pad, or over it where there is no room beside it: tapping one types its value, which can
-  still be changed before OK. Other things to do about what the number is for, if it is given any (homing the axis
-  whose position is asked for, say), are buttons on the footer's left: tapping one asks about it as the pad's next
-  step, if actions are confirmed, then leaves the pad and does it.
+  still be changed before OK.
 
   Fields and actions: src/UI/Xml/Dialogs/PromptPresenters.h (NumberPrompt), its pad's under `number`
 -->
@@ -58,11 +56,6 @@
 		</ds_fit>
 
 		<ds_dialog_footer name="footer">
-			<!-- Other things to do, apart from what the pad is for, on the left -->
-			<ds_list name="actions" list="presenter.actions" item="dialog_number_action" width="content"
-					 height="content" flex_flow="row" style_pad_all="0" style_pad_column="8" scrollable="false"/>
-			<!-- Pushes the actions left, so Cancel and OK keep to the edge -->
-			<flex_pad name="spacer"/>
 			<ds_button name="cancel" translation_tag="tr.common.cancel">
 				<style name="dialog_button"/>
 				<action trigger="clicked" name="presenter.number.cancel"/>

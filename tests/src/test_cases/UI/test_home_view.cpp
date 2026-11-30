@@ -245,8 +245,8 @@ class TestHomeView : public UiTestSuite
 		picture("settings_colours");
 
 		// The number pads, whole: a heater's target (its temperature, and materials beside or over the pad), a fan's
-		// speed (the pad alone) and an M291 alert's number (its message over the pad). Last, as the alert's object
-		// model changes the machine's state
+		// speed (the pad alone), an axis' position and an M291 alert's number (its message over the pad). Last, as
+		// the alert's object model changes the machine's state
 		auto numberPad = [&picture](std::string_view name)
 		{
 			ASSERT_NE(TestDialogs::shown(), nullptr) << name;
@@ -269,6 +269,14 @@ class TestHomeView : public UiTestSuite
 						  LV_EVENT_CLICKED,
 						  nullptr);
 		numberPad("dialog_number_fan");
+		// An axis' position: the pad, with homing the axis and turning its motors off beside it or over it
+		openControlTab(0);
+		lv_obj_send_event(
+			lv_obj_get_child(
+				lv_obj_find_by_name(lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "positions"), "list"), 0),
+			LV_EVENT_CLICKED,
+			nullptr);
+		numberPad("move_position_dialog");
 		load_model_data_from_file("tests/object_model/m291/s5_limits.json");
 		notifications().newAlertData(alertInObjectModel());
 		numberPad("dialog_number_alert");
@@ -2559,57 +2567,63 @@ TEST_F(TestHomeViewWithData, AnAxisTileAlsoHomesItsAxisAndTurnsItsMotorsOff)
 	const auto openTile = [&](int32_t index)
 	{
 		lv_obj_send_event(lv_obj_get_child(tiles, index), LV_EVENT_CLICKED, nullptr);
-		return TestDialogs::shownNamed("dialog_number") != nullptr;
+		return TestDialogs::shownNamed("move_position_dialog") != nullptr;
 	};
-	const auto action = [](uint32_t index)
-	{
-		lv_obj_t* actions = TestDialogs::find("actions");
-		return actions != nullptr && index < lv_obj_get_child_count(actions)
-				   ? lv_obj_get_child(actions, static_cast<int32_t>(index))
-				   : nullptr;
-	};
+	const auto label = [](const char* button)
+	{ return std::string(lv_label_get_text(lv_obj_find_by_name(TestDialogs::find(button), "label"))); };
+	const auto shows = [](const char* name) { return !lv_obj_has_flag(TestDialogs::find(name), LV_OBJ_FLAG_HIDDEN); };
 	const auto okEnabled = [] { return !lv_obj_has_state(TestDialogs::find("ok"), LV_STATE_DISABLED); };
 
-	// X's pad offers homing X and turning its motors off, beside moving it
+	// X's dialog offers homing X and turning its motors off, beside the pad that moves it
 	ASSERT_TRUE(openTile(0));
-	ASSERT_NE(action(1), nullptr);
-	EXPECT_EQ(std::string(lv_label_get_text(lv_obj_find_by_name(action(0), "label"))), _("move.axis_home", "X"));
-	EXPECT_EQ(std::string(lv_label_get_text(lv_obj_find_by_name(action(1), "label"))), _("move.axis_motors_off", 'X'));
+	EXPECT_EQ(label("home"), _("move.axis_home", "X"));
+	EXPECT_EQ(label("motors_off"), _("move.axis_motors_off", 'X'));
+	EXPECT_FALSE(shows("blocked"));
 	EXPECT_TRUE(okEnabled());
 	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_position_actions.png");
 
-	// Homing it asks first, as the pad's next step: going back returns to the pad, homing nothing
+	// It moves X to the position typed
+	TestDialogs::enterOnPad("10");
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	ASSERT_FALSE(sent.empty());
+	EXPECT_NE(sent.back().find("G1 X10 F"), std::string::npos) << sent.back();
+	ASSERT_TRUE(openTile(0));
+
+	// Homing it asks first, as the dialog's next step: going back returns to the pad, homing nothing
 	const size_t sentAtFirst = sent.size();
-	lv_obj_send_event(action(0), LV_EVENT_CLICKED, nullptr);
+	lv_obj_send_event(TestDialogs::find("home"), LV_EVENT_CLICKED, nullptr);
 	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr);
-	EXPECT_EQ(TestDialogs::host().shownSteps(), 2u) << "a step of the pad's dialog";
+	EXPECT_EQ(TestDialogs::host().shownSteps(), 2u) << "a step of the position's dialog";
 	EXPECT_EQ(TestDialogs::title(), _("move.home_generic_confirm.title", 'X'));
 	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_position_home_confirm.png");
 	TestDialogs::tapHeader("back");
-	EXPECT_NE(TestDialogs::shownNamed("dialog_number"), nullptr);
+	EXPECT_NE(TestDialogs::shownNamed("move_position_dialog"), nullptr);
 	EXPECT_EQ(sent.size(), sentAtFirst);
 
-	// Agreed, it homes X alone, and the pad goes too
-	lv_obj_send_event(action(0), LV_EVENT_CLICKED, nullptr);
+	// Agreed, it homes X alone, and the dialog goes too
+	lv_obj_send_event(TestDialogs::find("home"), LV_EVENT_CLICKED, nullptr);
 	TestDialogs::tap("yes");
 	EXPECT_EQ(TestDialogs::shown(), nullptr);
 	ASSERT_FALSE(sent.empty());
 	EXPECT_EQ(sent.back(), "G28 X\n");
 
-	// Turning its motors off asks first, as the pad's next step, then turns off X's alone
+	// Turning its motors off asks first, as the dialog's next step, then turns off X's alone
 	ASSERT_TRUE(openTile(0));
-	lv_obj_send_event(action(1), LV_EVENT_CLICKED, nullptr);
+	lv_obj_send_event(TestDialogs::find("motors_off"), LV_EVENT_CLICKED, nullptr);
 	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr);
-	EXPECT_EQ(TestDialogs::host().shownSteps(), 2u) << "a step of the pad's dialog";
+	EXPECT_EQ(TestDialogs::host().shownSteps(), 2u) << "a step of the position's dialog";
 	EXPECT_EQ(TestDialogs::title(), _("move.disable_axis_motors_confirm.title", 'X'));
 	TestDialogs::tap("yes");
 	EXPECT_EQ(TestDialogs::shown(), nullptr);
 	EXPECT_EQ(sent.back(), "M18 X\n");
 
-	// Y can't move until homed: its tile still opens, to home it, but its pad says so and sets nothing
+	// Y can't move until homed: its tile still opens, to home it, but its dialog says so and moves nothing; the pad
+	// still shows the limits
 	EXPECT_FALSE(lv_obj_has_state(lv_obj_get_child(tiles, 1), LV_STATE_DISABLED));
 	ASSERT_TRUE(openTile(1));
-	EXPECT_EQ(TestDialogs::text("range"), _("move.home_first", 'Y'));
+	EXPECT_TRUE(shows("blocked"));
+	EXPECT_EQ(TestDialogs::text("blocked"), _("move.home_first", 'Y'));
+	EXPECT_FALSE(TestDialogs::text("range").empty());
 	EXPECT_FALSE(okEnabled());
 	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_position_not_homed.png");
 	const size_t sentBefore = sent.size();
@@ -2617,17 +2631,16 @@ TEST_F(TestHomeViewWithData, AnAxisTileAlsoHomesItsAxisAndTurnsItsMotorsOff)
 	EXPECT_EQ(sent.size(), sentBefore) << "no move";
 	TestDialogs::tap("cancel");
 
-	// On a delta the towers home together: the pad homes them all, and an axis not homed says to
+	// On a delta the towers home together: the dialog homes them all, and an axis not homed says to
 	load_model_data(R"({"key":"","flags":"d99f","result":{"move":{"kinematics":{"name":"delta"}}}})"
 					"\n");
 	deliverModelEvents();
 	ASSERT_TRUE(openTile(1));
-	ASSERT_NE(action(1), nullptr);
-	EXPECT_EQ(std::string(lv_label_get_text(lv_obj_find_by_name(action(0), "label"))), _("move.home_all"));
-	EXPECT_EQ(std::string(lv_label_get_text(lv_obj_find_by_name(action(1), "label"))), _("move.axis_motors_off", 'Y'));
-	EXPECT_EQ(TestDialogs::text("range"), _("move.home_all_first"));
+	EXPECT_EQ(label("home"), _("move.home_all"));
+	EXPECT_EQ(label("motors_off"), _("move.axis_motors_off", 'Y'));
+	EXPECT_EQ(TestDialogs::text("blocked"), _("move.home_all_first"));
 	EXPECT_FALSE(okEnabled());
-	lv_obj_send_event(action(0), LV_EVENT_CLICKED, nullptr);
+	lv_obj_send_event(TestDialogs::find("home"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(TestDialogs::title(), _("move.home_all_confirm.title"));
 	TestDialogs::tap("yes");
 	EXPECT_EQ(TestDialogs::shown(), nullptr);
@@ -3353,14 +3366,14 @@ TEST_F(TestHomeViewWithData, EveryNumberPadOpens)
 
 	openControlTab(0);
 	{
-		// A position tile: the third is Z's
+		// A position tile, whose pad is its own dialog's: the third is Z's
 		UI::closeDialogs();
 		lv_obj_t* tiles =
 			lv_obj_find_by_name(lv_obj_find_by_name(UI::findView("move")->getRootPtr(), "positions"), "list");
 		ASSERT_NE(tiles, nullptr);
 		ASSERT_GE(lv_obj_get_child_count(tiles), 3u);
 		lv_obj_send_event(lv_obj_get_child(tiles, 2), LV_EVENT_CLICKED, nullptr);
-		EXPECT_NE(openNumberPad(), nullptr) << "move Z position";
+		EXPECT_NE(TestDialogs::shownNamed("move_position_dialog"), nullptr) << "move Z position";
 	}
 	openControlTab(1);
 	EXPECT_TRUE(tapShowsNumberPad("tools", nullptr, "active")) << "a heater's active target";

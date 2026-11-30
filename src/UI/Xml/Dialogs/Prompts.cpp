@@ -19,55 +19,50 @@ namespace UI::Xml::Prompts
 		{
 			return DialogHost::of(asker != nullptr ? asker : lv_screen_active());
 		}
-
-		/**
-		 * Build `component` with a new `Presenter` on the surface for `asker`, give the presenter the question with
-		 * `ask`, and open it
-		 */
-		template <typename Presenter, typename Ask>
-		bool open(const char* component,
-				  const std::string& title,
-				  DialogStep::Size size,
-				  lv_obj_t* asker,
-				  std::function<void()> onDismissed,
-				  Ask ask)
-		{
-			DialogHost& host = hostFor(asker);
-			auto presenter = std::make_shared<Presenter>();
-			auto step = std::make_unique<PromptStep>(host, component, presenter, title, std::move(size), asker);
-			step->setOnDismissed(std::move(onDismissed));
-			ask(*presenter, *step);
-			host.open(std::move(step));
-			return true;
-		}
 	} // namespace
+
+	bool open(const std::string& component,
+			  std::shared_ptr<XmlPresenter> presenter,
+			  const std::string& title,
+			  DialogStep::Size size,
+			  lv_obj_t* asker,
+			  const std::function<void(PromptStep&)>& ask,
+			  std::function<void()> onDismissed)
+	{
+		DialogHost& host = hostFor(asker);
+		auto step = std::make_unique<PromptStep>(host, component, std::move(presenter), title, std::move(size), asker);
+		step->setOnDismissed(std::move(onDismissed));
+		ask(*step);
+		host.open(std::move(step));
+		return true;
+	}
 
 	bool askNumber(NumberRequest request)
 	{
 		const std::string title = request.header;
 		lv_obj_t* asker = request.asker;
-		// Presets go beside the pad; other things to do go beside Cancel and OK, more than its footer holds
-		const char* width = request.presets.empty() && request.actions.empty() ? "460" : "680";
-		return open<NumberPrompt>("dialog_number",
-								  title,
-								  {.width = width, .height = "content"},
-								  asker,
-								  nullptr,
-								  [&request](NumberPrompt& prompt, PromptStep& step)
-								  { prompt.ask(std::move(request), step); });
+		// Presets go beside the pad
+		const char* width = request.presets.empty() ? "460" : "680";
+		auto prompt = std::make_shared<NumberPrompt>();
+		return open("dialog_number",
+					prompt,
+					title,
+					{.width = width, .height = "content"},
+					asker,
+					[&](PromptStep& step) { prompt->ask(std::move(request), step); });
 	}
 
 	bool askText(TextRequest request)
 	{
 		const std::string title = request.header;
 		lv_obj_t* asker = request.asker;
-		return open<NumberPrompt>("dialog_number",
-								  title,
-								  {.width = "460", .height = "content"},
-								  asker,
-								  nullptr,
-								  [&request](NumberPrompt& prompt, PromptStep& step)
-								  { prompt.ask(std::move(request), step); });
+		auto prompt = std::make_shared<NumberPrompt>();
+		return open("dialog_number",
+					prompt,
+					title,
+					{.width = "460", .height = "content"},
+					asker,
+					[&](PromptStep& step) { prompt->ask(std::move(request), step); });
 	}
 
 	bool askChoice(ChoiceRequest request)
@@ -75,13 +70,15 @@ namespace UI::Xml::Prompts
 		const std::string title = request.title;
 		lv_obj_t* asker = request.asker;
 		auto onDismissed = std::move(request.onDismissed);
-		return open<ChoicePrompt>("dialog_choice",
-								  title,
-								  {.width = "50%", .height = "content"},
-								  asker,
-								  std::move(onDismissed),
-								  [&request](ChoicePrompt& prompt, PromptStep& step)
-								  { prompt.ask(std::move(request), step); });
+		auto prompt = std::make_shared<ChoicePrompt>();
+		return open(
+			"dialog_choice",
+			prompt,
+			title,
+			{.width = "50%", .height = "content"},
+			asker,
+			[&](PromptStep& step) { prompt->ask(std::move(request), step); },
+			std::move(onDismissed));
 	}
 
 	bool askQuestion(QuestionRequest request)
@@ -89,13 +86,15 @@ namespace UI::Xml::Prompts
 		const std::string title = request.title;
 		lv_obj_t* asker = request.asker;
 		auto onNo = request.onNo;
-		return open<QuestionPrompt>("dialog_question",
-									title,
-									{.width = "60%", .height = "content"},
-									asker,
-									std::move(onNo),
-									[&request](QuestionPrompt& prompt, PromptStep& step)
-									{ prompt.ask(std::move(request), step); });
+		auto prompt = std::make_shared<QuestionPrompt>();
+		return open(
+			"dialog_question",
+			prompt,
+			title,
+			{.width = "60%", .height = "content"},
+			asker,
+			[&](PromptStep& step) { prompt->ask(std::move(request), step); },
+			std::move(onNo));
 	}
 
 	bool confirm(QuestionRequest request)

@@ -1080,15 +1080,14 @@ Used by `dialog_number`.
 | Name | Type | Description |
 | --- | --- | --- |
 | `presenter.number.text` | text | What has been typed |
-| `presenter.number.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any. While none can be used, why, e.g. "Home X first" |
+| `presenter.number.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any |
 | `presenter.number.unit` | text | The number's unit, shown after it, e.g. "s"; empty for none |
-| `presenter.number.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots; 0 while none can be used |
+| `presenter.number.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots |
 | `presenter.number.signed` | int | 1 if the number may be negative, so the sign key works |
 | `presenter.number.decimal` | int | 1 if the number may have a fraction, so the dot key works |
 | `presenter.number.steppable` | int | 1 if − and + step the number (`number.step`) |
 | `presenter.presets` | list | Values offered beside the pad, e.g. materials' temperatures |
 | `presenter.has_presets` | int | 1 if there are presets to show |
-| `presenter.actions` | list | Other things to do about what the number is for, offered on the footer's left, e.g. homing the axis whose position is asked for |
 | `presenter.heater` | int | The number of the heater whose target is asked for, its temperature shown above the pad; -1 for none |
 
 Each row of `presenter.presets`:
@@ -1100,16 +1099,8 @@ Each row of `presenter.presets`:
 | `row.value` | text | The value with its unit, e.g. "210 °C" |
 | `row.chosen` | int | 1 while the pad holds its value |
 
-Each row of `presenter.actions`:
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `row.index` | int | Position in the list, from 0 |
-| `row.title` | text | The button's label, e.g. "Home X" |
-
 | Action | Description |
 | --- | --- |
-| `presenter.number.act` | Do the other thing the row offers: ask about it first as the pad's next step, if actions are confirmed; once agreed, go back without handing a number back, then do it. From a row of `actions`. |
 | `presenter.number.backspace` | Remove the last character shown, whether typed or the value the pad starts with |
 | `presenter.number.cancel` | Go back without handing anything back, as the back button does |
 | `presenter.number.clear` | Empty what is typed |
@@ -1257,6 +1248,37 @@ Used by `dashboard_job_status`.
 | --- | --- |
 | `presenter.job_status.layout` | The job's card was laid out (`layout_changed`, on the card): place the thumbnail, whose path is `arg`, above the name if the room the card's growing child gets is at least as tall as the square beside it, else beside it; nowhere if `arg` is empty |
 
+### move_position_dialog
+
+Used by `move_position_dialog`.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `presenter.number.text` | text | What has been typed |
+| `presenter.number.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any |
+| `presenter.number.unit` | text | The number's unit, shown after it, e.g. "s"; empty for none |
+| `presenter.number.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots |
+| `presenter.number.signed` | int | 1 if the number may be negative, so the sign key works |
+| `presenter.number.decimal` | int | 1 if the number may have a fraction, so the dot key works |
+| `presenter.number.steppable` | int | 1 if − and + step the number (`number.step`) |
+| `presenter.movable` | int | 1 if the axis can move now: it is homed, or the printer allows moves before homing |
+| `presenter.blocked` | text | Why the axis can't move now, e.g. "Home X first"; empty if it can |
+| `presenter.home_title` | text | The homing button's label, e.g. "Home X", or "Home all" on a delta |
+| `presenter.motors_off_title` | text | The motors off button's label, e.g. "X motors off" |
+| `presenter.confirmable` | int | 1 if the position typed can be used: the axis can move, and it is within the limits |
+
+| Action | Description |
+| --- | --- |
+| `presenter.cancel` | Go back without moving, as the back button does |
+| `presenter.confirm` | Move to the position typed, if it can be used, and go back |
+| `presenter.home` | Home the axis (on a delta, every axis): ask first as the dialog's next step, if actions are confirmed; once agreed, go back without moving, then home |
+| `presenter.motors_off` | Turn the axis' motors off: ask first as the dialog's next step, if actions are confirmed; once agreed, go back without moving, then turn them off |
+| `presenter.number.backspace` | Remove the last character shown, whether typed or the value the pad starts with |
+| `presenter.number.clear` | Empty what is typed |
+| `presenter.number.key` | Type the key `arg`: a digit or a dot. The first key replaces the value the pad starts with. |
+| `presenter.number.sign` | Make the number negative, or positive again, if it may be negative |
+| `presenter.number.step` | Take the step off the number (`arg` -1) or add it (1), within the limits, if it has a step |
+
 ### notifications
 
 Used by `notifications`.
@@ -1288,9 +1310,9 @@ Used by `notifications`.
 | `presenter.alert.input` | text | The text to start with |
 | `presenter.alert.pad_shown` | int | 1 if a number is asked for, typed on the pad (`alert.pad`) |
 | `presenter.alert.pad.text` | text | What has been typed |
-| `presenter.alert.pad.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any. While none can be used, why, e.g. "Home X first" |
+| `presenter.alert.pad.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any |
 | `presenter.alert.pad.unit` | text | The number's unit, shown after it, e.g. "s"; empty for none |
-| `presenter.alert.pad.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots; 0 while none can be used |
+| `presenter.alert.pad.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots |
 | `presenter.alert.pad.signed` | int | 1 if the number may be negative, so the sign key works |
 | `presenter.alert.pad.decimal` | int | 1 if the number may have a fraction, so the dot key works |
 | `presenter.alert.pad.steppable` | int | 1 if − and + step the number (`alert.pad.step`) |
@@ -3317,7 +3339,6 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `dialog_choice_row` |  |  | `dialog_choice` | [dialog_choice_row.xml](../assets/ui/components/dialogs/dialog_choice_row.xml) |
 | [`dialog_host`](#dialog_host) | `dialog_host` |  |  | [dialog_host.xml](../assets/ui/components/dialogs/dialog_host.xml) |
 | [`dialog_number`](#dialog_number) | `dialog_number` |  |  | [dialog_number.xml](../assets/ui/components/dialogs/dialog_number.xml) |
-| `dialog_number_action` |  |  | `dialog_number` | [dialog_number_action.xml](../assets/ui/components/dialogs/dialog_number_action.xml) |
 | `dialog_number_preset` |  |  | `dialog_number` | [dialog_number_preset.xml](../assets/ui/components/dialogs/dialog_number_preset.xml) |
 | [`dialog_question`](#dialog_question) | `dialog_question` |  |  | [dialog_question.xml](../assets/ui/components/dialogs/dialog_question.xml) |
 | `fact_row` |  | `title_tag`, `value` | `file_dialog`, `heightmap_statistics`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
@@ -3334,7 +3355,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `file_browser_tile` |  |  | `file_browser` | [file_browser_tile.xml](../assets/ui/components/file_browser/file_browser_tile.xml) |
 | `file_dialog` |  |  | `home` | [file_dialog.xml](../assets/ui/components/modals/file_dialog.xml) |
 | [`files`](#files) |  |  | `home` | [files.xml](../assets/ui/components/files/files.xml) |
-| `flex_pad` |  | `grow` | `dashboard_job_status`, `dialog_number`, `file_dialog`, `hardware_test`, `move`, `notifications`, `temperature_tool`, `usb_dialog` | [flex_pad.xml](../assets/ui/components/common/flex_pad.xml) |
+| `flex_pad` |  | `grow` | `dashboard_job_status`, `file_dialog`, `hardware_test`, `move`, `notifications`, `temperature_tool`, `usb_dialog` | [flex_pad.xml](../assets/ui/components/common/flex_pad.xml) |
 | `gauge_arc` |  | `shown`, `title`, `value`, `text`, `unit`, `min`, `max`, `target`, `detail`, `state`, `grow`, `portrait`, `frame`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `custom_arc`, `extrusion_arc`, `progress_arc`, `speed_arc` | [gauge_arc.xml](../assets/ui/components/gauge/gauge_arc.xml) |
 | `gauge_bar` |  | `shown`, `title`, `value`, `text`, `unit`, `min`, `max`, `target`, `detail`, `state`, `grow`, `portrait`, `frame`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `custom_bar`, `extrusion_bar`, `progress_bar`, `speed_bar` | [gauge_bar.xml](../assets/ui/components/gauge/gauge_bar.xml) |
 | `gauge_beds` |  | `key`, `match`, `look`, `flow`, `grow`, `portrait` | `bed_arc`, `bed_bar`, `bed_value` | [gauge_beds.xml](../assets/ui/components/gauge/gauge_beds.xml) |
@@ -3377,6 +3398,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `move_jog_choices_widget` |  |  | `jog_choices` | [move_jog_choices_widget.xml](../assets/ui/components/control/move/move_jog_choices_widget.xml) |
 | `move_overrides` |  |  | `move` | [move_overrides.xml](../assets/ui/components/control/move/move_overrides.xml) |
 | `move_position` |  |  | `move_positions` | [move_position.xml](../assets/ui/components/control/move/move_position.xml) |
+| [`move_position_dialog`](#move_position_dialog) | `move_position_dialog` |  |  | [move_position_dialog.xml](../assets/ui/components/control/move/move_position_dialog.xml) |
 | `move_positions` |  |  | `move`, `move_positions_card` | [move_positions.xml](../assets/ui/components/control/move/move_positions.xml) |
 | `move_positions_card` |  |  | `axes` | [move_positions_card.xml](../assets/ui/components/control/move/move_positions_card.xml) |
 | `move_work_zero` |  |  | `move`, `work_zero_dialog` | [move_work_zero.xml](../assets/ui/components/control/move/move_work_zero.xml) |
@@ -3389,7 +3411,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `notifications_alert_axis` |  |  | `notifications` | [notifications_alert_axis.xml](../assets/ui/components/notifications/notifications_alert_axis.xml) |
 | `notifications_alert_choice` |  |  | `notifications` | [notifications_alert_choice.xml](../assets/ui/components/notifications/notifications_alert_choice.xml) |
 | `notifications_alert_jog` |  | `step` | `notifications_alert_axis` | [notifications_alert_jog.xml](../assets/ui/components/notifications/notifications_alert_jog.xml) |
-| `numpad` |  | `pad` | `dialog_number`, `notifications` | [numpad.xml](../assets/ui/components/dialogs/numpad.xml) |
+| `numpad` |  | `pad` | `dialog_number`, `move_position_dialog`, `notifications` | [numpad.xml](../assets/ui/components/dialogs/numpad.xml) |
 | `numpad_key` |  | `key`, `column`, `row`, `pad` | `numpad` | [numpad_key.xml](../assets/ui/components/dialogs/numpad_key.xml) |
 | [`object_cancel`](#object_cancel) | `object_cancel` |  | `control`, `object_cancel` | [object_cancel.xml](../assets/ui/components/control/object_cancel/object_cancel.xml) |
 | `object_cancel_key` |  | `title_tag`, `current`, `cancelled` | `object_cancel` | [object_cancel_key.xml](../assets/ui/components/control/object_cancel/object_cancel_key.xml) |
@@ -3534,6 +3556,10 @@ Also shows `customise`, `dashboard`, `dashboard_job_status`, `home_main_window`,
 #### job_ready
 
 ![job_ready](../tests/ref_imgs/xml_ui_api/views/job_ready.png)
+
+#### move_position_dialog
+
+![move_position_dialog](../tests/ref_imgs/xml_ui_api/views/move_position_dialog.png)
 
 #### object_cancel
 

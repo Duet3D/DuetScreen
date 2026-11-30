@@ -82,15 +82,12 @@ namespace UI::Xml
 	void NumberPad::fields(FieldVisitor& f)
 	{
 		f.field(m_id + ".text", m_typed, "What has been typed");
-		f.field(m_id + ".range",
-				m_range,
-				"The numbers that can be typed, e.g. \"0 to 280\"; empty for any. While none can be used, why, e.g. "
-				"\"Home X first\"");
+		f.field(m_id + ".range", m_range, "The numbers that can be typed, e.g. \"0 to 280\"; empty for any");
 		f.field(m_id + ".unit", m_unit, "The number's unit, shown after it, e.g. \"s\"; empty for none");
 		f.field(m_id + ".confirmable",
 				m_confirmable,
 				"1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits "
-				"and dots; 0 while none can be used");
+				"and dots");
 		f.field(m_id + ".signed", m_signed, "1 if the number may be negative, so the sign key works");
 		f.field(m_id + ".decimal", m_decimal, "1 if the number may have a fraction, so the dot key works");
 		f.field(m_id + ".steppable", m_steppable, "1 if − and + step the number (`" + m_id + ".step`)");
@@ -99,7 +96,6 @@ namespace UI::Xml
 	void NumberPad::askNumber(float min, float max, std::optional<float> start, bool whole, std::string_view unit)
 	{
 		m_number = true;
-		m_blocked.clear();
 		m_min = min;
 		m_max = max;
 		m_signed.set(min < 0.0f ? 1 : 0);
@@ -114,7 +110,6 @@ namespace UI::Xml
 	void NumberPad::askText(std::string_view start)
 	{
 		m_number = false;
-		m_blocked.clear();
 		m_signed.set(0);
 		m_decimal.set(1);
 		m_unit.set("");
@@ -131,10 +126,6 @@ namespace UI::Xml
 
 	bool NumberPad::confirmable() const
 	{
-		if (!m_blocked.empty())
-		{
-			return false;
-		}
 		if (!m_number)
 		{
 			return true;
@@ -189,15 +180,6 @@ namespace UI::Xml
 	{
 		m_step = step;
 		m_steppable.set(step > 0.0f ? 1 : 0);
-	}
-
-	void NumberPad::block(std::string_view why)
-	{
-		m_blocked = why;
-		// Why, in place of the limits; the limits again once it is used
-		const std::string limits = m_number ? rangeOf(m_min, m_max, m_unit.get()) : std::string();
-		m_range.set(m_blocked.empty() ? limits : m_blocked);
-		m_confirmable.set(confirmable() ? 1 : 0);
 	}
 
 	void NumberPad::put(float value)
