@@ -305,6 +305,7 @@
       "choose_axis": "Axis to jog",
       "not_homed": "Not homed",
       "home_first": "Home {:c} first",
+      "home_all_first": "Home all first",
       "z_offset": "Z offset",
       "work_zero": "Work zero here",
       "workplace": "Workplace",

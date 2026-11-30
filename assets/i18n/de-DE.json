@@ -301,6 +301,7 @@
       "homing": "Referenzieren",
       "not_homed": "Nicht referenziert",
       "home_first": "Zuerst {:c} referenzieren",
+      "home_all_first": "Zuerst alle referenzieren",
       "z_offset": "Z-Versatz",
       "work_zero": "Werkstücknullpunkt hier",
       "workplace": "Arbeitsbereich",

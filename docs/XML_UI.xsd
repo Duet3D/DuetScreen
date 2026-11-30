@@ -2256,6 +2256,7 @@
 			<xs:enumeration value="tr.move.home_all"/>
 			<xs:enumeration value="tr.move.home_all_confirm.text"/>
 			<xs:enumeration value="tr.move.home_all_confirm.title"/>
+			<xs:enumeration value="tr.move.home_all_first"/>
 			<xs:enumeration value="tr.move.home_first"/>
 			<xs:enumeration value="tr.move.home_generic_confirm.text"/>
 			<xs:enumeration value="tr.move.home_generic_confirm.title"/>

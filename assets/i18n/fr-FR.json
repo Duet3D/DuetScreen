@@ -301,6 +301,7 @@
       "homing": "Origine",
       "not_homed": "Origine non faite",
       "home_first": "Référencer {:c} d'abord",
+      "home_all_first": "Tout référencer d'abord",
       "z_offset": "Décalage Z",
       "work_zero": "Zéro pièce ici",
       "workplace": "Repère de travail",

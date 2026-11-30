@@ -301,6 +301,7 @@
       "homing": "Homen",
       "not_homed": "Niet gehomed",
       "home_first": "Eerst {:c} homen",
+      "home_all_first": "Eerst alles homen",
       "z_offset": "Z-offset",
       "work_zero": "Werknulpunt hier",
       "workplace": "Werkcoördinaten",

@@ -301,6 +301,7 @@
       "homing": "Azzeramento",
       "not_homed": "Non azzerato",
       "home_first": "Prima fai home di {:c}",
+      "home_all_first": "Prima fai home di tutti",
       "z_offset": "Offset Z",
       "work_zero": "Zero pezzo qui",
       "workplace": "Sistema di lavoro",

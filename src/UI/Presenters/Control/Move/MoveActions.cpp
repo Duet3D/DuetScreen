@@ -116,6 +116,18 @@ namespace UI::MoveActions
 		}
 
 		/**
+		 * The question asked before homing every axis (G28), which homes them if agreed
+		 * @param asker The widget asking, which the question goes with; nullptr for none
+		 */
+		Xml::Prompts::QuestionRequest homeAllQuestion(lv_obj_t* asker = nullptr)
+		{
+			return {.title = _("move.home_all_confirm.title"),
+					.text = _("move.home_all_confirm.text"),
+					.onYes = []() { Xml::Services::sendGcode("G28"); },
+					.asker = asker};
+		}
+
+		/**
 		 * The axis whose motors `actions.move.disable_motors` turns off: its row's, the chosen other axis', or the one
 		 * its `arg` names by its letter alone; '\0', every motor, for any other `arg` (none, `all`, `XY`, …) or a
 		 * letter the printer has no axis called
@@ -166,20 +178,18 @@ namespace UI::MoveActions
 
 		/**
 		 * Ask for a position for the axis called `letter`, and move there at the chosen jog speed. Homing the axis
-		 * (not on a delta, whose towers home together) and turning its motors off are offered too; until the axis can
-		 * move (homed, or moves before homing allowed), only they can be done.
+		 * (on a delta, every axis: its towers home together) and turning its motors off are offered too; until the
+		 * axis can move (homed, or moves before homing allowed), only they can be done.
 		 * @param asker The widget asking, which the prompt goes with; nullptr for none
 		 */
 		void askPosition(char letter, lv_obj_t* asker)
 		{
 			const auto feedrate = Xml::JogSource::feedrateGcode();
 			const bool machine = StorageHelper::getData(ID_MOVE_MACHINE_POSITION_MODE);
-			const std::string axisLetter(1, letter);
+			const bool delta = isDelta();
 			std::vector<Xml::Prompts::NumberAction> actions;
-			if (!isDelta())
-			{
-				actions.push_back(padAction(_("move.axis_home", axisLetter), homeQuestion(letter)));
-			}
+			actions.push_back(delta ? padAction(_("move.home_all"), homeAllQuestion())
+									: padAction(_("move.axis_home", std::string(1, letter)), homeQuestion(letter)));
 			actions.push_back(padAction(_("move.axis_motors_off", letter), disableMotorsQuestion(letter)));
 			Xml::Prompts::NumberRequest request;
 			{
@@ -196,7 +206,9 @@ namespace UI::MoveActions
 						   .max = static_cast<float>(axis["max"].number()),
 						   .value = Units::convertDistanceToCurrentDisplayedUnit(position),
 						   .actions = std::move(actions),
-						   .blocked = movable ? std::string() : _("move.home_first", letter),
+						   .blocked = movable ? std::string()
+									  : delta ? _("move.home_all_first")
+											  : _("move.home_first", letter),
 						   .onConfirm =
 							   [letter, machine, feedrate](float value)
 						   {
@@ -277,10 +289,7 @@ namespace UI::MoveActions
 		{
 			if (args.arg == "all")
 			{
-				Xml::Prompts::confirm({.title = _("move.home_all_confirm.title"),
-									   .text = _("move.home_all_confirm.text"),
-									   .onYes = []() { Xml::Services::sendGcode("G28"); },
-									   .asker = args.target});
+				Xml::Prompts::confirm(homeAllQuestion(args.target));
 			}
 			else if (args.arg == "XY")
 			{
@@ -355,9 +364,9 @@ namespace UI::MoveActions
 								"tr.actions.move_home",
 								homeAction);
 		Xml::Actions::addGlobal("move.set_position",
-								"Ask for a position and move there, offering to home the axis and turn its motors off "
-								"too (only they until it can move). `arg` is the axis letter, or raise it from a row "
-								"of `source.axes.all` or `others`.",
+								"Ask for a position and move there, offering to home the axis (on a delta, every "
+								"axis) and turn its motors off too (only they until it can move). `arg` is the axis "
+								"letter, or raise it from a row of `source.axes.all` or `others`.",
 								[](const Xml::ActionArgs& args)
 								{
 									if (const char letter = axisOf(args))

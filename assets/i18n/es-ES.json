@@ -301,6 +301,7 @@
       "homing": "Origen",
       "not_homed": "Sin origen",
       "home_first": "Primero origen {:c}",
+      "home_all_first": "Primero origen todos",
       "z_offset": "Desfase Z",
       "work_zero": "Cero de trabajo aquí",
       "workplace": "Sistema de trabajo",

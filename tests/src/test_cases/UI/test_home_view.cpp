@@ -2617,14 +2617,22 @@ TEST_F(TestHomeViewWithData, AnAxisTileAlsoHomesItsAxisAndTurnsItsMotorsOff)
 	EXPECT_EQ(sent.size(), sentBefore) << "no move";
 	TestDialogs::tap("cancel");
 
-	// On a delta the towers home together: the pad only turns the axis' motors off
+	// On a delta the towers home together: the pad homes them all, and an axis not homed says to
 	load_model_data(R"({"key":"","flags":"d99f","result":{"move":{"kinematics":{"name":"delta"}}}})"
 					"\n");
 	deliverModelEvents();
-	ASSERT_TRUE(openTile(0));
-	ASSERT_NE(action(0), nullptr);
-	EXPECT_EQ(action(1), nullptr);
-	EXPECT_EQ(std::string(lv_label_get_text(lv_obj_find_by_name(action(0), "label"))), _("move.axis_motors_off", 'X'));
+	ASSERT_TRUE(openTile(1));
+	ASSERT_NE(action(1), nullptr);
+	EXPECT_EQ(std::string(lv_label_get_text(lv_obj_find_by_name(action(0), "label"))), _("move.home_all"));
+	EXPECT_EQ(std::string(lv_label_get_text(lv_obj_find_by_name(action(1), "label"))), _("move.axis_motors_off", 'Y'));
+	EXPECT_EQ(TestDialogs::text("range"), _("move.home_all_first"));
+	EXPECT_FALSE(okEnabled());
+	lv_obj_send_event(action(0), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(TestDialogs::title(), _("move.home_all_confirm.title"));
+	TestDialogs::tap("yes");
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	ASSERT_FALSE(sent.empty());
+	EXPECT_EQ(sent.back(), "G28\n");
 	UI::closeDialogs();
 	runTimers();
 	UI::Xml::Services::setGcodeSender(nullptr);
