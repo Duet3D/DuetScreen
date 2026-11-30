@@ -1,0 +1,13 @@
+<!--
+  One of the other things to do on a number pad prompt (dialog_number.xml), on its footer's left: tapping it asks
+  about it as the pad's next step, if actions are confirmed, then leaves the pad and does it, e.g. homing the axis
+  whose position is asked for.
+
+  Fields:   an actions row: row.title (src/UI/Xml/Dialogs/PromptPresenters.h)
+-->
+<component>
+	<view extends="ds_button" bind_text="row.title">
+		<style name="dialog_button"/>
+		<action trigger="clicked" name="presenter.number.act"/>
+	</view>
+</component>

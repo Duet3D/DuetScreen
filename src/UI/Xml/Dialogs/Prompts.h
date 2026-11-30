@@ -32,6 +32,19 @@ namespace UI::Xml::Prompts
 		float value = 0.0f;	 // The value it puts in the pad
 	};
 
+	/**
+	 * Something else to do about what a number is asked for, offered on the number pad, e.g. homing an axis. Chosen, it
+	 * is asked about first, as the pad's next step, if the user has actions confirmed (the setting): agreeing does it,
+	 * and the pad goes too; going back returns to the pad.
+	 */
+	struct NumberAction
+	{
+		std::string title{};			  // The button's label, e.g. "Home X"
+		std::string confirmTitle{};		  // The title of the question asked first, e.g. "Confirm Home X"
+		std::string confirmText{};		  // The question asked first; nothing is asked if it and its title are empty
+		std::function<void()> onChoose{}; // Called, once the pad has gone, to do it
+	};
+
 	/** A number to ask for */
 	struct NumberRequest
 	{
@@ -43,6 +56,7 @@ namespace UI::Xml::Prompts
 		std::vector<NumberPreset> presets{};		  // Offered beside the pad: tapping one types its value; none if empty
 		float step = 0.0f;							  // What − and + beside the number take off or add; none if 0
 		int32_t heater = -1;						  // A heater whose temperature shows above the pad, for its targets
+		std::vector<NumberAction> actions{};		  // Offered on the footer's left: choosing one leaves the pad
 		std::function<void(float)> onConfirm{};	  // Called with the value the user confirms
 		lv_obj_t* asker = nullptr;				  // The widget asking, which the prompt goes with
 	};

@@ -1073,6 +1073,7 @@ Used by `dialog_number`.
 | `presenter.number.steppable` | int | 1 if − and + step the number (`number.step`) |
 | `presenter.presets` | list | Values offered beside the pad, e.g. materials' temperatures |
 | `presenter.has_presets` | int | 1 if there are presets to show |
+| `presenter.actions` | list | Other things to do about what the number is for, offered on the footer's left, e.g. homing the axis whose position is asked for |
 | `presenter.heater` | int | The number of the heater whose target is asked for, its temperature shown above the pad; -1 for none |
 
 Each row of `presenter.presets`:
@@ -1084,8 +1085,16 @@ Each row of `presenter.presets`:
 | `row.value` | text | The value with its unit, e.g. "210 °C" |
 | `row.chosen` | int | 1 while the pad holds its value |
 
+Each row of `presenter.actions`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.title` | text | The button's label, e.g. "Home X" |
+
 | Action | Description |
 | --- | --- |
+| `presenter.number.act` | Do the other thing the row offers: ask about it first as the pad's next step, if actions are confirmed; once agreed, go back without handing a number back, then do it. From a row of `actions`. |
 | `presenter.number.backspace` | Remove the last character shown, whether typed or the value the pad starts with |
 | `presenter.number.cancel` | Go back without handing anything back, as the back button does |
 | `presenter.number.clear` | Empty what is typed |
@@ -3293,6 +3302,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `dialog_choice_row` |  |  | `dialog_choice` | [dialog_choice_row.xml](../assets/ui/components/dialogs/dialog_choice_row.xml) |
 | [`dialog_host`](#dialog_host) | `dialog_host` |  |  | [dialog_host.xml](../assets/ui/components/dialogs/dialog_host.xml) |
 | [`dialog_number`](#dialog_number) | `dialog_number` |  |  | [dialog_number.xml](../assets/ui/components/dialogs/dialog_number.xml) |
+| `dialog_number_action` |  |  | `dialog_number` | [dialog_number_action.xml](../assets/ui/components/dialogs/dialog_number_action.xml) |
 | `dialog_number_preset` |  |  | `dialog_number` | [dialog_number_preset.xml](../assets/ui/components/dialogs/dialog_number_preset.xml) |
 | [`dialog_question`](#dialog_question) | `dialog_question` |  |  | [dialog_question.xml](../assets/ui/components/dialogs/dialog_question.xml) |
 | `fact_row` |  | `title_tag`, `value` | `file_dialog`, `heightmap_statistics`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
@@ -3309,7 +3319,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `file_browser_tile` |  |  | `file_browser` | [file_browser_tile.xml](../assets/ui/components/file_browser/file_browser_tile.xml) |
 | `file_dialog` |  |  | `home` | [file_dialog.xml](../assets/ui/components/modals/file_dialog.xml) |
 | [`files`](#files) |  |  | `home` | [files.xml](../assets/ui/components/files/files.xml) |
-| `flex_pad` |  | `grow` | `dashboard_job_status`, `file_dialog`, `hardware_test`, `move`, `notifications`, `temperature_tool`, `usb_dialog` | [flex_pad.xml](../assets/ui/components/common/flex_pad.xml) |
+| `flex_pad` |  | `grow` | `dashboard_job_status`, `dialog_number`, `file_dialog`, `hardware_test`, `move`, `notifications`, `temperature_tool`, `usb_dialog` | [flex_pad.xml](../assets/ui/components/common/flex_pad.xml) |
 | `gauge_arc` |  | `shown`, `title`, `value`, `text`, `unit`, `min`, `max`, `target`, `detail`, `state`, `grow`, `portrait`, `frame`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `custom_arc`, `extrusion_arc`, `progress_arc`, `speed_arc` | [gauge_arc.xml](../assets/ui/components/gauge/gauge_arc.xml) |
 | `gauge_bar` |  | `shown`, `title`, `value`, `text`, `unit`, `min`, `max`, `target`, `detail`, `state`, `grow`, `portrait`, `frame`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `custom_bar`, `extrusion_bar`, `progress_bar`, `speed_bar` | [gauge_bar.xml](../assets/ui/components/gauge/gauge_bar.xml) |
 | `gauge_beds` |  | `key`, `match`, `look`, `flow`, `grow`, `portrait` | `bed_arc`, `bed_bar`, `bed_value` | [gauge_beds.xml](../assets/ui/components/gauge/gauge_beds.xml) |

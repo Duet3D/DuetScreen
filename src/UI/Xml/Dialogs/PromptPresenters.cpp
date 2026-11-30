@@ -22,6 +22,11 @@ namespace UI::Xml
 		f.field("chosen", chosen, "1 while the pad holds its value");
 	}
 
+	void NumberActionRow::fields(FieldVisitor& f)
+	{
+		f.field("title", title, "The button's label, e.g. \"Home X\"");
+	}
+
 	NumberPrompt::NumberPrompt()
 		: XmlPresenter("dialog_number")
 		, m_pad(*this, "number")
@@ -39,6 +44,18 @@ namespace UI::Xml
 				   m_pad.put(m_number->presets[static_cast<size_t>(row->index.get())].value);
 			   });
 		m_pad.setOnChange([this] { showPresets(); });
+		action("number.act",
+			   "Do the other thing the row offers: ask about it first as the pad's next step, if actions are "
+			   "confirmed; once agreed, go back without handing a number back, then do it. From a row of `actions`.",
+			   [this](const ActionArgs& args)
+			   {
+				   const auto* row = args.row<NumberActionRow>();
+				   if (row == nullptr || !m_number || static_cast<size_t>(row->index.get()) >= m_number->actions.size())
+				   {
+					   return;
+				   }
+				   act(m_number->actions[static_cast<size_t>(row->index.get())], args.target);
+			   });
 		action("number.confirm",
 			   "Hand back what is typed, if it can be, and go back",
 			   [this](const ActionArgs&) { confirm(); });
@@ -58,6 +75,10 @@ namespace UI::Xml
 		m_pad.fields(f);
 		f.list("presets", m_presets, "Values offered beside the pad, e.g. materials' temperatures");
 		f.field("has_presets", m_hasPresets, "1 if there are presets to show");
+		f.list("actions",
+			   m_actions,
+			   "Other things to do about what the number is for, offered on the footer's left, e.g. homing the axis "
+			   "whose position is asked for");
 		f.field("heater",
 				m_heater,
 				"The number of the heater whose target is asked for, its temperature shown above the pad; -1 for none");
@@ -80,6 +101,32 @@ namespace UI::Xml
 		m_hasPresets.set(presets.empty() ? 0 : 1);
 	}
 
+	void NumberPrompt::act(const Prompts::NumberAction& action, lv_obj_t* button)
+	{
+		// The pad leaves only once it is agreed: the question is its next step, which going back returns from. The
+		// question goes with the button, and so with the pad.
+		const auto doIt = [this, onChoose = action.onChoose]()
+		{
+			if (m_step != nullptr)
+			{
+				m_step->finish(onChoose);
+			}
+		};
+		if (action.confirmTitle.empty() && action.confirmText.empty())
+		{
+			doIt();
+			return;
+		}
+		Prompts::confirm({.title = action.confirmTitle, .text = action.confirmText, .onYes = doIt, .asker = button});
+	}
+
+	void NumberPrompt::showActions()
+	{
+		const std::vector<Prompts::NumberAction> none;
+		const auto& actions = m_number ? m_number->actions : none;
+		m_actions.sync(actions.size(), [&actions](NumberActionRow& row, size_t i) { row.title.set(actions[i].title); });
+	}
+
 	void NumberPrompt::ask(Prompts::NumberRequest request, PromptStep& step)
 	{
 		m_step = &step;
@@ -89,6 +136,7 @@ namespace UI::Xml
 		m_heater.set(request.heater);
 		m_number = std::move(request);
 		showPresets();
+		showActions();
 	}
 
 	void NumberPrompt::ask(Prompts::TextRequest request, PromptStep& step)
@@ -98,6 +146,7 @@ namespace UI::Xml
 		m_pad.askText(request.text);
 		m_text = std::move(request);
 		showPresets();
+		showActions();
 	}
 
 	void NumberPrompt::confirm()
