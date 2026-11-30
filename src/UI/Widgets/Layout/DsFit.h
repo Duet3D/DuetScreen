@@ -24,6 +24,11 @@
  * found by its name among what is inside the ds_fit, or is the ds_fit itself. A part that is hidden, or is inside
  * something hidden (an arrangement not in use), fits.
  *
+ * The room it is shown in is the part called `room` (`room.x`, `room.y`): the nearest of the ds_fit and the
+ * containers around it that isn't as tall (or, across, as wide) as its content, e.g. a dialog's body, which a content
+ * as tall as itself makes scroll once it reaches the room left on the screen. So a ds_fit as tall as what it holds,
+ * such as a number pad in a dialog, can arrange it to fit the screen without knowing what it is shown in.
+ *
  * While it, or something it is inside, is hidden, it waits: it chooses once it is shown.
  *
  * Trying is done before the screen is drawn (the display's LV_EVENT_REFR_START), laying the screen out for each
@@ -55,6 +60,9 @@ namespace UI::Xml
 	class DsFit
 	{
 	  public:
+		/** What `must_fit` calls the room the ds_fit is shown in (see room()), rather than a part inside it */
+		static constexpr std::string_view ROOM = "room";
+
 		/** Lay out `container`'s content in the roomiest of its arrangements that fits */
 		explicit DsFit(lv_obj_t* container);
 
@@ -96,6 +104,7 @@ namespace UI::Xml
 			std::string name;	 // Its name, among what is inside the ds_fit (or the ds_fit's own)
 			bool across = true;	 // It mustn't overflow across
 			bool down = true;	 // It mustn't overflow down
+			bool room = false;	 // It is the room the ds_fit is shown in (`room`), not one found by its name
 		};
 
 		/** `<ds_fit>` create callback: a plain container, and the ds_fit, deleted with it */
@@ -127,6 +136,15 @@ namespace UI::Xml
 
 		/** The parts called `name`: the ds_fit itself, or every one inside it so named (none if there is none) */
 		std::vector<lv_obj_t*> find(std::string_view name) const;
+
+		/**
+		 * The room it is shown in, down (`down`) or across: the nearest of the ds_fit and the containers around it
+		 * that isn't as tall (or as wide) as its content
+		 */
+		lv_obj_t* room(bool down) const;
+
+		/** What `part` is: the room it is shown in, each way it mustn't overflow, or the parts so called */
+		std::vector<lv_obj_t*> objectsOf(const Part& part) const;
 
 		/** The nearest ds_fit it is inside, or nullptr */
 		DsFit* outer() const;

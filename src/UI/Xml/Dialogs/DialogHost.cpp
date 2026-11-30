@@ -10,6 +10,7 @@
 #include "PromptPresenters.h"
 #include "UI/Lvgl/LvObj.h"
 #include "UI/Lvgl/Transitions.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Widgets/Inputs/KeyboardRoom.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
@@ -57,8 +58,8 @@ namespace UI::Xml
 		}
 
 		/**
-		 * A size written as XML writes one, in `room` pixels: a percentage of the room, pixels, or nothing for
-		 * `content`. Never more than the room.
+		 * A size written as XML writes one, in `room` pixels: a percentage of the room, pixels (at the UI size in use,
+		 * as every length XML gives is), or nothing for `content`. Never more than the room.
 		 */
 		std::optional<int32_t> pixelsOf(std::string_view size, int32_t room)
 		{
@@ -67,7 +68,7 @@ namespace UI::Xml
 				return std::nullopt;
 			}
 			const int32_t number = std::atoi(std::string(size).c_str());
-			const int32_t pixels = size.ends_with('%') ? room * number / 100 : number;
+			const int32_t pixels = size.ends_with('%') ? room * number / 100 : UiSize::px(number);
 			return std::clamp(pixels, 0, room);
 		}
 

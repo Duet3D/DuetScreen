@@ -243,6 +243,37 @@ class TestHomeView : public UiTestSuite
 		runTimers();
 		picture("settings_colours");
 
+		// The number pads, whole: a heater's target (its temperature, and materials beside or over the pad), a fan's
+		// speed (the pad alone) and an M291 alert's number (its message over the pad). Last, as the alert's object
+		// model changes the machine's state
+		auto numberPad = [&picture](std::string_view name)
+		{
+			ASSERT_NE(TestDialogs::shown(), nullptr) << name;
+			lv_refr_now(nullptr);
+			picture(name);
+			lv_obj_t* body = lv_obj_find_by_name(TestDialogs::host().root(), "body");
+			EXPECT_LE(lv_obj_get_scroll_top(body) + lv_obj_get_scroll_bottom(body), 0) << name << " scrolls down";
+			EXPECT_LE(lv_obj_get_scroll_left(body) + lv_obj_get_scroll_right(body), 0) << name << " scrolls across";
+			UI::closeDialogs();
+		};
+		openControlTab(1);
+		lv_obj_send_event(
+			lv_obj_find_by_name(page<UI::LvObj>("tools").getRootPtr(), "active"), LV_EVENT_CLICKED, nullptr);
+		numberPad("dialog_number_heater");
+		openControlTab(4);
+		lv_obj_send_event(static_cast<UI::Slider&>(
+							  *UI::LvObj::fromPtr(lv_obj_find_by_name(page<UI::LvObj>("fans").getRootPtr(), "slider")))
+							  .getInput()
+							  .getRootPtr(),
+						  LV_EVENT_CLICKED,
+						  nullptr);
+		numberPad("dialog_number_fan");
+		load_model_data_from_file("tests/object_model/m291/s5_limits.json");
+		notifications().newAlertData(alertInObjectModel());
+		numberPad("dialog_number_alert");
+		TestDialogs::tap("ok"); // An alert stays until it is answered
+		EXPECT_EQ(TestDialogs::shown(), nullptr);
+
 		UI::FontManager::setActiveTypeface(typeface);
 	}
 
@@ -1095,6 +1126,21 @@ TEST_F(TestHomeView, AlertS5)
 	EXPECT_FALSE(lv_obj_has_state(TestDialogs::find("ok"), LV_STATE_DISABLED));
 	EXPECT_EQUAL_SCREENSHOT("home_view/m291/s5_limits_ok.png");
 	UI::closeDialogs();
+}
+
+TEST_F(TestHomeView, AnAlertsNumberPadIsNoWiderThanTheAlert)
+{
+	// On a portrait screen the alert is narrower than the pad is at most: the pad is as wide as the alert
+	lv_display_set_resolution(nullptr, 600, 1024);
+	runTimers();
+	load_model_data_from_file("tests/object_model/m291/s5_limits.json");
+	notifications().newAlertData(alertInObjectModel());
+	lv_refr_now(nullptr);
+	lv_obj_t* body = lv_obj_find_by_name(TestDialogs::host().root(), "body");
+	EXPECT_LE(lv_obj_get_scroll_left(body) + lv_obj_get_scroll_right(body), 0) << "nothing to scroll across";
+	EXPECT_LT(lv_obj_get_width(TestDialogs::find("pad")), 420) << "narrower than it is at most";
+	UI::closeDialogs();
+	lv_display_set_resolution(nullptr, 1024, 600);
 }
 
 TEST_F(TestHomeView, AlertS6)

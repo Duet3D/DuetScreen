@@ -16,8 +16,8 @@ namespace UI::Xml
 	class DialogStep
 	{
 	  public:
-		/** How big the card is while the step shows, as XML writes a size: a percentage of the room, pixels, or
-		 * `content` */
+		/** How big the card is while the step shows, as XML writes a size: a percentage of the room, pixels (at the
+		 * Standard UI size, drawn at the size in use), or `content` */
 		struct Size
 		{
 			std::string width = "70%";		// The card's width
