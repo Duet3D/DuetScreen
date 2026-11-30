@@ -1,5 +1,6 @@
 <!--
-  Every axis' position, in a card: the `axes` widget (widgets/motion/axes.json). Tap one to move to a position.
+  Every axis' position, in a card: the `axes` widget (widgets/motion/axes.json). Tap one to move to a
+  position, home its axis or turn its motors off.
 
   Data:     the global source.axes.all (src/UI/Xml/Data/AxesSource.h)
 -->

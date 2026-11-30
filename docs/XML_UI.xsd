@@ -2224,11 +2224,14 @@
 			<xs:enumeration value="tr.message.update_successful_text"/>
 			<xs:enumeration value="tr.move.all_axes"/>
 			<xs:enumeration value="tr.move.axis_home"/>
+			<xs:enumeration value="tr.move.axis_motors_off"/>
 			<xs:enumeration value="tr.move.choose_axis"/>
 			<xs:enumeration value="tr.move.coordinates"/>
 			<xs:enumeration value="tr.move.coordinates_hint"/>
 			<xs:enumeration value="tr.move.coordinates_options.machine"/>
 			<xs:enumeration value="tr.move.coordinates_options.workplace"/>
+			<xs:enumeration value="tr.move.disable_axis_motors_confirm.text"/>
+			<xs:enumeration value="tr.move.disable_axis_motors_confirm.title"/>
 			<xs:enumeration value="tr.move.disable_motors"/>
 			<xs:enumeration value="tr.move.disable_motors_confirm.text"/>
 			<xs:enumeration value="tr.move.disable_motors_confirm.title"/>
@@ -2238,6 +2241,7 @@
 			<xs:enumeration value="tr.move.home_all"/>
 			<xs:enumeration value="tr.move.home_all_confirm.text"/>
 			<xs:enumeration value="tr.move.home_all_confirm.title"/>
+			<xs:enumeration value="tr.move.home_first"/>
 			<xs:enumeration value="tr.move.home_generic_confirm.text"/>
 			<xs:enumeration value="tr.move.home_generic_confirm.title"/>
 			<xs:enumeration value="tr.move.home_xy_confirm.text"/>

@@ -2495,6 +2495,94 @@ TEST_F(TestHomeViewWithData, MoveTabChoosesWorkplaceOrMachineCoordinates)
 	UI::Xml::Services::setGcodeSender(nullptr);
 }
 
+TEST_F(TestHomeViewWithData, AnAxisTileAlsoHomesItsAxisAndTurnsItsMotorsOff)
+{
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	StorageHelper::setData(ID_SHOW_CONFIRMATION_DIALOGS, true);
+	openControlTab(0);
+	// X is homed, Y isn't, and the printer moves no axis until it is
+	load_model_data(R"({"key":"","flags":"d99f","result":{"move":{"noMovesBeforeHoming":true,)"
+					R"("axes":[{"homed":true},{"homed":false}]}}})"
+					"\n");
+	deliverModelEvents();
+	lv_obj_t* tiles = lv_obj_find_by_name(lv_obj_find_by_name(UI::findView("move")->getRootPtr(), "positions"), "list");
+	ASSERT_NE(tiles, nullptr);
+	ASSERT_GE(lv_obj_get_child_count(tiles), 2u);
+	const auto openTile = [&](int32_t index)
+	{
+		lv_obj_send_event(lv_obj_get_child(tiles, index), LV_EVENT_CLICKED, nullptr);
+		return TestDialogs::shownNamed("dialog_number") != nullptr;
+	};
+	const auto action = [](uint32_t index)
+	{
+		lv_obj_t* actions = TestDialogs::find("actions");
+		return actions != nullptr && index < lv_obj_get_child_count(actions)
+				   ? lv_obj_get_child(actions, static_cast<int32_t>(index))
+				   : nullptr;
+	};
+	const auto okEnabled = [] { return !lv_obj_has_state(TestDialogs::find("ok"), LV_STATE_DISABLED); };
+
+	// X's pad offers homing X and turning its motors off, beside moving it
+	ASSERT_TRUE(openTile(0));
+	ASSERT_NE(action(1), nullptr);
+	EXPECT_EQ(std::string(lv_label_get_text(lv_obj_find_by_name(action(0), "label"))), _("move.axis_home", "X"));
+	EXPECT_EQ(std::string(lv_label_get_text(lv_obj_find_by_name(action(1), "label"))), _("move.axis_motors_off", 'X'));
+	EXPECT_TRUE(okEnabled());
+	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_position_actions.png");
+
+	// Homing it asks first, as the pad's next step: going back returns to the pad, homing nothing
+	const size_t sentAtFirst = sent.size();
+	lv_obj_send_event(action(0), LV_EVENT_CLICKED, nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr);
+	EXPECT_EQ(TestDialogs::host().shownSteps(), 2u) << "a step of the pad's dialog";
+	EXPECT_EQ(TestDialogs::title(), _("move.home_generic_confirm.title", 'X'));
+	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_position_home_confirm.png");
+	TestDialogs::tapHeader("back");
+	EXPECT_NE(TestDialogs::shownNamed("dialog_number"), nullptr);
+	EXPECT_EQ(sent.size(), sentAtFirst);
+
+	// Agreed, it homes X alone, and the pad goes too
+	lv_obj_send_event(action(0), LV_EVENT_CLICKED, nullptr);
+	TestDialogs::tap("yes");
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	ASSERT_FALSE(sent.empty());
+	EXPECT_EQ(sent.back(), "G28 X\n");
+
+	// Turning its motors off asks first, as the pad's next step, then turns off X's alone
+	ASSERT_TRUE(openTile(0));
+	lv_obj_send_event(action(1), LV_EVENT_CLICKED, nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr);
+	EXPECT_EQ(TestDialogs::host().shownSteps(), 2u) << "a step of the pad's dialog";
+	EXPECT_EQ(TestDialogs::title(), _("move.disable_axis_motors_confirm.title", 'X'));
+	TestDialogs::tap("yes");
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	EXPECT_EQ(sent.back(), "M18 X\n");
+
+	// Y can't move until homed: its tile still opens, to home it, but its pad says so and sets nothing
+	EXPECT_FALSE(lv_obj_has_state(lv_obj_get_child(tiles, 1), LV_STATE_DISABLED));
+	ASSERT_TRUE(openTile(1));
+	EXPECT_EQ(TestDialogs::text("range"), _("move.home_first", 'Y'));
+	EXPECT_FALSE(okEnabled());
+	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_position_not_homed.png");
+	const size_t sentBefore = sent.size();
+	TestDialogs::enterOnPad("10");
+	EXPECT_EQ(sent.size(), sentBefore) << "no move";
+	TestDialogs::tap("cancel");
+
+	// On a delta the towers home together: the pad only turns the axis' motors off
+	load_model_data(R"({"key":"","flags":"d99f","result":{"move":{"kinematics":{"name":"delta"}}}})"
+					"\n");
+	deliverModelEvents();
+	ASSERT_TRUE(openTile(0));
+	ASSERT_NE(action(0), nullptr);
+	EXPECT_EQ(action(1), nullptr);
+	EXPECT_EQ(std::string(lv_label_get_text(lv_obj_find_by_name(action(0), "label"))), _("move.axis_motors_off", 'X'));
+	UI::closeDialogs();
+	runTimers();
+	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
 TEST_F(TestHomeViewWithData, EveryIconFollowsTheIconSetChosen)
 {
 	// The Control page's Tools tab shows icons of every kind: the sidebar's, the tabs', drawn ones and buttons'

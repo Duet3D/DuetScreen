@@ -274,6 +274,7 @@
       "distance": "Schritt ({:s})",
       "feedrate": "Geschwindigkeit ({:s})",
       "disable_motors": "Motoren aus",
+      "axis_motors_off": "{:c}-Motoren aus",
       "machine_position": "Maschinenpos. ({:s})",
       "set_position": "Absolute Position für Achse {:c} setzen",
       "tool_position": "Werkzeugpos. ({:s})",
@@ -293,8 +294,13 @@
         "title": "Motoren deaktivieren bestätigen",
         "text": "Möchten Sie wirklich alle Motoren deaktivieren?"
       },
+      "disable_axis_motors_confirm": {
+        "title": "{:c}-Motoren deaktivieren bestätigen",
+        "text": "Möchten Sie wirklich die Motoren der Achse {:c} deaktivieren?"
+      },
       "homing": "Referenzieren",
       "not_homed": "Nicht referenziert",
+      "home_first": "Zuerst {:c} referenzieren",
       "z_offset": "Z-Versatz",
       "work_zero": "Werkstücknullpunkt hier",
       "workplace": "Arbeitsbereich",
