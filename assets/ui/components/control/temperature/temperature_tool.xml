@@ -2,7 +2,7 @@
   One tool on the Temperature tab, outlined while selected: its name, which selects it, its state, its extrusion
   factors, its filament, and a row per heater (temperature_tool_heater.xml).
 
-  Tap the filament to choose one to load (actions.filament.choose). Nothing that would change the job can be pressed
+  Tap the filament to choose one to load (actions.filament.choose); Unload shows only while one is loaded. Nothing that would change the job can be pressed
   while printing.
 
   Fields and actions: a row of presenter.tools (src/UI/Presenters/Control/Temperature/TemperaturePresenter.h), with
@@ -43,7 +43,7 @@
 				</ds_button>
 				<ds_button name="unload" translation_tag="tr.filament.unload" width="content" height="100%">
 					<style name="action_btn"/>
-					<bind_state_if_eq subject="row.filament_loaded" state="disabled" ref_value="0"/>
+					<bind_flag_if_eq subject="row.filament_loaded" flag="hidden" ref_value="0"/>
 					<bind_state_if_eq subject="source.machine.printing" state="disabled" ref_value="1"/>
 					<action trigger="clicked" name="actions.filament.unload" arg="{row.number}"/>
 				</ds_button>

@@ -1,6 +1,6 @@
 <!--
   One tool, as a card: its name, then "In use" and Deselect, or Select; a row per heater (tools_tool_heater.xml); its
-  filament, if it takes any (tap to choose one to load); and the speed it starts its spindle at, if it has one (− and
+  filament, if it takes any (tap to choose one to load; Unload only while one is loaded); and the speed it starts its spindle at, if it has one (− and
   + step it; tap it to type it), on a printer's tool too. Outlined while it is the tool in use. A gap in the tools (a
   null item) isn't shown. `compact` leaves out the filament and spindle rows. Nothing that would change the job can be
   pressed while printing.
@@ -67,6 +67,7 @@
 				<action trigger="clicked" name="actions.filament.choose" arg="{row.index}"/>
 			</ds_button>
 			<ds_button name="unload" translation_tag="tr.filament.unload" height="content" style_min_height="36">
+				<bind_flag_if_eq subject="om.move.extruders[{row.filamentExtruder}].filament" flag="hidden" ref_value=""/>
 				<bind_state_if_eq subject="source.machine.printing" state="disabled" ref_value="1"/>
 				<action trigger="clicked" name="actions.filament.unload" arg="{row.index}"/>
 			</ds_button>

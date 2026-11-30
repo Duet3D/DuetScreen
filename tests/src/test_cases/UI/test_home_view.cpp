@@ -3102,11 +3102,16 @@ TEST_F(TestHomeViewWithData, ToolsTabSelectsToolsAndTurnsAPrintersSpindle)
 	lv_obj_send_event(lv_obj_find_by_name(tools, "stop"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(sent.back(), "M5 P0\n");
 
+	// Unload shows only while a filament is loaded: tool 0's extruder has none, tool 4's has "test"
+	const auto unload = [&](uint32_t number)
+	{ return lv_obj_find_by_name(lv_obj_find_by_name(card(number), "filament"), "unload"); };
+	EXPECT_TRUE(lv_obj_has_flag(unload(0), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_flag(unload(4), LV_OBJ_FLAG_HIDDEN));
+
 	// Unloading filament asks first
 	StorageHelper::setData(ID_SHOW_CONFIRMATION_DIALOGS, true);
 	const size_t before = sent.size();
-	lv_obj_send_event(
-		lv_obj_find_by_name(lv_obj_find_by_name(card(4), "filament"), "unload"), LV_EVENT_CLICKED, nullptr);
+	lv_obj_send_event(unload(4), LV_EVENT_CLICKED, nullptr);
 	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr);
 	EXPECT_EQ(TestDialogs::title(), _("filament.confirm_unload_title", "test"));
 	EXPECT_EQ(sent.size(), before) << "nothing sent before agreeing";
