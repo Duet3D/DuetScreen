@@ -1097,6 +1097,21 @@ TEST_F(TestHomeView, AlertS5)
 	UI::closeDialogs();
 }
 
+TEST_F(TestHomeView, AnAlertsNumberPadIsNoWiderThanTheAlert)
+{
+	// On a portrait screen the alert is narrower than the pad is at most: the pad is as wide as the alert
+	lv_display_set_resolution(nullptr, 600, 1024);
+	runTimers();
+	load_model_data_from_file("tests/object_model/m291/s5_limits.json");
+	notifications().newAlertData(alertInObjectModel());
+	lv_refr_now(nullptr);
+	lv_obj_t* body = lv_obj_find_by_name(TestDialogs::host().root(), "body");
+	EXPECT_LE(lv_obj_get_scroll_left(body) + lv_obj_get_scroll_right(body), 0) << "nothing to scroll across";
+	EXPECT_LT(lv_obj_get_width(TestDialogs::find("pad")), 420) << "narrower than it is at most";
+	UI::closeDialogs();
+	lv_display_set_resolution(nullptr, 1024, 600);
+}
+
 TEST_F(TestHomeView, AlertS6)
 {
 	load_model_data_from_file("tests/object_model/m291/s6.json");

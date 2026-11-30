@@ -2,7 +2,7 @@
   A number pad: what has been typed, large, in its unit if it has one, with the numbers that can be, over the keys:
   the digits, the sign and the dot, and beside them backspace and clear. It shows and types into the NumberPad
   (src/UI/Xml/Dialogs/NumberPad.h) of the presenter around it called `pad`, e.g. the number prompt's (dialog_number.xml)
-  or an alert's (notifications.xml).
+  or an alert's (notifications.xml). As wide as what it is in, up to 420.
 
   Fields and actions: a NumberPad's, under `pad`: ${pad}.text, ${pad}.unit, ${pad}.range, ${pad}.signed,
   ${pad}.decimal; ${pad}.key, ${pad}.backspace, ${pad}.sign, ${pad}.clear
@@ -11,7 +11,8 @@
 	<api>
 		<prop name="pad" type="string" default="pad"/>
 	</api>
-	<view extends="lv_obj" width="420" height="content" flex_flow="column" scrollable="false">
+	<view extends="lv_obj" width="100%" height="content" style_max_width="420" flex_flow="column"
+		  scrollable="false">
 		<style name="pad_zero"/>
 		<style name="numpad"/>
 
