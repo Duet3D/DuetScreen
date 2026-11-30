@@ -161,6 +161,18 @@ TEST_F(TestSimulatedMachine, HeaterStatesChangeAsTheScreenAsks)
 	run("M568 P0 A0");
 	EXPECT_EQ(model("heat/heaters/1/state"), "off");
 
+	// Setting a tool's heaters leaves the tool as it is: made active, they select no tool; put on standby or off, they
+	// deselect none
+	EXPECT_EQ(model("state/currentTool"), -1);
+	EXPECT_EQ(model("tools/0/state"), "off");
+	run("T0");
+	run("M568 P0 A1");
+	EXPECT_EQ(model("state/currentTool"), 0);
+	EXPECT_EQ(model("tools/0/state"), "active");
+	run("M568 P0 A0");
+	EXPECT_EQ(model("state/currentTool"), 0);
+	EXPECT_EQ(model("tools/0/state"), "active");
+
 	// The bed: active, standby (M144), off
 	run("M140 P0 S60");
 	EXPECT_EQ(model("heat/heaters/0/state"), "active");
@@ -221,6 +233,13 @@ TEST_F(TestSimulatedMachine, AToolsHeatersFollowTheToolInUse)
 	EXPECT_EQ(model("tools/0/state"), "standby");
 	EXPECT_EQ(model("heat/heaters/1/state"), "standby");
 	EXPECT_EQ(model("state/previousTool"), 0);
+
+	// The tool put away puts only its active heaters on standby: one turned off while it was in use stays off
+	run("T0");
+	run("M568 P0 A0");
+	run("T-1");
+	EXPECT_EQ(model("tools/0/state"), "standby");
+	EXPECT_EQ(model("heat/heaters/1/state"), "off");
 }
 
 TEST_F(TestSimulatedMachine, HomingAndDisablingTheMotors)
