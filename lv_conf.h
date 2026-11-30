@@ -48,6 +48,9 @@
 
 /* Object style caching */
 #define LV_OBJ_STYLE_CACHE 1
+/* Looking up the styles took more than half of the time of laying out a page on the T113; about 140 bytes for each widget
+ * that has been shown */
+#define LV_OBJ_LAYOUT_STYLE_CACHE 1
 
 /* We use our own theme */
 #define LV_USE_THEME_DEFAULT 0
