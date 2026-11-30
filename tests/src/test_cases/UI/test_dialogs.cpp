@@ -657,6 +657,35 @@ TEST_F(DialogSurface, ScrollingTheCardKeepsTheKeyboardButTappingOutsidePutsItAwa
 	lv_group_delete(group);
 }
 
+TEST_F(DialogSurface, ALongPresetWrapsSoItsValueShows)
+{
+	// A material named at length, beside the pad: its row is no wider for it
+	show("dialogs_screen");
+	UI::Xml::Prompts::askNumber(
+		{.header = "Nozzle",
+		 .min = 0,
+		 .max = 280,
+		 .presets = {{.title = "Prusament PETG Carbon Fiber Blend", .value = 240}, {.title = "PLA", .value = 210}},
+		 .onConfirm = [](float) {}});
+	lv_refr_now(nullptr);
+	lv_refr_now(nullptr);
+	lv_obj_t* row = lv_obj_get_child(TestDialogs::find("presets"), 0);
+	ASSERT_NE(row, nullptr);
+	EXPECT_EQ(lv_obj_get_scroll_right(row), 0) << "nothing reaches beyond the row";
+
+	// The value whole, at the row's end; the title in what is left, on as many lines as it needs
+	lv_area_t rowArea;
+	lv_area_t valueArea;
+	lv_obj_get_content_coords(row, &rowArea);
+	lv_obj_get_coords(lv_obj_find_by_name(row, "value"), &valueArea);
+	EXPECT_EQ(valueArea.x2, rowArea.x2);
+	lv_obj_t* title = lv_obj_find_by_name(row, "title");
+	lv_obj_t* shortTitle = lv_obj_find_by_name(lv_obj_get_child(TestDialogs::find("presets"), 1), "title");
+	EXPECT_GT(lv_obj_get_height(title), lv_obj_get_height(shortTitle)) << "wrapped";
+	UI::closeDialogs();
+	runTimers();
+}
+
 TEST_F(DialogSurface, ACardsWidthInPixelsIsDrawnAtTheUiSize)
 {
 	// The number prompt's card is 460 wide at the Standard size: 125% of that at the Large size, as the pad in it is
