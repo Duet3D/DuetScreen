@@ -1,8 +1,9 @@
 <!--
   The shared tool dialogs, hosted once by the home screen, which a tools list's tiles open where there is no room for
-  the full controls (tools_tiles.xml): a tool's card (tools_tool.xml), with its heaters, filament and spindle; and a
-  bed's or chamber's heater row (tools_slot_heater.xml), with its state and targets. Any view opens them with the
-  global action `actions.tool.open_tile`, given a tile of source.tool.overview.
+  the full controls (tools_tiles.xml): a tool's card (tools_tool.xml), with its heaters, filament and spindle, titled
+  with its name, whether it is in use and selecting it on its footer; and a bed's or chamber's heater row
+  (tools_slot_heater.xml), with its state and targets. Any view opens them with the global action
+  `actions.tool.open_tile`, given a tile of source.tool.overview.
 
   Data:     source.tool.dialog_*, source.tool.heater_dialog* (src/UI/Xml/Data/ToolSource.h)
 -->
@@ -14,6 +15,31 @@
 			<!-- The tool's card is the dialog's body -->
 			<ds_list name="tool" list="om.tools" key="row.index" bind_value="source.tool.dialog_tool" item="tools_tool"
 					 item.dialog="1" width="100%" height="content" style_pad_all="0" scrollable="false"/>
+			<!-- Its title names the tool; whether it is in use on the left, and selecting it the main button -->
+			<ds_dialog_footer name="footer" style_flex_cross_place="center">
+				<lv_label name="in_use" translation_tag="tr.tools.in_use">
+					<style name="chip"/>
+					<style name="chip_accent"/>
+					<bind_flag_if_eq subject="om.tools[{source.tool.dialog_tool}].state|eq:active" flag="hidden"
+									 ref_value="0"/>
+				</lv_label>
+				<flex_pad name="spacer"/>
+				<ds_button name="deselect" translation_tag="tr.tools.deselect">
+					<style name="dialog_button"/>
+					<bind_flag_if_eq subject="om.tools[{source.tool.dialog_tool}].state|eq:active" flag="hidden"
+									 ref_value="0"/>
+					<bind_state_if_eq subject="source.machine.printing" state="disabled" ref_value="1"/>
+					<action trigger="clicked" name="actions.tool.toggle" arg="{source.tool.dialog_tool}"/>
+				</ds_button>
+				<ds_button name="select" translation_tag="tr.tools.select">
+					<style name="dialog_button"/>
+					<style name="action_btn"/>
+					<bind_flag_if_eq subject="om.tools[{source.tool.dialog_tool}].state|eq:active" flag="hidden"
+									 ref_value="1"/>
+					<bind_state_if_eq subject="source.machine.printing" state="disabled" ref_value="1"/>
+					<action trigger="clicked" name="actions.tool.toggle" arg="{source.tool.dialog_tool}"/>
+				</ds_button>
+			</ds_dialog_footer>
 		</ds_dialog>
 		<ds_dialog name="heater_dialog" bind_open="source.tool.heater_dialog_open" title_tag="tr.tools.bed_and_chamber"
 				   width="80%" height="content" flush="true">

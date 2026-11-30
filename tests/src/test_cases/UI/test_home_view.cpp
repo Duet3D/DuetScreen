@@ -1942,20 +1942,34 @@ TEST_F(TestHomeViewWithData, WithoutRoomForTheirCardsToolsBedsAndChambersAreTile
 		<< "the full card: its heaters' targets";
 	lv_refr_now(nullptr);
 	EXPECT_EQUAL_PICTURE("home_view/large_portrait/dialog_tool.png");
-	// Its controls work there as on the card: Select makes it the tool in use
-	lv_obj_send_event(lv_obj_find_by_name(toolDialog, "select"), LV_EVENT_CLICKED, nullptr);
+	// The dialog's title names the tool, so the card doesn't; its footer selects it, the main button
+	lv_obj_t* header = lv_obj_find_by_name(toolDialog, "header");
+	ASSERT_NE(header, nullptr);
+	EXPECT_TRUE(lv_obj_has_flag(header, LV_OBJ_FLAG_HIDDEN));
+	const auto footer = [](const char* name)
+	{ return lv_obj_find_by_name(lv_obj_find_by_name(TestDialogs::host().root(), "footer"), name); };
+	ASSERT_NE(footer("select"), nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(footer("select"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(footer("deselect"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(footer("in_use"), LV_OBJ_FLAG_HIDDEN));
+	lv_obj_send_event(footer("select"), LV_EVENT_CLICKED, nullptr);
 	ASSERT_FALSE(sent.empty());
 	EXPECT_EQ(sent.back(), "T2\n");
 	UI::closeDialogs();
 
-	// The tool in use's card isn't outlined there, as it is on the tab: the outline would edge the dialog's body
+	// The tool in use: its footer says so and deselects it. Its card isn't outlined there, as it is on the tab: the
+	// outline would edge the dialog's body
 	lv_obj_send_event(tile(0), LV_EVENT_CLICKED, nullptr);
 	toolDialog = TestDialogs::shownNamed("tool_dialog");
 	ASSERT_NE(toolDialog, nullptr);
-	lv_obj_t* inUseCard = lv_obj_get_parent(lv_obj_find_by_name(toolDialog, "header"));
-	ASSERT_NE(inUseCard, nullptr);
-	EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(toolDialog, "in_use"), LV_OBJ_FLAG_HIDDEN)) << "it is in use";
-	EXPECT_FALSE(lv_obj_has_state(inUseCard, LV_STATE_CHECKED));
+	EXPECT_FALSE(lv_obj_has_flag(footer("in_use"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_flag(footer("deselect"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(footer("select"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_state(lv_obj_get_parent(lv_obj_find_by_name(toolDialog, "header")), LV_STATE_CHECKED));
+	lv_refr_now(nullptr);
+	EXPECT_EQUAL_PICTURE("home_view/large_portrait/dialog_tool_in_use.png");
+	lv_obj_send_event(footer("deselect"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(sent.back(), "T-1\n");
 	UI::closeDialogs();
 
 	// The bed's tile opens its heater's row, with its state and targets
