@@ -158,14 +158,21 @@ static bool updateSplashScreenRotation(DisplayRotation rotation)
 								  : rotation == DisplayRotation::ROTATION_270 ? 270
 																			  : 0;
 	std::string splashFilePath = fmt::format("/etc/splash/splash_{:d}.png", rotationValue);
-	if (!std::filesystem::exists(splashFilePath))
+	// Error codes: a splash that can't be looked at or copied (a failing SD card, a full disk) isn't set, not a crash
+	std::error_code ec;
+	if (!std::filesystem::exists(splashFilePath, ec))
 	{
-		LOG_WARN("Splash screen file does not exist: {:s}", splashFilePath);
+		LOG_WARN("Splash screen file does not exist: {:s}{:s}", splashFilePath, ec ? ": " + ec.message() : "");
 		return false;
 	}
 
-	return std::filesystem::copy_file(
-		splashFilePath, "/etc/splash.png", std::filesystem::copy_options::overwrite_existing);
+	if (!std::filesystem::copy_file(
+			splashFilePath, "/etc/splash.png", std::filesystem::copy_options::overwrite_existing, ec))
+	{
+		LOG_ERROR("Couldn't set the splash screen from {:s}: {:s}", splashFilePath, ec.message());
+		return false;
+	}
+	return true;
 #else
 	UNUSED(rotation);
 #endif

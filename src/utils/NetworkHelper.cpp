@@ -69,17 +69,17 @@ namespace NetworkHelper
 #if T113
 		namespace fs = std::filesystem;
 		const fs::path netClass{"/sys/class/net"};
-		if (!fs::exists(netClass))
-			return {};
-
-		for (const auto& entry : fs::directory_iterator(netClass))
+		// Error codes throughout: an interface that can't be looked at is passed over, not a crash
+		std::error_code ec;
+		for (auto it = fs::directory_iterator(netClass, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
 		{
-			const auto name = entry.path().filename().string();
+			const auto name = it->path().filename().string();
 			// Skip loopback
 			if (name == "lo")
 				continue;
 			// A wireless interface has a "wireless" or "phy80211" subdirectory
-			if (fs::exists(entry.path() / "wireless") || fs::exists(entry.path() / "phy80211"))
+			std::error_code lookError;
+			if (fs::exists(it->path() / "wireless", lookError) || fs::exists(it->path() / "phy80211", lookError))
 			{
 				LOG_INFO("Discovered wireless interface: {:s}", name);
 				return name;
@@ -116,17 +116,18 @@ namespace NetworkHelper
 #if T113
 		namespace fs = std::filesystem;
 		const fs::path netClass{"/sys/class/net"};
-		if (!fs::exists(netClass))
-			return {};
-
+		// Error codes throughout: an interface that can't be looked at is passed over, not a crash
+		std::error_code ec;
 		std::string fallbackInterface;
-		for (const auto& entry : fs::directory_iterator(netClass))
+		for (auto it = fs::directory_iterator(netClass, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
 		{
-			const auto name = entry.path().filename().string();
+			const auto name = it->path().filename().string();
 			if (name == "lo")
 				continue;
 
-			const bool isWireless = fs::exists(entry.path() / "wireless") || fs::exists(entry.path() / "phy80211");
+			std::error_code lookError;
+			const bool isWireless =
+				fs::exists(it->path() / "wireless", lookError) || fs::exists(it->path() / "phy80211", lookError);
 			if (isWireless)
 				continue;
 
@@ -362,7 +363,8 @@ namespace NetworkHelper
 		bool wpaReady = false;
 		while (std::chrono::steady_clock::now() < deadline)
 		{
-			if (std::filesystem::exists(ctrlSocketPath))
+			std::error_code ec; // A socket that can't be looked at isn't ready yet
+			if (std::filesystem::exists(ctrlSocketPath, ec))
 			{
 				wpaReady = true;
 				break;
@@ -381,7 +383,8 @@ namespace NetworkHelper
 			std::this_thread::sleep_for(s_enablePollInterval);
 		}
 
-		if (!wpaReady && !std::filesystem::exists(ctrlSocketPath))
+		std::error_code ec;
+		if (!wpaReady && !std::filesystem::exists(ctrlSocketPath, ec))
 		{
 			LOG_ERROR("wpa_supplicant control socket {:s} did not appear within timeout", ctrlSocketPath);
 			return false;
