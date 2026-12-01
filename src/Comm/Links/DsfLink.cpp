@@ -40,6 +40,20 @@ namespace Comm
 			};
 		}
 
+		/** Show each of `messages` (the object model's, as DSF pushes them) as a response, its type as RRF writes it */
+		void showMessages(const OM::Node& messages)
+		{
+			ZoneScoped;
+			for (size_t i = 0; i < messages.size(); i++)
+			{
+				const OM::Node& message = messages[i];
+				// DSF's MessageType: 0 success, 1 warning, 2 error
+				const int64_t type = message["type"].integer(0);
+				const std::string_view prefix = type == 2 ? "Error: " : type == 1 ? "Warning: " : "";
+				showResponse(fmt::format("{:s}{:s}", prefix, message["content"].text()));
+			}
+		}
+
 		/** `text` with every character a URL path segment can't hold written as %XX */
 		std::string escapeSegment(std::string_view text)
 		{
@@ -172,14 +186,11 @@ namespace Comm
 		{
 			LOG_WARN("DSF sent something that isn't JSON: {:s}", json.error().message);
 		}
-		else if (!m_modelReceived)
-		{
-			OM::Tree::get().apply(OM::Patch::wholeModel(*json));
-			m_modelReceived = true;
-		}
 		else
 		{
-			OM::Tree::get().apply(OM::Patch::liveModel(*json));
+			showMessages((*json)["messages"]);
+			OM::Tree::get().apply(m_modelReceived ? OM::Patch::liveModel(*json) : OM::Patch::wholeModel(*json));
+			m_modelReceived = true;
 		}
 		sendOnSocket("OK\n"); // DSF sends the next change once this one is taken
 		if (m_opened && m_modelReceived)

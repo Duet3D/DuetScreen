@@ -2,8 +2,8 @@
  * Responses.h
  *
  * What the printer answers commands with, as text ("ok", "Error: …", the output of M122, …), shown to the user as a
- * notification and in the console. It arrives as the `resp` of a reply over USB and UART, and from rr_reply or DSF's
- * code endpoint over the network; it is shown the one way, here.
+ * notification and in the console. It arrives as the `resp` of a reply over USB and UART, and from rr_reply, DSF's
+ * code endpoint or DSF's messages over the network; it is shown the one way, here.
  */
 
 #pragma once

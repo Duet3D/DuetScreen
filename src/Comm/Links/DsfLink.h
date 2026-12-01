@@ -6,7 +6,8 @@
  *   - GET /machine/connect starts a session; its key goes with every request (X-Session-Key)
  *   - the WebSocket /machine pushes the object model: the whole of it first, then a patch whenever something changes
  *     (objects carry only what changed; arrays carry every item, {} for one that didn't). Each message is answered
- *     "OK" before DSF sends the next, and "PING" keeps a quiet socket open. Nothing is polled.
+ *     "OK" before DSF sends the next, and "PING" keeps a quiet socket open. Nothing is polled. What DSF says other
+ *     than a code's reply (M118 in a macro, say) comes in the model's messages, each shown as a response.
  *   - POST /machine/code runs G-code and answers with its response
  *   - /machine/directory, /machine/fileinfo and /machine/file list, describe, read, write and delete files, with the
  *     field names RepRapFirmware uses; a thumbnail comes whole in its file's information, which holds every thumbnail
