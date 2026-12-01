@@ -552,6 +552,20 @@ TEST_F(TestLayoutStore, AFileThatCantBeLookedAtIsntWrittenAndSaysWhy)
 	EXPECT_NE(error.find("manifest.json"), std::string::npos) << error;
 }
 
+TEST_F(TestLayoutStore, AFolderThatCantBeLookedAtIsntCountedAsRemoved)
+{
+	// A folder reached through a link to itself can't be looked at (ELOOP), as one on a failing SD card can't (EIO)
+	fs::create_directories(m_dir);
+	fs::create_symlink("loop", m_dir / "loop");
+	std::string error;
+	EXPECT_FALSE(Layouts::removeSafely(m_dir / "loop" / "local", error));
+	EXPECT_NE(error.find("loop"), std::string::npos) << error;
+
+	// A folder that isn't there is already removed
+	error.clear();
+	EXPECT_TRUE(Layouts::removeSafely(m_dir / "none", error)) << error;
+}
+
 TEST_F(TestLayoutStore, SavedLayoutsAreRepaired)
 {
 	use({{dashboard({}), "builtin.json"}});

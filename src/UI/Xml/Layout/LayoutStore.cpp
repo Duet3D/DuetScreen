@@ -444,7 +444,13 @@ namespace UI::Xml::Layouts
 	bool removeSafely(const std::filesystem::path& dir, std::string& error)
 	{
 		std::error_code ec;
-		if (!std::filesystem::exists(dir, ec))
+		const bool exists = std::filesystem::exists(dir, ec);
+		if (ec)
+		{
+			error = fmt::format("can't look at {:s}: {:s}", dir.string(), ec.message());
+			return false;
+		}
+		if (!exists)
 		{
 			return true;
 		}
