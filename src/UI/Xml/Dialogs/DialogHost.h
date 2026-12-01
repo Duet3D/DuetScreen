@@ -211,6 +211,21 @@ namespace UI::Xml
 		/** Size and place the card for `step`, in the room there is */
 		void layout(DialogStep& step);
 
+		/** The card's children other than the body (its header, its footer) that show: how tall they are together */
+		int32_t aroundBodyHeight() const;
+
+		/**
+		 * In a card as tall as its step, hold the body to the room its other children leave it, as tall as they are
+		 * now; nothing in a card of a set height
+		 */
+		void limitBody();
+
+		/**
+		 * A child of the card other than the body changed size (the header, a ds_fit in it rearranging a long title,
+		 * say): the body has as much more or less room
+		 */
+		static void aroundBodyResizedCb(lv_event_t* e);
+
 		/** Slide `content` in from `fromX` (pixels) to its place in the body */
 		void slideIn(lv_obj_t* content, int32_t fromX);
 
@@ -225,6 +240,8 @@ namespace UI::Xml
 		std::shared_ptr<DialogHostPresenter> m_presenter; // The chrome's presenter
 		lv_obj_t* m_card = nullptr;				   // The card
 		lv_obj_t* m_body = nullptr;				   // Where the step's content goes
+		std::optional<int32_t> m_childrenRoom; // In a card as tall as its step: the room for its children, the body
+											   // and those around it (the room less its padding, border and gaps)
 		std::array<PartPlace, 2> m_parts{{
 			{.part = DialogParts::Part::header, .name = "header_items", .slides = false}, // Beside the title
 			{.part = DialogParts::Part::footer, .name = "footer", .slides = true},		  // Its buttons, under the body

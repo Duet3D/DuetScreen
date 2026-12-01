@@ -129,6 +129,17 @@ namespace UI::Xml
 		{
 			LOG_ERROR("The dialog surface's component '{:s}' needs a 'card' with a 'body' in it", CHROME);
 		}
+		else
+		{
+			for (uint32_t i = 0; i < lv_obj_get_child_count(m_card); i++)
+			{
+				lv_obj_t* child = lv_obj_get_child(m_card, static_cast<int32_t>(i));
+				if (child != m_body)
+				{
+					lv_obj_add_event_cb(child, aroundBodyResizedCb, LV_EVENT_SIZE_CHANGED, this);
+				}
+			}
+		}
 		m_chrome->show();
 		lv_obj_add_flag(root, LV_OBJ_FLAG_HIDDEN);
 		m_parking = lv_obj_create(root);
@@ -720,6 +731,7 @@ namespace UI::Xml
 		if (const auto height = pixelsOf(size.height, roomHeight))
 		{
 			// A card of a set height: the step fills what the header leaves, and scrolls itself
+			m_childrenRoom.reset();
 			lv_obj_set_height(m_card, std::min(*height, roomHeight));
 			lv_obj_remove_local_style_prop(m_card, LV_STYLE_MAX_HEIGHT, LV_PART_MAIN);
 			lv_obj_set_flex_grow(m_body, 1);
@@ -739,13 +751,51 @@ namespace UI::Xml
 		lv_obj_set_scroll_dir(m_body, LV_DIR_VER);
 		lv_obj_set_size(content, lv_pct(100), LV_SIZE_CONTENT);
 
-		// What the card adds around the body (its header, padding and border), measured with neither held back
+		// What the card adds around its children (its padding, border and the gaps between them), measured with
+		// neither held back. The children around the body are followed as they change height: the header's own
+		// arrangement (its heading's ds_fit) is chosen only before the screen is drawn, and may change while it shows
+		m_childrenRoom.reset();
 		lv_obj_remove_local_style_prop(m_card, LV_STYLE_MAX_HEIGHT, LV_PART_MAIN);
 		lv_obj_remove_local_style_prop(m_body, LV_STYLE_MAX_HEIGHT, LV_PART_MAIN);
 		lv_obj_update_layout(m_card);
-		const int32_t chrome = lv_obj_get_height(m_card) - lv_obj_get_height(m_body);
-		lv_obj_set_style_max_height(m_body, std::max<int32_t>(0, roomHeight - chrome), LV_PART_MAIN);
+		const int32_t children = lv_obj_get_height(m_body) + aroundBodyHeight();
+		m_childrenRoom = roomHeight - (lv_obj_get_height(m_card) - children);
+		limitBody();
 		lv_obj_set_style_max_height(m_card, roomHeight, LV_PART_MAIN);
+	}
+
+	int32_t DialogHost::aroundBodyHeight() const
+	{
+		int32_t height = 0;
+		for (uint32_t i = 0; i < lv_obj_get_child_count(m_card); i++)
+		{
+			lv_obj_t* child = lv_obj_get_child(m_card, static_cast<int32_t>(i));
+			if (child != m_body && !lv_obj_has_flag(child, LV_OBJ_FLAG_HIDDEN))
+			{
+				height += lv_obj_get_height(child);
+			}
+		}
+		return height;
+	}
+
+	void DialogHost::limitBody()
+	{
+		if (!m_childrenRoom)
+		{
+			return;
+		}
+		// Set only when it changes: setting it lays the card out again
+		const int32_t room = std::max<int32_t>(0, *m_childrenRoom - aroundBodyHeight());
+		if (lv_obj_get_style_max_height(m_body, LV_PART_MAIN) != room)
+		{
+			lv_obj_set_style_max_height(m_body, room, LV_PART_MAIN);
+		}
+	}
+
+	void DialogHost::aroundBodyResizedCb(lv_event_t* e)
+	{
+		// Called as the screen is laid out, so the body's new limit is laid out in the same pass, before it is drawn
+		static_cast<DialogHost*>(lv_event_get_user_data(e))->limitBody();
 	}
 
 	void DialogHost::slideIn(lv_obj_t* content, int32_t fromX)

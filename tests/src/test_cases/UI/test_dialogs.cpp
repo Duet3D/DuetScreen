@@ -58,6 +58,7 @@ namespace
 			f.field("long_headed", longHeaded, "Opens the dialog with widgets in its header and a title of its own");
 			f.field("long_title", longTitle, "That dialog's title");
 			f.field("wide", wide, "1 to show a wide widget in its header");
+			f.field("tall_headed", tallHeaded, "Opens the dialog taller than the room, with widgets in its header");
 		}
 
 		/** The subject opening the dialog called `name` */
@@ -75,10 +76,11 @@ namespace
 		UI::Xml::StringSubject<128> longTitle{
 			"A title far too long to share its line with the widgets of the header beside it"};
 		UI::Xml::IntSubject wide;
+		UI::Xml::IntSubject tallHeaded;
 		std::vector<std::string> calls;
 	};
 
-	/* The surface, two dialogs, a blocking one, a flush one, two with widgets in their headers and an alert */
+	/* The surface, two dialogs, a blocking one, a flush one, three with widgets in their headers and an alert */
 	constexpr std::string_view DIALOGS_SCREEN = R"(
 		<component presenter="test_dialogs">
 			<view extends="lv_obj" width="100%" height="100%" style_pad_all="0">
@@ -117,6 +119,15 @@ namespace
 						</ds_button>
 					</ds_dialog_header>
 					<lv_label name="text" text="Long"/>
+				</ds_dialog>
+				<ds_dialog name="tall_headed" bind_open="presenter.tall_headed" bind_title="presenter.long_title">
+					<ds_dialog_header name="header_part">
+						<ds_button name="tall_act" text="Act"/>
+					</ds_dialog_header>
+					<lv_obj name="rows" width="100%" height="2000"/>
+					<ds_dialog_footer name="footer">
+						<ds_button name="tall_done" text="Done"/>
+					</ds_dialog_footer>
 				</ds_dialog>
 				<ds_dialog name="alert" bind_open="presenter.alert" title="Alert" alert="true">
 					<action trigger="dismissed" name="presenter.test.dismissed_alert"/>
@@ -392,6 +403,58 @@ TEST_F(DialogSurface, ATitleTooLongForTheHeaderWidgetsBesideItHasThemUnderIt)
 	presenter().wide.set(0);
 	lv_refr_now(nullptr);
 	EXPECT_EQ(arrangement(), "beside");
+	UI::closeDialogs();
+}
+
+TEST_F(DialogSurface, ATallCardFitsTheRoomWhateverItsHeaderHoldsAndShowsItsFooter)
+{
+	show("dialogs_screen");
+	const auto arrangement = [] { return std::string(UI::Xml::DsFit::of(chrome("heading"))->chosen()); };
+	const auto coords = [](lv_obj_t* obj)
+	{
+		lv_area_t area;
+		lv_obj_get_coords(obj, &area);
+		return area;
+	};
+	// The card within the room, and its body, scrolled, ending above its footer, which shows
+	const auto expectFits = [&coords](const char* when)
+	{
+		const lv_area_t room = coords(chrome("backdrop"));
+		const lv_area_t card = coords(chrome("card"));
+		const lv_area_t body = coords(chrome("body"));
+		const lv_area_t done = coords(TestDialogs::find("tall_done"));
+		EXPECT_LE(card.y2, room.y2) << when << ": the card fits the room";
+		EXPECT_LE(body.y2, done.y1) << when << ": the body ends above the footer";
+		EXPECT_LE(done.y2, card.y2 - lv_obj_get_style_border_width(chrome("card"), LV_PART_MAIN))
+			<< when << ": its footer shows";
+	};
+
+	// The header was last laid out with the widgets beside the title
+	presenter().headed.set(1);
+	lv_refr_now(nullptr);
+	ASSERT_EQ(arrangement(), "beside");
+	UI::closeDialogs();
+
+	// A tall dialog whose title has them under it: the taller header leaves the body less room
+	presenter().tallHeaded.set(1);
+	lv_refr_now(nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("tall_headed"), nullptr);
+	ASSERT_EQ(arrangement(), "under");
+	expectFits("opened");
+
+	// Its title becoming short enough to have them beside it again: the body has that room back
+	const int32_t body = lv_obj_get_height(chrome("body"));
+	presenter().longTitle.set("Short");
+	lv_refr_now(nullptr);
+	ASSERT_EQ(arrangement(), "beside");
+	expectFits("title shortened");
+	EXPECT_GT(lv_obj_get_height(chrome("body")), body) << "the body has the room back";
+
+	// And long again, while it is open
+	presenter().longTitle.set("A title far too long to share its line with the widgets of the header beside it");
+	lv_refr_now(nullptr);
+	ASSERT_EQ(arrangement(), "under");
+	expectFits("title lengthened");
 	UI::closeDialogs();
 }
 
