@@ -2,6 +2,7 @@
 #include <string>
 
 #include "Debug.h"
+#include "test_utils/Permissions.h"
 #include "utils/utils.h"
 #include <filesystem>
 #include <fmt/format.h>
@@ -89,6 +90,7 @@ TEST(Utils, FolderSizeCountsWhatCanBeLookedAt)
 	// A link to itself can't be looked at (ELOOP), nor can a folder that can't be read (EACCES), as files on a
 	// failing SD card can't (EIO)
 	fs::create_symlink("loop", folder / "loop");
+	const PermissionsApply permissionsApply;
 	fs::permissions(folder / "unread", fs::perms::none);
 
 	utils::FolderSize size;

@@ -6,6 +6,7 @@
  */
 
 #include "ObjectModel/Files.h"
+#include "test_utils/Permissions.h"
 #include "test_utils/TestSuite.h"
 #include "utils/UpgradeHelper.h"
 #include <chrono>
@@ -138,6 +139,7 @@ TEST_F(TestUpgradeHelper, AnUpdateThatCantBeCopiedFromTheDriveFailsSayingSo)
 	const std::filesystem::path drive = plugInUsbDrive();
 	const std::filesystem::path file = drive / "DuetScreen.tar.gz";
 	std::filesystem::copy_file(update(""), file);
+	const PermissionsApply permissionsApply;
 	std::filesystem::permissions(file, std::filesystem::perms::none);
 
 	std::promise<std::string> why;

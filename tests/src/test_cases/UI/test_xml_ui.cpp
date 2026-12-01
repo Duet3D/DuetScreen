@@ -29,6 +29,7 @@
 #include "i18n/i18n.h"
 #include "src/widgets/chart/lv_chart_private.h"
 #include "test_utils/Dialogs.h"
+#include "test_utils/Permissions.h"
 #include "test_utils/UiTestSuite.h"
 #include "utils/StorageHelper.h"
 #include <algorithm>
@@ -787,6 +788,7 @@ TEST_F(TestXmlUi, FilesAndFoldersThatCantBeLookedAtAreReportedAndTheRestLoaded)
 	writeFile(bundleFile("components/fan_row.xml"), R"(<component><view extends="lv_obj"/></component>)");
 	writeFile(bundleFile("components/unread/fans.xml"), R"(<component><view extends="lv_obj"/></component>)");
 	fs::create_symlink("loop.xml", bundleFile("components/loop.xml"));
+	const PermissionsApply permissionsApply;
 	fs::permissions(bundleFile("components/unread"), fs::perms::none);
 	fs::create_symlink("loop", m_userDir / "loop");
 	fs::create_directories(m_userDir / UI::Xml::Layouts::LOCAL_BUNDLE);
