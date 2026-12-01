@@ -1,13 +1,16 @@
 /*
  * WidgetSupport.h
  *
- * Helpers shared by the C++ widgets made available to XML.
+ * Helpers shared by the C++ widgets made available to XML. An attribute that is a length in pixels is read with
+ * lv_xml_to_length(), so it is drawn at the UI's size like every other length (see UI/Styles/UiSize.h).
  */
 
 #pragma once
 
 #include "Debug.h"
 #include "helix_xml.h"
+#include "src/xml/lv_xml_base_types.h"
+#include "src/xml/lv_xml_expr.h"
 #include "src/xml/lv_xml_parser.h"
 #include "src/xml/lv_xml_utils.h"
 
@@ -34,6 +37,61 @@ namespace UI::Xml::WidgetSupport
 			LOG_WARN("{:s}=\"{:s}\": no such subject", attr, name);
 		}
 		return subject;
+	}
+
+	/** Called with whether a condition followed by followCondition() holds */
+	using ConditionChanged = void (*)(void* userData, bool holds);
+
+	/**
+	 * Follow the condition attribute `attr` holds, written as `cond=` is (e.g. "fit.top"), its names looked up
+	 * where the widget is being built: call `changed` with whether it holds, now and each time that changes, until
+	 * `owner` is deleted. For a widget attribute that changes what can't be a style or a flag, such as where a tab bar
+	 * is; give it AttributeKind::Condition so the lint checks its names.
+	 * @return false, calling nothing, if the attribute isn't set or isn't a condition (which is logged)
+	 */
+	inline bool followCondition(lv_xml_parser_state_t* state,
+								const char** attrs,
+								const char* attr,
+								lv_obj_t* owner,
+								ConditionChanged changed,
+								void* userData)
+	{
+		const char* cond = lv_xml_get_value_of(attrs, attr);
+		if (cond == nullptr || cond[0] == '\0')
+		{
+			return false;
+		}
+		lv_xml_expr_t* expr = lv_xml_expr_compile(
+			cond,
+			[](void* scope, const char* name)
+			{ return lv_xml_find_subject(static_cast<lv_xml_component_scope_t*>(scope), name); },
+			&state->scope);
+		if (expr == nullptr)
+		{
+			LOG_WARN("{:s}=\"{:s}\": not a condition", attr, cond);
+			return false;
+		}
+		/** What the expression's callback is given: the callback to call, and its data */
+		struct Follower
+		{
+			ConditionChanged changed; // Told whether it holds
+			void* userData;			  // Given to `changed`
+		};
+		auto* follower = new Follower{.changed = changed, .userData = userData};
+		lv_xml_expr_bind(
+			expr,
+			owner,
+			[](void* data, int32_t value)
+			{
+				auto* f = static_cast<Follower*>(data);
+				f->changed(f->userData, value != 0);
+			},
+			follower);
+		// Added after the expression's own delete hook, which stops it calling back, so it is freed after that
+		lv_obj_add_event_cb(
+			owner, [](lv_event_t* e) { delete static_cast<Follower*>(lv_event_get_user_data(e)); }, LV_EVENT_DELETE,
+			follower);
+		return true;
 	}
 
 	/** The widget the XML parser is creating children for */

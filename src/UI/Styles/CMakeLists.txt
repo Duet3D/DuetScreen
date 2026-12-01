@@ -7,4 +7,5 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/Styles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Theme.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/ThemeFile.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/UiSize.cpp
 )

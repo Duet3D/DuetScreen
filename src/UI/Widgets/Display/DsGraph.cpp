@@ -134,7 +134,7 @@ namespace UI::Xml
 		}
 		if (const char* width = lv_xml_get_value_of(attrs, "legend_min_width"))
 		{
-			graph.m_legendMinWidth = std::max(0, lv_xml_atoi(width));
+			graph.m_legendMinWidth = std::max(0, lv_xml_to_length(width));
 			lv_obj_add_event_cb(root, sizeChangedCb, LV_EVENT_SIZE_CHANGED, &graph);
 			graph.fitLegend();
 		}

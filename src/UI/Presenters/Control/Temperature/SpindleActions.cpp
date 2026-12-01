@@ -142,6 +142,17 @@ namespace UI::SpindleActions
 									}
 									spindles->setSpeed(row->rpm);
 								});
+		Xml::Actions::addGlobal("spindle.open",
+								"Open the dialog of the tool in use's spindle's speed and direction, where there is no "
+								"room for them",
+								"tr.actions.spindle_open",
+								[](const Xml::ActionArgs&)
+								{
+									if (auto* spindles = source())
+									{
+										spindles->openDialog();
+									}
+								});
 		Xml::Actions::addGlobal("spindle.stop",
 								"Stop the spindle of the tool numbered `arg` (M5)",
 								[](const Xml::ActionArgs& args)

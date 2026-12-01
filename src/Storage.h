@@ -150,6 +150,7 @@ extern const StorageKey<speed_t> ID_DUET_BAUD_RATE;
 
 /* UI */
 extern const StorageKey<std::string_view> ID_THEME;
+extern const StorageKey<std::string_view> ID_UI_SIZE;
 extern const StorageKey<std::string_view> ID_FONT;
 extern const StorageKey<std::string_view> ID_ICON_FOLDER;
 extern const StorageKey<std::string_view> ID_KEYBOARD_LAYOUT;
@@ -163,6 +164,7 @@ extern const StorageKey<ResponseType> ID_NOTIFICATION_LEVEL;
 extern const StorageKey<bool> ID_NOTIFICATION_AUTO_CLOSE_ERROR;
 
 extern const StorageKey<bool> ID_MOVE_MACHINE_POSITION_MODE;
+extern const StorageKey<std::string_view> ID_MOVE_REVERSED_AXES;
 
 extern const StorageKey<bool> ID_SHOW_CONFIRMATION_DIALOGS;
 extern const StorageKey<OM::JobProgressSource> ID_JOB_PROGRESS_SOURCE;

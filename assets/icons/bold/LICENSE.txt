@@ -1,6 +1,6 @@
 The icons in this folder are made by scripts/generate_icons.py from https://phosphoricons.com (Phosphor bold, @phosphor-icons/web 2.1.2),
-used under the MIT License, below. The nozzle, extruding, bed and bed mesh icons are
-drawn by that script.
+used under the MIT License, below. The nozzle, extruding, bed, bed mesh and
+babystepping up and down icons are drawn by that script.
 
 MIT License
 

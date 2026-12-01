@@ -374,8 +374,11 @@ namespace UI::Themes
 		Style dialog_title;		  // The step's title
 		Style dialog_from;		  // The title of the step it came from, under it
 		Style dialog_icon_button; // The back and close buttons
+		Style dialog_header_items; // A step's own widgets in the header (ds_dialog_header), before the close button
 		Style dialog_body;		  // Around the step's content
+		Style dialog_body_flush;  // Around a flush step's content (ds_dialog flush): nothing
 		Style dialog_footer;	  // A row of a step's buttons, its main one last
+		Style dialog_footer_flush; // Where a flush step's footer goes: the gap over it
 		Style dialog_button;	  // A button in that row
 		Style dialog_row;		  // A row of a list in a dialog (settings, choices): a rule under it
 		Style dialog_row_chosen;  // The value chosen in a list of choices
@@ -385,6 +388,7 @@ namespace UI::Themes
 		Style setting_section;	   // A group: its title over its box
 		Style setting_group;	   // A group's box of rows: its background shows in the gaps between them, as rules
 		Style setting_group_title; // The title over a group's box
+		Style setting_group_flush;	// A group's box that is a flush dialog's content, on top of setting_group
 		Style setting_group_danger; // A group whose actions can't be undone, on top of setting_group
 		Style setting_list;		   // Rows listed in a group's box (a ds_list), ruled as the box's own rows are
 		Style setting_row;		   // A row (ds_setting): its title and hint, then its control
@@ -394,9 +398,15 @@ namespace UI::Themes
 		Style setting_badge;	   // A word after a row's title saying what sort of setting it is, e.g. "Advanced"
 		Style chip;				   // A word saying what state a row is in, e.g. "Cancelled": a small pill
 		Style chip_accent;		   // A chip for the state that matters now, e.g. "In use": tinted in the accent
+		Style chip_active;		   // A heater's or tool's state chip while active, edged and written in the accent
+		Style chip_standby;		   // ... while on standby, in the standby colour
+		Style chip_fault;		   // ... while at fault, in the error colour
+		Style setting_group_across; // A group whose settings are side by side, as tall as the tallest
+		Style setting_across;	   // A setting side by side with others in such a group
 		Style setting_control;	   // A row's button: big enough to tap
 		Style setting_value;	   // A row's choice, or its way into more: the value and a chevron, plain on the row
 		Style setting_controls;	   // A row's several controls, side by side at its end, wrapping when short of room
+		Style setting_slider;	   // A row's slider: most of the row, never too short to drag (else under the title)
 		Style setting_options;	   // One of a few options: the box the buttons are joined in
 		Style setting_option;	   // One of those buttons
 

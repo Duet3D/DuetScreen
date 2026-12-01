@@ -1,5 +1,6 @@
 #include "Button.h"
 #include "UI/Styles/Styles.h"
+#include "UI/Styles/UiSize.h"
 
 namespace UI
 {
@@ -51,7 +52,9 @@ namespace UI
 
 		// Its least size is the theme's (the `btn` style), so a style such as a dialog's buttons can make it larger
 
-		// Initialise the label obj
+		// Initialise the label obj: it starts with LVGL's placeholder text, but a button has none until given some
+		m_label.setText("");
+		m_label.hide();
 		setText(text);
 		m_label.setSize(LV_SIZE_CONTENT, LV_SIZE_CONTENT);
 		m_label.setStyleTextAlign(LV_TEXT_ALIGN_CENTER);
@@ -61,8 +64,8 @@ namespace UI
 		m_icon.hide();
 		m_icon.setWidth(LV_PCT(100));
 		m_icon.setFlexGrow(1);
-		m_icon.setMinHeight(25);
-		m_icon.setMinWidth(25);
+		m_icon.setMinHeight(UiSize::px(25));
+		m_icon.setMinWidth(UiSize::px(25));
 
 		addEventCallback([this](lv_event_t*) { fitLabel(); },
 						 static_cast<lv_event_code_t>(LV_EVENT_STYLE_CHANGED | LV_EVENT_SIZE_CHANGED));
@@ -91,10 +94,11 @@ namespace UI
 	{
 		ZoneScoped;
 		UI_LOCK();
-		if (text == m_label.getText())
+		if (text == m_text)
 		{
 			return;
 		}
+		m_text = text;
 		m_label.setText(text);
 		m_label.setVisible(!text.empty());
 	}

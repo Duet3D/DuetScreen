@@ -3,11 +3,12 @@
  *
  * Every name XML uses for a subject or a list starts with where it comes from, so a reader knows where to look:
  *
- *     row.<field>                  the list row (or <ds_scope> item) the widget is in: its row's fields, or, for an
- *                                  object model row, the item's fields (`row.current`, `row.value|int`)
+ *     row.<field>                  the list row the widget is in: its row's fields, or, for an object model row, the
+ *                                  item's fields (`row.current`, `row.value|int`)
  *     parent.<field>               the row around that one (`parent.parent.<field>` the one around that, ...)
  *     presenter.<field>            the presenter of the view the widget is in (src/UI/Presenters/)
- *     widget.<field>               the room the widget's place gives it (Layout/PlacementScope.h)
+ *     size.<field>                 the size of the view the widget is in (View/SizeScope.h)
+ *     fit.<arrangement>            1 while the <ds_fit> the widget is in uses that arrangement (Widgets/Layout/DsFit.h)
  *     source.<source>.<field>      a data source, in Data/<Source>Source.cpp, e.g. `source.machine.printing`
  *     om.<path>                    the printer's object model (Om/OmBindings.h)
  *
@@ -28,7 +29,8 @@ namespace UI::Xml::Names
 	inline constexpr std::string_view ROW = "row.";				// The innermost row's fields
 	inline constexpr std::string_view PARENT = "parent.";		// The fields of the row around it
 	inline constexpr std::string_view PRESENTER = "presenter."; // The view's presenter's fields
-	inline constexpr std::string_view WIDGET = "widget.";		// The widget's place's fields
+	inline constexpr std::string_view SIZE = "size.";			// The view's size
+	inline constexpr std::string_view FIT = "fit.";				// The enclosing <ds_fit>'s arrangement
 	inline constexpr std::string_view SOURCE = "source.";		// A data source's fields: `source.<source>.<field>`
 	inline constexpr std::string_view OM = "om.";				// The object model
 

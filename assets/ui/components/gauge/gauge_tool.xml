@@ -13,7 +13,7 @@
 		<prop name="look" type="string" default="bar"/>
 		<prop name="flow" type="string" default="column"/>
 		<prop name="grow" type="string" default="1"/>
-		<prop name="portrait" type="string" default="widget.portrait"/>
+		<prop name="portrait" type="string" default="size.portrait"/>
 	</api>
 
 	<view extends="gauge_heater_slots" list="om.tools[${tool}].heaters" key="$key" match="$match" look="$look"

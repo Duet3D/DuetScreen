@@ -10,6 +10,7 @@
 #include "UI/Styles/Color.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/Theme.h"
+#include "UI/Styles/UiSize.h"
 #include "helix_xml.h"
 #include <algorithm>
 #include <cmath>
@@ -17,6 +18,12 @@
 
 namespace UI
 {
+	namespace
+	{
+		/** The colour scale's width, at the Standard size (see UiSize::px()) */
+		constexpr lv_coord_t COLOUR_BAR_WIDTH = 12;
+	} // namespace
+
 	/** Blue (0) to red (1) through the hues */
 	static lv_color_t hueForPercent(double percent);
 
@@ -50,7 +57,8 @@ namespace UI
 		m_canvas.setFlexGrow(1);
 		m_canvas.setHeight(LV_PCT(100));
 		m_colorBar.setSize(LV_SIZE_CONTENT, LV_PCT(100));
-		m_colorBar.getCanvas().setMinWidth(50);
+		// The colour scale a thin strip: its labels say what each colour is
+		m_colorBar.getCanvas().setMinWidth(UiSize::px(COLOUR_BAR_WIDTH));
 
 		addStyle(Themes::getLvglStyles().pad_zero);
 

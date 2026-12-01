@@ -1,9 +1,9 @@
 /*
  * ItemAttributes.h
  *
- * `item.<attribute>` on a widget that builds a component for each row or item (<ds_list>, <ds_scope>) is given to
- * every item it builds, as if written where the item is used: a prop of the item's component, or an attribute of its
- * root. So one item component can be shown with different data or sizes, as a component used by name can be:
+ * `item.<attribute>` on a <ds_list> is given to every item it builds, as if written where the item is used: a prop of
+ * the item's component, or an attribute of its root. So one item component can be shown with different data or
+ * sizes, as a component used by name can be:
  *
  *     <ds_list list="om.fans" item="gauge_bar" item.title="row.name|default:tr.fine_tune.fan"
  *              item.value="row.actualValue|percent" item.flex_grow="1"/>

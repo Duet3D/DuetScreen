@@ -2,7 +2,7 @@
  * test_setting.cpp
  *
  * <ds_setting> (src/UI/Widgets/Layout/DsSetting.h): a setting's row, which a tap anywhere on works its control; and
- * <ds_setting_group> (DsSettingGroup.h), a group of them under a title.
+ * <ds_setting_group> (DsSettingGroup.h), a group of them under a title, drawn flush in a dialog.
  */
 
 #include "UI/Widgets/Layout/DsSetting.h"
@@ -158,4 +158,30 @@ TEST_F(TestSetting, AGroupBoxesItsRowsUnderItsTitleInCapitals)
 	EXPECT_EQ(lv_obj_get_child_count(group), 2u) << "the group holds only its title and box";
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(group, "title")), "COLOURS, AND THE REST");
 	EXPECT_EQ(lv_obj_get_parent(part("choice")), part("choice_row")) << "what is in a row stays in the row";
+}
+
+TEST_F(TestSetting, AFlushGroupsBoxHasNoEdgeOrCornersButKeepsItsRules)
+{
+	lv_xml_register_component_from_data("test_flush_group", R"(
+		<component>
+			<view extends="lv_obj" width="500" height="content">
+				<ds_setting_group name="flush_group" flush="true">
+					<ds_setting name="first" title="First"/>
+					<ds_setting name="second" title="Second"/>
+				</ds_setting_group>
+			</view>
+		</component>)");
+	UI::Xml::XmlView flush("flush_view", screen, "test_flush_group", presenter);
+	flush.show();
+	lv_obj_update_layout(screen.getRootPtr());
+
+	lv_obj_t* framed = lv_obj_find_by_name(part("group"), "rows");
+	lv_obj_t* box = lv_obj_find_by_name(flush.getRootPtr(), "rows");
+	ASSERT_NE(box, nullptr);
+	EXPECT_GT(lv_obj_get_style_border_width(framed, LV_PART_MAIN), 0) << "a group is edged";
+	EXPECT_EQ(lv_obj_get_style_border_width(box, LV_PART_MAIN), 0);
+	EXPECT_EQ(lv_obj_get_style_radius(box, LV_PART_MAIN), 0);
+	EXPECT_EQ(lv_obj_get_style_pad_row(box, LV_PART_MAIN), lv_obj_get_style_pad_row(framed, LV_PART_MAIN))
+		<< "its rows are ruled as a group's are";
+	EXPECT_GT(lv_obj_get_style_pad_row(box, LV_PART_MAIN), 0);
 }

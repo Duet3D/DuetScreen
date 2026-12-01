@@ -4,7 +4,7 @@
  * A scope is the set of names XML can use while a part of a view is being built: subjects, for `bind_*` attributes,
  * and lists, for `<ds_list list="…">`. Every name says where it comes from (see Names.h), and each kind of scope holds
  * names of one kind: a view's scope its presenter's (`presenter.*`), a placed widget's its place's (`widget.*`), and
- * a row of a `<ds_list>` (or a `<ds_scope>`'s item) its row's (`row.*`).
+ * a row of a `<ds_list>` its row's (`row.*`).
  *
  * Scopes nest: a name is looked for in the innermost scope, then outwards, then in the globals (see Globals.h). Rows
  * are the exception. A row's scope is linked past the rows around it, so `row.x` is only ever the innermost row's,

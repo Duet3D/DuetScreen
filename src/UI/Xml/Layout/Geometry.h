@@ -62,7 +62,11 @@ namespace UI::Xml
 
 	namespace Geometry
 	{
-		/** The gap the UI leaves between widgets it places, in pixels: the theme const `widget_gap`, or 0 */
+		/**
+		 * The gap the UI leaves between widgets it places, in pixels: the theme const `widget_gap`, or 0. A layout's
+		 * pixels, like its rectangles: never scaled by the UI's size (see UI/Styles/UiSize.h), so a layout is the same at
+		 * every size.
+		 */
 		int32_t gap();
 
 		/** Whether `rect` is inside `area` and overlaps none of `taken` */

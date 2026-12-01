@@ -4,6 +4,7 @@
 
 #include "ApiLint.h"
 #include "ObjectModel/Tree/Schema.h"
+#include "UI/Widgets/Layout/DsFit.h"
 #include "UI/Widgets/Layout/ItemAttributes.h"
 #include "UI/Xml/Binding/Constants.h"
 #include "UI/Xml/Binding/Names.h"
@@ -45,10 +46,10 @@ namespace UI::Xml::Api
 			NameSet consts{};							// Consts it defines in `<consts>`
 		};
 
-		/** A row a component is built in: of a C++ list, of an object model list, or a <ds_scope>'s item */
+		/** A row a component is built in: of a C++ list or of an object model list */
 		struct Row
 		{
-			const std::vector<Field>* fields = nullptr; // Its fields (`row.*`), or nullptr for none
+			const std::vector<Field>* fields = nullptr; // Its fields (`row.*`)
 			std::optional<OM::Path> item{};				// For an object model row, its item, any index as 0
 		};
 
@@ -59,6 +60,9 @@ namespace UI::Xml::Api
 			std::vector<const std::vector<Field>*> presenterFields{}; // `presenter.*`: the view's presenter's
 			std::vector<const Presenter*> handlers{};				  // Presenters actions go to, innermost view first
 			std::string where{};									  // Path of components to here, for messages
+			std::vector<Field> fitFields{}; // `fit.<arrangement>` of every <ds_fit> it is inside
+			bool contentWide = false;		// The view's root is `content` wide: its width follows what it shows
+			bool contentTall = false;		// The view's root is `content` tall: its height follows what it shows
 		};
 
 		/** One use of a component: where it is, and its props */
@@ -74,6 +78,20 @@ namespace UI::Xml::Api
 
 		/** Elements every component may contain besides widgets, components and bindings */
 		const NameSet STRUCTURE = {"if", "else", "repeat"};
+
+		/** `scope` for a view of `def` (its own size, `size.*`): whether its root is sized by what it shows */
+		Scope viewOf(Scope scope, const ComponentDef& def)
+		{
+			const Element* view = def.root.child("view");
+			auto isContent = [view](const char* attr)
+			{
+				const std::string* value = view != nullptr ? view->attr(attr) : nullptr;
+				return value != nullptr && *value == "content";
+			};
+			scope.contentWide = isContent("width");
+			scope.contentTall = isContent("height");
+			return scope;
+		}
 
 		/** Walks the components and collects issues */
 		class Checker
@@ -136,7 +154,7 @@ namespace UI::Xml::Api
 						continue;
 					}
 					const ComponentDef& def = found->second;
-					Scope scope;
+					Scope scope = viewOf({}, def);
 					if (const Presenter* presenter = presenterNamed(def.presenter))
 					{
 						scope.presenterFields.push_back(&presenter->fields);
@@ -488,9 +506,10 @@ namespace UI::Xml::Api
 				{
 					issue(context, view, fmt::format("extends `{:s}`, which is no widget or component", base));
 				}
+				const Context inside = base == "ds_fit" ? insideFit(view, context) : context;
 				for (const auto& child : view.children)
 				{
-					checkElement(child, context);
+					checkElement(child, inside);
 				}
 			}
 
@@ -535,10 +554,134 @@ namespace UI::Xml::Api
 				{
 					issue(context, element, fmt::format("<{:s}> is no widget, component or binding", tag));
 				}
+				const Context inside = tag == "ds_fit" ? insideFit(element, context) : context;
 				for (const auto& child : element.children)
 				{
-					checkElement(child, context);
+					checkElement(child, inside);
 				}
+			}
+
+			/**
+			 * `context` inside `fit`, a <ds_fit>: its arrangements' names, `fit.<arrangement>`, besides those of any it
+			 * is inside; and each part it names in `must_fit` must be inside it (or be it, or be `room`, the room it is
+			 * shown in)
+			 */
+			Context insideFit(const Element& fit, const Context& context)
+			{
+				Context inside = context;
+				if (auto arrangements = valueOf(fit, "arrangements", context))
+				{
+					for (const auto& name : words(*arrangements))
+					{
+						inside.scope.fitFields.push_back({.name = std::string(Names::FIT) + name,
+														  .type = "int",
+														  .description = "1 while this arrangement is used"});
+					}
+				}
+				if (auto mustFit = valueOf(fit, "must_fit", context))
+				{
+					std::set<std::string> names;
+					if (auto own = valueOf(fit, "name", context))
+					{
+						names.insert(*own);
+					}
+					namesInside(fit, context, names, 0);
+					for (auto part : words(*mustFit))
+					{
+						if (part.ends_with(".x") || part.ends_with(".y"))
+						{
+							part.resize(part.size() - 2);
+						}
+						if (!names.contains(part) && part != DsFit::ROOM)
+						{
+							issue(context, fit, fmt::format("must_fit: nothing inside it is called `{:s}`", part));
+						}
+					}
+				}
+				return inside;
+			}
+
+			/** Add the names of everything inside `element` to `names`, inside the components used there too */
+			void namesInside(const Element& element,
+							 const Context& context,
+							 std::set<std::string>& names,
+							 int depth,
+							 bool inComponent = false)
+			{
+				if (depth > 16)
+				{
+					return; // A component that contains itself
+				}
+				for (const auto& child : element.children)
+				{
+					// An action's, a style's or a binding's `name` names no part
+					if (child.tag == "action" || child.tag == "style" || child.tag.starts_with("bind_"))
+					{
+						continue;
+					}
+					if (!inComponent)
+					{
+						if (auto name = valueOf(child, "name", context))
+						{
+							names.insert(*name);
+						}
+					}
+					else if (const std::string* raw = child.attr("name");
+							 raw != nullptr && raw->find('$') == std::string::npos)
+					{
+						// Inside a component used there, only a name it gives literally: its props are its own
+						names.insert(*raw);
+					}
+					auto component = m_components.find(child.tag);
+					if (component != m_components.end())
+					{
+						if (const Element* view = component->second.root.child("view"))
+						{
+							namesInside(*view, context, names, depth + 1, true);
+							// A component that is a list builds its items inside it too
+							if (const Element* item = listItemView(*view))
+							{
+								namesInside(*item, context, names, depth + 1, true);
+							}
+						}
+					}
+					// A list builds its item component inside it, once a row: what that names is inside it too
+					if (const Element* item = listItemView(child))
+					{
+						namesInside(*item, context, names, depth + 1, true);
+					}
+					namesInside(child, context, names, depth + 1, inComponent);
+				}
+			}
+
+			/**
+			 * The view of the component `element` builds for each row, if it is a <ds_list> (or a component's view
+			 * extending one) whose `item` is written literally; nullptr otherwise
+			 */
+			const Element* listItemView(const Element& element) const
+			{
+				const std::string* extends = element.attr("extends");
+				const bool list =
+					element.tag == "ds_list" || (element.tag == "view" && extends != nullptr && *extends == "ds_list");
+				const std::string* item = element.attr("item");
+				if (!list || item == nullptr || item->find('$') != std::string::npos)
+				{
+					return nullptr;
+				}
+				auto component = m_components.find(*item);
+				return component != m_components.end() ? component->second.root.child("view") : nullptr;
+			}
+
+			/** The words of `text`, separated by spaces */
+			static std::vector<std::string> words(const std::string& text)
+			{
+				std::vector<std::string> result;
+				std::istringstream in(text);
+				for (std::string word; in >> word;)
+				{
+					result.push_back(word);
+				}
+				return result;
 			}
 
 			/** Check a `<bind_*>` element: its subject, style and condition */
@@ -624,19 +767,6 @@ namespace UI::Xml::Api
 						instance(component->second, scope, itemPropsOf(element, component->second, context));
 					}
 				}
-				else if (widget == "ds_scope")
-				{
-					auto item = valueOf(element, "item", context);
-					auto path = valueOf(element, "path", context);
-					auto element_ = path ? omPath(*path, context, false) : std::nullopt;
-					auto component = item ? m_components.find(*item) : m_components.end();
-					if (component != m_components.end() && element_)
-					{
-						Scope scope = context.scope;
-						scope.rows.insert(scope.rows.begin(), Row{.fields = nullptr, .item = *element_});
-						instance(component->second, scope, itemPropsOf(element, component->second, context));
-					}
-				}
 				else if (widget == "ds_view")
 				{
 					auto view = valueOf(element, "view", context);
@@ -657,7 +787,7 @@ namespace UI::Xml::Api
 							scope.handlers.insert(scope.handlers.begin(), presenter);
 						}
 						const std::map<std::string, std::string> noProps;
-						instance(component->second, scope, noProps);
+						instance(component->second, viewOf(scope, component->second), noProps);
 					}
 				}
 			}
@@ -672,6 +802,9 @@ namespace UI::Xml::Api
 					return;
 				case AttributeKind::Subject:
 					checkSubject(value, element, context);
+					return;
+				case AttributeKind::Condition:
+					checkExpression(value, element, context);
 					return;
 				case AttributeKind::List:
 					if (const Field* field = findField(value, context); !field || field->rowFields.empty())
@@ -757,6 +890,10 @@ namespace UI::Xml::Api
 			/** Report a subject `name` that can't be found, or a translation constant whose key doesn't exist */
 			void checkSubject(const std::string& name, const Element& element, const Context& context)
 			{
+				if (name.starts_with(Names::SIZE))
+				{
+					checkSizeUse(name, element, context);
+				}
 				if (findField(name, context) || isLocalSubject(name, context))
 				{
 					return;
@@ -984,6 +1121,26 @@ namespace UI::Xml::Api
 				else if (!row->rowFields.empty())
 				{
 					issue(context, element, fmt::format("`{:s}` is a list, so it can't be a key", key));
+				}
+			}
+
+			/**
+			 * Report a view's size, `name`, used along a side its root is sized by what it shows: hiding a part
+			 * for it would change it, and so the part shown, and so on
+			 */
+			void checkSizeUse(const std::string& name, const Element& element, const Context& context)
+			{
+				const std::string_view field = std::string_view(name).substr(Names::SIZE.size());
+				const bool wide = (field == "width" || field == "portrait") && context.scope.contentWide;
+				const bool tall = (field == "height" || field == "portrait") && context.scope.contentTall;
+				if (wide || tall)
+				{
+					issue(context,
+						  element,
+						  fmt::format("`{:s}` in a view whose root is `content` {:s}: its size follows what it shows, "
+									  "so it can't decide what it shows; size the root by where it is",
+									  name,
+									  wide ? "wide" : "tall"));
 				}
 			}
 
@@ -1288,9 +1445,13 @@ namespace UI::Xml::Api
 					}
 					return nullptr;
 				}
-				if (name.starts_with(Names::WIDGET))
+				if (name.starts_with(Names::SIZE))
 				{
-					return in(&m_reference.placedFields, name);
+					return in(&m_reference.sizeFields, name);
+				}
+				if (name.starts_with(Names::FIT))
+				{
+					return in(&context.scope.fitFields, name);
 				}
 				if (name.starts_with(Names::SOURCE))
 				{
@@ -1326,7 +1487,7 @@ namespace UI::Xml::Api
 			static bool hasPrefix(std::string_view name)
 			{
 				for (const auto prefix :
-					 {Names::ROW, Names::PARENT, Names::PRESENTER, Names::WIDGET, Names::SOURCE, Names::OM})
+					 {Names::ROW, Names::PARENT, Names::PRESENTER, Names::SIZE, Names::FIT, Names::SOURCE, Names::OM})
 				{
 					if (name.starts_with(prefix))
 					{
@@ -1358,7 +1519,7 @@ namespace UI::Xml::Api
 						return written;
 					}
 				}
-				for (const auto prefix : {Names::PRESENTER, Names::WIDGET})
+				for (const auto prefix : {Names::PRESENTER, Names::SIZE})
 				{
 					if (findField(std::string(prefix) + name, context))
 					{
@@ -1387,7 +1548,7 @@ namespace UI::Xml::Api
 				issue(context,
 					  element,
 					  fmt::format("`{:s}`: names are written with where they come from (row., parent., presenter., "
-								  "widget., source., om.){:s}",
+								  "size., fit., source., om.){:s}",
 								  name,
 								  suggested ? fmt::format("; here, `{:s}`", *suggested) : std::string()));
 			}

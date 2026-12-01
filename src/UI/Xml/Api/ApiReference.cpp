@@ -10,12 +10,12 @@
 #include "UI/Xml/Binding/Names.h"
 #include "UI/Xml/Data/DataSources.h"
 #include "UI/Xml/Layout/LayoutStore.h"
-#include "UI/Xml/Layout/PlacementScope.h"
 #include "UI/Xml/Om/Converters.h"
 #include "UI/Xml/Om/OmList.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/Theme/ThemeStyles.h"
 #include "UI/Xml/View/Actions.h"
+#include "UI/Xml/View/SizeScope.h"
 #include "UI/Xml/View/XmlPresenter.h"
 #include "XmlTree.h"
 #include "helix_xml.h"
@@ -447,9 +447,9 @@ namespace UI::Xml::Api
 			reference.placeable.push_back(widget);
 		}
 		{
-			PlacementScope placed;
-			FieldCollector collector(reference.placedFields, Names::WIDGET);
-			placed.fields(collector);
+			SizeScope size;
+			FieldCollector collector(reference.sizeFields, Names::SIZE);
+			size.fields(collector);
 		}
 		for (const auto& slot : Layouts::slots())
 		{

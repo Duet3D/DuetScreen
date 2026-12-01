@@ -2,7 +2,8 @@
  * DsSetting.h
  *
  * <ds_setting>: one setting, a row: its title, with a badge after it if it has one (e.g. "Advanced"), and under it a
- * hint if it has one, then whatever changes it (its children, at the end of the row). Tapping the row anywhere works its control, as tapping the control would, if that
+ * hint if it has one, then whatever changes it (its children, at the end of the row, or under the title with
+ * `title_over`). Tapping the row anywhere works its control, as tapping the control would, if that
  * is a switch, a button or a choice. Its attributes are in registerXml().
  */
 
@@ -30,6 +31,12 @@ namespace UI::Xml
 		 */
 		lv_obj_t* control() const;
 
+		/**
+		 * Put the control under the title (and hint), at its start, rather than at the end of the row: for settings
+		 * side by side, a few in a row, each as wide as its title or its control
+		 */
+		void setTitleOver(bool over);
+
 	  private:
 		/** `<ds_setting>` create callback: create the C++ setting, deleted with its widget */
 		static void* xmlCreate(lv_xml_parser_state_t* state, const char** attrs);
@@ -39,6 +46,7 @@ namespace UI::Xml
 
 		/** `bind_title` observer: show the subject's text as the title */
 		static void titleObserverCb(lv_observer_t* observer, lv_subject_t* subject);
+
 
 		/** `bind_hint` observer: show the subject's text as the hint, or no hint if it is empty */
 		static void hintObserverCb(lv_observer_t* observer, lv_subject_t* subject);
@@ -52,11 +60,42 @@ namespace UI::Xml
 		/** Tapped (not on its control): work the control, as tapping it would */
 		static void clickedCb(lv_event_t* e);
 
+		/** Show `title` as the title */
+		void setTitle(std::string_view title);
+
+		/** How wide `label`'s longest word is, in its font; 0 if it is hidden */
+		static int32_t longestWord(const LvLabel& label);
+
+		/**
+		 * Keep the title and hint at least as wide as their longest word (and TEXT_MIN_WIDTH), so they wrap only
+		 * between words: run when either changes, or their font does
+		 */
+		void fitTextMinWidth();
+
+		/**
+		 * Keep the setting at least as wide as it can wrap to, and no wider: its text's least (the longest word) or
+		 * its widest control, whichever is wider, and its padding. A setting sharing a row with others narrows to that,
+		 * its control going under its title if need be, but never cuts either off.
+		 */
+		void fitMinWidth();
+
+		/** The title's line changed width: measure the title against it again */
+		static void headingSizeChangedCb(lv_event_t* e);
+
+		/** Its children were laid out again, perhaps another size: fit its least width again */
+		static void layoutChangedCb(lv_event_t* e);
+
+		/** The title's or hint's style changed, perhaps its font: fit the text's least width again */
+		static void textStyleChangedCb(lv_event_t* e);
+
 		/** Show `hint` under the title, or no hint if it is empty */
 		void setHint(std::string_view hint);
 
 		/** Show `badge`, in capitals, after the title, or no badge if it is empty */
 		void setBadge(std::string_view badge);
+
+		/** Size the title for where it is: over the control (setTitleOver()), or beside it, with or without a badge */
+		void fitTitle();
 
 		LvContainer m_text{"titles", getRoot()};  // The title over the hint, taking the room the control leaves
 		LvContainer m_heading{"heading", m_text}; // The title and its badge
@@ -66,5 +105,6 @@ namespace UI::Xml
 		std::string m_titleTag;					  // `title_tag`, or empty if the title isn't translated
 		std::string m_hintTag;					  // `hint_tag`, or empty if the hint isn't translated
 		std::string m_badgeTag;					  // `badge_tag`, or empty if the badge isn't translated
+		bool m_titleOver = false;				  // Whether the control is under the title (setTitleOver())
 	};
 } // namespace UI::Xml

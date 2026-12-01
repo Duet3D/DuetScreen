@@ -16,8 +16,8 @@ namespace UI::Xml
 	class DialogStep
 	{
 	  public:
-		/** How big the card is while the step shows, as XML writes a size: a percentage of the room, pixels, or
-		 * `content` */
+		/** How big the card is while the step shows, as XML writes a size: a percentage of the room, pixels (at the
+		 * Standard UI size, drawn at the size in use), or `content` */
 		struct Size
 		{
 			std::string width = "70%";		// The card's width
@@ -46,6 +46,12 @@ namespace UI::Xml
 
 		/** Whether it is an alert: shown before the user's dialog, which is set aside until it is answered */
 		virtual bool alert() const = 0;
+
+		/**
+		 * Whether its content is flush: rows, as a settings group's, reaching the card's edges with no padding around
+		 * them, so their own padding lines them up with the title
+		 */
+		virtual bool flush() const { return false; }
 
 		/**
 		 * The user left the step without answering it (the close or back button, tapping outside, the back key, the

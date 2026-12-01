@@ -49,8 +49,32 @@ namespace UI::ToolActions
 		tools->show(number && *number >= 0 ? std::optional(static_cast<size_t>(*number)) : std::nullopt);
 	}
 
+	/** The tool source, or nullptr with a warning */
+	static Xml::ToolSource* toolSource()
+	{
+		auto* tools = Xml::DataSources::find<Xml::ToolSource>();
+		if (tools == nullptr)
+		{
+			LOG_WARN("The tool source isn't running");
+		}
+		return tools;
+	}
+
 	void registerAll()
 	{
+		Xml::Actions::addGlobal(
+			"tool.open_tile",
+			"Open the full control of the tile `arg` (its row.index) of source.tool.overview in its "
+			"shared dialog: a tool's card, or a bed's or chamber's heater's row",
+			[](const Xml::ActionArgs& args)
+			{
+				const auto index = args.argInt();
+				auto* tools = toolSource();
+				if (tools != nullptr && index && *index >= 0)
+				{
+					tools->openTile(static_cast<size_t>(*index));
+				}
+			});
 		Xml::Actions::addGlobal("tool.show",
 								"Show the tool numbered `arg` in detail in the dashboard's tools widget, without "
 								"selecting it; the tool in use, or `auto`, follows the tool in use again",

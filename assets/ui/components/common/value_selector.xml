@@ -1,6 +1,7 @@
 <!--
-  A value with - and + beside it, under a title, and a row of presets below. Tap the value to type one in; tap a
-  preset to use it; hold a preset to change it.
+  A value with - and + beside it, under a title, and its presets below, on as many lines as they need. Tap the value to
+  type one in; tap a preset to use it; hold a preset to change it. Its dialog (value_selector_dialog.xml) shows one
+  where there is no room for it.
 
       <value_selector selector="extruder.distance" title="source.extruder.distance.title"
                       value="source.extruder.distance.value" choices="source.extruder.distance.choices"/>
@@ -15,10 +16,12 @@
 		<prop name="title" type="string"/>
 		<prop name="value" type="string"/>
 		<prop name="choices" type="string"/>
+		<!-- true where something else titles it already, e.g. its dialog -->
+		<prop name="hide_title" type="bool" default="false"/>
 	</api>
 
 	<view extends="lv_obj" flex_flow="column">
-		<list_header name="header" title="$title"/>
+		<list_header name="header" title="$title" hidden="$hide_title"/>
 
 		<lv_obj name="top_row" width="100%" height="content" style_min_height="content" flex_flow="row"
 				style_flex_main_place="center" style_flex_cross_place="center" style_flex_track_place="center">

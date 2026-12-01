@@ -103,18 +103,17 @@ namespace UI
 				   }
 			   });
 		action("files.sort",
-			   "Sort by `arg`: `name`, `date` or `size`; choosing the order in use reverses it. Remembered.",
+			   "Sort by the line of `sort_options` picked (value_confirmed of a <ds_choice>): by name, date or size; "
+			   "choosing the order in use reverses it. Remembered.",
 			   [this](const Xml::ActionArgs& args)
 			   {
-				   SortBy by = SortBy::NAME;
-				   if (args.arg == "date")
+				   const auto index = args.value();
+				   if (!index || *index < 0 || *index > static_cast<int>(SortBy::SIZE))
 				   {
-					   by = SortBy::DATE;
+					   LOG_WARN("files.sort needs the line of sort_options picked");
+					   return;
 				   }
-				   else if (args.arg == "size")
-				   {
-					   by = SortBy::SIZE;
-				   }
+				   const auto by = static_cast<SortBy>(*index);
 				   m_sortDescending = by == m_sortBy ? !m_sortDescending : m_sortDescending;
 				   m_sortBy = by;
 				   StorageHelper::setData(m_settings.sortBy, m_sortBy);
@@ -156,11 +155,10 @@ namespace UI
 		f.list("files", m_files, "One row per file and folder in the open folder, in the chosen order");
 		f.list("crumbs", m_crumbs, "The open folder's path from the base folder down, e.g. \"0:/gcodes\", \"parts\"");
 		f.field("sort", m_sort, "Order: 0 by name, 1 by date, 2 by size");
-		f.field("sort_name",
-				m_sortName,
-				"The name-order button's text, with an arrow showing the direction when it is in use");
-		f.field("sort_date", m_sortDate, "As `sort_name`, for the date order");
-		f.field("sort_size", m_sortSize, "As `sort_name`, for the size order");
+		f.field("sort_options",
+				m_sortOptions,
+				"The orders, one per line, for a <ds_choice>: by name, date and size, the one in use with an arrow "
+				"showing its direction");
 		f.field("tiles", m_tiles, "1 when files are shown as tiles, 0 as a list");
 		f.field(
 			"in_subfolder", m_inSubfolder, "1 while a folder below the base folder is open (so there is one above)");
@@ -421,9 +419,10 @@ namespace UI
 	void FileBrowserPresenter::showSort()
 	{
 		m_sort.set(static_cast<int32_t>(m_sortBy));
-		m_sortName.set(sortText("file.sort_by_name", m_sortBy == SortBy::NAME, m_sortDescending));
-		m_sortDate.set(sortText("file.sort_by_date", m_sortBy == SortBy::DATE, m_sortDescending));
-		m_sortSize.set(sortText("file.sort_by_size", m_sortBy == SortBy::SIZE, m_sortDescending));
+		m_sortOptions.set(fmt::format("{:s}\n{:s}\n{:s}",
+									  sortText("file.sort_by_name", m_sortBy == SortBy::NAME, m_sortDescending),
+									  sortText("file.sort_by_date", m_sortBy == SortBy::DATE, m_sortDescending),
+									  sortText("file.sort_by_size", m_sortBy == SortBy::SIZE, m_sortDescending)));
 	}
 
 	void FileBrowserPresenter::setDisplayMode(DisplayMode mode)

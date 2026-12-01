@@ -214,6 +214,8 @@
       "level_bed_hint": "Ejecuta bed.g (G32)",
       "level": "Nivelar",
       "no_maps": "Aún no hay mallas guardadas: sondea la cama para crear una",
+      "no_statistics": "No hay malla que mostrar: sondea la cama o elige una malla guardada",
+      "no_mesh_shown": "No hay malla que mostrar",
       "mesh": "Malla:",
       "no_mesh": "Ninguna",
       "select_mesh": "Elige una malla"
@@ -274,6 +276,7 @@
       "distance": "Paso ({:s})",
       "feedrate": "Velocidad ({:s})",
       "disable_motors": "Apagar motores",
+      "disable_axis_motors": "Desactivar motores {:c}",
       "machine_position": "Pos. máquina ({:s})",
       "set_position": "Establecer posición absoluta para el eje {:c}",
       "tool_position": "Pos. herramienta ({:s})",
@@ -293,8 +296,14 @@
         "title": "Confirmar desactivar motores",
         "text": "¿Está seguro de que desea desactivar todos los motores?"
       },
+      "disable_axis_motors_confirm": {
+        "title": "Confirmar desactivar motores {:c}",
+        "text": "¿Está seguro de que desea desactivar los motores del eje {:c}?"
+      },
       "homing": "Origen",
       "not_homed": "Sin origen",
+      "home_first": "Primero origen {:c}",
+      "home_all_first": "Primero origen todos",
       "z_offset": "Desfase Z",
       "work_zero": "Cero de trabajo aquí",
       "workplace": "Sistema de trabajo",
@@ -469,6 +478,7 @@
       "groups": {
         "language_keyboard": "Idioma y teclado",
         "machine": "Control de la máquina",
+        "jog_directions": "Sentidos de desplazamiento",
         "screen": "Pantalla",
         "appearance": "Apariencia",
         "home": "Pantalla de inicio",
@@ -508,6 +518,8 @@
         "confirmations": "Preguntar antes de las acciones que cambian la máquina",
         "units": "Cómo muestra la pantalla distancias y velocidades. Los movimientos se convierten a las unidades del Duet (G20/G21)",
         "job_progress": "Lo que mide la barra de progreso",
+        "jog_right": "Lo que mueve la flecha derecha",
+        "jog_up": "Lo que mueve la flecha arriba",
         "screensaver": "Segundos sin tocar antes de que la pantalla se atenúe; 0 para nunca",
         "colours": "Tonos de acento y croma",
         "customise": "Añadir, mover y redimensionar los widgets del panel",
@@ -987,11 +999,7 @@
       "button": "Botón",
       "button_desc": "Un botón que hace lo que elija al tocarlo o mantenerlo",
       "sidebar_button_desc": "Un botón de la barra lateral que hace lo que elija al tocarlo o mantenerlo",
-      "status_button_desc": "Un botón pequeño que hace lo que elija al tocarlo o mantenerlo",
-      "tools_style": "Estilo",
-      "tools_style_auto": "Automático",
-      "tools_style_equal": "Todas por igual",
-      "tools_style_summary": "Una, con el resto resumido"
+      "status_button_desc": "Un botón pequeño que hace lo que elija al tocarlo o mantenerlo"
     },
     "actions": { /* Actions a user may choose for a widget */
       "none": "Nada",

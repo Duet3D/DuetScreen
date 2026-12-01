@@ -9,6 +9,7 @@
 #include "UI/Styles/Font.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/Theme.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Xml/Data/SettingsSource.h"
 #include "i18n/i18n.h"
 #include "utils/DisplayHelper.h"
@@ -31,10 +32,12 @@ namespace UI::DisplaySettings
 			DisplayRotation rotation; // The rotation
 		};
 
-		/** The rotations offered: 90° and 270° don't fit the layouts */
+		/** The rotations offered, clockwise: at 90° and 270° the screen is portrait (see source.screen.portrait) */
 		constexpr std::array ROTATIONS = {
 			Rotation{"settings.screen_rotation_options.rotation_0", DisplayRotation::ROTATION_0},
+			Rotation{"settings.screen_rotation_options.rotation_90", DisplayRotation::ROTATION_90},
 			Rotation{"settings.screen_rotation_options.rotation_180", DisplayRotation::ROTATION_180},
+			Rotation{"settings.screen_rotation_options.rotation_270", DisplayRotation::ROTATION_270},
 		};
 
 		/** The index of `value` in `items`, or 0 if it isn't there */
@@ -113,7 +116,7 @@ namespace UI::DisplaySettings
 							},
 							.options = [] { return translated(Themes::getIconSets(), "theme.icon_sets."); }});
 		Xml::Settings::add({.name = "rotation",
-							.description = "Index of the screen's rotation",
+							.description = "The screen's rotation, clockwise: 0 none, 1 90°, 2 180°, 3 270°",
 							.read =
 								[]
 							{
@@ -141,6 +144,29 @@ namespace UI::DisplaySettings
 								for (const auto& rotation : ROTATIONS)
 								{
 									names.push_back(_(rotation.name));
+								}
+								return Xml::Settings::lines(names);
+							}});
+		Xml::Settings::add({.name = "ui_size",
+							.description =
+								"Index of the size the UI is drawn at, in UiSize::SIZES (0 Standard, 1 Large); "
+								"changing it builds the UI again",
+							.read = [] { return static_cast<int32_t>(UiSize::currentIndex()); },
+							.write =
+								[](int32_t index)
+							{
+								if (index >= 0 && static_cast<size_t>(index) < UiSize::SIZES.size())
+								{
+									UiSize::set(UiSize::SIZES[static_cast<size_t>(index)].id);
+								}
+							},
+							.options =
+								[]
+							{
+								std::vector<std::string> names;
+								for (const auto& size : UiSize::SIZES)
+								{
+									names.push_back(_(size.nameKey));
 								}
 								return Xml::Settings::lines(names);
 							}});

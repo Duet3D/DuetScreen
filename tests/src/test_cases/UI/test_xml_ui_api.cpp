@@ -339,14 +339,42 @@ TEST_F(XmlUiApi, LintFindsNamesTheUiDoesNotProvide)
 	</view>
 </component>)";
 
-	// A placed widget: it can use its place's size classes, and it is checked with each option of its choice
-	// settings, which here make a font's name, one of them wrong
+	// A placed widget: it can use its shape, and it is checked with each option of its choice settings, which here
+	// make a font's name, one of them wrong
 	std::ofstream(userDir / "test" / "components" / "lint_sized.xml") << R"(<component>
 	<api><prop name="size" type="string" default="normal"/></api>
 	<view extends="lv_obj">
-		<lv_label style_text_font="font_${size}"><bind_flag_if cond="widget.width_class eq 0" flag="hidden"/></lv_label>
+		<lv_label style_text_font="font_${size}"><bind_flag_if cond="size.portrait" flag="hidden"/></lv_label>
 	</view>
 </component>)";
+	// A widget as wide as what it shows mustn't hide what it shows by its shape
+	std::ofstream(userDir / "test" / "components" / "lint_shrink.xml") << R"(<component>
+	<view extends="lv_obj" width="content">
+		<lv_label text="Long"><bind_flag_if cond="size.portrait" flag="hidden"/></lv_label>
+	</view>
+</component>)";
+
+	// A ds_fit's names are for what is inside it, and the parts it must fit must be there. A component used inside it
+	// names a part as it is used; what its own actions are called (`$action`) is no part, and no prop of the ds_fit's.
+	// A list's items are inside it too, each naming its parts (`cell`). `room` is the room it is shown in, no part
+	std::ofstream(userDir / "test" / "components" / "lint_fit.xml") << R"(<component>
+	<view extends="lv_obj">
+		<ds_fit name="fit" arrangements="wide narrow" must_fit="row.x fit choice cell.x room.y nowhere">
+			<lv_obj name="row"><bind_flag_if cond="fit.narrow" flag="hidden"/></lv_obj>
+			<option_button name="choice" action="actions.gcode.send" arg="G28"/>
+			<lv_label text="Ok"><bind_flag_if cond="fit.tiny" flag="hidden"/></lv_label>
+			<ds_list list="om.fans" item="lint_fit_item"/>
+		</ds_fit>
+		<lv_label text="After"><bind_flag_if cond="fit.wide" flag="hidden"/></lv_label>
+	</view>
+</component>)";
+	std::ofstream(userDir / "test" / "components" / "lint_fit_item.xml") << R"(<component>
+	<view extends="lv_obj">
+		<lv_obj name="cell"/>
+	</view>
+</component>)";
+	std::ofstream(userDir / "test" / "widgets" / "lint_shrink.json")
+		<< R"({"component": "lint_shrink", "slots": ["dashboard"]})";
 	std::ofstream(userDir / "test" / "widgets" / "lint_sized.json")
 		<< R"({"component": "lint_sized", "slots": ["dashboard"],
 		"settings": [{"name": "size", "kind": "choice", "default": "normal",
@@ -371,11 +399,14 @@ TEST_F(XmlUiApi, LintFindsNamesTheUiDoesNotProvide)
 		"lint_dialog.xml:3: no subject `presenter.no_such_open` (in lint_screen › lint_dialog)",
 		"lint_dialog.xml:4: no prop `missing_prop` (in lint_screen › lint_dialog)",
 		"lint_fan.xml:4: no subject `row.rpmx` (in lint_screen › lint_fan)",
-		"lint_fan.xml:5: `nothing`: names are written with where they come from (row., parent., presenter., widget., "
-		"source., om.) (in lint_screen › lint_fan)",
-		"lint_fan.xml:6: `rpm`: names are written with where they come from (row., parent., presenter., widget., "
-		"source., om.); here, `row.rpm` (in lint_screen › lint_fan)",
+		"lint_fan.xml:5: `nothing`: names are written with where they come from (row., parent., presenter., size., "
+		"fit., source., om.) (in lint_screen › lint_fan)",
+		"lint_fan.xml:6: `rpm`: names are written with where they come from (row., parent., presenter., size., "
+		"fit., source., om.); here, `row.rpm` (in lint_screen › lint_fan)",
 		"lint_fan_speed.xml:4: no subject `row.rpmz` (in lint_screen › lint_fan_speed)",
+		"lint_fit.xml:3: must_fit: nothing inside it is called `nowhere` (in lint_fit)",
+		"lint_fit.xml:6: no subject `fit.tiny` (in lint_fit)",
+		"lint_fit.xml:9: no subject `fit.wide` (in lint_fit)",
 		"lint_screen.xml:3: no subject `presenter.no_such_subject` (in lint_screen)",
 		"lint_screen.xml:4: no style `no_such_style` (in lint_screen)",
 		"lint_screen.xml:5: no translation `tr.no.such.key` (in lint_screen)",
@@ -384,20 +415,22 @@ TEST_F(XmlUiApi, LintFindsNamesTheUiDoesNotProvide)
 		"lint_screen.xml:11: <no_such_widget> is no widget, component or binding (in lint_screen)",
 		"lint_screen.xml:12: no const or colour `#no_such_const` (in lint_screen)",
 		"lint_screen.xml:13: `no_such_operand`: names are written with where they come from (row., parent., "
-		"presenter., widget., source., om.) (in lint_screen)",
+		"presenter., size., fit., source., om.) (in lint_screen)",
 		"lint_screen.xml:14: rows of `om.fans` have no field `row.numbr` (in lint_screen)",
 		"lint_screen.xml:17: `fan.max`: translation keys are written `tr.<key>` (in lint_screen)",
 		"lint_screen.xml:18: `fine_tune.fan`: translation keys are written `tr.<key>` (in lint_screen)",
 		"lint_screen.xml:19: `heightmap.mode`: actions are written `presenter.<action>` or `actions.<group>.<action>` "
 		"(in lint_screen)",
 		"lint_screen.xml:23: no translation `tr.no.such.title` (in lint_screen)",
+		"lint_shrink.xml:3: `size.portrait` in a view whose root is `content` wide: its size follows what it shows, so "
+		"it can't decide what it shows; size the root by where it is (in widget lint_shrink › lint_shrink)",
 		"lint_sized.xml:4: no font `font_giant` (in widget lint_sized › lint_sized)",
 	};
 	EXPECT_EQ(found, expected) << fmt::format("{}", fmt::join(found, "\n"));
 }
 
-/* Object model names are checked against the schema: absolute ones, and inside an object model list or <ds_scope>,
- * names relative to the item, looked up innermost item first */
+/* Object model names are checked against the schema: absolute ones, including those indexed by a subject, and inside
+ * an object model list, names relative to the item, looked up innermost item first */
 TEST_F(XmlUiApi, LintChecksObjectModelNames)
 {
 	namespace fs = std::filesystem;
@@ -416,7 +449,7 @@ TEST_F(XmlUiApi, LintChecksObjectModelNames)
 		<bind_flag_if cond="om.state.currentTool|int lt 0 or om.state.curentTool|int lt 0" flag="hidden"/>
 		<ds_list list="om.heat.heaters[1].current" item="lint_om_tool"/>
 		<ds_list list="om.tools" item="lint_om_tool"/>
-		<ds_scope path="om.heat.heaters[{om.state.currentTool}]" item="lint_om_heater"/>
+		<lv_label bind_text="om.heat.heaters[{om.state.currentTool}].currnt"/>
 	</view>
 </component>)";
 
@@ -437,12 +470,6 @@ TEST_F(XmlUiApi, LintChecksObjectModelNames)
 		<lv_label bind_text="row.active[{row.index}]"/>
 	</view>
 </component>)";
-	std::ofstream(userDir / "test" / "components" / "lint_om_heater.xml") << R"(<component>
-	<view extends="lv_obj">
-		<lv_label bind_text="row.current"/>
-		<lv_label bind_text="row.currnt"/>
-	</view>
-</component>)";
 
 	UI::Xml::deinit();
 	UI::Xml::init(UI::Xml::Paths{.builtin = "assets/ui", .user = userDir});
@@ -459,13 +486,13 @@ TEST_F(XmlUiApi, LintChecksObjectModelNames)
 		}
 	}
 	const std::vector<std::string> expected = {
-		"lint_om_heater.xml:4: no subject `row.currnt` (in lint_om_screen › lint_om_heater)",
 		"lint_om_screen.xml:4: no subject `om.heat.heaters[1].curent` (in lint_om_screen)",
 		"lint_om_screen.xml:5: `om.heat.heaters[1].current|nonsense`: no converter `nonsense` (in lint_om_screen)",
 		"lint_om_screen.xml:6: `no_such_index`: names are written with where they come from (row., parent., "
-		"presenter., widget., source., om.) (in lint_om_screen)",
+		"presenter., size., fit., source., om.) (in lint_om_screen)",
 		"lint_om_screen.xml:7: no subject `om.state.curentTool|int` (in lint_om_screen)",
 		"lint_om_screen.xml:8: no list `om.heat.heaters[1].current` (in lint_om_screen)",
+		"lint_om_screen.xml:10: no subject `om.heat.heaters[{om.state.currentTool}].currnt` (in lint_om_screen)",
 		"lint_om_tool.xml:4: no subject `row.nme` (in lint_om_screen › lint_om_tool)",
 		"lint_om_tool_heater.xml:6: no subject `row.active[{row.index}]` (in lint_om_screen › lint_om_tool › "
 		"lint_om_tool_heater)",

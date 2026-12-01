@@ -1,6 +1,7 @@
 <!--
-  Babystepping, the Z offset: the offset now, nudging Z up or down by the chosen step while printing, choosing the
-  step, and resetting the offset. Hold a step to change its size.
+  Babystepping, the Z offset: the offset now, between buttons that nudge Z down or up by the chosen step while
+  printing (above them, where they leave too little room), then the steps to choose from and Reset beside them (or
+  under them, the steps wrapping onto more lines if need be). Hold a step to change its size.
 
   Data:     source.babystep.* (src/UI/Xml/Data/BabystepSource.h), shared by every babystepping panel;
             source.move.babystep, the offset
@@ -12,47 +13,86 @@
 		<!-- true where something else titles it already, e.g. its dialog or the Move tab's group -->
 		<prop name="hide_title" type="bool" default="false"/>
 	</api>
-	<view extends="lv_obj" flex_flow="column" scrollable="false">
+	<styles>
+		<!-- Beside Reset, the steps take the rest of the line, all of them on it; under, the whole width, wrapping onto
+			 more lines if need be. Styles rather than attributes, which a style added for the other couldn't change. -->
+		<style name="steps_beside" layout="flex" flex_flow="row" flex_cross_place="center" flex_track_place="center"/>
+		<style name="steps_under" flex_flow="column" flex_cross_place="start" flex_track_place="start"/>
+		<style name="presets_beside" width="1" flex_grow="1" min_width="content"/>
+		<style name="presets_under" width="100%" flex_grow="0" min_width="0"/>
+	</styles>
+	<!-- In the middle of the height it is given, e.g. as a dashboard widget -->
+	<view extends="lv_obj" flex_flow="column" scrollable="false" style_flex_main_place="center">
 		<style name="pad_zero"/>
 		<style name="pad_gap"/>
 		<lv_label name="header" translation_tag="tr.babystep.header" hidden="$hide_title"/>
 
-		<!-- The offset now -->
-		<lv_obj name="offset" width="100%" height="content" flex_flow="row" scrollable="false"
-				style_flex_main_place="space_between" style_flex_cross_place="center" style_flex_track_place="center">
-			<style name="pad_zero"/>
-			<lv_label name="title" translation_tag="tr.babystep.offset">
-				<style name="text_muted"/>
-			</lv_label>
-			<lv_label name="value" bind_text="source.move.babystep"/>
-		</lv_obj>
-
-		<lv_obj name="nudge" width="100%" flex_grow="1" style_min_height="56" flex_flow="row" scrollable="false">
+		<!--
+		  The offset now, between down and up, which nudge it by the step, as − and + are either side of a factor's
+		  slider; larger than a slider's, being tapped again and again while printing, but narrower where there is little
+		  room. Where even then it doesn't fit between them, it is on a line of its own above them.
+		-->
+		<ds_fit name="nudge_fit" arrangements="between above" must_fit="nudge.x" width="100%" height="content"
+				flex_flow="column" scrollable="false">
 			<style name="pad_zero"/>
 			<style name="pad_gap"/>
-			<ds_button name="increment" icon="babystep_increment.png" height="100%" flex_grow="1">
-				<style name="action_btn"/>
-				<bind_state_if_eq subject="source.babystep.usable" state="disabled" ref_value="0"/>
-				<action trigger="clicked" name="actions.babystep.up"/>
-			</ds_button>
-			<ds_button name="decrement" icon="babystep_decrement.png" height="100%" flex_grow="1">
-				<style name="action_btn"/>
-				<bind_state_if_eq subject="source.babystep.usable" state="disabled" ref_value="0"/>
-				<action trigger="clicked" name="actions.babystep.down"/>
-			</ds_button>
-		</lv_obj>
+			<lv_obj name="offset_above" width="100%" height="content" flex_flow="row" scrollable="false"
+					style_flex_main_place="space_between" style_flex_cross_place="center"
+					style_flex_track_place="center">
+				<style name="pad_zero"/>
+				<bind_flag_if cond="not fit.above" flag="hidden"/>
+				<lv_label name="title" translation_tag="tr.babystep.offset">
+					<style name="setting_hint"/>
+				</lv_label>
+				<lv_label name="value" bind_text="source.move.babystep"/>
+			</lv_obj>
+			<lv_obj name="nudge" width="100%" height="content" flex_flow="row" scrollable="false"
+					style_flex_main_place="space_between" style_flex_cross_place="center"
+					style_flex_track_place="center">
+				<style name="pad_zero"/>
+				<style name="pad_gap"/>
+				<ds_button name="decrement" icon="babystep_decrement.png" width="1" flex_grow="1" height="64"
+						   style_min_width="40" style_max_width="64">
+					<style name="slider_buttons"/>
+					<bind_state_if_eq subject="source.babystep.usable" state="disabled" ref_value="0"/>
+					<action trigger="clicked" name="actions.babystep.down"/>
+				</ds_button>
+				<lv_obj name="offset" width="1" flex_grow="1" style_min_width="content" height="content"
+						flex_flow="column" scrollable="false" style_flex_cross_place="center"
+						style_flex_track_place="center">
+					<style name="pad_zero"/>
+					<bind_flag_if cond="fit.above" flag="hidden"/>
+					<lv_label name="title" translation_tag="tr.babystep.offset">
+						<style name="setting_hint"/>
+					</lv_label>
+					<lv_label name="value" bind_text="source.move.babystep">
+						<style name="setting_title"/>
+					</lv_label>
+				</lv_obj>
+				<ds_button name="increment" icon="babystep_increment.png" width="1" flex_grow="1" height="64"
+						   style_min_width="40" style_max_width="64">
+					<style name="slider_buttons"/>
+					<bind_state_if_eq subject="source.babystep.usable" state="disabled" ref_value="0"/>
+					<action trigger="clicked" name="actions.babystep.up"/>
+				</ds_button>
+			</lv_obj>
+		</ds_fit>
 
-		<!-- The steps, then Reset; Reset goes under them only where there is very little room -->
-		<lv_obj name="steps" width="100%" height="content" flex_flow="row_wrap" scrollable="false"
-				style_flex_cross_place="center" style_flex_track_place="center">
+		<!-- The steps, then Reset beside them, or under them where they don't all fit on a line beside it -->
+		<ds_fit name="steps" arrangements="beside under" must_fit="steps.x" width="100%" height="content"
+				scrollable="false">
 			<style name="pad_zero"/>
 			<style name="pad_gap"/>
-			<value_selector_presets name="presets" choices="source.babystep.step.choices" flex_grow="1"
-									style_min_width="content"/>
+			<style name="steps_beside"/>
+			<bind_style_if name="steps_under" cond="fit.under"/>
+			<value_selector_presets name="presets" choices="source.babystep.step.choices">
+				<style name="presets_beside"/>
+				<bind_style_if name="presets_under" cond="fit.under"/>
+			</value_selector_presets>
 			<ds_button name="reset" translation_tag="tr.babystep.reset" height="content" style_min_height="40">
 				<bind_state_if_eq subject="source.babystep.usable" state="disabled" ref_value="0"/>
 				<action trigger="clicked" name="actions.babystep.reset"/>
 			</ds_button>
-		</lv_obj>
+		</ds_fit>
 	</view>
 </component>

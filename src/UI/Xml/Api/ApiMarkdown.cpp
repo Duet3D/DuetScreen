@@ -181,8 +181,6 @@ namespace UI::Xml::Api
 				   "model to another: `om.heat.heaters[{row.value}].current` in a row of a tool's heaters, or "
 				   "`om.tools[{om.state.currentTool}].name`. The name follows when the index changes; nothing is "
 				   "rebuilt.\n"
-				   "- `<ds_scope path=\"om.…\" item=\"…\">` builds a component in a row of one item: its fields are "
-				   "`row.*`, as in a list row.\n"
 				   "- The name sets what the subject holds: the value as text, or after `|` what a converter makes of "
 				   "it: `om.fans[0].actualValue|percent`. A converter's argument follows `:`, as in `|fixed:1`.\n\n";
 			out += "Each row of an object model list:\n\n| Name | Type | Description |\n| --- | --- | --- |\n";
@@ -414,14 +412,15 @@ namespace UI::Xml::Api
 			}
 
 			out +=
-				"\n### Placed widgets' names\n\n"
-				"A placed widget's component can use these, as well as its presenter's names and the globals, to fit "
-				"what it shows to the room it has; any other view has a page's room, every class expanded. E.g. "
-				"`<bind_flag_if cond=\"widget.width_class eq 0\" flag=\"hidden\"/>` hides a part when the "
-				"widget is narrow. The breakpoints are the theme's consts `widget_regular_min` and "
-				"`widget_expanded_min`. See [PlacementScope.h](../src/UI/Xml/Layout/PlacementScope.h) for when to "
-				"use them.\n\n";
-			writeFields(out, reference.placedFields);
+				"\n### A view's shape\n\n"
+				"Every view (a page, a placed widget, a dialog) can use these, as well as its presenter's names and "
+				"the globals, to turn what it shows to suit its shape, e.g. "
+				"`<bind_style_if name=\"bar_upright\" cond=\"size.portrait\"/>` runs a bar along a tall gauge. A "
+				"component used as an element has its view's shape. Whether something fits is a `<ds_fit>`'s to "
+				"say: it lays what is inside it out in the roomiest of its arrangements that fits, `fit.<arrangement>` "
+				"being 1 while that one is used. See [SizeScope.h](../src/UI/Xml/View/SizeScope.h) and "
+				"[DsFit.h](../src/UI/Widgets/Layout/DsFit.h).\n\n";
+			writeFields(out, reference.sizeFields);
 
 			out +=
 				"### Placeable widgets\n\n"
@@ -648,10 +647,11 @@ namespace UI::Xml::Api
 			"| `om.<path>` | the printer's object model | [Object model](#object-model) |\n"
 			"| `source.<source>.<field>` | a data source's | [Global data](#global-data), `<Source>Source.cpp` |\n"
 			"| `presenter.<field>` | the presenter of the view the widget is in | [Presenters](#presenters) |\n"
-			"| `row.<field>` | the list row (or `<ds_scope>` item) the widget is in | its list |\n"
+			"| `row.<field>` | the list row the widget is in | its list |\n"
 			"| `parent.<field>` | the row around that one (`parent.parent.…` further out) | its list |\n"
-			"| `widget.<field>` | the room the widget's place gives it | [Placed widgets' names]"
-			"(#placed-widgets-names) |\n"
+			"| `size.<field>` | the shape of the view the widget is in | [A view's shape](#a-views-shape) |\n"
+			"| `fit.<arrangement>` | 1 while the `<ds_fit>` the widget is in uses that arrangement | "
+			"[ds_fit](#ds_fit) |\n"
 			"| `tr.<key>` | a translation, in `translation_tag`, the `*_tag` attributes and converter arguments; "
 			"where a subject is bound, a constant holding the translation | [en-GB.json](../assets/i18n/en-GB.json) "
 			"|\n"

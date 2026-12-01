@@ -78,8 +78,9 @@ TEST_F(TestGeneralSettings, ChoicesAreStored)
 TEST_F(TestGeneralSettings, OneOfAFewIsChosenWithItsButton)
 {
 	const auto stored = StorageHelper::getData(ID_JOB_PROGRESS_SOURCE);
-	lv_obj_t* file = lv_obj_find_by_name(part("job_progress_source"), "file");
-	lv_obj_t* duration = lv_obj_find_by_name(part("job_progress_source"), "duration");
+	// Its options' buttons, side by side, in the setting's order
+	lv_obj_t* file = lv_obj_find_by_name(part("job_progress_source"), "option_1");
+	lv_obj_t* duration = lv_obj_find_by_name(part("job_progress_source"), "option_0");
 	lv_obj_send_event(file, LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(StorageHelper::getData(ID_JOB_PROGRESS_SOURCE), OM::JobProgressSource(1));
 	EXPECT_TRUE(lv_obj_has_state(file, LV_STATE_CHECKED));

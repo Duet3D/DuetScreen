@@ -1,0 +1,108 @@
+<!--
+  One tool as a tile: its number and "In use" if it is, its name, then each of its heaters' temperature and target
+  over a thin bar (tools_tile_heater.xml); its state on its edge (any fault marks it). Or, in a row of
+  source.tool.overview, a bed's or chamber's heater alike: its name, then its heater's. Down (the default) it is a
+  tile; across, a row: number, name, its state in words (tools_state_chip.xml), the heaters one above another at its
+  end (so rows' line up), and a chevron. Its parts are in `parts`, which a ds_fit can keep from overflowing
+  (tools_overview.xml). Tinted while it is the tool shown in detail. Tap it to show it, without selecting it; tapping
+  the tool in use's follows the tool in use again. Or, where it stands for the tool's card (tools_tiles.xml), tap it
+  to open the card in the shared tool dialog (`tap`, `tap_arg`).
+
+  Props:    tap     the action run when it is tapped: actions.tool.show (default) or actions.tool.open_tile
+            tap_arg its arg: the tool's number (default, `{row.number}`) or the tile's (`{row.index}`)
+            shown   an expression: tinted while it is true (default, while it is the tool shown in detail)
+            across  an expression: while it is true, it is a row
+  Fields:   a row of source.tool.tiles or source.tool.overview: row.number, row.heater, row.label, row.name, row.state,
+            row.state_text, row.in_use, row.shown (src/UI/Xml/Data/ToolSource.h); a tool's heaters,
+            om.tools[{row.number}].heaters
+  Actions:  actions.tool.show, actions.tool.open_tile (src/UI/Presenters/Control/Temperature/ToolActions.h)
+-->
+<component>
+	<api>
+		<prop name="tap" type="string" default="actions.tool.show"/>
+		<prop name="tap_arg" type="string" default="{row.number}"/>
+		<!-- An expression: while it is true, the tile is tinted as the tool shown in detail -->
+		<prop name="shown" type="string" default="row.shown eq 1"/>
+		<prop name="across" type="string" default="0"/>
+	</api>
+	<styles>
+		<!-- Down: number, name and heaters stacked, each the tile's width -->
+		<style name="tile_down" height="content" layout="flex" flex_flow="column"/>
+		<style name="parts_down" layout="flex" flex_flow="column" pad_row="2"/>
+		<style name="head_down" width="100%"/>
+		<style name="label_down" flex_grow="1"/>
+		<style name="name_down" width="100%" flex_grow="0"/>
+		<style name="heaters_down" width="100%" layout="flex" flex_flow="column" pad_row="4"/>
+		<!-- Across: one line, the name taking what the number, the state, the heaters and the chevron leave; every row
+			 at least as tall as a button, as easy to tap (taller for a tool with several heaters, or a name that
+			 wraps), its parts centred down it -->
+		<style name="tile_across" height="content" min_height="56" layout="flex" flex_flow="column"
+			   flex_main_place="center" pad_ver="8"/>
+		<style name="parts_across" layout="flex" flex_flow="row" flex_cross_place="center" flex_track_place="center"
+			   pad_column="12"/>
+		<!-- As tall as a button, less the row's padding: a row's least height, as a list sharing its lines sets each
+			 item's (ds_list item_min_width) -->
+		<style name="head_across" width="content" min_height="40"/>
+		<style name="label_across" flex_grow="0"/>
+		<!-- At least wide enough for a short name: a row too full for it overflows, so it is shown another way -->
+		<style name="name_across" width="1" flex_grow="1" min_width="72"/>
+		<style name="heaters_across" width="content" layout="flex" flex_flow="column" flex_cross_place="end"
+			   pad_row="4"/>
+	</styles>
+	<view extends="lv_obj" width="100%" scrollable="false">
+		<style name="tool_tile"/>
+		<style name="pressed" selector="pressed"/>
+		<style name="tile_down"/>
+		<bind_style_if name="tile_across" cond="${across}"/>
+		<bind_style_if_eq name="tool_tile_active" subject="row.state" ref_value="active"/>
+		<bind_style_if_eq name="tool_tile_standby" subject="row.state" ref_value="standby"/>
+		<bind_style_if_eq name="tool_tile_fault" subject="row.state" ref_value="fault"/>
+		<bind_style_if name="btn_checked" cond="${shown}"/>
+		<action trigger="clicked" name="$tap" arg="$tap_arg"/>
+
+		<lv_obj name="parts" width="100%" height="content" scrollable="false" clickable="false" style_pad_all="0">
+			<style name="parts_down"/>
+			<bind_style_if name="parts_across" cond="${across}"/>
+			<lv_obj name="line" height="content" flex_flow="row" scrollable="false" clickable="false"
+					style_flex_cross_place="center" style_flex_track_place="center" style_pad_all="0" style_pad_column="8">
+				<style name="head_down"/>
+				<bind_style_if name="head_across" cond="${across}"/>
+				<lv_label name="label" bind_text="row.label" clickable="false">
+					<style name="text_emphasis"/>
+					<style name="label_down"/>
+					<bind_style_if name="label_across" cond="${across}"/>
+				</lv_label>
+				<lv_label name="in_use" translation_tag="tr.tools.in_use" clickable="false">
+					<style name="chip"/>
+					<style name="chip_accent"/>
+					<bind_flag_if_eq subject="row.in_use" flag="hidden" ref_value="0"/>
+				</lv_label>
+			</lv_obj>
+			<!-- A heater has none, its label being its name: down, it takes no line; across, it still takes the room, so
+				 the heater's temperature lines up with the tools' -->
+			<lv_label name="name" bind_text="row.name" long_mode="dots" clickable="false">
+				<style name="setting_hint"/>
+				<bind_flag_if cond="row.heater ge 0 and not (${across})" flag="hidden"/>
+				<style name="name_down"/>
+				<bind_style_if name="name_across" cond="${across}"/>
+			</lv_label>
+			<!-- Across, its state in words too; down, its edge says it -->
+			<tools_state_chip name="state" state="row.state" text="row.state_text">
+				<bind_flag_if cond="not (${across})" flag="hidden"/>
+			</tools_state_chip>
+			<ds_list name="heaters" list="om.tools[{row.number}].heaters" item="tools_tile_heater"
+					 item.across="${across}" height="content" style_pad_all="0" scrollable="false" clickable="false">
+				<style name="heaters_down"/>
+				<bind_style_if name="heaters_across" cond="${across}"/>
+				<bind_flag_if cond="row.heater ge 0" flag="hidden"/>
+			</ds_list>
+			<!-- A bed's or chamber's heater -->
+			<tools_tile_heater name="heater" heater="row.heater" across="${across}" clickable="false">
+				<bind_flag_if cond="row.heater lt 0" flag="hidden"/>
+			</tools_tile_heater>
+			<chevron name="chevron" clickable="false">
+				<bind_flag_if cond="not (${across})" flag="hidden"/>
+			</chevron>
+		</lv_obj>
+	</view>
+</component>

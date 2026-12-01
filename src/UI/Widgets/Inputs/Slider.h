@@ -8,6 +8,7 @@
 #pragma once
 
 #include "UI/Widgets/Buttons/Button.h"
+#include "UI/Lvgl/LvArc.h"
 #include "UI/Lvgl/LvContainer.h"
 #include "UI/Lvgl/LvKeyboard.h"
 #include "UI/Lvgl/LvLabel.h"
@@ -101,9 +102,37 @@ namespace UI
 		/** The most the value may be: its upper limit, else the top of the range */
 		float highest() const { return m_highest.value_or(m_max); }
 
+		/**
+		 * Show the value on an arc rather than a bar, its value in the middle and - and + either side: where a bar would
+		 * be too short to set the value with (a narrow dialog). The value, range and events are the same either way.
+		 */
+		void setArcShape(bool arc);
+
+		/** Keep the bar's track at least `width` pixels long, so the slider is never narrower than its parts and that */
+		void setTrackMinWidth(lv_coord_t width);
+
 	  private:
 		void init();
 		void onShow() override;
+
+		/** Put `position` (0 to the track's maximum) on the bar and the arc */
+		void setTrack(int32_t position);
+
+		/** Give the bar and the arc a track from 0 to `maximum` */
+		void setTrackMax(int32_t maximum);
+
+		/** Where the track shown, the bar's or the arc's, is: 0 to its maximum */
+		int32_t trackValue() const;
+
+		/**
+		 * Keep the slider at least as wide as its buttons, its value and the least track (setTrackMinWidth()) need, so
+		 * none of them is ever cut off, whatever width it is given: a row too narrow for it wraps it or overflows
+		 * rather than squeezing it. Run when one of them changes size, e.g. a longer value.
+		 */
+		void fitMinWidth();
+
+		/** A part of the slider changed size: fit the slider's least width to its parts again */
+		static void partSizeChangedCb(lv_event_t* e);
 
 		LvContainer m_header{"header", getRoot()};
 		LvContainer m_sliderCont{"slider_cont", getRoot()};
@@ -113,12 +142,15 @@ namespace UI
 
 		Button m_decrement{"decrement", m_sliderCont};
 		LvSlider m_slider{"slider", m_sliderCont};
+		LvArc m_arc{"arc", m_sliderCont}; // Shown instead of the bar in the arc shape, in its place; hidden otherwise
 		Button m_increment{"increment", m_sliderCont};
 		LvContainer m_valueCont{"value_cont", m_sliderCont}; // The value, and its unit after it if it has one
 		LvTextarea m_input{"input", m_valueCont};
 		LvLabel m_unit{"unit", m_valueCont}; // The value's unit, e.g. "%"; hidden if it has none
 
 		float m_incrementValue = 1;
+		bool m_arcShape = false;		// Whether the arc is shown rather than the bar (setArcShape())
+		lv_coord_t m_trackMinWidth = 0; // The bar's track's least length, pixels; set in init()
 
 		float m_min;
 		float m_max;

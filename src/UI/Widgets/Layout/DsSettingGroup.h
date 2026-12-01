@@ -30,7 +30,7 @@ namespace UI::Xml
 		/** `<ds_setting_group>` create callback: create the C++ group, deleted with its widget */
 		static void* xmlCreate(lv_xml_parser_state_t* state, const char** attrs);
 
-		/** `<ds_setting_group>` apply callback: lv_obj attributes, then the title, the note and `danger` */
+		/** `<ds_setting_group>` apply callback: lv_obj attributes, then the title, the note and how its box is drawn */
 		static void xmlApply(lv_xml_parser_state_t* state, const char** attrs);
 
 		/** A child was created: if it is the group's own (not its title, box or what is in them), move it into the box */

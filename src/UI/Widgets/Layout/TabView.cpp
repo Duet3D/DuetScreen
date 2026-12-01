@@ -9,12 +9,14 @@
 #include "Debug.h"
 #include "UI/Core/Navigation.h"
 #include "UI/Lvgl/Transitions.h"
+#include "UI/Styles/UiSize.h"
 
 namespace UI
 {
 	namespace
 	{
-		/** The size of a tab's icon in a tab bar down a side, where it goes before the text */
+		/** The size of a tab's icon in a tab bar down a side, where it goes before the text, at the Standard size (see
+		 * UiSize::px(), as the other lengths here) */
 		constexpr lv_coord_t SIDE_TAB_ICON_SIZE = 28;
 
 		/** The gap between a tab bar down a side and the content; a bar over or under the content touches it */
@@ -46,6 +48,8 @@ namespace UI
 		m_tabButtons.setStylePad(0, LV_STATE_USER_1, Padding::VERTICAL);
 		m_tabButtons.getListContainer().setStylePad(0);
 		m_tabButtons.getListContainer().setFlexAlign(LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+		lv_obj_add_event_cb(
+			m_tabButtons.getListContainer().getRootPtr(), barLayoutChangedCb, LV_EVENT_LAYOUT_CHANGED, this);
 
 		m_tabContent.setSize(LV_PCT(100), LV_PCT(100));
 		m_tabContent.setFlexGrow(1);
@@ -207,7 +211,7 @@ namespace UI
 			button.removeStyle(base, LV_STATE_CHECKED);
 			button.removeStyle(top);
 			button.addStyle(side);
-			button.setIconBeforeText(true, SIDE_TAB_ICON_SIZE);
+			button.setIconBeforeText(true, UiSize::px(SIDE_TAB_ICON_SIZE));
 		}
 		else
 		{
@@ -221,11 +225,14 @@ namespace UI
 
 	void TabView::fitTabTitle(TabButton& button)
 	{
+		const bool side = m_barSide == LV_DIR_LEFT || m_barSide == LV_DIR_RIGHT;
 		if (m_tabMaxWidth == LV_COORD_MAX)
 		{
 			button.removeLocalStyleProp(LV_STYLE_MAX_WIDTH);
 			button.getLabel().removeLocalStyleProp(LV_STYLE_MAX_WIDTH);
-			button.setOneLine(false);
+			// Over the content, the tabs share the bar (the theme's tab_button_top): a title on one line ends in "…"
+			// when its share is too small for it; down a side, the column is as wide as its titles
+			button.setOneLine(!side);
 			return;
 		}
 		button.setMaxWidth(m_tabMaxWidth);
@@ -236,12 +243,76 @@ namespace UI
 		lv_obj_t* obj = button.getRootPtr();
 		lv_coord_t room = m_tabMaxWidth - lv_obj_get_style_space_left(obj, LV_PART_MAIN) -
 						  lv_obj_get_style_space_right(obj, LV_PART_MAIN);
-		const bool side = m_barSide == LV_DIR_LEFT || m_barSide == LV_DIR_RIGHT;
 		if (side && !button.getIcon().hasFlag(LV_OBJ_FLAG_HIDDEN))
 		{
-			room -= SIDE_TAB_ICON_SIZE + lv_obj_get_style_pad_column(obj, LV_PART_MAIN);
+			room -= UiSize::px(SIDE_TAB_ICON_SIZE) + lv_obj_get_style_pad_column(obj, LV_PART_MAIN);
 		}
 		button.getLabel().setMaxWidth(std::max<lv_coord_t>(room, 0));
+	}
+
+	void TabView::fitTopTitles()
+	{
+		const bool side = m_barSide == LV_DIR_LEFT || m_barSide == LV_DIR_RIGHT;
+		bool iconsOnly = false;
+		if (!side)
+		{
+			lv_obj_t* bar = m_tabButtons.getListContainer().getRootPtr();
+			int32_t shown = 0;
+			bool allHaveIcons = true;
+			m_tabButtons.iterateListItems(
+				[&](size_t, TabButton& button)
+				{
+					if (!button.hasFlag(LV_OBJ_FLAG_HIDDEN))
+					{
+						shown++;
+						allHaveIcons = allHaveIcons && !button.getIcon().hasFlag(LV_OBJ_FLAG_HIDDEN);
+					}
+				});
+			if (shown > 0 && allHaveIcons)
+			{
+				const int32_t share =
+					(lv_obj_get_content_width(bar) - (shown - 1) * lv_obj_get_style_pad_column(bar, LV_PART_MAIN)) /
+					shown;
+				m_tabButtons.iterateListItems(
+					[&](size_t, TabButton& button)
+					{
+						if (button.hasFlag(LV_OBJ_FLAG_HIDDEN))
+						{
+							return;
+						}
+						// The whole title: the label's own text is what it shows, perhaps already cut to "…"
+						lv_obj_t* label = button.getLabel().getRootPtr();
+						const std::string title(button.getText());
+						lv_point_t text{};
+						lv_text_get_size(&text,
+										 title.c_str(),
+										 lv_obj_get_style_text_font(label, LV_PART_MAIN),
+										 lv_obj_get_style_text_letter_space(label, LV_PART_MAIN),
+										 0,
+										 LV_COORD_MAX,
+										 LV_TEXT_FLAG_NONE);
+						lv_obj_t* obj = button.getRootPtr();
+						const int32_t needed = text.x + lv_obj_get_style_space_left(obj, LV_PART_MAIN) +
+											   lv_obj_get_style_space_right(obj, LV_PART_MAIN);
+						iconsOnly = iconsOnly || needed > share;
+					});
+			}
+		}
+		m_iconsOnly = iconsOnly;
+		// Only where it differs: changing one lays the bar out again, which calls this
+		m_tabButtons.iterateListItems(
+			[iconsOnly](size_t, TabButton& button)
+			{
+				if (button.getLabel().hasFlag(LV_OBJ_FLAG_HIDDEN) != iconsOnly)
+				{
+					button.getLabel().setVisible(!iconsOnly);
+				}
+			});
+	}
+
+	void TabView::barLayoutChangedCb(lv_event_t* e)
+	{
+		static_cast<TabView*>(lv_event_get_user_data(e))->fitTopTitles();
 	}
 
 	void TabView::setTabMaxWidth(lv_coord_t width)
@@ -302,9 +373,9 @@ namespace UI
 		{
 			m_tabButtons.removeStyle(Themes::getComponentStyles().tab_bar_side);
 		}
-		setStylePad(side ? SIDE_TAB_GAP : -TOP_TAB_OVERLAP, LV_PART_MAIN, Padding::ROW);
-		setStylePad(side ? SIDE_TAB_GAP : -TOP_TAB_OVERLAP, LV_PART_MAIN, Padding::COLUMN);
-		m_tabButtons.iterateListItems([this](size_t, TabButton& button) { styleTabButton(button); });
+		const int32_t gap = UiSize::px(side ? SIDE_TAB_GAP : -TOP_TAB_OVERLAP);
+		setStylePad(gap, LV_PART_MAIN, Padding::ROW);
+		setStylePad(gap, LV_PART_MAIN, Padding::COLUMN);
 		m_tabButtons.setFlag(LV_OBJ_FLAG_FLOATING, false);
 		m_tabButtons.setState(LV_STATE_USER_1, dir == LV_DIR_TOP || dir == LV_DIR_BOTTOM);
 		m_tabButtons.setState(LV_STATE_USER_2, dir == LV_DIR_LEFT || dir == LV_DIR_RIGHT);
@@ -338,7 +409,9 @@ namespace UI
 			LOG_ERROR("Invalid tab bar direction");
 			return;
 		}
-		return;
+		fitContentMinWidth();
+		// Once the bar is laid out its new way: a button fits its title to how the bar sizes it
+		m_tabButtons.iterateListItems([this](size_t, TabButton& button) { styleTabButton(button); });
 	}
 
 	bool TabView::isTabDisabled(size_t index)
@@ -425,5 +498,18 @@ namespace UI
 		}
 		m_currentTabIndex = -1; // No active tab
 		m_tabs.at(index)->hide();
+	}
+	void TabView::setContentMinWidth(lv_coord_t width)
+	{
+		ZoneScoped;
+		UI_LOCK();
+		m_contentMinWidth = width;
+		fitContentMinWidth();
+	}
+
+	void TabView::fitContentMinWidth()
+	{
+		const bool side = m_barSide == LV_DIR_LEFT || m_barSide == LV_DIR_RIGHT;
+		m_tabContent.setMinWidth(side ? m_contentMinWidth : 0);
 	}
 } // namespace UI

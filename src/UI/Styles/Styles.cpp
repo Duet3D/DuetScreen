@@ -368,8 +368,11 @@ namespace UI::Themes
 		{"dialog_title", &ComponentStyles::dialog_title},
 		{"dialog_from", &ComponentStyles::dialog_from},
 		{"dialog_icon_button", &ComponentStyles::dialog_icon_button},
+		{"dialog_header_items", &ComponentStyles::dialog_header_items},
 		{"dialog_body", &ComponentStyles::dialog_body},
+		{"dialog_body_flush", &ComponentStyles::dialog_body_flush},
 		{"dialog_footer", &ComponentStyles::dialog_footer},
+		{"dialog_footer_flush", &ComponentStyles::dialog_footer_flush},
 		{"dialog_button", &ComponentStyles::dialog_button},
 		{"dialog_row", &ComponentStyles::dialog_row},
 		{"dialog_row_chosen", &ComponentStyles::dialog_row_chosen},
@@ -377,6 +380,7 @@ namespace UI::Themes
 		{"setting_section", &ComponentStyles::setting_section},
 		{"setting_group", &ComponentStyles::setting_group},
 		{"setting_group_title", &ComponentStyles::setting_group_title},
+		{"setting_group_flush", &ComponentStyles::setting_group_flush},
 		{"setting_group_danger", &ComponentStyles::setting_group_danger},
 		{"setting_list", &ComponentStyles::setting_list},
 		{"setting_row", &ComponentStyles::setting_row},
@@ -386,9 +390,15 @@ namespace UI::Themes
 		{"setting_badge", &ComponentStyles::setting_badge},
 		{"chip", &ComponentStyles::chip},
 		{"chip_accent", &ComponentStyles::chip_accent},
+		{"chip_active", &ComponentStyles::chip_active},
+		{"chip_standby", &ComponentStyles::chip_standby},
+		{"chip_fault", &ComponentStyles::chip_fault},
+		{"setting_group_across", &ComponentStyles::setting_group_across},
+		{"setting_across", &ComponentStyles::setting_across},
 		{"setting_control", &ComponentStyles::setting_control},
 		{"setting_value", &ComponentStyles::setting_value},
 		{"setting_controls", &ComponentStyles::setting_controls},
+		{"setting_slider", &ComponentStyles::setting_slider},
 		{"setting_options", &ComponentStyles::setting_options},
 		{"setting_option", &ComponentStyles::setting_option},
 		{"numpad", &ComponentStyles::numpad},
@@ -445,6 +455,20 @@ namespace UI::Themes
 	{
 		ZoneScoped;
 		s_fonts = fonts;
+	}
+
+	/**
+	 * Give `obj`'s knob the look of one that is dragged: the slider's white knob, edged in the accent, growing while
+	 * pressed. A slider's, and an arc's (a slider's arc shape).
+	 */
+	static void addDraggedKnob(lv_obj_t* obj, const LvglStyles& lvgl)
+	{
+		lv_obj_add_style(obj, lvgl.knob, LV_PART_KNOB);
+		lv_obj_add_style(obj, lvgl.slider_knob, LV_PART_KNOB);
+		lv_obj_add_style(obj, lvgl.grow, static_cast<int>(LV_PART_KNOB) | static_cast<int>(LV_STATE_PRESSED));
+		lv_obj_add_style(obj, lvgl.transition_delayed, LV_PART_KNOB);
+		lv_obj_add_style(
+			obj, lvgl.transition_normal, static_cast<int>(LV_PART_KNOB) | static_cast<int>(LV_STATE_PRESSED));
 	}
 
 	/**
@@ -668,12 +692,7 @@ namespace UI::Themes
 			lv_obj_add_style(obj, lvgl.outline_secondary, LV_STATE_EDITED);
 			lv_obj_add_style(obj, lvgl.bg_color_primary_muted, LV_PART_INDICATOR);
 			lv_obj_add_style(obj, lvgl.slider_indic, LV_PART_INDICATOR);
-			lv_obj_add_style(obj, lvgl.knob, LV_PART_KNOB);
-			lv_obj_add_style(obj, lvgl.slider_knob, LV_PART_KNOB);
-			lv_obj_add_style(obj, lvgl.grow, static_cast<int>(LV_PART_KNOB) | static_cast<int>(LV_STATE_PRESSED));
-			lv_obj_add_style(obj, lvgl.transition_delayed, LV_PART_KNOB);
-			lv_obj_add_style(
-				obj, lvgl.transition_normal, static_cast<int>(LV_PART_KNOB) | static_cast<int>(LV_STATE_PRESSED));
+			addDraggedKnob(obj, lvgl);
 		}
 #  endif
 
@@ -812,7 +831,10 @@ namespace UI::Themes
 			lv_obj_add_style(obj, lvgl.arc_indic, 0);
 			lv_obj_add_style(obj, lvgl.arc_indic, LV_PART_INDICATOR);
 			lv_obj_add_style(obj, lvgl.arc_indic_primary, LV_PART_INDICATOR);
-			lv_obj_add_style(obj, lvgl.knob, LV_PART_KNOB);
+			lv_obj_add_style(obj, lvgl.outline_primary, LV_STATE_FOCUS_KEY);
+			lv_obj_add_style(obj, lvgl.outline_secondary, LV_STATE_EDITED);
+			// Dragged as a slider is (Slider's arc shape); an arc that only shows a value removes it (DsArc)
+			addDraggedKnob(obj, lvgl);
 		}
 #  endif
 

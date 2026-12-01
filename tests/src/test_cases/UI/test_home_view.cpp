@@ -15,17 +15,23 @@
 #include "UI/Core/Navigation.h"
 #include "UI/Lvgl/LvTextarea.h"
 #include "UI/Presenters/Notifications/NotificationsPresenter.h"
+#include "UI/Styles/Font.h"
 #include "UI/Styles/Theme.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Widgets/Buttons/Button.h"
 #include "UI/Widgets/Display/DsGraph.h"
 #include "UI/Widgets/Inputs/Slider.h"
+#include "UI/Widgets/Layout/DsFit.h"
+#include "UI/Widgets/Layout/DsLayout.h"
 #include "UI/Widgets/Layout/DsPages.h"
 #include "UI/Widgets/Layout/TabView.h"
+#include "UI/Xml/Data/AxesSource.h"
 #include "UI/Xml/Data/DataSources.h"
 #include "UI/Xml/Data/PrinterModel.h"
 #include "UI/Xml/Data/SettingsSource.h"
 #include "UI/Xml/Data/TemperatureSource.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
+#include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Runtime/Services.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/Actions.h"
@@ -40,12 +46,16 @@
 #include "utils/StorageHelper.h"
 #include "utils/UpgradeHelper.h"
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <filesystem>
 #include <fmt/format.h>
+#include <fmt/ranges.h>
 #include <fstream>
 #include <functional>
 #include <gtest/gtest.h>
+#include <map>
+#include <set>
 #include <thread>
 
 namespace
@@ -116,6 +126,191 @@ class TestHomeView : public UiTestSuite
 	/** Show the job's status on the dashboard, as a job starting does */
 	static void showJobStatus() { dashboardJobPages().open("status"); }
 
+	/**
+	 * The list of WiFi networks on Settings > Connection, once the scan (on a thread of its own) has found some, or
+	 * after a second if it finds none; nullptr if there is no list
+	 */
+	lv_obj_t* waitForWifiNetworks()
+	{
+		lv_obj_t* networks = lv_obj_find_by_name(UI::findView("settings_wifi")->getRootPtr(), "list");
+		for (int i = 0; networks != nullptr && i < 50 && lv_obj_get_child_count(networks) == 0; i++)
+		{
+			std::this_thread::sleep_for(std::chrono::milliseconds(20));
+			deliverModelEvents();
+		}
+		return networks;
+	}
+
+	/**
+	 * Picture every page, and every tab of each, into `folder` (under tests/ref_imgs/): for checking the UI fits a
+	 * screen of another shape or size. Every picture must show everything, cut off nowhere. They are in the widest
+	 * typeface there is (Google Sans Code, every letter as wide as an M), so text that only just fits in the default
+	 * one shows up too.
+	 */
+	void pictureEveryPage(std::string_view folder)
+	{
+		const std::string typeface = UI::FontManager::getActiveTypefaceName();
+		UI::FontManager::setActiveTypeface("GoogleSansCode");
+		ASSERT_EQ(UI::FontManager::getActiveTypefaceName(), "GoogleSansCode");
+		auto picture = [folder](std::string_view name)
+		{ EXPECT_EQUAL_PICTURE(fmt::format("{:s}/{:s}.png", folder, name).c_str()); };
+		UI::Xml::DataSources::find<UI::Xml::TemperatureSource>()->sample();
+		picture("dashboard");
+
+		const std::array controlTabs = {"move", "tools", "heightmap", "object_cancel", "fans"};
+		for (size_t tab = 0; tab < controlTabs.size(); tab++)
+		{
+			openControlTab(tab);
+			picture(fmt::format("control_{:s}", controlTabs[tab]));
+		}
+
+		// The bed mesh's statistics in their dialog, which the Bed tab opens where it has no room for them
+		openControlTab(2);
+		UI::Xml::Actions::dispatch(
+			page<UI::LvObj>("heightmap").getRootPtr(), "presenter.heightmap.open_statistics", "");
+		lv_refr_now(nullptr);
+		picture("dialog_bed_statistics");
+		UI::closeDialogs();
+		EXPECT_EQ(lv_obj_get_scroll_right(lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "jog")), 0)
+			<< "every column fits";
+
+		// The dialogs the Move tab opens
+		auto dialog = [&picture](const char* action, const char* arg, std::string_view name)
+		{
+			openControlTab(0);
+			UI::Xml::Actions::dispatch(page<UI::LvObj>("move").getRootPtr(), action, arg);
+			lv_refr_now(nullptr);
+			picture(name);
+			UI::closeDialogs();
+		};
+		dialog("actions.move.open_homing", "", "dialog_homing");
+		dialog("actions.babystep.open", "", "dialog_z_offset");
+		dialog("actions.selector.open", "jog.distance", "dialog_jog_step");
+		dialog("actions.factors.speed", "", "dialog_speed_factor");
+
+		// The Tools tab's, where its extruding is a box of rows
+		auto toolsDialog = [&picture](const char* action, const char* arg, std::string_view name)
+		{
+			openControlTab(1);
+			UI::Xml::Actions::dispatch(page<UI::LvObj>("tools").getRootPtr(), action, arg);
+			lv_refr_now(nullptr);
+			picture(name);
+			UI::closeDialogs();
+		};
+		toolsDialog("actions.selector.open", "extruder.distance", "dialog_extrude_amount");
+
+		// A CNC: work zero instead of the Z offset (a dialog where it has no room), and the feed override
+		load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC"}}})"
+						"\n");
+		deliverModelEvents();
+		openControlTab(0);
+		picture("control_move_cnc");
+		dialog("actions.move.open_work_zero", "", "dialog_work_zero");
+		load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"machineMode":"FFF"}}})"
+						"\n");
+		deliverModelEvents();
+
+		// A machine with more axes than X, Y and Z: one more column, its letter a choice of which
+		load_model_data_from_file("tests/object_model/test_bench/model_10_axes.json");
+		openControlTab(0);
+		picture("control_move_10_axes");
+		EXPECT_EQ(lv_obj_get_scroll_right(lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "jog")), 0)
+			<< "every column fits";
+
+		openFilesTab(1);
+		picture("files_jobs");
+
+		UI::openScreen(std::string_view("console"), true);
+		picture("console");
+
+		const std::array settingsCategories = {
+			"general", "display", "notifications", "connection", "system", "developer"};
+		UI::openScreen(std::string_view("settings"), true);
+		for (size_t category = 0; category < settingsCategories.size(); category++)
+		{
+			settingsPage().setActiveTab(category);
+			if (category == SETTINGS_CONNECTION)
+			{
+				waitForWifiNetworks(); // Pictured with them, whenever the scan finishes
+			}
+			picture(fmt::format("settings_{:s}", settingsCategories[category]));
+		}
+
+		// A page opened in a tab, under the tab's bar
+		settingsPage().setActiveTab(SETTINGS_DISPLAY);
+		lv_obj_t* displayPages = lv_obj_find_by_name(page<UI::LvObj>("settings").getRootPtr(), "display_pages");
+		ASSERT_NE(displayPages, nullptr);
+		static_cast<UI::Xml::DsPages*>(UI::LvObj::fromPtr(displayPages))->open("colours");
+		runTimers();
+		picture("settings_colours");
+
+		// The number pads, whole: a heater's target (its temperature, and materials beside or over the pad), a fan's
+		// speed (the pad alone), an axis' position and an M291 alert's number (its message over the pad). Last, as
+		// the alert's object model changes the machine's state
+		auto numberPad = [&picture](std::string_view name)
+		{
+			ASSERT_NE(TestDialogs::shown(), nullptr) << name;
+			lv_refr_now(nullptr);
+			picture(name);
+			lv_obj_t* body = lv_obj_find_by_name(TestDialogs::host().root(), "body");
+			EXPECT_LE(lv_obj_get_scroll_top(body) + lv_obj_get_scroll_bottom(body), 0) << name << " scrolls down";
+			EXPECT_LE(lv_obj_get_scroll_left(body) + lv_obj_get_scroll_right(body), 0) << name << " scrolls across";
+			UI::closeDialogs();
+		};
+		openControlTab(1);
+		lv_obj_send_event(
+			lv_obj_find_by_name(page<UI::LvObj>("tools").getRootPtr(), "active"), LV_EVENT_CLICKED, nullptr);
+		numberPad("dialog_number_heater");
+		openControlTab(4);
+		lv_obj_send_event(static_cast<UI::Slider&>(
+							  *UI::LvObj::fromPtr(lv_obj_find_by_name(page<UI::LvObj>("fans").getRootPtr(), "slider")))
+							  .getInput()
+							  .getRootPtr(),
+						  LV_EVENT_CLICKED,
+						  nullptr);
+		numberPad("dialog_number_fan");
+		// An axis' position: the pad, with homing the axis and turning its motors off beside it or over it
+		openControlTab(0);
+		lv_obj_send_event(
+			lv_obj_get_child(
+				lv_obj_find_by_name(lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "positions"), "list"), 0),
+			LV_EVENT_CLICKED,
+			nullptr);
+		numberPad("move_position_dialog");
+		load_model_data_from_file("tests/object_model/m291/s5_limits.json");
+		notifications().newAlertData(alertInObjectModel());
+		numberPad("dialog_number_alert");
+		TestDialogs::tap("ok"); // An alert stays until it is answered
+		EXPECT_EQ(TestDialogs::shown(), nullptr);
+
+		UI::FontManager::setActiveTypeface(typeface);
+	}
+
+	/** How many of `list`'s items are shown: a keyed list keeps the items of rows that don't match, hidden */
+	static uint32_t shownChildren(lv_obj_t* list)
+	{
+		uint32_t shown = 0;
+		for (uint32_t i = 0; i < lv_obj_get_child_count(list); i++)
+		{
+			shown += lv_obj_has_flag(lv_obj_get_child(list, static_cast<int32_t>(i)), LV_OBJ_FLAG_HIDDEN) ? 0 : 1;
+		}
+		return shown;
+	}
+
+	/** `list`'s first shown item, or nullptr */
+	static lv_obj_t* shownChild(lv_obj_t* list)
+	{
+		for (uint32_t i = 0; i < lv_obj_get_child_count(list); i++)
+		{
+			lv_obj_t* child = lv_obj_get_child(list, static_cast<int32_t>(i));
+			if (!lv_obj_has_flag(child, LV_OBJ_FLAG_HIDDEN))
+			{
+				return child;
+			}
+		}
+		return nullptr;
+	}
+
 	/** The dashboard's tool list: the widget the dashboard's layout places as `tools` */
 	static lv_obj_t* dashboardToolList()
 	{
@@ -154,6 +349,8 @@ class TestHomeView : public UiTestSuite
 	{
 		UI::openScreen(std::string_view("control"), false);
 		controlPage().setActiveTab(tab);
+		// Drawn, before which each <ds_fit> chooses its arrangement
+		lv_refr_now(nullptr);
 	}
 	/** The widget called `name` on the console page */
 	static lv_obj_t* consolePart(const char* name)
@@ -377,6 +574,20 @@ TEST_F(TestHomeView, ControlTabsFollowTheMachine)
 	EXPECT_EQ(control.getActiveTabIndex(), 4u);
 }
 
+TEST_F(TestHomeView, BedMeshWithNoMeshShownWhereTheBedCantBeProbedSaysOnlyThatThereIsNone)
+{
+	// Not connected: the Bed tab can neither probe nor list the saved meshes
+	load_model_data_from_file("tests/object_model/test_bench/model_sensors_v.json");
+	deliverModelEvents();
+	openControlTab(2);
+	lv_obj_t* page = UI::findView("heightmap")->getRootPtr();
+	lv_obj_t* noMesh = lv_obj_find_by_name(page, "no_mesh_shown");
+	ASSERT_NE(noMesh, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(noMesh, LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(page, "no_statistics"), LV_OBJ_FLAG_HIDDEN))
+		<< "no advice to probe it";
+}
+
 TEST_F(TestHomeView, ObjectCancelCanvasTitleTracksCurrentObject)
 {
 	openControlTab(3);
@@ -519,6 +730,49 @@ TEST_F(TestHomeView, TappingAFileAnywhereOnItOpensIt)
 		lv_timer_handler();
 	}
 	lv_test_mouse_release();
+}
+
+TEST_F(TestHomeView, TappingASortOrderSortsByIt)
+{
+	// With an input group, as the screen has: the button tapped has the focus, and deleting a button with the focus
+	// moves it on, laying the screen out (the order's arrow moving once deleted every button, crashing)
+	lv_group_t* group = lv_group_create();
+	lv_group_set_default(group);
+	lv_indev_set_group(lv_test_indev_get_indev(LV_INDEV_TYPE_POINTER), group);
+	openFilesTab(0);
+	lv_obj_t* browser = showListing("files_macros", "tests/object_model/rr_filelist/macros.json");
+	lv_obj_t* sort = lv_obj_find_by_name(browser, "sort");
+	const auto button = [sort](const char* name) { return lv_obj_find_by_name(sort, name); };
+	const auto tap = [](lv_obj_t* obj)
+	{
+		lv_obj_update_layout(lv_screen_active());
+		lv_area_t area;
+		lv_obj_get_coords(obj, &area);
+		lv_test_mouse_click_at((area.x1 + area.x2) / 2, (area.y1 + area.y2) / 2);
+		lv_timer_handler();
+	};
+	lv_obj_t* byDate = button("option_1");
+	ASSERT_NE(byDate, nullptr);
+	ASSERT_FALSE(lv_obj_has_flag(lv_obj_get_parent(byDate), LV_OBJ_FLAG_HIDDEN)) << "the orders side by side";
+	const std::string newestFirst = lv_label_get_text(lv_obj_find_by_name(byDate, "label"));
+
+	// By date, the order in use, again: the other way. Its button stays, with the arrow turned
+	tap(byDate);
+	EXPECT_EQ(button("option_1"), byDate);
+	EXPECT_NE(lv_label_get_text(lv_obj_find_by_name(byDate, "label")), newestFirst);
+	EXPECT_TRUE(lv_obj_has_state(byDate, LV_STATE_CHECKED));
+
+	// By name, then by size: each checked in turn
+	for (const char* name : {"option_0", "option_2"})
+	{
+		tap(button(name));
+		EXPECT_TRUE(lv_obj_has_state(button(name), LV_STATE_CHECKED)) << name;
+		EXPECT_FALSE(lv_obj_has_state(byDate, LV_STATE_CHECKED)) << name;
+	}
+	lv_test_mouse_release();
+	lv_group_set_default(nullptr);
+	lv_indev_set_group(lv_test_indev_get_indev(LV_INDEV_TYPE_POINTER), nullptr);
+	lv_group_delete(group);
 }
 
 TEST_F(TestHomeView, MacroModalHidesDeleteButton)
@@ -730,6 +984,60 @@ TEST_F(TestHomeView, SidebarOpensPagesAndShowsWhichIsOpen)
 	EXPECT_TRUE(lv_obj_has_state(button("home"), LV_STATE_CHECKED));
 }
 
+TEST_F(TestHomeView, PortraitScreenPutsTheSidebarAlongTheBottom)
+{
+	lv_obj_t* sidebar = UI::findView("sidebar")->getRootPtr();
+	lv_obj_t* mainWindow = UI::findView("main_window")->getRootPtr();
+
+	// Rotated a quarter turn, as Settings > Display > Rotation does: the pages get the screen's whole width. All the
+	// UI sees of a rotation is the display's new resolution (LVGL's test display draws into a buffer that can't be
+	// rotated, so it is given the resolution instead).
+	lv_display_set_resolution(nullptr, 600, 1024);
+	lv_obj_update_layout(lv_screen_active());
+	EXPECT_EQ(lv_obj_get_width(mainWindow), 600);
+	EXPECT_EQ(lv_obj_get_width(sidebar), 600);
+	EXPECT_EQ(lv_obj_get_y(sidebar), lv_obj_get_y2(mainWindow)); // y2 is the edge after it
+	EXPECT_EQ(lv_obj_get_y2(sidebar), 1024);
+	UI::openScreen(std::string_view("files"), false);
+	EXPECT_EQUAL_PICTURE("home_view/portrait/files.png");
+
+	// And back: the sidebar down the left again
+	lv_display_set_resolution(nullptr, 1024, 600);
+	lv_obj_update_layout(lv_screen_active());
+	EXPECT_EQ(lv_obj_get_x(sidebar), 0);
+	EXPECT_EQ(lv_obj_get_height(sidebar), 600);
+	EXPECT_EQ(lv_obj_get_x(mainWindow), lv_obj_get_x2(sidebar));
+}
+
+TEST_F(TestHomeView, AViewKnowsItsOwnShape)
+{
+	// A view as big as the screen, showing whether it is portrait
+	lv_xml_register_component_from_data("test_view_shape", R"(
+		<component>
+			<view extends="lv_obj" width="100%" height="100%">
+				<lv_obj name="upright"><bind_flag_if cond="size.portrait" flag="hidden" invert="true"/></lv_obj>
+			</view>
+		</component>)");
+	UI::Xml::XmlView probe("test_view_shape", lv_screen_active(), "test_view_shape");
+	probe.show();
+	auto upright = [&probe]
+	{
+		lv_obj_update_layout(lv_screen_active());
+		return !lv_obj_has_flag(lv_obj_find_by_name(probe.getRootPtr(), "upright"), LV_OBJ_FLAG_HIDDEN);
+	};
+	EXPECT_FALSE(upright());
+	lv_display_set_resolution(nullptr, 600, 1024); // Turned to portrait
+	EXPECT_TRUE(upright());
+	lv_display_set_resolution(nullptr, 1024, 600);
+	EXPECT_FALSE(upright());
+
+	// A page fills the main window, beside the sidebar and under the status bar
+	lv_obj_t* control = UI::findView("control")->getRootPtr();
+	UI::openScreen(std::string_view("control"), false);
+	lv_obj_update_layout(lv_screen_active());
+	EXPECT_EQ(lv_obj_get_width(control), lv_obj_get_content_width(UI::findView("main_window")->getRootPtr()));
+}
+
 TEST_F(TestHomeView, Response)
 {
 	notifications().newResponse(ResponseType::INFO, "This is a response message from the Duet");
@@ -884,6 +1192,21 @@ TEST_F(TestHomeView, AlertS5)
 	EXPECT_FALSE(lv_obj_has_state(TestDialogs::find("ok"), LV_STATE_DISABLED));
 	EXPECT_EQUAL_SCREENSHOT("home_view/m291/s5_limits_ok.png");
 	UI::closeDialogs();
+}
+
+TEST_F(TestHomeView, AnAlertsNumberPadIsNoWiderThanTheAlert)
+{
+	// On a portrait screen the alert is narrower than the pad is at most: the pad is as wide as the alert
+	lv_display_set_resolution(nullptr, 600, 1024);
+	runTimers();
+	load_model_data_from_file("tests/object_model/m291/s5_limits.json");
+	notifications().newAlertData(alertInObjectModel());
+	lv_refr_now(nullptr);
+	lv_obj_t* body = lv_obj_find_by_name(TestDialogs::host().root(), "body");
+	EXPECT_LE(lv_obj_get_scroll_left(body) + lv_obj_get_scroll_right(body), 0) << "nothing to scroll across";
+	EXPECT_LT(lv_obj_get_width(TestDialogs::find("pad")), 420) << "narrower than it is at most";
+	UI::closeDialogs();
+	lv_display_set_resolution(nullptr, 1024, 600);
 }
 
 TEST_F(TestHomeView, AlertS6)
@@ -1208,7 +1531,12 @@ TEST_F(TestHomeViewWithSimulator, MoveTabWithOneMoreAxis)
 	deliverModelEvents();
 	runTimers();
 	lv_obj_t* move = page<UI::LvObj>("move").getRootPtr();
-	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(move, "choices"), LV_OBJ_FLAG_HIDDEN));
+	// One more axis than X, Y and Z: its column shows its letter, with nothing to choose
+	lv_obj_t* other = lv_obj_find_by_name(move, "other_control");
+	ASSERT_NE(other, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(other, LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(other, "choice"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(other, "letter"), LV_OBJ_FLAG_HIDDEN));
 	EXPECT_EQ(lv_obj_get_scroll_right(lv_obj_find_by_name(move, "jog")), 0) << "every column fits";
 	EXPECT_EQUAL_SCREENSHOT("home_view/simulator/move_one_more_axis.png")
 }
@@ -1421,7 +1749,7 @@ TEST_F(TestHomeViewWithData, Dashboard)
 	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/temperature_graph.png");
 
 	/* Open the tool list numberpad */
-	// The first tool's first heater row, as dashboard_tools.xml builds it
+	// The first tool's first heater row, in the cards of the widget's overview (tools_overview.xml)
 	lv_obj_t* toolList = dashboardToolList();
 	lv_obj_t* firstHeater = lv_obj_find_by_name(lv_obj_find_by_name(toolList, "tools"), "heaters");
 	lv_obj_send_event(lv_obj_find_by_name(firstHeater, "active"), LV_EVENT_CLICKED, nullptr);
@@ -1458,43 +1786,354 @@ TEST_F(TestHomeViewWithData, GraphKeyShowsAndHidesItsSeries)
 	EXPECT_TRUE(lv_obj_has_state(key, LV_STATE_CHECKED));
 }
 
-TEST_F(TestHomeViewWithData, ToolsWidgetShowsToolsInTheStyleChosen)
+TEST_F(TestHomeViewWithData, ToolsWidgetShowsToolsAsTheToolsTabDoes)
 {
 	deliverModelEvents();
-	const auto hidden = [](lv_obj_t* widget, const char* name)
-	{ return lv_obj_has_flag(lv_obj_find_by_name(widget, name), LV_OBJ_FLAG_HIDDEN); };
+	lv_refr_now(nullptr);
 
-	// Automatic: a tool here has a spindle, so one tool is shown, the rest summarised as tiles
-	lv_obj_t* widget = dashboardToolList();
-	EXPECT_TRUE(hidden(widget, "equal"));
-	EXPECT_FALSE(hidden(widget, "summary"));
-	lv_obj_t* tiles = lv_obj_find_by_name(widget, "tiles");
-	lv_obj_t* shown = lv_obj_find_by_name(widget, "shown");
+	// The Tools tab's overview, compact, in the roomiest arrangement that fits the widget: here, too short for every
+	// tool's card, even side by side, one's beside the others' tiles, or a row each: a tile each
+	// (WithoutRoomForTheirCards… shows what they open), all of them without scrolling
+	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(dashboardToolList(), "fit"));
+	ASSERT_NE(fit, nullptr);
+	EXPECT_EQ(fit->chosen(), "tiles");
+	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/tools_tiles.png");
+}
+
+TEST_F(TestHomeViewWithData, ATouchAnywhereOnAToolsTileIsTheTiles)
+{
+	// The tools widget's tiles: their heaters' temperatures and bars, "In use", a name, …
+	deliverModelEvents();
+	lv_refr_now(nullptr);
+	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(dashboardToolList(), "fit"));
+	ASSERT_NE(fit, nullptr);
+	ASSERT_EQ(fit->chosen(), "tiles");
+	lv_obj_t* tiles = lv_obj_find_by_name(dashboardToolList(), "tiles");
+	ASSERT_NE(tiles, nullptr);
+	ASSERT_GT(lv_obj_get_child_count(tiles), 0u);
+
+	// Every point of each tile finds the tile, so a touch anywhere on it opens what it stands for
+	for (uint32_t i = 0; i < lv_obj_get_child_count(tiles); i++)
+	{
+		lv_obj_t* tile = lv_obj_get_child(tiles, static_cast<int32_t>(i));
+		lv_area_t area;
+		lv_obj_get_coords(tile, &area);
+		for (int32_t y = area.y1; y <= area.y2; y++)
+		{
+			for (int32_t x = area.x1; x <= area.x2; x++)
+			{
+				lv_point_t point{x, y};
+				lv_obj_t* found = lv_indev_search_obj(lv_screen_active(), &point);
+				ASSERT_EQ(found, tile) << "tile " << i << " at (" << x - area.x1 << ", " << y - area.y1 << ") finds "
+									   << (found != nullptr ? lv_obj_get_name(found) : "nothing");
+			}
+		}
+	}
+}
+
+TEST_F(TestHomeViewWithData, NoToolsRowOrTileReachesBeyondItsEdge)
+{
+	// The tool in use with two heaters (Dual drive): its row, with "In use", its state and its heaters, is the
+	// widest; the tools widget is resized through narrow and wide, short and tall
+	load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"currentTool":2},)"
+					R"("tools":[{"state":"off"},null,{"state":"active"},{},{}]}})"
+					"\n");
+	deliverModelEvents();
+	auto& editor = UI::Xml::LayoutEditor::get();
+	editor.begin();
+	for (const char* id : {"tools", "temperature_graph", "job"})
+	{
+		editor.select("dashboard", id);
+		editor.removeSelected();
+	}
+	editor.selectPlace("dashboard");
+	const auto added = editor.add("tools");
+	ASSERT_TRUE(added.has_value());
+
+	std::set<std::string> arrangements;
+	for (const int32_t width : {300, 340, 380, 410, 450, 500, 550})
+	{
+		for (const int32_t height : {300, 400, 490})
+		{
+			ASSERT_TRUE(editor.place("dashboard", *added, {.x = 0, .y = 0, .w = width, .h = height}));
+			lv_refr_now(nullptr);
+			lv_refr_now(nullptr);
+			lv_obj_t* widget = UI::Xml::DsLayout::find("dashboard")->findItem(*added);
+			ASSERT_NE(widget, nullptr);
+			const std::string chosen(UI::Xml::DsFit::of(lv_obj_find_by_name(widget, "fit"))->chosen());
+			arrangements.insert(chosen);
+
+			// Every tile's or row's parts shown fit across it
+			std::function<void(lv_obj_t*)> scan = [&](lv_obj_t* obj)
+			{
+				if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN))
+				{
+					return;
+				}
+				if (const char* name = lv_obj_get_name(obj); name != nullptr && std::string_view(name) == "parts")
+				{
+					EXPECT_LE(lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj), 0)
+						<< width << "x" << height << ", " << chosen;
+				}
+				for (uint32_t i = 0; i < lv_obj_get_child_count(obj); i++)
+				{
+					scan(lv_obj_get_child(obj, static_cast<int32_t>(i)));
+				}
+			};
+			scan(widget);
+		}
+	}
+	EXPECT_TRUE(arrangements.contains("rows") && arrangements.contains("tiles")) << "both kinds were checked";
+	editor.cancel();
+}
+
+TEST_F(TestHomeViewWithData, ToolWidgetsShowTheToolChosenOrTheToolInUse)
+{
+	deliverModelEvents();
+	auto& editor = UI::Xml::LayoutEditor::get();
+	editor.begin();
+	for (const char* id : {"tools", "temperature_graph", "job"})
+	{
+		editor.select("dashboard", id);
+		editor.removeSelected();
+	}
+	editor.selectPlace("dashboard");
+	const auto chosen = editor.add("tool");
+	ASSERT_TRUE(chosen.has_value());
+	ASSERT_TRUE(editor.setSetting("tool", 2));
+	editor.selectPlace("dashboard");
+	const auto inUse = editor.add("current_tool");
+	ASSERT_TRUE(inUse.has_value());
+	lv_refr_now(nullptr);
+	lv_refr_now(nullptr);
+	const auto widget = [](const std::string& id) { return UI::Xml::DsLayout::find("dashboard")->findItem(id); };
+	// The name on the widget's card
+	const auto shownName = [](lv_obj_t* widget)
+	{
+		lv_obj_t* list = lv_obj_find_by_name(widget, "list");
+		return shownChildren(list) == 1 ? std::string(lv_label_get_text(lv_obj_find_by_name(shownChild(list), "name")))
+										: std::string();
+	};
+	const auto saysNoTool = [](lv_obj_t* widget)
+	{ return !lv_obj_has_flag(lv_obj_find_by_name(widget, "no_tool"), LV_OBJ_FLAG_HIDDEN); };
+
+	// The tool chosen by its number, and the test bench's tool in use, the first
+	EXPECT_EQ(shownName(widget(*chosen)), "Dual drive");
+	EXPECT_FALSE(saysNoTool(widget(*chosen)));
+	EXPECT_EQ(shownName(widget(*inUse)), "Tool 0");
+	EXPECT_FALSE(saysNoTool(widget(*inUse)));
+
+	// The tool in use followed as it changes; with none, the widget says so
+	const auto use = [](int32_t tool)
+	{
+		load_model_data(
+			fmt::format(R"({{"key":"","flags":"d99f","result":{{"state":{{"currentTool":{:d}}}}}}})", tool) + "\n");
+		deliverModelEvents();
+	};
+	use(3);
+	EXPECT_EQ(shownName(widget(*inUse)), "Empty");
+	use(-1);
+	EXPECT_EQ(shownName(widget(*inUse)), "");
+	EXPECT_TRUE(saysNoTool(widget(*inUse)));
+	EXPECT_EQ(shownName(widget(*chosen)), "Dual drive") << "the tool chosen stays";
+	editor.cancel();
+}
+
+TEST_F(TestHomeViewWithData, WhereTheToolsDontAllFitOnesCardIsShownBesideTheOthersTiles)
+{
+	// The Tools tab: too short for every tool's card, but with room for one's beside a column of tiles
+	deliverModelEvents();
+	openControlTab(1);
+	lv_obj_t* tab = page<UI::LvObj>("tools").getRootPtr();
+	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(tab, "fit"));
+	ASSERT_NE(fit, nullptr);
+	ASSERT_EQ(fit->chosen(), "summary");
+	lv_obj_t* summary = lv_obj_find_by_name(tab, "summary");
+	lv_obj_t* tiles = lv_obj_find_by_name(summary, "summary_tiles");
+	lv_obj_t* shown = lv_obj_find_by_name(summary, "shown");
 	ASSERT_EQ(lv_obj_get_child_count(tiles), 4u) << "a tile per tool";
-	ASSERT_EQ(lv_obj_get_child_count(shown), 1u) << "the tool in use, in detail";
-	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/tools_summary.png");
+	ASSERT_EQ(shownChildren(shown), 1u) << "the tool in use, in detail";
+	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(shownChild(shown), "name")), "Tool 0");
 
 	// Tapping a tile shows that tool without selecting it; tapping the tool in use's follows the tool in use again
 	std::vector<std::string> sent;
 	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
 	lv_obj_send_event(lv_obj_get_child(tiles, 1), LV_EVENT_CLICKED, nullptr);
 	EXPECT_TRUE(sent.empty()) << "looking isn't selecting";
-	ASSERT_EQ(lv_obj_get_child_count(shown), 1u);
-	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(lv_obj_get_child(shown, 0), "name")), "Dual drive");
-	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/tools_summary_other.png");
+	ASSERT_EQ(shownChildren(shown), 1u);
+	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(shownChild(shown), "name")), "Dual drive");
 	lv_obj_send_event(lv_obj_get_child(tiles, 0), LV_EVENT_CLICKED, nullptr);
-	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(lv_obj_get_child(shown, 0), "name")), "Tool 0");
+	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(shownChild(shown), "name")), "Tool 0");
 	UI::Xml::Services::setGcodeSender(nullptr);
+}
 
-	// All equally, the widget's setting: every tool's card
-	auto& editor = UI::Xml::LayoutEditor::get();
-	editor.begin();
-	editor.select("dashboard", "tools");
-	ASSERT_TRUE(editor.setSetting("style", 1));
-	widget = dashboardToolList();
-	EXPECT_FALSE(hidden(widget, "equal"));
-	EXPECT_TRUE(hidden(widget, "summary"));
-	editor.cancel();
+TEST_F(TestHomeViewWithData, ToolsWidgetFollowsTheToolsAsTheyChange)
+{
+	deliverModelEvents();
+	lv_refr_now(nullptr);
+	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(dashboardToolList(), "fit"));
+	ASSERT_NE(fit, nullptr);
+	ASSERT_EQ(fit->chosen(), "tiles") << "too short for the test bench's tools any other way";
+
+	// Down to one tool, the widget is the same size, but has room for a row each for it, the bed and the chamber
+	load_model_data(
+		R"({"key":"tools","flags":"v","result":[{"active":[200],"heaters":[2],"name":"Solo","number":0,"standby":[150],"state":"active"}]})");
+	deliverModelEvents();
+	lv_refr_now(nullptr);
+	EXPECT_EQ(fit->chosen(), "rows");
+
+	// The tools back: tiles again
+	load_model_data_from_file("tests/object_model/test_bench/model_tools_v.json");
+	deliverModelEvents();
+	lv_refr_now(nullptr);
+	EXPECT_EQ(fit->chosen(), "tiles");
+}
+
+TEST_F(TestHomeViewWithData, WithoutRoomForTheirCardsToolsBedsAndChambersAreTilesOpeningTheirFullControl)
+{
+	// A portrait screen's Tools tab at the Large size: too short for every tool's card, even side by side, for one's
+	// beside the others' tiles, or for a row each
+	deliverModelEvents();
+	lv_display_set_resolution(nullptr, 600, 1024);
+	UI::UiSize::set("large");
+	runTimers();
+	openControlTab(1);
+	lv_obj_t* tools = page<UI::LvObj>("tools").getRootPtr();
+	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(tools, "fit"));
+	ASSERT_NE(fit, nullptr);
+	ASSERT_EQ(fit->chosen(), "tiles");
+	lv_obj_t* tiles = lv_obj_find_by_name(tools, "tiles");
+	ASSERT_EQ(lv_obj_get_child_count(tiles), 6u) << "a tile per tool, then the bed's and the chamber's";
+	lv_obj_update_layout(tiles);
+	const auto tile = [&](int32_t i) { return lv_obj_get_child(tiles, i); };
+
+	// One grid of tiles alike, three to a line: the bed goes on where the tools end, so it all fits without
+	// scrolling. A line's tiles are as tall as its tallest (the first's, a tool with two heaters)
+	for (int32_t i = 1; i < 6; i++)
+	{
+		EXPECT_EQ(lv_obj_get_width(tile(i)), lv_obj_get_width(tile(0))) << "tile " << i;
+		EXPECT_EQ(lv_obj_get_height(tile(i)), lv_obj_get_height(tile(i < 3 ? 0 : 3))) << "tile " << i;
+	}
+	EXPECT_EQ(lv_obj_get_y(tile(4)), lv_obj_get_y(tile(3))) << "the bed beside the last tool";
+	EXPECT_LT(lv_obj_get_height(tile(3)), lv_obj_get_height(tile(0))) << "no tool with two heaters on the second";
+	EXPECT_LE(lv_obj_get_scroll_bottom(lv_obj_find_by_name(tools, "fit")), 0) << "no scrolling";
+
+	// A tool's tile opens its card, as the tab would show it
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	lv_obj_send_event(tile(1), LV_EVENT_CLICKED, nullptr);
+	EXPECT_TRUE(sent.empty()) << "opening isn't selecting";
+	lv_obj_t* toolDialog = TestDialogs::shownNamed("tool_dialog");
+	ASSERT_NE(toolDialog, nullptr);
+	EXPECT_EQ(TestDialogs::title(), "Dual drive");
+	EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(toolDialog, "active"), LV_OBJ_FLAG_HIDDEN))
+		<< "the full card: its heaters' targets";
+	lv_refr_now(nullptr);
+	EXPECT_EQUAL_PICTURE("home_view/large_portrait/dialog_tool.png");
+	// The dialog's title names the tool, so the card doesn't; beside the title, the dialog selects it
+	lv_obj_t* header = lv_obj_find_by_name(toolDialog, "header");
+	ASSERT_NE(header, nullptr);
+	EXPECT_TRUE(lv_obj_has_flag(header, LV_OBJ_FLAG_HIDDEN));
+	const auto beside = [](const char* name)
+	{ return lv_obj_find_by_name(lv_obj_find_by_name(TestDialogs::host().root(), "header_items"), name); };
+	ASSERT_NE(beside("select"), nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(beside("select"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(beside("deselect"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(beside("in_use"), LV_OBJ_FLAG_HIDDEN));
+	lv_obj_send_event(beside("select"), LV_EVENT_CLICKED, nullptr);
+	ASSERT_FALSE(sent.empty());
+	EXPECT_EQ(sent.back(), "T2\n");
+	UI::closeDialogs();
+
+	// The tool in use: beside its title, the dialog says so and deselects it. Its card isn't outlined there, as it is
+	// on the tab: the outline would edge the dialog's body
+	lv_obj_send_event(tile(0), LV_EVENT_CLICKED, nullptr);
+	toolDialog = TestDialogs::shownNamed("tool_dialog");
+	ASSERT_NE(toolDialog, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(beside("in_use"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_flag(beside("deselect"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(beside("select"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_state(lv_obj_get_parent(lv_obj_find_by_name(toolDialog, "header")), LV_STATE_CHECKED));
+	lv_refr_now(nullptr);
+	EXPECT_EQUAL_PICTURE("home_view/large_portrait/dialog_tool_in_use.png");
+	lv_obj_send_event(beside("deselect"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(sent.back(), "T-1\n");
+	UI::closeDialogs();
+
+	// The bed's tile opens its heater's row, with its state and targets
+	lv_obj_send_event(tile(4), LV_EVENT_CLICKED, nullptr);
+	lv_obj_t* heaterDialog = TestDialogs::shownNamed("heater_dialog");
+	ASSERT_NE(heaterDialog, nullptr);
+	lv_obj_t* beds = lv_obj_find_by_name(heaterDialog, "beds");
+	ASSERT_EQ(shownChildren(beds), 1u) << "only the bed tapped";
+	EXPECT_EQ(shownChildren(lv_obj_find_by_name(heaterDialog, "chambers")), 0u);
+	EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(beds, "active"), LV_OBJ_FLAG_HIDDEN)) << "its targets";
+	lv_refr_now(nullptr);
+	EXPECT_EQUAL_PICTURE("home_view/large_portrait/dialog_bed.png");
+	UI::closeDialogs();
+	UI::Xml::Services::setGcodeSender(nullptr);
+	UI::UiSize::set("standard"); // For the tests after this one in the same process
+	runTimers();
+	lv_display_set_resolution(nullptr, 1024, 600);
+}
+
+TEST_F(TestHomeViewWithData, WhereTallEnoughToolsBedsAndChambersAreRowsSayingTheirState)
+{
+	// A portrait screen's Tools tab: too short for the cards, but tall enough for a row each
+	deliverModelEvents();
+	lv_display_set_resolution(nullptr, 600, 1024);
+	runTimers();
+	openControlTab(1);
+	lv_obj_t* tools = page<UI::LvObj>("tools").getRootPtr();
+	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(tools, "fit"));
+	ASSERT_NE(fit, nullptr);
+	ASSERT_EQ(fit->chosen(), "rows");
+	lv_obj_t* rows = lv_obj_find_by_name(tools, "rows");
+	ASSERT_EQ(lv_obj_get_child_count(rows), 6u) << "a row per tool, then the bed's and the chamber's";
+	lv_obj_update_layout(rows);
+	const auto row = [&](int32_t i) { return lv_obj_get_child(rows, i); };
+
+	// Every row across the tab, as tall but for a tool with two heaters (Dual drive's), whose heaters are one above
+	// the other; each heater's temperature at the end, so they line up down the rows
+	lv_area_t lastTool;
+	lv_area_t bed;
+	lv_obj_get_coords(lv_obj_get_child(lv_obj_find_by_name(row(0), "heaters"), 0), &lastTool);
+	lv_obj_get_coords(lv_obj_find_by_name(row(4), "heater"), &bed);
+	EXPECT_EQ(bed.x2, lastTool.x2) << "the bed's temperature under the tool's";
+	for (int32_t i = 1; i < 6; i++)
+	{
+		if (i != 1)
+		{
+			EXPECT_EQ(lv_obj_get_height(row(i)), lv_obj_get_height(row(0))) << "row " << i;
+		}
+		EXPECT_EQ(lv_obj_get_width(row(i)), lv_obj_get_content_width(rows)) << "row " << i;
+	}
+	lv_obj_t* dualHeaters = lv_obj_find_by_name(row(1), "heaters");
+	lv_area_t first;
+	lv_area_t second;
+	lv_obj_get_coords(lv_obj_get_child(dualHeaters, 0), &first);
+	lv_obj_get_coords(lv_obj_get_child(dualHeaters, 1), &second);
+	EXPECT_GT(second.y1, first.y2) << "one above the other";
+	EXPECT_EQ(second.x2, first.x2);
+	EXPECT_EQ(first.x2, bed.x2) << "in line with the other rows' temperatures";
+	EXPECT_GT(lv_obj_get_height(row(1)), lv_obj_get_height(row(0)));
+
+	// Each says its state in words, but for the tools that are off
+	const auto state = [&](int32_t i) { return lv_obj_find_by_name(row(i), "state"); };
+	EXPECT_STREQ(lv_label_get_text(state(0)), "Active");
+	EXPECT_STREQ(lv_label_get_text(state(1)), "Fault") << "a heater at fault marks its tool";
+	EXPECT_TRUE(lv_obj_has_flag(state(3), LV_OBJ_FLAG_HIDDEN)) << "off";
+	EXPECT_STREQ(lv_label_get_text(state(4)), "Fault");
+	EXPECT_STREQ(lv_label_get_text(state(5)), "Standby");
+
+	// The chamber's row opens its heater's
+	lv_obj_send_event(row(5), LV_EVENT_CLICKED, nullptr);
+	lv_obj_t* heaterDialog = TestDialogs::shownNamed("heater_dialog");
+	ASSERT_NE(heaterDialog, nullptr);
+	EXPECT_EQ(shownChildren(lv_obj_find_by_name(heaterDialog, "chambers")), 1u);
+	EXPECT_EQ(shownChildren(lv_obj_find_by_name(heaterDialog, "beds")), 0u);
+	UI::closeDialogs();
+	lv_display_set_resolution(nullptr, 1024, 600);
 }
 
 TEST_F(TestHomeViewWithData, ToolListLocksHeatersWhilePrinting)
@@ -1758,6 +2397,11 @@ TEST_F(TestHomeViewWithData, BedMeshListsSavedMeshesShowsOneAndColoursIt)
 		R"({"type":"f","name":"textured.csv","size":400,"date":"2025-01-03T10:00:00"}],"next":0})"));
 	deliverModelEvents();
 	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(page, "no_maps"), LV_OBJ_FLAG_HIDDEN));
+	// No mesh is shown yet: rather than statistics of nothing, how to get one
+	lv_obj_t* noStatistics = lv_obj_find_by_name(page, "no_statistics");
+	ASSERT_NE(noStatistics, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(noStatistics, LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(page, "no_mesh_shown"), LV_OBJ_FLAG_HIDDEN));
 
 	// The mesh shown is picked from those saved in a choice dialog; this printer's own is shown at first
 	lv_obj_send_event(choice, LV_EVENT_CLICKED, nullptr);
@@ -1780,6 +2424,7 @@ TEST_F(TestHomeViewWithData, BedMeshListsSavedMeshesShowsOneAndColoursIt)
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(page, "detail")), "textured.csv")
 		<< "the mesh shown is named above it";
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(lv_obj_find_by_name(page, "points"), "value")), "9");
+	EXPECT_TRUE(lv_obj_has_flag(noStatistics, LV_OBJ_FLAG_HIDDEN));
 	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/heightmap_fixed.png");
 
 	// Coloured by a fixed scale, or by the mesh's own range
@@ -1844,6 +2489,69 @@ TEST_F(TestHomeViewWithData, ControlView)
 	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_10_axes.png");
 }
 
+TEST_F(TestHomeViewWithData, EveryPageFitsAPortraitScreen)
+{
+	// Rotated a quarter turn (see PortraitScreenPutsTheSidebarAlongTheBottom)
+	lv_display_set_resolution(nullptr, 600, 1024);
+	pictureEveryPage("home_view/portrait");
+}
+
+TEST_F(TestHomeViewWithData, EveryPageFitsAWideTypeface)
+{
+	pictureEveryPage("home_view/wide_typeface");
+}
+
+TEST_F(TestHomeViewWithData, EveryPageFitsAtTheLargeSize)
+{
+	UI::UiSize::set("large");
+	runTimers();
+	pictureEveryPage("home_view/large");
+	UI::UiSize::set("standard"); // For the tests after this one in the same process
+	runTimers();
+}
+
+TEST_F(TestHomeViewWithData, EveryPageFitsAPortraitScreenAtTheLargeSize)
+{
+	lv_display_set_resolution(nullptr, 600, 1024);
+	UI::UiSize::set("large");
+	runTimers();
+	pictureEveryPage("home_view/large_portrait");
+	UI::UiSize::set("standard");
+	runTimers();
+}
+
+TEST_F(TestHomeViewWithData, LargeSizeDrawsEverythingLarger)
+{
+	ZoneScoped;
+	UI::openScreen(std::string_view("settings"), true);
+	settingsPage().setActiveTab(SETTINGS_DISPLAY);
+	const int32_t standardTabHeight = settingsPage().getTabButton(0)->getHeight();
+
+	// Chosen as a tap on the Size list does: the UI is built again, after the tap, at the new size, where it was
+	setSetting("ui_size", 1);
+	EXPECT_EQ(UI::UiSize::current().id, "large");
+	EXPECT_EQ(UI::UiSize::px(100), 125);
+	runTimers();
+	EXPECT_EQ(UI::getCurrentScreenName(), "settings");
+	EXPECT_EQ(settingsPage().getActiveTabIndex(), SETTINGS_DISPLAY);
+	EXPECT_GT(settingsPage().getTabButton(0)->getHeight(), standardTabHeight);
+
+	// Back to Standard: as it was, and so for the tests after this one in the same process
+	setSetting("ui_size", 0);
+	runTimers();
+	EXPECT_EQ(UI::UiSize::px(100), 100);
+	EXPECT_EQ(settingsPage().getTabButton(0)->getHeight(), standardTabHeight);
+}
+
+TEST_F(TestHomeViewWithData, AnUnknownSizeIsStandard)
+{
+	EXPECT_FALSE(UI::UiSize::set("enormous"));
+	StorageHelper::setData(ID_UI_SIZE, std::string_view("enormous"));
+	UI::UiSize::apply();
+	EXPECT_EQ(UI::UiSize::current().id, "standard");
+	EXPECT_EQ(UI::UiSize::px(100), 100);
+}
+
 TEST_F(TestHomeViewWithData, MoveTabSetsWorkZeroOnACnc)
 {
 	std::vector<std::string> sent;
@@ -1904,7 +2612,7 @@ TEST_F(TestHomeViewWithData, TheScreenShowsItsOwnUnitsWhateverTheDuetUses)
 
 	// The step is from the inch presets (0.5 in), not the millimetre ones read as inches; a jog goes to the Duet in its
 	// millimetres, at the 100 ipm chosen made mm/min
-	lv_obj_send_event(lv_obj_find_by_name(move, "x_increment"), LV_EVENT_CLICKED, nullptr);
+	lv_obj_send_event(lv_obj_find_by_name(move, "x_right"), LV_EVENT_CLICKED, nullptr);
 	ASSERT_FALSE(sent.empty());
 	EXPECT_NE(sent.back().find("X12.7 F2540"), std::string::npos) << sent.back();
 
@@ -1933,8 +2641,8 @@ TEST_F(TestHomeViewWithData, MoveTabChoosesWorkplaceOrMachineCoordinates)
 	// The workplace's coordinates at first: the position shown is the workplace's, and a move to one has no G53
 	lv_obj_t* coordinates = lv_obj_find_by_name(move, "coordinates");
 	ASSERT_NE(coordinates, nullptr);
-	lv_obj_t* workplace = lv_obj_find_by_name(coordinates, "workplace");
-	lv_obj_t* machine = lv_obj_find_by_name(coordinates, "machine");
+	lv_obj_t* workplace = lv_obj_find_by_name(coordinates, "option_0"); // Its options' buttons, side by side
+	lv_obj_t* machine = lv_obj_find_by_name(coordinates, "option_1");
 	EXPECT_TRUE(lv_obj_has_state(workplace, LV_STATE_CHECKED));
 	EXPECT_FALSE(lv_obj_has_state(machine, LV_STATE_CHECKED));
 	EXPECT_EQ(firstPosition(), "5.00");
@@ -1957,6 +2665,130 @@ TEST_F(TestHomeViewWithData, MoveTabChoosesWorkplaceOrMachineCoordinates)
 
 	lv_obj_send_event(workplace, LV_EVENT_CLICKED, nullptr);
 	EXPECT_FALSE(StorageHelper::getData(ID_MOVE_MACHINE_POSITION_MODE));
+	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
+TEST_F(TestHomeViewWithData, AnAxisTileAlsoHomesItsAxisAndTurnsItsMotorsOff)
+{
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	StorageHelper::setData(ID_SHOW_CONFIRMATION_DIALOGS, true);
+	openControlTab(0);
+	// X is homed, Y isn't, and the printer moves no axis until it is
+	load_model_data(R"({"key":"","flags":"d99f","result":{"move":{"noMovesBeforeHoming":true,)"
+					R"("axes":[{"homed":true},{"homed":false}]}}})"
+					"\n");
+	deliverModelEvents();
+	lv_obj_t* tiles = lv_obj_find_by_name(lv_obj_find_by_name(UI::findView("move")->getRootPtr(), "positions"), "list");
+	ASSERT_NE(tiles, nullptr);
+	ASSERT_GE(lv_obj_get_child_count(tiles), 2u);
+	const auto openTile = [&](int32_t index)
+	{
+		lv_obj_send_event(lv_obj_get_child(tiles, index), LV_EVENT_CLICKED, nullptr);
+		return TestDialogs::shownNamed("move_position_dialog") != nullptr;
+	};
+	const auto label = [](const char* button)
+	{ return std::string(lv_label_get_text(lv_obj_find_by_name(TestDialogs::find(button), "label"))); };
+	const auto shows = [](const char* name) { return !lv_obj_has_flag(TestDialogs::find(name), LV_OBJ_FLAG_HIDDEN); };
+	const auto okEnabled = [] { return !lv_obj_has_state(TestDialogs::find("ok"), LV_STATE_DISABLED); };
+
+	// X's dialog offers homing X and turning its motors off, beside the pad that moves it
+	ASSERT_TRUE(openTile(0));
+	EXPECT_EQ(label("home"), _("move.axis_home", "X"));
+	EXPECT_EQ(label("disable_motors"), _("move.disable_axis_motors", 'X'));
+	EXPECT_FALSE(shows("blocked"));
+	EXPECT_TRUE(okEnabled());
+	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_position_actions.png");
+
+	// It moves X to the position typed
+	TestDialogs::enterOnPad("10");
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	ASSERT_FALSE(sent.empty());
+	EXPECT_NE(sent.back().find("G1 X10 F"), std::string::npos) << sent.back();
+	ASSERT_TRUE(openTile(0));
+
+	// Homing it asks first, as the dialog's next step: going back returns to the pad, homing nothing
+	const size_t sentAtFirst = sent.size();
+	lv_obj_send_event(TestDialogs::find("home"), LV_EVENT_CLICKED, nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr);
+	EXPECT_EQ(TestDialogs::host().shownSteps(), 2u) << "a step of the position's dialog";
+	EXPECT_EQ(TestDialogs::title(), _("move.home_generic_confirm.title", 'X'));
+	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_position_home_confirm.png");
+	TestDialogs::tapHeader("back");
+	EXPECT_NE(TestDialogs::shownNamed("move_position_dialog"), nullptr);
+	EXPECT_EQ(sent.size(), sentAtFirst);
+
+	// Agreed, it homes X alone, and the dialog goes too
+	lv_obj_send_event(TestDialogs::find("home"), LV_EVENT_CLICKED, nullptr);
+	TestDialogs::tap("yes");
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	ASSERT_FALSE(sent.empty());
+	EXPECT_EQ(sent.back(), "G28 X\n");
+
+	// Turning its motors off asks first, as the dialog's next step, then turns off X's alone
+	ASSERT_TRUE(openTile(0));
+	lv_obj_send_event(TestDialogs::find("disable_motors"), LV_EVENT_CLICKED, nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr);
+	EXPECT_EQ(TestDialogs::host().shownSteps(), 2u) << "a step of the position's dialog";
+	EXPECT_EQ(TestDialogs::title(), _("move.disable_axis_motors_confirm.title", 'X'));
+	TestDialogs::tap("yes");
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	EXPECT_EQ(sent.back(), "M18 X\n");
+
+	// Y can't move until homed: its tile still opens, to home it, but its dialog says so and moves nothing; the pad
+	// still shows the limits
+	EXPECT_FALSE(lv_obj_has_state(lv_obj_get_child(tiles, 1), LV_STATE_DISABLED));
+	ASSERT_TRUE(openTile(1));
+	EXPECT_TRUE(shows("blocked"));
+	EXPECT_EQ(TestDialogs::text("blocked"), _("move.home_first", 'Y'));
+	EXPECT_FALSE(TestDialogs::text("range").empty());
+	EXPECT_FALSE(okEnabled());
+	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/move_position_not_homed.png");
+	const size_t sentBefore = sent.size();
+	TestDialogs::enterOnPad("10");
+	EXPECT_EQ(sent.size(), sentBefore) << "no move";
+	TestDialogs::tap("cancel");
+
+	// On a delta the towers home together: the dialog homes them all, and an axis not homed says to
+	load_model_data(R"({"key":"","flags":"d99f","result":{"move":{"kinematics":{"name":"delta"}}}})"
+					"\n");
+	deliverModelEvents();
+	ASSERT_TRUE(openTile(1));
+	EXPECT_EQ(label("home"), _("move.home_all"));
+	EXPECT_EQ(label("disable_motors"), _("move.disable_axis_motors", 'Y'));
+	EXPECT_EQ(TestDialogs::text("blocked"), _("move.home_all_first"));
+	EXPECT_FALSE(okEnabled());
+	lv_obj_send_event(TestDialogs::find("home"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(TestDialogs::title(), _("move.home_all_confirm.title"));
+	TestDialogs::tap("yes");
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+	ASSERT_FALSE(sent.empty());
+	EXPECT_EQ(sent.back(), "G28\n");
+	UI::closeDialogs();
+	runTimers();
+	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
+TEST_F(TestHomeViewWithData, TurningMotorsOffTurnsOffOneAxisOnlyWhenItsLetterAloneIsGiven)
+{
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	StorageHelper::setData(ID_SHOW_CONFIRMATION_DIALOGS, false);
+	const auto disable = [&](std::string_view arg)
+	{
+		sent.clear();
+		UI::Xml::Actions::dispatch(lv_screen_active(), "actions.move.disable_motors", arg);
+		return sent.empty() ? std::string("nothing") : sent.back();
+	};
+
+	// An axis' letter alone turns off its motors
+	EXPECT_EQ(disable("X"), "M18 X\n");
+	// Anything else turns them all off, e.g. what a user's button kept from homing ("all", whose 'a' is no axis's)
+	EXPECT_EQ(disable(""), "M18\n");
+	EXPECT_EQ(disable("all"), "M18\n");
+	EXPECT_EQ(disable("XY"), "M18\n");
+	// A letter the printer has no axis called, too
+	EXPECT_EQ(disable("Q"), "M18\n");
 	UI::Xml::Services::setGcodeSender(nullptr);
 }
 
@@ -2003,22 +2835,121 @@ TEST_F(TestHomeViewWithData, MoveTabDoesNotJogPastALimit)
 
 	// Kept within the limits: X can't go further forwards, nor Z backwards; each can go the other way, as can Y
 	axes("true", "true");
-	EXPECT_TRUE(disabled(move, "x_increment"));
-	EXPECT_FALSE(disabled(move, "x_decrement"));
-	EXPECT_FALSE(disabled(move, "y_increment"));
-	EXPECT_FALSE(disabled(move, "y_decrement"));
-	EXPECT_FALSE(disabled(z, "increment"));
-	EXPECT_TRUE(disabled(z, "decrement"));
+	EXPECT_TRUE(disabled(move, "x_right"));
+	EXPECT_FALSE(disabled(move, "x_left"));
+	EXPECT_FALSE(disabled(move, "y_up"));
+	EXPECT_FALSE(disabled(move, "y_down"));
+	EXPECT_FALSE(disabled(z, "up"));
+	EXPECT_TRUE(disabled(z, "down"));
 
 	// Limits off (M564 S0): every way
 	axes("false", "true");
-	EXPECT_FALSE(disabled(move, "x_increment"));
-	EXPECT_FALSE(disabled(z, "decrement"));
+	EXPECT_FALSE(disabled(move, "x_right"));
+	EXPECT_FALSE(disabled(z, "down"));
 
 	// Limits apply only once an axis is homed
 	axes("true", "false");
-	EXPECT_FALSE(disabled(move, "x_increment"));
-	EXPECT_FALSE(disabled(z, "decrement"));
+	EXPECT_FALSE(disabled(move, "x_right"));
+	EXPECT_FALSE(disabled(z, "down"));
+}
+
+TEST_F(TestHomeViewWithData, AnAxisWithItsArrowsSwappedJogsTheOtherWay)
+{
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	openControlTab(0);
+	lv_obj_t* move = page<UI::LvObj>("move").getRootPtr();
+	lv_obj_t* z = lv_obj_find_by_name(move, "z_control");
+	const auto label = [](lv_obj_t* parent, const char* name)
+	{ return std::string(lv_label_get_text(lv_obj_find_by_name(lv_obj_find_by_name(parent, name), "label"))); };
+	const auto disabled = [](lv_obj_t* parent, const char* name)
+	{ return lv_obj_has_state(lv_obj_find_by_name(parent, name), LV_STATE_DISABLED); };
+	const auto press = [&](lv_obj_t* parent, const char* name)
+	{
+		lv_obj_send_event(lv_obj_find_by_name(parent, name), LV_EVENT_CLICKED, nullptr);
+		return sent.empty() ? std::string() : sent.back();
+	};
+	// Z homed at its lowest, kept within its limits
+	load_model_data(
+		R"({"key":"","flags":"d99f","result":{"move":{"limitAxes":true,"noMovesBeforeHoming":false,"axes":[)"
+		R"({"homed":true,"min":0,"max":200,"machinePosition":100,"userPosition":100},)"
+		R"({"homed":true,"min":0,"max":200,"machinePosition":100,"userPosition":100},)"
+		R"({"homed":true,"min":0,"max":180,"machinePosition":0,"userPosition":0}]}}})"
+		"\n");
+	deliverModelEvents();
+	EXPECT_EQ(label(z, "up"), "+");
+	EXPECT_FALSE(disabled(z, "up"));
+	EXPECT_TRUE(disabled(z, "down"));
+
+	// Swapped, as for a bed that drops as Z rises: up lowers Z, so it is the arrow stopped at the limit, and says so
+	UI::Xml::AxesSource::reverse('Z', true);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "Z");
+	EXPECT_EQ(label(z, "up"), "−");
+	EXPECT_EQ(label(z, "down"), "+");
+	EXPECT_TRUE(disabled(z, "up"));
+	EXPECT_FALSE(disabled(z, "down"));
+	EXPECT_NE(press(z, "down").find("G1 Z10 "), std::string::npos) << sent.back();
+
+	// X too: its right arrow jogs it backwards; Y, not swapped, is as it was
+	UI::Xml::AxesSource::reverse('X', true);
+	EXPECT_EQ(label(move, "x_right"), "X−");
+	EXPECT_EQ(label(move, "x_left"), "X+");
+	EXPECT_EQ(label(move, "y_up"), "Y+");
+	EXPECT_NE(press(move, "x_right").find("G1 X-10 "), std::string::npos) << sent.back();
+	EXPECT_NE(press(move, "y_up").find("G1 Y10 "), std::string::npos) << sent.back();
+
+	// A button made to jog a way, not an arrow, still jogs that way
+	UI::Xml::Actions::dispatch(move, "actions.move.jog", "X+");
+	EXPECT_NE(sent.back().find("G1 X10 "), std::string::npos) << sent.back();
+
+	// Put back, each on its own
+	UI::Xml::AxesSource::reverse('Z', false);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "X");
+	EXPECT_EQ(label(z, "up"), "+");
+	UI::Xml::AxesSource::reverse('X', false);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "");
+	EXPECT_EQ(label(move, "x_right"), "X+");
+	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
+TEST_F(TestHomeViewWithData, EachAxisArrowsAreSwappedInTheGeneralSettings)
+{
+	UI::openScreen(std::string_view("settings"));
+	settingsPage().setActiveTab(SETTINGS_GENERAL);
+	deliverModelEvents();
+	lv_obj_t* group = lv_obj_find_by_name(UI::findView("settings_general")->getRootPtr(), "jog_directions");
+	ASSERT_NE(group, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(group, LV_OBJ_FLAG_HIDDEN)) << "shown while connected";
+	lv_obj_t* list = lv_obj_find_by_name(group, "list");
+	ASSERT_EQ(lv_obj_get_child_count(list), 3u) << "a row for each of X, Y and Z";
+	const auto text = [](lv_obj_t* parent, const char* name)
+	{ return std::string(lv_label_get_text(lv_obj_find_by_name(parent, name))); };
+
+	// Each row: the axis, which arrow is its forward one, and what that jogs, the first while not swapped
+	lv_obj_t* x = lv_obj_get_child(list, 0);
+	lv_obj_t* z = lv_obj_get_child(list, 2);
+	EXPECT_EQ(text(x, "title"), "X");
+	EXPECT_EQ(text(x, "hint"), _("settings.hints.jog_right"));
+	EXPECT_EQ(text(z, "hint"), _("settings.hints.jog_up"));
+	EXPECT_EQ(text(lv_obj_find_by_name(z, "option_0"), "label"), "Z+");
+	EXPECT_EQ(text(lv_obj_find_by_name(z, "option_1"), "label"), "Z−");
+	EXPECT_TRUE(lv_obj_has_state(lv_obj_find_by_name(z, "option_0"), LV_STATE_CHECKED));
+
+	// Z's up arrow jogs Z− once chosen, on the Move tab too, and back
+	lv_obj_send_event(lv_obj_find_by_name(z, "option_1"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "Z");
+	EXPECT_TRUE(lv_obj_has_state(lv_obj_find_by_name(z, "option_1"), LV_STATE_CHECKED));
+	openControlTab(0);
+	lv_obj_t* column = lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "z_control");
+	EXPECT_EQ(text(lv_obj_find_by_name(column, "up"), "label"), "−");
+	lv_obj_send_event(lv_obj_find_by_name(z, "option_0"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_REVERSED_AXES), "");
+	EXPECT_EQ(text(lv_obj_find_by_name(column, "up"), "label"), "+");
+
+	// Its axes are the machine's: none while it isn't connected
+	OM::SetStatus(OM::PrinterStatus::disconnected);
+	deliverModelEvents();
+	EXPECT_TRUE(lv_obj_has_flag(group, LV_OBJ_FLAG_HIDDEN));
 }
 
 TEST_F(TestHomeViewWithData, MacroView)
@@ -2045,6 +2976,8 @@ TEST_F(TestHomeViewWithData, SettingsView)
 
 	settings.setActiveTab(SETTINGS_GENERAL);
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/general.png")
+	scrollToEnd("settings_general"); // Every axis' jog direction
+	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/general_end.png")
 
 	settings.setActiveTab(SETTINGS_DISPLAY);
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/display.png")
@@ -2098,13 +3031,8 @@ TEST_F(TestHomeViewWithData, WifiAsksForANewNetworksPassword)
 	UI::openScreen(std::string_view("settings"));
 	settingsPage().setActiveTab(SETTINGS_CONNECTION);
 	lv_obj_t* wifi = UI::findView("settings_wifi")->getRootPtr();
-	lv_obj_t* networks = lv_obj_find_by_name(wifi, "list");
+	lv_obj_t* networks = waitForWifiNetworks();
 	ASSERT_NE(networks, nullptr);
-	for (int i = 0; i < 50 && lv_obj_get_child_count(networks) == 0; i++) // Scanned on a thread of its own
-	{
-		std::this_thread::sleep_for(std::chrono::milliseconds(20));
-		deliverModelEvents();
-	}
 	ASSERT_GT(lv_obj_get_child_count(networks), 0u);
 
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/wifi_networks.png")
@@ -2556,14 +3484,14 @@ TEST_F(TestHomeViewWithData, EveryNumberPadOpens)
 
 	openControlTab(0);
 	{
-		// A position tile: the third is Z's
+		// A position tile, whose pad is its own dialog's: the third is Z's
 		UI::closeDialogs();
 		lv_obj_t* tiles =
 			lv_obj_find_by_name(lv_obj_find_by_name(UI::findView("move")->getRootPtr(), "positions"), "list");
 		ASSERT_NE(tiles, nullptr);
 		ASSERT_GE(lv_obj_get_child_count(tiles), 3u);
 		lv_obj_send_event(lv_obj_get_child(tiles, 2), LV_EVENT_CLICKED, nullptr);
-		EXPECT_NE(openNumberPad(), nullptr) << "move Z position";
+		EXPECT_NE(TestDialogs::shownNamed("move_position_dialog"), nullptr) << "move Z position";
 	}
 	openControlTab(1);
 	EXPECT_TRUE(tapShowsNumberPad("tools", nullptr, "active")) << "a heater's active target";
@@ -2659,8 +3587,7 @@ TEST_F(TestHomeViewWithData, ToolsTabSelectsToolsAndTurnsAPrintersSpindle)
 		lv_obj_find_by_name(lv_obj_find_by_name(card(4), "spindle"), "faster"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(sent.back(), "M568 P4 F6000\n") << "1000 rpm faster";
 
-	// The panel for the tool in use (a ds_scope builds it beside itself, so it is found from the page): Start turns
-	// it the way chosen
+	// The panel for the tool in use: Start turns it the way chosen
 	lv_obj_t* start = lv_obj_find_by_name(tools, "start");
 	ASSERT_NE(start, nullptr);
 	lv_obj_send_event(start, LV_EVENT_CLICKED, nullptr);
@@ -2670,6 +3597,19 @@ TEST_F(TestHomeViewWithData, ToolsTabSelectsToolsAndTurnsAPrintersSpindle)
 		lv_obj_find_by_name(lv_obj_find_by_name(tools, "direction"), "reverse"), LV_EVENT_CLICKED, nullptr);
 	lv_obj_send_event(start, LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(sent.back(), "M4 P0 S5000\n") << "in reverse";
+
+	// Short of room, its quick speeds and direction are a row, which opens them in a dialog
+	lv_obj_t* setupRow = lv_obj_find_by_name(tools, "setup_row");
+	ASSERT_NE(setupRow, nullptr);
+	ASSERT_FALSE(lv_obj_has_flag(setupRow, LV_OBJ_FLAG_HIDDEN)) << "the tab is short of room for them, with a spindle";
+	lv_obj_send_event(setupRow, LV_EVENT_CLICKED, nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("spindle_dialog"), nullptr);
+	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/tools_spindle_dialog.png");
+	lv_obj_send_event(lv_obj_get_child(lv_obj_find_by_name(TestDialogs::shownNamed("spindle_dialog"), "presets"), 1),
+					  LV_EVENT_CLICKED,
+					  nullptr);
+	EXPECT_EQ(sent.back(), "M568 P4 F12000\n") << "the second quick speed";
+	UI::closeDialogs();
 
 	// Turning, it shows how fast, and Stop stops it
 	load_model_data(
@@ -2681,11 +3621,16 @@ TEST_F(TestHomeViewWithData, ToolsTabSelectsToolsAndTurnsAPrintersSpindle)
 	lv_obj_send_event(lv_obj_find_by_name(tools, "stop"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(sent.back(), "M5 P0\n");
 
+	// Unload shows only while a filament is loaded: tool 0's extruder has none, tool 4's has "test"
+	const auto unload = [&](uint32_t number)
+	{ return lv_obj_find_by_name(lv_obj_find_by_name(card(number), "filament"), "unload"); };
+	EXPECT_TRUE(lv_obj_has_flag(unload(0), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_flag(unload(4), LV_OBJ_FLAG_HIDDEN));
+
 	// Unloading filament asks first
 	StorageHelper::setData(ID_SHOW_CONFIRMATION_DIALOGS, true);
 	const size_t before = sent.size();
-	lv_obj_send_event(
-		lv_obj_find_by_name(lv_obj_find_by_name(card(4), "filament"), "unload"), LV_EVENT_CLICKED, nullptr);
+	lv_obj_send_event(unload(4), LV_EVENT_CLICKED, nullptr);
 	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr);
 	EXPECT_EQ(TestDialogs::title(), _("filament.confirm_unload_title", "test"));
 	EXPECT_EQ(sent.size(), before) << "nothing sent before agreeing";
@@ -2867,4 +3812,235 @@ TEST_F(TestHomeViewWithData, SpeedFactorLimitsAreNotItsSlidersWindow)
 	EXPECT_EQ(speed.getMin(), 50.0f) << "the window follows";
 	UI::closeDialogs();
 	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
+TEST_F(TestHomeViewWithData, TheMoveTabSettlesWithDsFitsInsideItsDsFit)
+{
+	// The Large size with ten axes, where the Move tab's arrangements change the room of the Z offset's own ds_fits
+	UI::UiSize::set("large");
+	runTimers();
+	load_model_data_from_file("tests/object_model/test_bench/model_10_axes.json");
+	openControlTab(0);
+	lv_refr_now(nullptr);
+
+	// The positions change: every ds_fit has chosen within the frame, none still waiting to (each frame would lay
+	// the screen out again and again, which a slow screen can't keep up with)
+	for (int i = 0; i < 3; i++)
+	{
+		load_model_data(
+			fmt::format(R"({{"key":"","flags":"d99f","result":{{"move":{{"axes":[{{"userPosition":{:d}.5}}]}}}}}})",
+						i * 7) +
+			"\n");
+		deliverModelEvents();
+		lv_refr_now(nullptr);
+	}
+	std::function<void(lv_obj_t*)> settled = [&](lv_obj_t* obj)
+	{
+		if (const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(obj))
+		{
+			EXPECT_FALSE(fit->waiting()) << lv_obj_get_name(obj) << " chooses again every frame";
+		}
+		for (uint32_t i = 0; i < lv_obj_get_child_count(obj); i++)
+		{
+			settled(lv_obj_get_child(obj, static_cast<int32_t>(i)));
+		}
+	};
+	settled(page<UI::LvObj>("move").getRootPtr());
+	UI::UiSize::set("standard"); // For the tests after this one in the same process
+	runTimers();
+}
+
+TEST_F(TestHomeViewWithSimulator, TheStartPrintDialogShowsAJobsDetailsAndThumbnailOnAnyScreen)
+{
+	// A job with its details and its thumbnail, asked of the printer as the dialog opens
+	const auto open = []
+	{
+		openFilesTab(1);
+		// Listed once the printer has sent the folder again (the UI is built again at another size)
+		const auto listed = []
+		{
+			try
+			{
+				return fileItem(page<UI::LvObj>("files_jobs").getRootPtr(), "benchy.gcode");
+			}
+			catch (const std::runtime_error&)
+			{
+				return static_cast<lv_obj_t*>(nullptr);
+			}
+		};
+		for (int round = 0; round < 40 && listed() == nullptr; round++)
+		{
+			pollSimulator(1);
+			deliverModelEvents();
+			runTimers();
+		}
+		lv_obj_send_event(
+			fileItem(page<UI::LvObj>("files_jobs").getRootPtr(), "benchy.gcode"), LV_EVENT_CLICKED, nullptr);
+		lv_obj_t* dialog = openFileDialog();
+		for (int round = 0; round < 40 && dialog != nullptr &&
+							lv_obj_has_flag(lv_obj_find_by_name(dialog, "image"), LV_OBJ_FLAG_HIDDEN);
+			 round++)
+		{
+			pollSimulator(1);
+			deliverModelEvents();
+			runTimers();
+		}
+		lv_refr_now(nullptr);
+		return dialog;
+	};
+	struct Screen
+	{
+		const char* name;
+		int32_t width;
+		int32_t height;
+		const char* size;
+	};
+	for (const Screen& screen : {Screen{"landscape", 1024, 600, "standard"},
+								 Screen{"portrait", 600, 1024, "standard"},
+								 Screen{"large_portrait", 600, 1024, "large"}})
+	{
+		lv_display_set_resolution(nullptr, screen.width, screen.height);
+		UI::UiSize::set(screen.size);
+		runTimers();
+		lv_obj_t* dialog = open();
+		ASSERT_NE(dialog, nullptr) << screen.name;
+		EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(dialog, "details"), LV_OBJ_FLAG_HIDDEN)) << screen.name;
+		EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(dialog, "image"), LV_OBJ_FLAG_HIDDEN)) << screen.name;
+		EXPECT_EQUAL_PICTURE(fmt::format("home_view/simulator/start_print_{:s}.png", screen.name).c_str());
+		UI::closeDialogs();
+	}
+	UI::UiSize::set("standard");
+	runTimers();
+	lv_display_set_resolution(nullptr, 1024, 600);
+}
+
+TEST_F(TestHomeViewWithData, EveryDashboardWidgetFitsItsSizeWithoutScrolling)
+{
+	// What may scroll, by design: lists that can be longer than any room, `<widget>:<name of the part>`: one gauge, one
+	// heater, one fan, one file, one object, one command a line, as many as the printer has
+	const std::set<std::string> lists = {
+		"console_command_list:list",
+		"custom_gauges:list",
+		"fan_gauges:list",
+		"heater_gauges:list",
+		"sensor_gauges:list",
+		"temperatures:heaters",
+		"tools:tiles",
+		"tools:detail",
+		"files:rows",
+		"jobs:rows",
+		"macros:rows",
+		"object_cancel:list_area",
+		"fans:fans",
+		// Move's last resort, where even its stacked arrangement doesn't fit (move.xml)
+		"move:arrangement",
+		"move:jog",
+		// The tools widget's last resort: a tile per tool, bed and chamber (tools_overview.xml)
+		"tools:fit"};
+	std::vector<std::string> scrolling;
+	for (const char* size : {"standard", "large"})
+	{
+		UI::UiSize::set(size);
+		runTimers();
+		UI::openScreen(std::string_view("dashboard"), false);
+		auto& editor = UI::Xml::LayoutEditor::get();
+		editor.begin();
+		for (const char* id : {"tools", "temperature_graph", "job"})
+		{
+			editor.select("dashboard", id);
+			editor.removeSelected();
+		}
+		for (const auto& [id, widget] : UI::Xml::WidgetCatalogue::all())
+		{
+			if (std::find(widget.slots.begin(), widget.slots.end(), "dashboard") == widget.slots.end())
+			{
+				continue;
+			}
+			editor.selectPlace("dashboard");
+			const auto added = editor.add(id);
+			ASSERT_TRUE(added.has_value()) << id;
+			// At its default size, then its smallest
+			for (const char* at : {"default", "smallest"})
+			{
+				// One that can't be resized (the E-stop) has no smallest but its default
+				if (std::string_view(at) == "smallest" &&
+					!editor.place(
+						"dashboard", *added, {.x = 0, .y = 0, .w = widget.minSize.width, .h = widget.minSize.height}))
+				{
+					break;
+				}
+				lv_refr_now(nullptr);
+				lv_refr_now(nullptr);
+				lv_obj_t* item = UI::Xml::DsLayout::find("dashboard")->findItem(*added);
+				ASSERT_NE(item, nullptr) << id;
+				// A part scrolls where it holds more than its room: an image or a label holds nothing to scroll
+				std::function<void(lv_obj_t*)> scan = [&](lv_obj_t* obj)
+				{
+					if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN))
+					{
+						return;
+					}
+					const char* name = lv_obj_get_name(obj);
+					if (lv_obj_get_child_count(obj) > 0 && lv_obj_has_flag(obj, LV_OBJ_FLAG_SCROLLABLE) &&
+						(lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj) > 0 ||
+						 lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj) > 0) &&
+						!lists.contains(fmt::format("{:s}:{:s}", id, name ? name : "")))
+					{
+						scrolling.push_back(fmt::format("{:s} at {:s}, {:s}: {:s} by {:d} across, {:d} down",
+														id,
+														size,
+														at,
+														name ? name : "?",
+														lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj),
+														lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj)));
+					}
+					for (uint32_t i = 0; i < lv_obj_get_child_count(obj); i++)
+					{
+						scan(lv_obj_get_child(obj, static_cast<int32_t>(i)));
+					}
+				};
+				scan(item);
+			}
+			editor.select("dashboard", *added);
+			editor.removeSelected();
+		}
+		editor.cancel();
+	}
+	UI::UiSize::set("standard");
+	runTimers();
+	EXPECT_TRUE(scrolling.empty()) << fmt::format("{}", fmt::join(scrolling, "\n"));
+}
+
+TEST_F(TestHomeViewWithData, TheToolsTabGivesItsRoomBackWhenAToolWithASpindleIsDeselected)
+{
+	deliverModelEvents();
+	openControlTab(1);
+	lv_obj_t* tools = page<UI::LvObj>("tools").getRootPtr();
+	const auto arranged = [tools]
+	{
+		return fmt::format("{:s} {:s}",
+						   UI::Xml::DsFit::of(lv_obj_find_by_name(tools, "arrangement"))->chosen(),
+						   UI::Xml::DsFit::of(lv_obj_find_by_name(tools, "fit"))->chosen());
+	};
+	const auto use = [](const char* tools)
+	{
+		load_model_data(fmt::format(R"({{"key":"","flags":"d99f","result":{{"state":{{"currentTool":{:s}}},)"
+									R"("tools":[{{"state":"off"}},null,{{}},{{}},{{"state":"{:s}"}}]}}}})",
+									tools,
+									std::string_view(tools) == "4" ? "active" : "off") +
+						"\n");
+		deliverModelEvents();
+		lv_refr_now(nullptr);
+		lv_refr_now(nullptr);
+	};
+	const std::string roomy = arranged();
+	EXPECT_EQ(roomy, "side summary");
+
+	// The hybrid tool's spindle panel takes the side column's room: it is rows, and the tools a row each
+	use("4");
+	EXPECT_EQ(arranged(), "compact rows");
+
+	// Deselected, the panel goes, and the room comes back
+	use("-1");
+	EXPECT_EQ(arranged(), roomy);
 }

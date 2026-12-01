@@ -70,7 +70,11 @@ namespace UI::Xml
 							 "setting: the box is edged in the error colour (`setting_group_danger`)"},
 							{"fill",
 							 "\"true\" for a box that fills the group's height rather than its rows' (give the "
-							 "group a height, or flex_grow), e.g. for a list that scrolls in it"}}},
+							 "group a height, or flex_grow), e.g. for a list that scrolls in it"},
+							{"flush",
+							 "\"true\" for a group that is a flush dialog's content (`<ds_dialog flush>`), which "
+							 "titles it: the box has no edge or corners (`setting_group_flush`), its rows reaching "
+							 "the card's edges"}}},
 			xmlCreate,
 			xmlApply);
 	}
@@ -108,6 +112,10 @@ namespace UI::Xml
 		if (const char* danger = lv_xml_get_value_of(attrs, "danger"); danger != nullptr && lv_xml_to_bool(danger))
 		{
 			group->m_box.addStyle(Themes::getComponentStyles().setting_group_danger);
+		}
+		if (const char* flush = lv_xml_get_value_of(attrs, "flush"); flush != nullptr && lv_xml_to_bool(flush))
+		{
+			group->m_box.addStyle(Themes::getComponentStyles().setting_group_flush);
 		}
 		if (const char* fill = lv_xml_get_value_of(attrs, "fill"); fill != nullptr && lv_xml_to_bool(fill))
 		{

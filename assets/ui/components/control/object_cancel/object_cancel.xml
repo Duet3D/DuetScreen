@@ -3,57 +3,84 @@
   above it the one being printed, and a key to how they are drawn: still to print, being printed, cancelled (crossed
   out, not red: red means a fault). On the right, the objects listed. Tap one, on the bed or in the list, to choose
   it; until you do, the one being printed is chosen. The button below cancels the chosen object, or resumes it if it
-  is cancelled, asking first if confirmations are on.
+  is cancelled, asking first if confirmations are on. In the roomiest arrangement that fits (a ds_fit): in a portrait
+  view the list is under the bed, which takes the width, so it is as square as it can be.
 
   Fields and actions: src/UI/Presenters/Control/ObjectCancel/ObjectCancelPresenter.h
 -->
 <component presenter="object_cancel">
-	<view extends="lv_obj" width="100%" height="100%" flex_flow="row" scrollable="false">
+	<styles>
+		<!-- Side by side: the bed takes the width the list leaves, at least enough to tell the objects apart; in a
+			 portrait view nearly all of it, so the list goes under it -->
+		<style name="side_by_side" layout="flex" flex_flow="row"/>
+		<style name="bed" width="1" height="100%" flex_grow="1" min_width="200" min_height="200"/>
+		<style name="bed_portrait" min_width="90%"/>
+		<style name="side" width="34%" min_width="220" height="100%"/>
+		<!-- Stacked: the list under the bed, a share of the height, scrolling if it is long; the bed the rest -->
+		<style name="stacked" flex_flow="column"/>
+		<style name="bed_stacked" width="100%" height="1"/>
+		<style name="side_stacked" width="100%" min_width="0" height="40%"/>
+	</styles>
+
+	<view extends="lv_obj" width="100%" height="100%" scrollable="false">
 		<style name="bg_dark"/>
+		<style name="pad_zero"/>
+		<!-- The roomiest arrangement that fits: side (the list beside the bed) or stacked (under it) -->
+		<ds_fit name="arrangement" arrangements="side stacked" must_fit="arrangement.x bed.x side.x" width="100%"
+				height="100%" scrollable="false" style_pad_all="0">
+			<style name="bg_dark"/>
+			<style name="side_by_side"/>
+			<bind_style_if name="stacked" cond="fit.stacked"/>
 
-		<lv_obj name="bed" height="100%" flex_grow="1" flex_flow="column" scrollable="false">
-			<style name="card"/>
-			<style name="pad_base"/>
-			<ds_plot name="object_canvas" title_tag="tr.object_cancel.current_object_prefix" title_style="text_emphasis"
-					 bind_detail="presenter.current_object" bind_x_min="presenter.x_min" bind_x_max="presenter.x_max"
-					 bind_y_min="presenter.y_min" bind_y_max="presenter.y_max" width="100%" flex_grow="1"
-					 style_pad_all="0" style_pad_right="20">
-				<ds_plot_layer name="objects_layer">
-					<ds_list name="objects" list="presenter.objects" item="object_cancel_outline" width="100%"
-							 height="100%" style_pad_all="0" scrollable="false"/>
-				</ds_plot_layer>
-			</ds_plot>
-			<!-- The key: a small shape of each sort, and what it means (object_cancel_key.xml) -->
-			<lv_obj name="key" width="100%" height="content" flex_flow="row_wrap" scrollable="false"
-					style_flex_cross_place="center" style_pad_all="0" style_pad_column="20" style_pad_row="4">
-				<object_cancel_key name="to_print" title_tag="tr.object_cancel.to_print"/>
-				<object_cancel_key name="printing" title_tag="tr.object_cancel.printing" current="1"/>
-				<object_cancel_key name="cancelled" title_tag="tr.object_cancel.cancelled" cancelled="1"/>
+			<lv_obj name="bed" flex_flow="column" scrollable="false">
+				<style name="bed"/>
+				<bind_style_if name="bed_portrait" cond="size.portrait"/>
+				<bind_style_if name="bed_stacked" cond="fit.stacked"/>
+				<style name="card"/>
+				<style name="pad_base"/>
+				<ds_plot name="object_canvas" title_tag="tr.object_cancel.current_object_prefix" title_style="text_emphasis"
+						 bind_detail="presenter.current_object" bind_x_min="presenter.x_min" bind_x_max="presenter.x_max"
+						 bind_y_min="presenter.y_min" bind_y_max="presenter.y_max" width="100%" flex_grow="1"
+						 style_pad_all="0" style_pad_right="20">
+					<ds_plot_layer name="objects_layer">
+						<ds_list name="objects" list="presenter.objects" item="object_cancel_outline" width="100%"
+								 height="100%" style_pad_all="0" scrollable="false"/>
+					</ds_plot_layer>
+				</ds_plot>
+				<!-- The key: a small shape of each sort, and what it means (object_cancel_key.xml) -->
+				<lv_obj name="key" width="100%" height="content" flex_flow="row_wrap" scrollable="false"
+						style_flex_cross_place="center" style_pad_all="0" style_pad_column="20" style_pad_row="4">
+					<object_cancel_key name="to_print" title_tag="tr.object_cancel.to_print"/>
+					<object_cancel_key name="printing" title_tag="tr.object_cancel.printing" current="1"/>
+					<object_cancel_key name="cancelled" title_tag="tr.object_cancel.cancelled" cancelled="1"/>
+				</lv_obj>
 			</lv_obj>
-		</lv_obj>
 
-		<lv_obj name="side" width="34%" height="100%" flex_flow="column" scrollable="false" style_min_width="220">
-			<style name="card"/>
-			<style name="pad_gap"/>
-			<lv_obj name="list_area" width="100%" flex_grow="1" flex_flow="column" scroll_dir="ver" style_pad_all="0">
-				<ds_setting_group name="objects_group" title_tag="tr.object_cancel.objects" width="100%">
-					<ds_list name="list" list="presenter.objects" item="object_cancel_row">
-						<style name="setting_list"/>
-					</ds_list>
-				</ds_setting_group>
+			<lv_obj name="side" flex_flow="column" scrollable="false">
+				<style name="side"/>
+				<bind_style_if name="side_stacked" cond="fit.stacked"/>
+				<style name="card"/>
+				<style name="pad_gap"/>
+				<lv_obj name="list_area" width="100%" flex_grow="1" flex_flow="column" scroll_dir="ver" style_pad_all="0">
+					<ds_setting_group name="objects_group" title_tag="tr.object_cancel.objects" width="100%">
+						<ds_list name="list" list="presenter.objects" item="object_cancel_row">
+							<style name="setting_list"/>
+						</ds_list>
+					</ds_setting_group>
+				</lv_obj>
+				<ds_button name="cancel" bind_text="presenter.chosen.cancel_text" long_mode="wrap" width="100%" height="content"
+						   style_min_height="50">
+					<style name="danger_outline_btn"/>
+					<bind_flag_if_eq subject="presenter.chosen.shown" flag="hidden" ref_value="0"/>
+					<bind_flag_if_eq subject="presenter.chosen.cancelled" flag="hidden" ref_value="1"/>
+					<action trigger="clicked" name="presenter.object_cancel.cancel"/>
+				</ds_button>
+				<ds_button name="resume" bind_text="presenter.chosen.resume_text" long_mode="wrap" width="100%" height="content"
+						   style_min_height="50">
+					<bind_flag_if_eq subject="presenter.chosen.cancelled" flag="hidden" ref_value="0"/>
+					<action trigger="clicked" name="presenter.object_cancel.resume"/>
+				</ds_button>
 			</lv_obj>
-			<ds_button name="cancel" bind_text="presenter.chosen.cancel_text" long_mode="wrap" width="100%" height="content"
-					   style_min_height="50">
-				<style name="danger_outline_btn"/>
-				<bind_flag_if_eq subject="presenter.chosen.shown" flag="hidden" ref_value="0"/>
-				<bind_flag_if_eq subject="presenter.chosen.cancelled" flag="hidden" ref_value="1"/>
-				<action trigger="clicked" name="presenter.object_cancel.cancel"/>
-			</ds_button>
-			<ds_button name="resume" bind_text="presenter.chosen.resume_text" long_mode="wrap" width="100%" height="content"
-					   style_min_height="50">
-				<bind_flag_if_eq subject="presenter.chosen.cancelled" flag="hidden" ref_value="0"/>
-				<action trigger="clicked" name="presenter.object_cancel.resume"/>
-			</ds_button>
-		</lv_obj>
+		</ds_fit>
 	</view>
 </component>

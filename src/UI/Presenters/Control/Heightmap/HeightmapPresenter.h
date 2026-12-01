@@ -54,7 +54,10 @@ namespace UI
 		void onDisconnect() override;
 
 	  private:
-		/** Show a map's statistics: its points, area (mm²) and deviations (mm), in the displayed unit */
+		/**
+		 * Show a map's statistics: its points, area (mm²) and deviations (mm), in the displayed unit; none if it has no
+		 * points
+		 */
 		void showStats(int points, float areaMm2, float min, float max, float mean, float rms);
 
 		/** The X or Y span of a height map's axis, allowing for the current tool's offset */
@@ -114,7 +117,9 @@ namespace UI
 		Xml::StringSubject<48> m_max;				// …
 		Xml::StringSubject<48> m_mean;				// …
 		Xml::StringSubject<48> m_rms;				// …
+		Xml::IntSubject m_statsShown;				// `stats.shown`: 1 if a mesh with points is shown
 		Xml::IntSubject m_modeSubject;				// `mode`
+		Xml::IntSubject m_statisticsOpen;			// `statistics_open`: 1 while their dialog is open
 		Xml::IntSubject m_levellingUsable;			// 1 if the bed can be levelled
 		Xml::OmWatch m_directoriesWatch;			// Asks for the height maps once the system folder is known
 		Xml::OmWatch m_compensationWatch;			// Notes the map in use as it changes

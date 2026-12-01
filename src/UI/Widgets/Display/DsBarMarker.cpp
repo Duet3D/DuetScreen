@@ -3,6 +3,7 @@
  */
 
 #include "DsBarMarker.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/View/Actions.h"
@@ -19,16 +20,16 @@ namespace UI::Xml
 	/** How far a press must move, in px, to be a drag rather than a tap */
 	static constexpr int32_t DRAG_THRESHOLD = 2;
 
-	/** Width of the triangle's base, px */
+	/** Width of the triangle's base, px at the Standard size (see UiSize::px()) */
 	static constexpr int32_t TRIANGLE_WIDTH = 21;
 
-	/** How far outside the marker it can be tapped, px */
+	/** How far outside the marker it can be tapped, px at the Standard size */
 	static constexpr int32_t EXT_CLICK_AREA = 20;
 
 	DsBarMarker::DsBarMarker(const std::string& name, lv_obj_t* parent)
 		: Button(name, parent, "")
 	{
-		setExtClickArea(EXT_CLICK_AREA);
+		setExtClickArea(UiSize::px(EXT_CLICK_AREA));
 		// Added before any <action>, so a drag's click can be stopped before an action sees it
 		addEventCallback(eventCb, LV_EVENT_ALL, this);
 		show(m_value);
@@ -299,8 +300,9 @@ namespace UI::Xml
 		{
 			radius = std::min(lv_obj_get_width(root), lv_obj_get_height(root)) / 2;
 		}
-		int32_t right = tipX + TRIANGLE_WIDTH / 2;
-		int32_t left = tipX - TRIANGLE_WIDTH / 2;
+		const int32_t triangleWidth = UiSize::px(TRIANGLE_WIDTH);
+		int32_t right = tipX + triangleWidth / 2;
+		int32_t left = tipX - triangleWidth / 2;
 		if (right > area.x2 - radius)
 		{
 			const int32_t shift = right - (area.x2 - radius);

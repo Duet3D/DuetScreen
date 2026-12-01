@@ -1,5 +1,6 @@
 <!--
-  The sidebar down the left of the screen: a button per page and the drag-to-stop E-stop, placed by the sidebar's
+  The sidebar down the left of the screen, or along the bottom of a portrait one (source.screen.portrait): a button per
+  page and the drag-to-stop E-stop, placed by the sidebar's
   layout (layouts/sidebar.json) so the user can add, remove and reorder them. The Settings button and the E-stop are
   locked: they can be moved but not removed.
 
@@ -11,15 +12,24 @@
   button shadows aren't clipped at the edge).
 -->
 <component>
-	<view extends="lv_obj" scrollable="false" overflow_visible="true" ext_draw_size="1024">
+	<styles>
+		<!-- Down the left: as wide as the widest button, the buttons from the top -->
+		<style name="column" layout="flex" width="content" height="100%" flex_flow="column"/>
+		<!-- Along the bottom: as tall as the tallest button, the buttons sharing its width -->
+		<style name="row" layout="flex" width="100%" height="content" flex_flow="row"/>
+	</styles>
+
+	<view extends="lv_obj" width="content" height="content" scrollable="false" overflow_visible="true"
+		  ext_draw_size="1024">
 		<style name="sidebar"/>
 		<style name="pad_zero"/>
 
 		<!-- The buttons are the widgets of the sidebar's layout (layouts/sidebar.json), which the user can change -->
-		<ds_layout name="buttons" slot="sidebar" width="100%" height="100%" style_min_width="content" scrollable="false"
-				   overflow_visible="true" ext_draw_size="400" flex_flow="column" style_flex_main_place="start"
-				   style_flex_cross_place="center" style_flex_track_place="center">
+		<ds_layout name="buttons" slot="sidebar" scrollable="false" overflow_visible="true" ext_draw_size="400"
+				   style_flex_main_place="start" style_flex_cross_place="center" style_flex_track_place="center">
 			<style name="bg_dark"/>
+			<style name="column"/>
+			<bind_style_if_eq name="row" subject="source.screen.portrait" ref_value="1"/>
 		</ds_layout>
 	</view>
 </component>

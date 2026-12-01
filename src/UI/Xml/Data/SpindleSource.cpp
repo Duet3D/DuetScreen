@@ -47,6 +47,9 @@ namespace UI::Xml
 				"1 if it starts in reverse (actions.spindle.direction); while it turns, 1 if it turns in reverse");
 		f.field("can_reverse", m_canReverse, "1 if it can turn in reverse");
 		f.list("presets", m_presets, "Quick speeds, a quarter of its highest up to its highest");
+		f.field("dialog_open",
+				m_dialogOpen,
+				"1 while the dialog of its speed and direction is open (actions.spindle.open), which empties it");
 		f.field("presets_shown", m_presetsShown, "1 if there are quick speeds: its highest speed is known");
 	}
 
@@ -168,6 +171,11 @@ namespace UI::Xml
 			return;
 		}
 		update();
+	}
+
+	void SpindleSource::openDialog()
+	{
+		m_dialogOpen.set(1);
 	}
 
 	void SpindleSource::setSpeed(int32_t rpm)

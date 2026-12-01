@@ -1,0 +1,22 @@
+<!--
+  A tool's or heater's state in words, as a chip (the theme's chip_active, chip_standby, chip_fault) tinted as its tile's edge is (tools_tile.xml,
+  tools_heater_tile.xml): "Active", "Standby" or "Fault"; nothing while it is off, so idle rows stay quiet.
+
+      <tools_state_chip state="row.state" text="row.state_text"/>
+
+  Props:    state  the name of the state: "active", "standby", "off", "fault", "tuning" or "offline"
+            text   the name of the state in words, e.g. `row.state_text`, or `om.….state|translate:tr.temperature.status`
+-->
+<component>
+	<api>
+		<prop name="state" type="string" default="row.state"/>
+		<prop name="text" type="string" default="row.state_text"/>
+	</api>
+	<view extends="lv_label" bind_text="${text}" clickable="false">
+		<style name="chip"/>
+		<bind_style_if_eq name="chip_active" subject="${state}" ref_value="active"/>
+		<bind_style_if_eq name="chip_standby" subject="${state}" ref_value="standby"/>
+		<bind_style_if_eq name="chip_fault" subject="${state}" ref_value="fault"/>
+		<bind_flag_if_eq subject="${state}" flag="hidden" ref_value="off"/>
+	</view>
+</component>

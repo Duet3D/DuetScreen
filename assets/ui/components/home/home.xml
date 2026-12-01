@@ -1,28 +1,55 @@
 <!--
   The home screen: the status bar across the top, the sidebar down the left, and the main window, which shows one
-  page at a time (the dashboard when nothing else is open).
+  page at a time (the dashboard when nothing else is open). On a portrait screen (rotated by 90° or 270°) the sidebar
+  is a bar along the bottom instead, so the pages have the screen's whole width.
+
+  Where each part is in the grid is in the styles below, a landscape one and a portrait one for each, so that
+  source.screen.portrait can move them: attributes such as style_grid_cell_row_pos would win over any style added.
 
   Pages are <ds_view>s showing XML components. Each is registered with Navigation under its name, which the sidebar
   and <action name="actions.navigation.open" arg="…"/> use. Dialogs open on the dialog surface over the main window
   (<ds_dialog_host>), so the sidebar and the E-stop stay usable.
 
-  The console can sit beside the main window instead of being a page: give the grid a third column (fr(5)) and move
-  the console's <ds_view> out of main_window with style_grid_cell_column_pos="2".
+  The console can sit beside the main window instead of being a page: give the grid style a third column (fr(5)) and
+  move the console's <ds_view> out of main_window, into it, with a cell style of its own.
 -->
 <component>
-	<view extends="lv_obj" width="100%" height="100%"
-		  style_layout="grid" style_grid_column_dsc_array="content fr(9)" style_grid_row_dsc_array="content fr(1)">
+	<styles>
+		<!-- Landscape: the sidebar's column, then the status bar above the main window -->
+		<style name="grid" layout="grid" grid_column_dsc_array="content fr(1)" grid_row_dsc_array="content fr(1)"/>
+		<style name="status_bar_cell" grid_cell_column_pos="1" grid_cell_column_span="1" grid_cell_x_align="stretch"
+			   grid_cell_row_pos="0" grid_cell_row_span="1" grid_cell_y_align="start"/>
+		<!-- The main window's, which the dialog surface and the keyboard share -->
+		<style name="main_cell" grid_cell_column_pos="1" grid_cell_column_span="1" grid_cell_x_align="stretch"
+			   grid_cell_row_pos="1" grid_cell_row_span="1" grid_cell_y_align="stretch"/>
+		<!-- The keyboard, at the bottom of the main window's cell (after main_cell) -->
+		<style name="keyboard_cell" grid_cell_y_align="end"/>
+		<style name="sidebar_cell" grid_cell_column_pos="0" grid_cell_column_span="1" grid_cell_x_align="start"
+			   grid_cell_row_pos="0" grid_cell_row_span="2" grid_cell_y_align="stretch"/>
+
+		<!-- Portrait: one column, with the status bar, the main window, then the sidebar's row -->
+		<style name="grid_portrait" grid_column_dsc_array="fr(1)" grid_row_dsc_array="content fr(1) content"/>
+		<style name="status_bar_cell_portrait" grid_cell_column_pos="0"/>
+		<style name="main_cell_portrait" grid_cell_column_pos="0"/>
+		<style name="sidebar_cell_portrait" grid_cell_x_align="stretch" grid_cell_row_pos="2" grid_cell_row_span="1"
+			   grid_cell_y_align="end"/>
+	</styles>
+
+	<view extends="lv_obj" width="100%" height="100%">
 		<style name="text"/>
 		<style name="bg_dark"/>
 		<style name="pad_zero"/>
+		<style name="grid"/>
+		<bind_style_if_eq name="grid_portrait" subject="source.screen.portrait" ref_value="1"/>
 
-		<ds_view name="status_bar" view="status_bar" shown="true" height="content"
-				 style_grid_cell_x_align="stretch" style_grid_cell_column_pos="1" style_grid_cell_column_span="1"
-				 style_grid_cell_y_align="start" style_grid_cell_row_pos="0" style_grid_cell_row_span="1"/>
+		<ds_view name="status_bar" view="status_bar" shown="true" height="content">
+			<style name="status_bar_cell"/>
+			<bind_style_if_eq name="status_bar_cell_portrait" subject="source.screen.portrait" ref_value="1"/>
+		</ds_view>
 
-		<ds_view name="main_window" view="home_main_window" shown="true" height="100%" flex_grow="1"
-				 style_grid_cell_x_align="stretch" style_grid_cell_column_pos="1" style_grid_cell_column_span="1"
-				 style_grid_cell_y_align="stretch" style_grid_cell_row_pos="1" style_grid_cell_row_span="1">
+		<ds_view name="main_window" view="home_main_window" shown="true" height="100%">
+			<style name="main_cell"/>
+			<bind_style_if_eq name="main_cell_portrait" subject="source.screen.portrait" ref_value="1"/>
 			<ds_view name="dashboard" view="dashboard" home="true"/>
 			<ds_view name="console" view="console"/>
 			<ds_view name="control" view="control"/>
@@ -30,22 +57,29 @@
 			<ds_view name="settings" view="settings"/>
 		</ds_view>
 
-		<!-- After the main window, so a dragged E-stop passes over it -->
-		<ds_view name="sidebar" view="sidebar" shown="true" width="content"
-				 style_grid_cell_x_align="start" style_grid_cell_column_pos="0" style_grid_cell_column_span="1"
-				 style_grid_cell_y_align="stretch" style_grid_cell_row_pos="0" style_grid_cell_row_span="2"/>
+		<!-- After the main window, so a dragged E-stop passes over it. Its size is its content's across the sidebar
+			 (sidebar.xml); the grid stretches it along. -->
+		<ds_view name="sidebar" view="sidebar" shown="true" width="content" height="content">
+			<style name="sidebar_cell"/>
+			<bind_style_if_eq name="sidebar_cell_portrait" subject="source.screen.portrait" ref_value="1"/>
+		</ds_view>
 
 		<!-- While the user customises the screen: its toolbar, over the pages, sidebar and status bar -->
 		<ds_view name="customise" view="customise" shown="true"/>
 
 		<!-- Every dialog, one step at a time, over the main window (and the customise toolbar) -->
-		<ds_dialog_host name="dialogs"
-						style_grid_cell_x_align="stretch" style_grid_cell_column_pos="1" style_grid_cell_column_span="1"
-						style_grid_cell_y_align="stretch" style_grid_cell_row_pos="1" style_grid_cell_row_span="1"/>
+		<ds_dialog_host name="dialogs">
+			<style name="main_cell"/>
+			<bind_style_if_eq name="main_cell_portrait" subject="source.screen.portrait" ref_value="1"/>
+		</ds_dialog_host>
 
 		<!-- The shared dialogs, which open on the dialog surface -->
 		<ds_view name="factors" view="factors" shown="true"/>
+		<ds_view name="value_selector_dialogs" view="value_selector_dialogs" shown="true"/>
+		<ds_view name="tool_dialogs" view="tool_dialogs" shown="true"/>
 		<ds_view name="babystep_dialog" view="babystep_dialog" shown="true"/>
+		<ds_view name="homing_dialog" view="homing_dialog" shown="true"/>
+		<ds_view name="work_zero_dialog" view="work_zero_dialog" shown="true"/>
 		<ds_view name="file_dialog" view="file_dialog" shown="true"/>
 		<ds_view name="usb_dialog" view="usb_dialog" shown="true"/>
 
@@ -55,8 +89,10 @@
 		  The shared keyboard: a ds_textarea in any page or dialog finds it by its name, and brings it up. Last, so it is
 		  over the alerts too, but in the main window's grid cell (not floating), so it leaves the sidebar uncovered.
 		-->
-		<ds_keyboard name="keyboard" hidden="true" height="40%"
-					 style_grid_cell_x_align="stretch" style_grid_cell_column_pos="1" style_grid_cell_column_span="1"
-					 style_grid_cell_y_align="end" style_grid_cell_row_pos="1" style_grid_cell_row_span="1"/>
+		<ds_keyboard name="keyboard" hidden="true" height="40%">
+			<style name="main_cell"/>
+			<bind_style_if_eq name="main_cell_portrait" subject="source.screen.portrait" ref_value="1"/>
+			<style name="keyboard_cell"/>
+		</ds_keyboard>
 	</view>
 </component>

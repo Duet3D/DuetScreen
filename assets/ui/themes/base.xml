@@ -41,11 +41,6 @@
 		<const name="pad_tiny" value="1"/>
 		<const name="shadow_offset" value="3"/>
 		<const name="transition_time" value="80"/>
-		<!-- Size classes of a placed widget's place (see src/UI/Xml/Layout/PlacementScope.h): narrower or shorter
-			 than widget_regular_min is compact, from widget_expanded_min expanded. Pixels, like the fonts they
-			 follow: a theme with larger fonts raises them. -->
-		<const name="widget_regular_min" value="180"/>
-		<const name="widget_expanded_min" value="400"/>
 		<!-- The gap the screen leaves between widgets it places in a free layout, and which a dragged widget snaps to
 			 (see src/UI/Xml/Layout/Geometry.h) -->
 		<const name="widget_gap" value="5"/>
@@ -81,9 +76,17 @@
 		<style name="dialog_title" text_color="#text_header" text_font="font_header"/>
 		<style name="dialog_from" text_color="#text_muted" text_font="font_subdued"/>
 		<style name="dialog_icon_button" width="40" height="40" pad_all="8"/>
+		<!-- A step's own widgets in the header (<ds_dialog_header>), in a row between its title and the close button -->
+		<style name="dialog_header_items" width="content" height="content" layout="flex" flex_flow="row"
+			   flex_cross_place="center" flex_track_place="center" pad_all="0" pad_column="8"/>
 		<style name="dialog_body" pad_hor="14" pad_ver="12"/>
 		<style name="dialog_footer" width="100%" height="content" layout="flex" flex_flow="row" flex_main_place="end"
 			   pad_hor="14" pad_top="0" pad_bottom="12" pad_column="8"/>
+		<!-- A flush step (<ds_dialog flush>), whose content is rows, as a settings group's: they reach the card's
+			 edges, so their own padding lines them up with the title; a footer keeps the gap the body's padding would
+			 have left over it -->
+		<style name="dialog_body_flush" pad_all="0"/>
+		<style name="dialog_footer_flush" pad_top="12"/>
 		<style name="dialog_button" min_width="120" min_height="40" pad_hor="16"/>
 		<!-- A list in a dialog reads as rows, a rule under each, rather than as a stack of buttons -->
 		<style name="dialog_row" min_height="44" pad_hor="4" pad_ver="4" pad_column="10" radius="0" bg_opa="0"
@@ -101,6 +104,9 @@
 			   border_color="#border_muted" border_width="#border_width" border_opa="100%"/>
 		<style name="setting_group_title" text_color="#text_muted" text_font="font_emphasis" text_letter_space="1"
 			   pad_left="4"/>
+		<!-- A group's box that is a flush dialog's content (<ds_dialog flush>): no edge or corners of its own, its rows
+			 reaching the card's edges, ruled as ever -->
+		<style name="setting_group_flush" radius="0" border_width="0"/>
 		<!-- A group whose actions can't be undone: edged, and ruled, in the error colour -->
 		<style name="setting_group_danger" bg_color="#error" border_color="#error"/>
 		<!-- Rows listed in a group's box (a ds_list): ruled as the box's own rows are -->
@@ -121,6 +127,18 @@
 			   border_color="#border" border_width="#border_width" border_opa="100%"/>
 		<style name="chip_accent" text_color="#text" bg_color="#primary_muted" bg_opa="100%" border_width="0"
 			   outline_color="#primary" outline_width="1" outline_opa="100%" outline_pad="-1"/>
+		<!-- A heater's or tool's state as a chip (tools_state_chip.xml), in its state's colour as its tile's edge is -->
+		<style name="chip_active" text_color="#primary" border_color="#primary"/>
+		<style name="chip_standby" text_color="#secondary" border_color="#secondary"/>
+		<style name="chip_fault" text_color="#error" border_color="#error"/>
+		<!-- A group whose settings are side by side, one row (setting_group, then this): as tall as its tallest setting,
+			 each the row's colour, ruled from the next by its left edge (setting_across), the first's making the box's -->
+		<style name="setting_group_across" flex_flow="row" pad_column="0" bg_color="lighten(#bg, 0.025)"
+			   border_side="top|bottom|right"/>
+		<!-- A setting side by side with others in such a group: sharing the row (never narrower than it can wrap to, its
+			 control under its title), showing the group's colour, so a short one looks as tall as the rest -->
+		<style name="setting_across" width="1" flex_grow="1" bg_opa="0"
+			   border_side="left" border_color="#border_muted" border_width="#border_width" border_opa="100%"/>
 		<!-- A row's button: big enough to tap -->
 		<style name="setting_control" min_height="40" min_width="64" pad_hor="12"/>
 		<!-- A row's choice, or its way into more (a page, a dialog): the value, if any, and a chevron, plain on the row,
@@ -132,9 +150,14 @@
 		<style name="setting_controls" width="70%" height="content" layout="flex" flex_flow="row_wrap"
 			   flex_main_place="end" flex_cross_place="center" flex_track_place="end" pad_all="0" pad_row="8"
 			   pad_column="8" bg_opa="0" border_width="0"/>
-		<!-- One of a few options: buttons joined in a box, the chosen one checked -->
+		<!-- A slider in a setting's row: most of the row. It is never narrower than its buttons, value and a track to
+			 drag need (src/UI/Widgets/Inputs/Slider.h), so a row too narrow for it puts it under the setting's title
+			 (ds_setting wraps) -->
+		<style name="setting_slider" width="55%"/>
+		<!-- One of a few options: buttons joined in a box, the chosen one checked; joined on each line too where they
+			 wrap onto more (flex_flow="row_wrap", or a ds_list's flow="row_wrap") -->
 		<style name="setting_options" width="content" height="content" layout="flex" flex_flow="row" pad_all="0"
-			   pad_column="#border_width" bg_color="#border_muted" bg_opa="100%" radius="#radius" clip_corner="true"
+			   pad_column="#border_width" pad_row="#border_width" bg_color="#border_muted" bg_opa="100%" radius="#radius" clip_corner="true"
 			   border_color="#border_muted" border_width="#border_width" border_opa="100%"/>
 		<style name="setting_option" min_height="40" min_width="64" pad_hor="14" radius="0" border_width="0"
 			   shadow_width="0"/>
@@ -318,7 +341,11 @@
 		<style name="tab_button" merge="tab_btn"/>
 		<style name="tab_bar_side" bg_color="#bg" bg_opa="100%" radius="#radius" pad_all="8" pad_row="4"
 			   border_color="#border_muted" border_width="#border_width" border_opa="100%"/>
-		<style name="tab_button_top" merge="text_header" width="15%" height="100%" min_width="content" min_height="content"/>
+		<!-- A tab of a bar over (or under) the content: the tabs share the bar's width, a title too long for its share
+			 ending in "…". Its title is as a side tab's, so a bar that moves from the side to the top (on a narrow page)
+			 looks the same. -->
+		<style name="tab_button_top" width="1" flex_grow="1" height="100%" min_height="content" text_color="#text"
+			   text_font="font_title"/>
 		<style name="tab_button_side" width="100%" height="content" min_width="content" min_height="52" pad_hor="12" pad_ver="8" pad_column="12" bg_opa="0"
 			   border_width="0" shadow_width="0" text_color="#text" text_font="font_title"/>
 		<style name="tab_bg_focus" outline_pad="-#border_width"/>
@@ -454,7 +481,7 @@
 
 		<!-- Placed widgets (assets/ui/widgets): each is a card, headed by its title, its main value large and
 			 anything else in the detail style. The value is larger in a regular widget (widget_value_large) and
-			 larger still in an expanded one (widget_value_huge): see PlacementScope.h. -->
+			 larger still in an expanded one (widget_value_huge): see components/gauge/gauge_reading.xml. -->
 		<style name="widget_title" text_color="#text_muted" text_font="font_emphasis"/>
 		<style name="widget_value" text_color="#text" text_font="font_large"/>
 		<style name="widget_value_large" text_font="font_xlarge"/>

@@ -6,7 +6,9 @@
  */
 
 #include "UI/Core/Navigation.h"
-#include "UI/Styles/Theme.h"
+#include "UI/Styles/Font.h"
+#include "UI/Styles/UiSize.h"
+#include "UI/Widgets/Layout/DsFit.h"
 #include "UI/Widgets/Layout/DsLayout.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/LayoutStore.h"
@@ -50,23 +52,13 @@ namespace
 	constexpr std::string_view LABEL_WIDGET =
 		R"({"component": "test_label", "slots": ["test"], "settings": [{"name": "text", "kind": "text", "default": "Hi"}]})";
 
-	/* A widget showing which size classes its place has: `wide` unless compact across, `tall` unless compact down,
-	   `expanded` if expanded across, and `upright` if portrait */
+	/* A widget showing its shape: `upright` while it is portrait */
 	constexpr std::string_view SIZED = R"(
 		<component>
 			<view extends="lv_obj">
-				<lv_obj name="wide"><bind_flag_if cond="widget.width_class eq 0" flag="hidden"/></lv_obj>
-				<lv_obj name="tall"><bind_flag_if cond="widget.height_class eq 0" flag="hidden"/></lv_obj>
-				<lv_obj name="expanded"><bind_flag_if cond="widget.width_class lt 2" flag="hidden"/></lv_obj>
-				<lv_obj name="upright"><bind_flag_if cond="widget.portrait" flag="hidden" invert="true"/></lv_obj>
+				<lv_obj name="upright"><bind_flag_if cond="size.portrait" flag="hidden" invert="true"/></lv_obj>
 			</view>
 		</component>)";
-
-	/* A theme whose widgets need more room to be regular across: 250 pixels rather than the base theme's 180 */
-	constexpr std::string_view ROOMY_THEME = R"(
-		<theme name="roomy" extends="duetscreen">
-			<consts><const name="widget_regular_min" value="250"/></consts>
-		</theme>)";
 
 	constexpr std::string_view SIZED_WIDGET = R"({"component": "test_sized", "slots": ["test"]})";
 
@@ -95,7 +87,6 @@ class TestCustomise : public UiTestSuite
 		writeFile(m_userDir / "test/widgets/label.json", LABEL_WIDGET);
 		writeFile(m_userDir / "test/test_sized.xml", SIZED);
 		writeFile(m_userDir / "test/widgets/sized.json", SIZED_WIDGET);
-		writeFile(m_userDir / "test/themes/roomy.xml", ROOMY_THEME);
 		writeFile(m_userDir / "test/test.layout.json", LAYOUT);
 		m_view.reset();
 		UI::Xml::deinit();
@@ -159,8 +150,20 @@ TEST_F(TestCustomise, LayoutShowsItsWidgetsWithTheirSettings)
 
 TEST_F(TestCustomise, LayoutRebuildsOnlyWhatChanged)
 {
+	// Built again is told by deletion, not by address: a new widget can be given the old one's memory
+	const auto watchDeleted = [](lv_obj_t* obj, bool& deleted)
+	{
+		lv_obj_add_event_cb(
+			obj,
+			[](lv_event_t* e) { *static_cast<bool*>(lv_event_get_user_data(e)) = true; },
+			LV_EVENT_DELETE,
+			&deleted);
+	};
 	lv_obj_t* a = item("a");
-	lv_obj_t* b = item("b");
+	bool aDeleted = false;
+	watchDeleted(a, aDeleted);
+	bool bDeleted = false;
+	watchDeleted(item("b"), bDeleted);
 
 	Layout changed = *Layouts::find("test");
 	changed.items[0].x = 200; // Above b
@@ -168,8 +171,9 @@ TEST_F(TestCustomise, LayoutRebuildsOnlyWhatChanged)
 	save(changed);
 	lv_obj_update_layout(layout());
 
-	EXPECT_EQ(item("a"), a); // Moved, so kept
-	EXPECT_NE(item("b"), b); // Its settings changed, so built again
+	EXPECT_FALSE(aDeleted); // Moved, so kept
+	EXPECT_EQ(item("a"), a);
+	EXPECT_TRUE(bDeleted); // Its settings changed, so built again
 	EXPECT_EQ(text("b"), "Again");
 	lv_area_t area;
 	lv_obj_get_coords(item("a"), &area);
@@ -183,69 +187,33 @@ TEST_F(TestCustomise, LayoutRebuildsOnlyWhatChanged)
 	EXPECT_EQ(lv_obj_get_child_count(layout()), 1u);
 }
 
-TEST_F(TestCustomise, WidgetsFollowTheSizeClassesOfTheirCells)
+TEST_F(TestCustomise, WidgetsFollowTheShapeOfTheirPlace)
 {
 	Layout changed = *Layouts::find("test");
-	changed.items[0].widget = "sized"; // 200x100: regular across and compact down
+	changed.items[0].widget = "sized"; // 200x100
 	save(changed);
 	lv_obj_update_layout(layout());
 	lv_obj_t* sized = item("a");
-	EXPECT_TRUE(shown(sized, "wide"));
-	EXPECT_FALSE(shown(sized, "tall"));
-	EXPECT_FALSE(shown(sized, "expanded"));
 	EXPECT_FALSE(shown(sized, "upright"));
 
-	// Resized, it is kept, and follows its new size: 100x200
+	// Resized, it is kept, and follows its new shape: 100x200
 	changed.items[0].w = 100;
 	changed.items[0].h = 200;
 	save(changed);
 	lv_obj_update_layout(layout());
 	EXPECT_EQ(item("a"), sized);
-	EXPECT_FALSE(shown(sized, "wide"));
-	EXPECT_TRUE(shown(sized, "tall"));
 	EXPECT_TRUE(shown(sized, "upright"));
-
-	// 400x100: expanded across, from the base theme's widget_expanded_min
-	changed.items[0].w = 400;
-	changed.items[0].h = 100;
-	changed.items[1].y = 100; // Out of the way, below
-	changed.items[1].x = 0;
-	save(changed);
-	lv_obj_update_layout(layout());
-	EXPECT_TRUE(shown(sized, "expanded"));
 }
 
-TEST_F(TestCustomise, SizeClassesFollowTheThemesBreakpoints)
+TEST_F(TestCustomise, StripWidgetsHaveTheirOwnShape)
 {
-	Layout changed = *Layouts::find("test");
-	changed.items[0].widget = "sized"; // 200 wide: regular in the base theme
-	save(changed);
-	lv_obj_update_layout(layout());
-	lv_obj_t* sized = item("a");
-	ASSERT_TRUE(shown(sized, "wide"));
-
-	UI::Themes::Theme* original = UI::Themes::getCurrentTheme();
-	UI::Themes::Theme* roomy = UI::Themes::getThemeByName("roomy");
-	ASSERT_NE(roomy, nullptr);
-	roomy->setThemeActive();
-	EXPECT_EQ(item("a"), sized); // Not built again
-	EXPECT_FALSE(shown(sized, "wide")) << "200 is compact where regular starts at 250";
-
-	ASSERT_NE(original, nullptr);
-	original->setThemeActive();
-	EXPECT_TRUE(shown(sized, "wide"));
-}
-
-TEST_F(TestCustomise, StripWidgetsAreRegular)
-{
-	// A strip sizes its widgets by their content, so it doesn't measure them: tiny as it is, this one is regular
+	// Like any view, a widget in a strip has the shape of its root, wherever the strip puts it
 	Layout strip{.slot = "test", .kind = UI::Xml::LayoutKind::Strip};
 	strip.items = {{.id = "x", .widget = "sized"}};
 	save(strip);
 	lv_obj_update_layout(layout());
-	EXPECT_TRUE(shown(item("x"), "wide"));
-	EXPECT_TRUE(shown(item("x"), "tall"));
-	EXPECT_FALSE(shown(item("x"), "upright"));
+	lv_obj_t* x = item("x");
+	EXPECT_EQ(shown(x, "upright"), lv_obj_get_height(x) > lv_obj_get_width(x));
 }
 
 TEST_F(TestCustomise, StripKeepsTheLayoutsOrder)
@@ -675,6 +643,106 @@ TEST_F(TestCustomiseHome, TheToolbarIsDraggedByItsGrip)
 	EXPECT_EQ(after.x1, screenArea.x1);
 	EXPECT_EQ(after.y1, screenArea.y1);
 	EXPECT_EQUAL_SCREENSHOT("customise/toolbar_moved.png")
+}
+
+TEST_F(TestCustomiseHome, TheToolbarFitsTheScreenInOneLineOrWrapped)
+{
+	struct Screen
+	{
+		const char* name;		 // Its picture's
+		int32_t width;			 // Its resolution
+		int32_t height;			 // Its resolution
+		const char* size;		 // The UI size
+		const char* language;	 // The language
+		const char* arrangement; // How the bar's groups of buttons are laid out on it
+	};
+	const std::string typeface = UI::FontManager::getActiveTypefaceName();
+	UI::FontManager::setActiveTypeface("GoogleSansCode"); // The widest
+	for (const Screen& s : {Screen{"landscape", 1024, 600, "standard", "en-GB", "line"},
+							Screen{"portrait", 600, 1024, "standard", "en-GB", "line"},
+							Screen{"large_landscape", 1024, 600, "large", "en-GB", "line"},
+							Screen{"large_portrait", 600, 1024, "large", "en-GB", "line"},
+							Screen{"large_landscape_german", 1024, 600, "large", "de-DE", "wrapped"},
+							Screen{"small_portrait", 600, 640, "standard", "en-GB", "wrapped"}})
+	{
+		SCOPED_TRACE(s.name);
+		lv_display_set_resolution(nullptr, s.width, s.height);
+		UI::UiSize::set(s.size);
+		EXPECT_TRUE(i18n::setLanguage(s.language));
+		runTimers();
+		start();
+		lv_refr_now(nullptr);
+		EXPECT_EQ(UI::Xml::DsFit::of(toolbar())->chosen(), s.arrangement);
+
+		// Its groups run along the screen's longer side in one line, and beside each other across it wrapped
+		lv_obj_t* bar = lv_obj_find_by_name(toolbar(), "bar");
+		EXPECT_EQ(lv_obj_get_height(bar) > lv_obj_get_width(bar), s.height > s.width);
+
+		// Every button is whole, in the bar, and the bar in the screen
+		const auto inside = [](lv_obj_t* obj, lv_obj_t* area)
+		{
+			lv_area_t inner;
+			lv_area_t outer;
+			lv_obj_get_coords(obj, &inner);
+			lv_obj_get_coords(area, &outer);
+			return inner.x1 >= outer.x1 && inner.y1 >= outer.y1 && inner.x2 <= outer.x2 && inner.y2 <= outer.y2;
+		};
+		EXPECT_TRUE(inside(bar, toolbar()));
+		for (const char* name :
+			 {"grip", "add", "configure", "remove", "snap", "undo", "reset", "save", "load", "cancel", "done"})
+		{
+			lv_obj_t* button = lv_obj_find_by_name(bar, name);
+			EXPECT_TRUE(inside(button, bar)) << name;
+			EXPECT_EQ(lv_obj_get_scroll_right(button), 0) << name;
+			EXPECT_EQ(lv_obj_get_scroll_bottom(button), 0) << name;
+		}
+		EXPECT_EQUAL_PICTURE(fmt::format("customise/toolbar_{:s}.png", s.name).c_str());
+		UI::Xml::LayoutEditor::get().cancel();
+	}
+	EXPECT_TRUE(i18n::setLanguage("en-GB"));
+	UI::UiSize::set("standard");
+	UI::FontManager::setActiveTypeface(typeface);
+	lv_display_set_resolution(nullptr, 1024, 600);
+	runTimers();
+}
+
+TEST_F(TestCustomiseHome, ADraggedToolbarStaysOnTheScreenWhenItTurns)
+{
+	start();
+	lv_obj_t* bar = lv_obj_find_by_name(toolbar(), "bar");
+	const auto area = [bar]
+	{
+		lv_refr_now(nullptr);
+		lv_area_t coords;
+		lv_obj_get_coords(bar, &coords);
+		return coords;
+	};
+	const auto expectOnScreen = [&area]
+	{
+		const lv_area_t bounds = area();
+		EXPECT_GE(bounds.x1, 0);
+		EXPECT_GE(bounds.y1, 0);
+		EXPECT_LT(bounds.x2, lv_display_get_horizontal_resolution(nullptr));
+		EXPECT_LT(bounds.y2, lv_display_get_vertical_resolution(nullptr));
+	};
+
+	// Into the bottom right corner, then the screen turned, and back: where it was dragged to
+	const lv_point_t grip = middleOf(lv_obj_find_by_name(bar, "grip"));
+	drag(grip, {grip.x + 1000, grip.y + 1000});
+	const lv_area_t dragged = area();
+	lv_display_set_resolution(nullptr, 600, 1024); // Which ends customising
+	update();
+	start();
+	expectOnScreen();
+	EXPECT_GT(lv_obj_get_height(bar), lv_obj_get_width(bar));
+	lv_display_set_resolution(nullptr, 1024, 600);
+	update();
+	start();
+	const lv_area_t back = area();
+	EXPECT_EQ(back.x1, dragged.x1);
+	EXPECT_EQ(back.y1, dragged.y1);
+	EXPECT_EQ(back.x2, dragged.x2);
+	EXPECT_EQ(back.y2, dragged.y2);
 }
 
 TEST_F(TestCustomiseHome, TextSettingsAreTypedInTheSettingsAboveTheKeyboard)

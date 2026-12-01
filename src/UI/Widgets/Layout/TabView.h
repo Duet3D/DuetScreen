@@ -52,6 +52,13 @@ namespace UI
 		void setTabMaxWidth(lv_coord_t width);
 
 		/**
+		 * With the bar down a side, keep the content at least `width` wide, so the tab view is as wide as the two need,
+		 * overflowing a narrower place (which a <ds_fit> can see, to put the bar over the content instead). With the
+		 * bar over the content, the content has the whole width, whatever it is.
+		 */
+		void setContentMinWidth(lv_coord_t width);
+
+		/**
 		 * Show `icon`, a file from the icon set, on tab `index`'s button
 		 * @return false if there is no such tab
 		 */
@@ -76,6 +83,9 @@ namespace UI
 		bool isTabAvailable(size_t index);
 
 	  private:
+		/** Keep the content as wide as setContentMinWidth() asks, with the bar down a side; else as wide as it is */
+		void fitContentMinWidth();
+
 		/** Lay out the tab bar and content area */
 		void init();
 
@@ -95,13 +105,24 @@ namespace UI
 		 */
 		void fitTabTitle(TabButton& button);
 
+		/**
+		 * Over the content, the tabs share the bar: where a title wouldn't fit its tab's share, every tab shows only
+		 * its icon, rather than titles cut short to "…" (if every tab has an icon). Down a side, the titles show.
+		 */
+		void fitTopTitles();
+
+		/** The tab bar was laid out again, perhaps another width or other tabs shown: fit the titles again */
+		static void barLayoutChangedCb(lv_event_t* e);
+
 		List<TabButton> m_tabButtons{"tab_buttons", getRoot()};
 		LvContainer m_tabContent{"tab_content", getRoot()};
 
 		std::vector<std::unique_ptr<LvContainer>> m_tabs;
 		size_t m_currentTabIndex = -1;
+		lv_coord_t m_contentMinWidth = 0;			 // The content's least width with the bar down a side
 		lv_dir_t m_barSide = LV_DIR_TOP;			 // The side of the content the tab bar is on
 		lv_coord_t m_tabMaxWidth = LV_COORD_MAX;	 // The widest a tab's button may be (setTabMaxWidth())
+		bool m_iconsOnly = false;					 // Whether the tabs show only their icons (fitTopTitles())
 		std::unique_ptr<LvContainer> m_endSpacer; // Before the first tab pinned to the end (pinToEnd()), if any
 	};
 } // namespace UI

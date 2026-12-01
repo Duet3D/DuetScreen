@@ -21,8 +21,8 @@
 #else
 /**
  * Compare the display with reference image `path` (under tests/ref_imgs/), whatever the display's size. A missing
- * reference is created; a picture that differs from it, in its pixels or its size, is saved beside it as `_err`, for
- * run_tests.py to review. Use EXPECT_EQUAL_PICTURE, which lets Model events through and holds the UI lock first.
+ * reference is created; one that can't be read fails; a picture that differs from it, in its pixels or its size, is
+ * saved beside it as `_err`, for run_tests.py to review. Use EXPECT_EQUAL_PICTURE, which lets Model events through and holds the UI lock first.
  * @return whether it matches
  */
 bool comparePicture(const char* path);

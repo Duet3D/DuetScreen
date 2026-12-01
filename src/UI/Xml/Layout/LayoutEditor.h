@@ -9,6 +9,9 @@
  * cancel() shows the saved layouts again. Undo goes back one change at a time; a drag (beginGesture() to
  * endGesture()) is one change, however many steps it takes.
  *
+ * A draft is of the layout the screen shows, so on a portrait screen the portrait layouts are edited (see
+ * LayoutStore.h). The screen can't turn while editing: whatever turns it cancels the edit first.
+ *
  * The editor knows nothing of widgets on the screen: <ds_layout> turns touches into calls here, and the customise
  * presenter (UI/Presenters/Customise) its toolbar's buttons. Both learn of changes as an EditorListener.
  */
@@ -130,6 +133,8 @@ namespace UI::Xml
 		/**
 		 * Show `layouts` (e.g. a saved layout) in their slots, as one change. A layout for a slot that isn't being
 		 * edited, or of another kind than its slot's, is left out; slots it has no layout for are kept as they are.
+		 * Each takes the orientation of the draft it replaces: one saved on a landscape screen and loaded on a
+		 * portrait one becomes the portrait layout, scaled to fit, and leaves the landscape layout as it was.
 		 * @return how many slots were changed
 		 */
 		size_t apply(const std::vector<Layout>& layouts);

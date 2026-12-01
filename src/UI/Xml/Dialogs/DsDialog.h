@@ -55,6 +55,9 @@ namespace UI::Xml
 		/** From `alert` */
 		bool alert() const override { return m_alert; }
 
+		/** From `flush` */
+		bool flush() const override { return m_flush; }
+
 		/** Empty the subject, then raise `dismissed` */
 		void dismissed() override;
 
@@ -93,6 +96,7 @@ namespace UI::Xml
 		Size m_size;							// The card's size
 		bool m_blocking = false;				// `blocking`
 		bool m_alert = false;					// `alert`
+		bool m_flush = false;					// `flush`
 		std::optional<std::string> m_openValue; // `open_value`, if given
 	};
 } // namespace UI::Xml

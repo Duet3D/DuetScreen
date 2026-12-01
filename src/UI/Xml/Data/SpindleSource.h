@@ -60,6 +60,9 @@ namespace UI::Xml
 		/** Start the tool in use's spindle at `rpm` from now on (M568 F) */
 		void setSpeed(int32_t rpm);
 
+		/** Open the dialog of its speed and direction: `dialog_open` 1, which the dialog empties as it closes */
+		void openDialog();
+
 		/** `rpm` as shown, its thousands apart, e.g. "12 000" */
 		static std::string rpmText(int64_t rpm);
 
@@ -91,5 +94,6 @@ namespace UI::Xml
 		IntSubject m_canReverse;		   // `can_reverse`
 		List<SpindlePresetRow> m_presets;  // `presets`
 		IntSubject m_presetsShown;		   // `presets_shown`
+		IntSubject m_dialogOpen;		   // `dialog_open`: 1 while the dialog of its speed and direction is open
 	};
 } // namespace UI::Xml

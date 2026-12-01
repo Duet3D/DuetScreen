@@ -917,10 +917,10 @@ namespace Sim
 			}
 			if (const auto state = command.integer('A'))
 			{
-				// The tool's heaters, as the tool: off, standby or active
+				// The tool's heaters: off, standby or active. The tool itself is left as it is: a heater made active
+				// selects no tool, and one put on standby or off deselects none
 				static constexpr const char* states[] = {"off", "standby", "active"};
 				const char* chosen = states[std::clamp(*state, 0, 2)];
-				m_tools[static_cast<size_t>(tool)].state = chosen;
 				for (const int heater : heaters)
 				{
 					if (heater >= 0 && static_cast<size_t>(heater) < m_heaters.size() &&

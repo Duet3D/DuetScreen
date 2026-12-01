@@ -12,16 +12,25 @@
  *
  * Each prompt is an XML component with a presenter of its own (assets/ui/components/dialogs/dialog_*.xml,
  * PromptPresenters.h). A prompt asked for by a widget (`asker`) goes when the widget does, handing back nothing.
+ * Code with a question of its own asks it the same way, with its own component and presenter: open().
  */
 
 #pragma once
 
+#include "DialogStep.h"
 #include "helix_xml.h"
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
+
+namespace UI::Xml
+{
+	class PromptStep;
+	class XmlPresenter;
+} // namespace UI::Xml
 
 namespace UI::Xml::Prompts
 {
@@ -97,6 +106,24 @@ namespace UI::Xml::Prompts
 
 	/** Ask a yes or no question. @return false if it couldn't be shown */
 	bool askQuestion(QuestionRequest request);
+
+	/**
+	 * Ask with a prompt of one's own: build `component` with `presenter` as a step of the dialog surface of `asker`'s
+	 * screen (the screen shown if it is nullptr), give the presenter the question and the step it answers through
+	 * with `ask`, and open it
+	 * @param title The step's title, shown in the card's header
+	 * @param size The card's size while it shows
+	 * @param asker The widget asking, which the prompt goes with; nullptr for none
+	 * @param onDismissed Called if the user leaves without answering; nullptr for nothing
+	 * @return false if it couldn't be shown
+	 */
+	bool open(const std::string& component,
+			  std::shared_ptr<XmlPresenter> presenter,
+			  const std::string& title,
+			  DialogStep::Size size,
+			  lv_obj_t* asker,
+			  const std::function<void(PromptStep&)>& ask,
+			  std::function<void()> onDismissed = nullptr);
 
 	/**
 	 * Ask the question if the user has actions confirmed first (the setting), else go straight on with `onYes`

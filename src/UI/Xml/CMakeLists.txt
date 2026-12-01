@@ -22,7 +22,7 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/Dialogs/DialogHost.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Dialogs/DialogHostPresenter.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Dialogs/DsDialog.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/Dialogs/DsDialogFooter.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/Dialogs/DialogParts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Dialogs/NumberPad.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Dialogs/PromptPresenters.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Dialogs/PromptStep.cpp
@@ -41,6 +41,7 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/ObjectModelSource.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/PrinterModel.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/ResponseSource.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/Data/ScreenSource.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/SettingsSource.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/SimulatorSource.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/SystemSource.cpp
@@ -54,7 +55,6 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/LayoutEditor.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/LayoutLibrary.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/LayoutStore.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/Layout/PlacementScope.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/Snap.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/WidgetCatalogue.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Om/Converters.cpp
@@ -80,5 +80,6 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/View/SelectorActions.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/View/ValueSelector.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/View/XmlPresenter.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/View/SizeScope.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/View/XmlView.cpp
 )

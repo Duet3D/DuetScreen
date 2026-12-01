@@ -1,0 +1,16 @@
+<!--
+  How the Bed tab colours the mesh's values: fixed (the same range for every mesh) or auto (the mesh's own range),
+  two options joined in a box, the one in use checked.
+
+  Fields:   presenter.mode (src/UI/Presenters/Control/Heightmap/HeightmapPresenter.h)
+  Actions:  presenter.heightmap.mode
+-->
+<component>
+	<view extends="lv_obj">
+		<style name="setting_options"/>
+		<option_button name="heightmap_fixed" translation_tag="tr.heightmap.fixed" flex_grow="1"
+					   style_min_width="content" subject="presenter.mode" value="0" action="presenter.heightmap.mode" arg="fixed"/>
+		<option_button name="heightmap_auto" translation_tag="tr.heightmap.auto" flex_grow="1"
+					   style_min_width="content" subject="presenter.mode" value="1" action="presenter.heightmap.mode" arg="auto"/>
+	</view>
+</component>

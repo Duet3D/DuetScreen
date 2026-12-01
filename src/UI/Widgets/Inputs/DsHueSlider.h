@@ -38,8 +38,14 @@ namespace UI::Xml
 		/** `bind_chroma` observer */
 		static void chromaObserverCb(lv_observer_t* observer, lv_subject_t* subject);
 
-		/** Keep the hues under the slider's bar, the same size and shape */
-		static void barEventCb(lv_event_t* e);
+		/** Keep the hues under the slider's bar, the same size: run when the row lays it out (it can move unresized) */
+		static void placeHuesCb(lv_event_t* e);
+
+		/** The bar's style changed: give the hues its shape again */
+		static void shapeHuesCb(lv_event_t* e);
+
+		/** Give the hues the bar's shape, its rounded corners */
+		void shapeHues();
 
 		/** Draw every hue */
 		void render();
@@ -47,5 +53,6 @@ namespace UI::Xml
 		std::unique_ptr<Canvas> m_hues; // The hues, under the bar
 		float m_lightness = 0.5f;		// OKLCH lightness they are shown at
 		float m_chroma = 0.1f;			// OKLCH chroma they are shown at
+		lv_area_t m_placedFor{};		// Where the bar was when the hues were last put under it
 	};
 } // namespace UI::Xml

@@ -1,6 +1,6 @@
 <!--
   The beds' and chambers' heaters, a row each (tools_slot_heater.xml), in a group shown while there is one: under the tools
-  on the Control page's Tools tab (tools_list.xml) and in the dashboard's tools widget (dashboard_tools.xml).
+  in a tools list (tools_list.xml, tools_summary.xml).
 
   Data:     om.heat.bedHeaters, om.heat.chamberHeaters
 -->

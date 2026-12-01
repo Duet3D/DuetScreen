@@ -1,0 +1,45 @@
+<!--
+  The Move tab's settings where there isn't room for their rows (move.xml shows this instead of move_jog_choices.xml
+  and move_coordinates.xml when the tab is short or narrow): the jog step, the jog speed and the coordinates, side by
+  side in one box, each its value under its title. The step and speed open their dialogs (value_selector_dialog.xml,
+  hosted by value_selector_dialogs.xml), where their presets are; the coordinates open their two options.
+
+  Data:     source.jog.distance.*, source.jog.feedrate.* (src/UI/Xml/Data/JogSource.h),
+            source.settings.machine_position_mode (declared in src/UI/Presenters/Control/Move/MoveActions.cpp)
+  Actions:  actions.selector.open, actions.settings.set
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="content" scrollable="false">
+		<style name="setting_group"/>
+		<style name="setting_group_across"/>
+
+		<ds_setting name="distance" title_tag="tr.move.step" title_over="true">
+			<style name="setting_row_compact"/>
+			<style name="setting_across"/>
+			<ds_button name="value" bind_text="source.jog.distance.text">
+				<style name="setting_control"/>
+				<action trigger="clicked" name="actions.selector.open" arg="jog.distance"/>
+			</ds_button>
+		</ds_setting>
+
+		<ds_setting name="feedrate" title_tag="tr.move.speed" title_over="true">
+			<style name="setting_row_compact"/>
+			<style name="setting_across"/>
+			<ds_button name="value" bind_text="source.jog.feedrate.text">
+				<style name="setting_control"/>
+				<action trigger="clicked" name="actions.selector.open" arg="jog.feedrate"/>
+			</ds_button>
+		</ds_setting>
+
+		<ds_setting name="coordinates" title_tag="tr.move.coordinates" title_over="true">
+			<style name="setting_row_compact"/>
+			<style name="setting_across"/>
+			<ds_choice name="choice" title_tag="tr.move.coordinates"
+					   bind_options="source.settings.machine_position_mode_options"
+					   bind_selected="source.settings.machine_position_mode">
+				<style name="setting_control"/>
+				<action trigger="value_confirmed" name="actions.settings.set" arg="machine_position_mode"/>
+			</ds_choice>
+		</ds_setting>
+	</view>
+</component>

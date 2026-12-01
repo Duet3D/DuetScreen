@@ -214,6 +214,8 @@
       "level_bed_hint": "Esegue bed.g (G32)",
       "level": "Livella",
       "no_maps": "Nessuna mesh salvata: tasta il piano per crearne una",
+      "no_statistics": "Nessuna mesh da mostrare: tasta il piano o scegli una mesh salvata",
+      "no_mesh_shown": "Nessuna mesh da mostrare",
       "mesh": "Mesh:",
       "no_mesh": "Nessuna",
       "select_mesh": "Scegli una mesh"
@@ -274,6 +276,7 @@
       "distance": "Passo ({:s})",
       "feedrate": "Velocità ({:s})",
       "disable_motors": "Motori spenti",
+      "disable_axis_motors": "Disattiva motori {:c}",
       "machine_position": "Pos. macchina ({:s})",
       "set_position": "Imposta posizione assoluta per l'asse {:c}",
       "tool_position": "Pos. utensile ({:s})",
@@ -293,8 +296,14 @@
         "title": "Conferma disattivazione motori",
         "text": "Sei sicuro di voler disattivare tutti i motori?"
       },
+      "disable_axis_motors_confirm": {
+        "title": "Conferma disattivazione motori {:c}",
+        "text": "Sei sicuro di voler disattivare i motori dell'asse {:c}?"
+      },
       "homing": "Azzeramento",
       "not_homed": "Non azzerato",
+      "home_first": "Prima fai home di {:c}",
+      "home_all_first": "Prima fai home di tutti",
       "z_offset": "Offset Z",
       "work_zero": "Zero pezzo qui",
       "workplace": "Sistema di lavoro",
@@ -469,6 +478,7 @@
       "groups": {
         "language_keyboard": "Lingua e tastiera",
         "machine": "Controllo della macchina",
+        "jog_directions": "Direzioni di movimento",
         "screen": "Schermo",
         "appearance": "Aspetto",
         "home": "Schermata iniziale",
@@ -509,6 +519,8 @@
         "confirmations": "Chiedi prima delle azioni che modificano la macchina",
         "units": "Come lo schermo mostra distanze e velocità. I movimenti sono convertiti nelle unità del Duet (G20/G21)",
         "job_progress": "Cosa misura la barra di avanzamento",
+        "jog_right": "Cosa muove la freccia destra",
+        "jog_up": "Cosa muove la freccia su",
         "screensaver": "Secondi senza tocchi prima che lo schermo si attenui; 0 per mai",
         "colours": "Tonalità d'accento e croma",
         "customise": "Aggiungi, sposta e ridimensiona i widget della dashboard",
@@ -988,11 +1000,7 @@
       "button": "Pulsante",
       "button_desc": "Un pulsante che fa ciò che scegli al tocco o alla pressione prolungata",
       "sidebar_button_desc": "Un pulsante della barra laterale che fa ciò che scegli al tocco o alla pressione prolungata",
-      "status_button_desc": "Un piccolo pulsante che fa ciò che scegli al tocco o alla pressione prolungata",
-      "tools_style": "Stile",
-      "tools_style_auto": "Automatico",
-      "tools_style_equal": "Tutti allo stesso modo",
-      "tools_style_summary": "Uno, con gli altri riassunti"
+      "status_button_desc": "Un piccolo pulsante che fa ciò che scegli al tocco o alla pressione prolungata"
     },
     "actions": { /* Actions a user may choose for a widget */
       "none": "Niente",

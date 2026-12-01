@@ -1,7 +1,7 @@
 <!--
   How far and how fast a jog goes: a row each, its title over its unit, then its presets, which scroll sideways if there
-  isn't room for them all. Tap one to use it; hold it to change it. The `jog_choices` widget
-  (widgets/motion/jog_choices.json) too.
+  isn't room for them all. Tap one to use it; hold it to change it. The `jog_choices` widget shows it where it has
+  room (move_jog_choices_widget.xml).
 
   Data:     the global source.jog.* (src/UI/Xml/Data/JogSource.h), shared by every view that jogs
   Actions:  actions.selector.pick, actions.selector.edit_choice (in value_selector_choice.xml)

@@ -16,21 +16,24 @@
 			<ds_setting name="primary_hue" title_tag="tr.theme.primary_hue">
 				<ds_hue_slider name="slider" label_tag="tr.theme.primary_hue" label_shown="false" numberpad="true"
 							   bind_value="presenter.primary_hue" bind_lightness="presenter.primary.lightness"
-							   bind_chroma="presenter.primary.chroma" width="60%" height="content">
+							   bind_chroma="presenter.primary.chroma" height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="presenter.preview.primary_hue"/>
 				</ds_hue_slider>
 			</ds_setting>
 			<ds_setting name="secondary_hue" title_tag="tr.theme.secondary_hue">
 				<ds_hue_slider name="slider" label_tag="tr.theme.secondary_hue" label_shown="false" numberpad="true"
 							   bind_value="presenter.secondary_hue" bind_lightness="presenter.secondary.lightness"
-							   bind_chroma="presenter.secondary.chroma" width="60%" height="content">
+							   bind_chroma="presenter.secondary.chroma" height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="presenter.preview.secondary_hue"/>
 				</ds_hue_slider>
 			</ds_setting>
 			<ds_setting name="chroma" title_tag="tr.theme.chroma">
 				<ds_slider name="slider" label_tag="tr.theme.chroma" label_shown="false" numberpad="true" min="0"
-						   max="0.4" increment="0.01" bind_value="presenter.chroma" value_scale="100" width="60%"
+						   max="0.4" increment="0.01" bind_value="presenter.chroma" value_scale="100"
 						   height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="presenter.preview.chroma"/>
 				</ds_slider>
 			</ds_setting>

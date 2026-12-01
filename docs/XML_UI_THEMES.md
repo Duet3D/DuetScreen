@@ -23,7 +23,7 @@ Palette: `chroma=0.02`, `customisable=true`, `dark=true`, `primary_hue=245`, `se
 
 Fonts: emphasis: 14 px, weight 700, bold; header: 18 px, weight 700, bold; huge: 44 px, weight 700, bold; large: 22 px, weight 600, bold; normal: 14 px, weight 400, normal; small: 12 px, weight 400, normal; subdued: 12 px, weight 400, normal; title: 16 px, weight 500, normal; xlarge: 30 px, weight 700, bold
 
-Consts: `#border_width=1`, `#outline_width=2`, `#radius=6`, `#pad_large=10`, `#pad=5`, `#pad_small=2`, `#pad_tiny=1`, `#shadow_offset=3`, `#transition_time=80`, `#widget_regular_min=180`, `#widget_expanded_min=400`, `#widget_gap=5`, `#data_colours=colour`
+Consts: `#border_width=1`, `#outline_width=2`, `#radius=6`, `#pad_large=10`, `#pad=5`, `#pad_small=2`, `#pad_tiny=1`, `#shadow_offset=3`, `#transition_time=80`, `#widget_gap=5`, `#data_colours=colour`
 
 ## 3d
 
@@ -60,7 +60,9 @@ In dark mode:
 | [`ds_choice`](XML_UI_API.md#ds_choice) | ![ds_choice](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_choice.png) |
 | [`ds_cross`](XML_UI_API.md#ds_cross) | ![ds_cross](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_cross.png) |
 | [`ds_dialog_footer`](XML_UI_API.md#ds_dialog_footer) | ![ds_dialog_footer](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_dialog_footer.png) |
+| [`ds_dialog_header`](XML_UI_API.md#ds_dialog_header) | ![ds_dialog_header](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_dialog_header.png) |
 | [`ds_drag_button`](XML_UI_API.md#ds_drag_button) | ![ds_drag_button](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_drag_button.png) |
+| [`ds_fit`](XML_UI_API.md#ds_fit) | ![ds_fit](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_fit.png) |
 | [`ds_graph`](XML_UI_API.md#ds_graph) | ![ds_graph](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_graph.png) |
 | [`ds_graph_key`](XML_UI_API.md#ds_graph_key) | ![ds_graph_key](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_graph_key.png) |
 | [`ds_heatmap`](XML_UI_API.md#ds_heatmap) | ![ds_heatmap](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_heatmap.png) |
@@ -72,7 +74,6 @@ In dark mode:
 | [`ds_pages`](XML_UI_API.md#ds_pages) | ![ds_pages](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_pages.png) |
 | [`ds_password_toggle`](XML_UI_API.md#ds_password_toggle) | ![ds_password_toggle](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_password_toggle.png) |
 | [`ds_plot`](XML_UI_API.md#ds_plot) | ![ds_plot](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_plot.png) |
-| [`ds_scope`](XML_UI_API.md#ds_scope) | ![ds_scope](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_scope.png) |
 | [`ds_setting`](XML_UI_API.md#ds_setting) | ![ds_setting](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_setting.png) |
 | [`ds_setting_group`](XML_UI_API.md#ds_setting_group) | ![ds_setting_group](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_setting_group.png) |
 | [`ds_slider`](XML_UI_API.md#ds_slider) | ![ds_slider](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_slider.png) |
@@ -107,7 +108,9 @@ In light mode:
 | [`ds_choice`](XML_UI_API.md#ds_choice) | ![ds_choice](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_choice.png) |
 | [`ds_cross`](XML_UI_API.md#ds_cross) | ![ds_cross](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_cross.png) |
 | [`ds_dialog_footer`](XML_UI_API.md#ds_dialog_footer) | ![ds_dialog_footer](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_dialog_footer.png) |
+| [`ds_dialog_header`](XML_UI_API.md#ds_dialog_header) | ![ds_dialog_header](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_dialog_header.png) |
 | [`ds_drag_button`](XML_UI_API.md#ds_drag_button) | ![ds_drag_button](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_drag_button.png) |
+| [`ds_fit`](XML_UI_API.md#ds_fit) | ![ds_fit](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_fit.png) |
 | [`ds_graph`](XML_UI_API.md#ds_graph) | ![ds_graph](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_graph.png) |
 | [`ds_graph_key`](XML_UI_API.md#ds_graph_key) | ![ds_graph_key](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_graph_key.png) |
 | [`ds_heatmap`](XML_UI_API.md#ds_heatmap) | ![ds_heatmap](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_heatmap.png) |
@@ -119,7 +122,6 @@ In light mode:
 | [`ds_pages`](XML_UI_API.md#ds_pages) | ![ds_pages](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_pages.png) |
 | [`ds_password_toggle`](XML_UI_API.md#ds_password_toggle) | ![ds_password_toggle](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_password_toggle.png) |
 | [`ds_plot`](XML_UI_API.md#ds_plot) | ![ds_plot](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_plot.png) |
-| [`ds_scope`](XML_UI_API.md#ds_scope) | ![ds_scope](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_scope.png) |
 | [`ds_setting`](XML_UI_API.md#ds_setting) | ![ds_setting](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_setting.png) |
 | [`ds_setting_group`](XML_UI_API.md#ds_setting_group) | ![ds_setting_group](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_setting_group.png) |
 | [`ds_slider`](XML_UI_API.md#ds_slider) | ![ds_slider](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_slider.png) |
@@ -158,7 +160,9 @@ In light mode:
 | [`ds_choice`](XML_UI_API.md#ds_choice) | ![ds_choice](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_choice.png) |
 | [`ds_cross`](XML_UI_API.md#ds_cross) | ![ds_cross](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_cross.png) |
 | [`ds_dialog_footer`](XML_UI_API.md#ds_dialog_footer) | ![ds_dialog_footer](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_dialog_footer.png) |
+| [`ds_dialog_header`](XML_UI_API.md#ds_dialog_header) | ![ds_dialog_header](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_dialog_header.png) |
 | [`ds_drag_button`](XML_UI_API.md#ds_drag_button) | ![ds_drag_button](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_drag_button.png) |
+| [`ds_fit`](XML_UI_API.md#ds_fit) | ![ds_fit](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_fit.png) |
 | [`ds_graph`](XML_UI_API.md#ds_graph) | ![ds_graph](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_graph.png) |
 | [`ds_graph_key`](XML_UI_API.md#ds_graph_key) | ![ds_graph_key](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_graph_key.png) |
 | [`ds_heatmap`](XML_UI_API.md#ds_heatmap) | ![ds_heatmap](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_heatmap.png) |
@@ -170,7 +174,6 @@ In light mode:
 | [`ds_pages`](XML_UI_API.md#ds_pages) | ![ds_pages](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_pages.png) |
 | [`ds_password_toggle`](XML_UI_API.md#ds_password_toggle) | ![ds_password_toggle](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_password_toggle.png) |
 | [`ds_plot`](XML_UI_API.md#ds_plot) | ![ds_plot](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_plot.png) |
-| [`ds_scope`](XML_UI_API.md#ds_scope) | ![ds_scope](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_scope.png) |
 | [`ds_setting`](XML_UI_API.md#ds_setting) | ![ds_setting](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_setting.png) |
 | [`ds_setting_group`](XML_UI_API.md#ds_setting_group) | ![ds_setting_group](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_setting_group.png) |
 | [`ds_slider`](XML_UI_API.md#ds_slider) | ![ds_slider](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_slider.png) |
@@ -205,7 +208,9 @@ Consts: `#data_colours=grey`
 | [`ds_choice`](XML_UI_API.md#ds_choice) | ![ds_choice](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_choice.png) |
 | [`ds_cross`](XML_UI_API.md#ds_cross) | ![ds_cross](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_cross.png) |
 | [`ds_dialog_footer`](XML_UI_API.md#ds_dialog_footer) | ![ds_dialog_footer](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_dialog_footer.png) |
+| [`ds_dialog_header`](XML_UI_API.md#ds_dialog_header) | ![ds_dialog_header](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_dialog_header.png) |
 | [`ds_drag_button`](XML_UI_API.md#ds_drag_button) | ![ds_drag_button](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_drag_button.png) |
+| [`ds_fit`](XML_UI_API.md#ds_fit) | ![ds_fit](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_fit.png) |
 | [`ds_graph`](XML_UI_API.md#ds_graph) | ![ds_graph](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_graph.png) |
 | [`ds_graph_key`](XML_UI_API.md#ds_graph_key) | ![ds_graph_key](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_graph_key.png) |
 | [`ds_heatmap`](XML_UI_API.md#ds_heatmap) | ![ds_heatmap](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_heatmap.png) |
@@ -217,7 +222,6 @@ Consts: `#data_colours=grey`
 | [`ds_pages`](XML_UI_API.md#ds_pages) | ![ds_pages](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_pages.png) |
 | [`ds_password_toggle`](XML_UI_API.md#ds_password_toggle) | ![ds_password_toggle](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_password_toggle.png) |
 | [`ds_plot`](XML_UI_API.md#ds_plot) | ![ds_plot](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_plot.png) |
-| [`ds_scope`](XML_UI_API.md#ds_scope) | ![ds_scope](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_scope.png) |
 | [`ds_setting`](XML_UI_API.md#ds_setting) | ![ds_setting](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_setting.png) |
 | [`ds_setting_group`](XML_UI_API.md#ds_setting_group) | ![ds_setting_group](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_setting_group.png) |
 | [`ds_slider`](XML_UI_API.md#ds_slider) | ![ds_slider](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_slider.png) |
@@ -260,7 +264,9 @@ In dark mode:
 | [`ds_choice`](XML_UI_API.md#ds_choice) | ![ds_choice](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_choice.png) |
 | [`ds_cross`](XML_UI_API.md#ds_cross) | ![ds_cross](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_cross.png) |
 | [`ds_dialog_footer`](XML_UI_API.md#ds_dialog_footer) | ![ds_dialog_footer](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_dialog_footer.png) |
+| [`ds_dialog_header`](XML_UI_API.md#ds_dialog_header) | ![ds_dialog_header](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_dialog_header.png) |
 | [`ds_drag_button`](XML_UI_API.md#ds_drag_button) | ![ds_drag_button](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_drag_button.png) |
+| [`ds_fit`](XML_UI_API.md#ds_fit) | ![ds_fit](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_fit.png) |
 | [`ds_graph`](XML_UI_API.md#ds_graph) | ![ds_graph](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_graph.png) |
 | [`ds_graph_key`](XML_UI_API.md#ds_graph_key) | ![ds_graph_key](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_graph_key.png) |
 | [`ds_heatmap`](XML_UI_API.md#ds_heatmap) | ![ds_heatmap](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_heatmap.png) |
@@ -272,7 +278,6 @@ In dark mode:
 | [`ds_pages`](XML_UI_API.md#ds_pages) | ![ds_pages](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_pages.png) |
 | [`ds_password_toggle`](XML_UI_API.md#ds_password_toggle) | ![ds_password_toggle](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_password_toggle.png) |
 | [`ds_plot`](XML_UI_API.md#ds_plot) | ![ds_plot](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_plot.png) |
-| [`ds_scope`](XML_UI_API.md#ds_scope) | ![ds_scope](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_scope.png) |
 | [`ds_setting`](XML_UI_API.md#ds_setting) | ![ds_setting](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_setting.png) |
 | [`ds_setting_group`](XML_UI_API.md#ds_setting_group) | ![ds_setting_group](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_setting_group.png) |
 | [`ds_slider`](XML_UI_API.md#ds_slider) | ![ds_slider](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_slider.png) |
@@ -311,7 +316,9 @@ In light mode:
 | [`ds_choice`](XML_UI_API.md#ds_choice) | ![ds_choice](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_choice.png) |
 | [`ds_cross`](XML_UI_API.md#ds_cross) | ![ds_cross](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_cross.png) |
 | [`ds_dialog_footer`](XML_UI_API.md#ds_dialog_footer) | ![ds_dialog_footer](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_dialog_footer.png) |
+| [`ds_dialog_header`](XML_UI_API.md#ds_dialog_header) | ![ds_dialog_header](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_dialog_header.png) |
 | [`ds_drag_button`](XML_UI_API.md#ds_drag_button) | ![ds_drag_button](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_drag_button.png) |
+| [`ds_fit`](XML_UI_API.md#ds_fit) | ![ds_fit](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_fit.png) |
 | [`ds_graph`](XML_UI_API.md#ds_graph) | ![ds_graph](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_graph.png) |
 | [`ds_graph_key`](XML_UI_API.md#ds_graph_key) | ![ds_graph_key](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_graph_key.png) |
 | [`ds_heatmap`](XML_UI_API.md#ds_heatmap) | ![ds_heatmap](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_heatmap.png) |
@@ -323,7 +330,6 @@ In light mode:
 | [`ds_pages`](XML_UI_API.md#ds_pages) | ![ds_pages](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_pages.png) |
 | [`ds_password_toggle`](XML_UI_API.md#ds_password_toggle) | ![ds_password_toggle](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_password_toggle.png) |
 | [`ds_plot`](XML_UI_API.md#ds_plot) | ![ds_plot](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_plot.png) |
-| [`ds_scope`](XML_UI_API.md#ds_scope) | ![ds_scope](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_scope.png) |
 | [`ds_setting`](XML_UI_API.md#ds_setting) | ![ds_setting](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_setting.png) |
 | [`ds_setting_group`](XML_UI_API.md#ds_setting_group) | ![ds_setting_group](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_setting_group.png) |
 | [`ds_slider`](XML_UI_API.md#ds_slider) | ![ds_slider](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_slider.png) |
@@ -366,7 +372,9 @@ In dark mode:
 | [`ds_choice`](XML_UI_API.md#ds_choice) | ![ds_choice](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_choice.png) |
 | [`ds_cross`](XML_UI_API.md#ds_cross) | ![ds_cross](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_cross.png) |
 | [`ds_dialog_footer`](XML_UI_API.md#ds_dialog_footer) | ![ds_dialog_footer](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_dialog_footer.png) |
+| [`ds_dialog_header`](XML_UI_API.md#ds_dialog_header) | ![ds_dialog_header](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_dialog_header.png) |
 | [`ds_drag_button`](XML_UI_API.md#ds_drag_button) | ![ds_drag_button](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_drag_button.png) |
+| [`ds_fit`](XML_UI_API.md#ds_fit) | ![ds_fit](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_fit.png) |
 | [`ds_graph`](XML_UI_API.md#ds_graph) | ![ds_graph](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_graph.png) |
 | [`ds_graph_key`](XML_UI_API.md#ds_graph_key) | ![ds_graph_key](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_graph_key.png) |
 | [`ds_heatmap`](XML_UI_API.md#ds_heatmap) | ![ds_heatmap](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_heatmap.png) |
@@ -378,7 +386,6 @@ In dark mode:
 | [`ds_pages`](XML_UI_API.md#ds_pages) | ![ds_pages](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_pages.png) |
 | [`ds_password_toggle`](XML_UI_API.md#ds_password_toggle) | ![ds_password_toggle](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_password_toggle.png) |
 | [`ds_plot`](XML_UI_API.md#ds_plot) | ![ds_plot](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_plot.png) |
-| [`ds_scope`](XML_UI_API.md#ds_scope) | ![ds_scope](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_scope.png) |
 | [`ds_setting`](XML_UI_API.md#ds_setting) | ![ds_setting](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_setting.png) |
 | [`ds_setting_group`](XML_UI_API.md#ds_setting_group) | ![ds_setting_group](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_setting_group.png) |
 | [`ds_slider`](XML_UI_API.md#ds_slider) | ![ds_slider](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_slider.png) |
@@ -421,7 +428,9 @@ In dark mode:
 | [`ds_choice`](XML_UI_API.md#ds_choice) | ![ds_choice](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_choice.png) |
 | [`ds_cross`](XML_UI_API.md#ds_cross) | ![ds_cross](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_cross.png) |
 | [`ds_dialog_footer`](XML_UI_API.md#ds_dialog_footer) | ![ds_dialog_footer](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_dialog_footer.png) |
+| [`ds_dialog_header`](XML_UI_API.md#ds_dialog_header) | ![ds_dialog_header](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_dialog_header.png) |
 | [`ds_drag_button`](XML_UI_API.md#ds_drag_button) | ![ds_drag_button](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_drag_button.png) |
+| [`ds_fit`](XML_UI_API.md#ds_fit) | ![ds_fit](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_fit.png) |
 | [`ds_graph`](XML_UI_API.md#ds_graph) | ![ds_graph](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_graph.png) |
 | [`ds_graph_key`](XML_UI_API.md#ds_graph_key) | ![ds_graph_key](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_graph_key.png) |
 | [`ds_heatmap`](XML_UI_API.md#ds_heatmap) | ![ds_heatmap](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_heatmap.png) |
@@ -433,7 +442,6 @@ In dark mode:
 | [`ds_pages`](XML_UI_API.md#ds_pages) | ![ds_pages](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_pages.png) |
 | [`ds_password_toggle`](XML_UI_API.md#ds_password_toggle) | ![ds_password_toggle](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_password_toggle.png) |
 | [`ds_plot`](XML_UI_API.md#ds_plot) | ![ds_plot](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_plot.png) |
-| [`ds_scope`](XML_UI_API.md#ds_scope) | ![ds_scope](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_scope.png) |
 | [`ds_setting`](XML_UI_API.md#ds_setting) | ![ds_setting](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_setting.png) |
 | [`ds_setting_group`](XML_UI_API.md#ds_setting_group) | ![ds_setting_group](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_setting_group.png) |
 | [`ds_slider`](XML_UI_API.md#ds_slider) | ![ds_slider](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_slider.png) |
@@ -626,8 +634,11 @@ Each style's swatch in each theme. What `base` sets in each is in [XML_UI_API.md
 | `dialog_title` | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/3d/styles/dialog_title.png) | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_title.png) | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/flat/styles/dialog_title.png) | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/grey/styles/dialog_title.png) | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/dialog_title.png) | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/neon/styles/dialog_title.png) | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/retro/styles/dialog_title.png) | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/soft/styles/dialog_title.png) |
 | `dialog_from` | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/3d/styles/dialog_from.png) | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_from.png) | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/flat/styles/dialog_from.png) | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/grey/styles/dialog_from.png) | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/dialog_from.png) | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/neon/styles/dialog_from.png) | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/retro/styles/dialog_from.png) | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/soft/styles/dialog_from.png) |
 | `dialog_icon_button` |  |  |  |  |  |  |  |  |
+| `dialog_header_items` | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/3d/styles/dialog_header_items.png) | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_header_items.png) | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/flat/styles/dialog_header_items.png) | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/grey/styles/dialog_header_items.png) | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/dialog_header_items.png) | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/neon/styles/dialog_header_items.png) | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/retro/styles/dialog_header_items.png) | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/soft/styles/dialog_header_items.png) |
 | `dialog_body` |  |  |  |  |  |  |  |  |
+| `dialog_body_flush` |  |  |  |  |  |  |  |  |
 | `dialog_footer` | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/3d/styles/dialog_footer.png) | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_footer.png) | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/flat/styles/dialog_footer.png) | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/grey/styles/dialog_footer.png) | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/dialog_footer.png) | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/neon/styles/dialog_footer.png) | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/retro/styles/dialog_footer.png) | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/soft/styles/dialog_footer.png) |
+| `dialog_footer_flush` | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/3d/styles/dialog_footer_flush.png) | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_footer_flush.png) | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/flat/styles/dialog_footer_flush.png) | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/grey/styles/dialog_footer_flush.png) | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/dialog_footer_flush.png) | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/neon/styles/dialog_footer_flush.png) | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/retro/styles/dialog_footer_flush.png) | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/soft/styles/dialog_footer_flush.png) |
 | `dialog_button` |  |  |  |  |  |  |  |  |
 | `dialog_row` | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/3d/styles/dialog_row.png) | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_row.png) | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/flat/styles/dialog_row.png) | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/grey/styles/dialog_row.png) | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/dialog_row.png) | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/neon/styles/dialog_row.png) | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/retro/styles/dialog_row.png) | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/soft/styles/dialog_row.png) |
 | `dialog_row_chosen` | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/3d/styles/dialog_row_chosen.png) | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_row_chosen.png) | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/flat/styles/dialog_row_chosen.png) | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/grey/styles/dialog_row_chosen.png) | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/dialog_row_chosen.png) | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/neon/styles/dialog_row_chosen.png) | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/retro/styles/dialog_row_chosen.png) | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/soft/styles/dialog_row_chosen.png) |
@@ -635,6 +646,7 @@ Each style's swatch in each theme. What `base` sets in each is in [XML_UI_API.md
 | `setting_section` | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/3d/styles/setting_section.png) | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_section.png) | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/flat/styles/setting_section.png) | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/grey/styles/setting_section.png) | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/setting_section.png) | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/neon/styles/setting_section.png) | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/retro/styles/setting_section.png) | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/soft/styles/setting_section.png) |
 | `setting_group` | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/3d/styles/setting_group.png) | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_group.png) | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/flat/styles/setting_group.png) | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/grey/styles/setting_group.png) | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/setting_group.png) | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/neon/styles/setting_group.png) | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/retro/styles/setting_group.png) | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/soft/styles/setting_group.png) |
 | `setting_group_title` | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/3d/styles/setting_group_title.png) | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_group_title.png) | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/flat/styles/setting_group_title.png) | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/grey/styles/setting_group_title.png) | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/setting_group_title.png) | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/neon/styles/setting_group_title.png) | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/retro/styles/setting_group_title.png) | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/soft/styles/setting_group_title.png) |
+| `setting_group_flush` |  |  |  |  |  |  |  |  |
 | `setting_group_danger` |  |  |  |  |  |  |  |  |
 | `setting_list` | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/3d/styles/setting_list.png) | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_list.png) | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/flat/styles/setting_list.png) | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/grey/styles/setting_list.png) | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/setting_list.png) | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/neon/styles/setting_list.png) | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/retro/styles/setting_list.png) | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/soft/styles/setting_list.png) |
 | `setting_row` | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/3d/styles/setting_row.png) | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_row.png) | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/flat/styles/setting_row.png) | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/grey/styles/setting_row.png) | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/setting_row.png) | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/neon/styles/setting_row.png) | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/retro/styles/setting_row.png) | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/soft/styles/setting_row.png) |
@@ -644,9 +656,15 @@ Each style's swatch in each theme. What `base` sets in each is in [XML_UI_API.md
 | `setting_badge` | ![setting_badge](../tests/ref_imgs/xml_ui_api/themes/3d/styles/setting_badge.png) | ![setting_badge](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_badge.png) | ![setting_badge](../tests/ref_imgs/xml_ui_api/themes/flat/styles/setting_badge.png) | ![setting_badge](../tests/ref_imgs/xml_ui_api/themes/grey/styles/setting_badge.png) | ![setting_badge](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/setting_badge.png) | ![setting_badge](../tests/ref_imgs/xml_ui_api/themes/neon/styles/setting_badge.png) | ![setting_badge](../tests/ref_imgs/xml_ui_api/themes/retro/styles/setting_badge.png) | ![setting_badge](../tests/ref_imgs/xml_ui_api/themes/soft/styles/setting_badge.png) |
 | `chip` | ![chip](../tests/ref_imgs/xml_ui_api/themes/3d/styles/chip.png) | ![chip](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip.png) | ![chip](../tests/ref_imgs/xml_ui_api/themes/flat/styles/chip.png) | ![chip](../tests/ref_imgs/xml_ui_api/themes/grey/styles/chip.png) | ![chip](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/chip.png) | ![chip](../tests/ref_imgs/xml_ui_api/themes/neon/styles/chip.png) | ![chip](../tests/ref_imgs/xml_ui_api/themes/retro/styles/chip.png) | ![chip](../tests/ref_imgs/xml_ui_api/themes/soft/styles/chip.png) |
 | `chip_accent` | ![chip_accent](../tests/ref_imgs/xml_ui_api/themes/3d/styles/chip_accent.png) | ![chip_accent](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_accent.png) | ![chip_accent](../tests/ref_imgs/xml_ui_api/themes/flat/styles/chip_accent.png) | ![chip_accent](../tests/ref_imgs/xml_ui_api/themes/grey/styles/chip_accent.png) | ![chip_accent](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/chip_accent.png) | ![chip_accent](../tests/ref_imgs/xml_ui_api/themes/neon/styles/chip_accent.png) | ![chip_accent](../tests/ref_imgs/xml_ui_api/themes/retro/styles/chip_accent.png) | ![chip_accent](../tests/ref_imgs/xml_ui_api/themes/soft/styles/chip_accent.png) |
+| `chip_active` | ![chip_active](../tests/ref_imgs/xml_ui_api/themes/3d/styles/chip_active.png) | ![chip_active](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_active.png) | ![chip_active](../tests/ref_imgs/xml_ui_api/themes/flat/styles/chip_active.png) | ![chip_active](../tests/ref_imgs/xml_ui_api/themes/grey/styles/chip_active.png) | ![chip_active](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/chip_active.png) | ![chip_active](../tests/ref_imgs/xml_ui_api/themes/neon/styles/chip_active.png) | ![chip_active](../tests/ref_imgs/xml_ui_api/themes/retro/styles/chip_active.png) | ![chip_active](../tests/ref_imgs/xml_ui_api/themes/soft/styles/chip_active.png) |
+| `chip_standby` | ![chip_standby](../tests/ref_imgs/xml_ui_api/themes/3d/styles/chip_standby.png) | ![chip_standby](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_standby.png) | ![chip_standby](../tests/ref_imgs/xml_ui_api/themes/flat/styles/chip_standby.png) | ![chip_standby](../tests/ref_imgs/xml_ui_api/themes/grey/styles/chip_standby.png) | ![chip_standby](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/chip_standby.png) | ![chip_standby](../tests/ref_imgs/xml_ui_api/themes/neon/styles/chip_standby.png) | ![chip_standby](../tests/ref_imgs/xml_ui_api/themes/retro/styles/chip_standby.png) | ![chip_standby](../tests/ref_imgs/xml_ui_api/themes/soft/styles/chip_standby.png) |
+| `chip_fault` | ![chip_fault](../tests/ref_imgs/xml_ui_api/themes/3d/styles/chip_fault.png) | ![chip_fault](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_fault.png) | ![chip_fault](../tests/ref_imgs/xml_ui_api/themes/flat/styles/chip_fault.png) | ![chip_fault](../tests/ref_imgs/xml_ui_api/themes/grey/styles/chip_fault.png) | ![chip_fault](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/chip_fault.png) | ![chip_fault](../tests/ref_imgs/xml_ui_api/themes/neon/styles/chip_fault.png) | ![chip_fault](../tests/ref_imgs/xml_ui_api/themes/retro/styles/chip_fault.png) | ![chip_fault](../tests/ref_imgs/xml_ui_api/themes/soft/styles/chip_fault.png) |
+| `setting_group_across` |  |  |  |  |  |  |  |  |
+| `setting_across` | ![setting_across](../tests/ref_imgs/xml_ui_api/themes/3d/styles/setting_across.png) | ![setting_across](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_across.png) | ![setting_across](../tests/ref_imgs/xml_ui_api/themes/flat/styles/setting_across.png) | ![setting_across](../tests/ref_imgs/xml_ui_api/themes/grey/styles/setting_across.png) | ![setting_across](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/setting_across.png) | ![setting_across](../tests/ref_imgs/xml_ui_api/themes/neon/styles/setting_across.png) | ![setting_across](../tests/ref_imgs/xml_ui_api/themes/retro/styles/setting_across.png) | ![setting_across](../tests/ref_imgs/xml_ui_api/themes/soft/styles/setting_across.png) |
 | `setting_control` |  |  |  |  |  |  |  |  |
 | `setting_value` | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/3d/styles/setting_value.png) | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_value.png) | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/flat/styles/setting_value.png) | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/grey/styles/setting_value.png) | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/setting_value.png) | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/neon/styles/setting_value.png) | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/retro/styles/setting_value.png) | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/soft/styles/setting_value.png) |
 | `setting_controls` | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/3d/styles/setting_controls.png) | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_controls.png) | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/flat/styles/setting_controls.png) | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/grey/styles/setting_controls.png) | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/setting_controls.png) | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/neon/styles/setting_controls.png) | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/retro/styles/setting_controls.png) | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/soft/styles/setting_controls.png) |
+| `setting_slider` |  |  |  |  |  |  |  |  |
 | `setting_options` | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/3d/styles/setting_options.png) | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_options.png) | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/flat/styles/setting_options.png) | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/grey/styles/setting_options.png) | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/industrial/styles/setting_options.png) | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/neon/styles/setting_options.png) | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/retro/styles/setting_options.png) | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/soft/styles/setting_options.png) |
 | `setting_option` |  |  |  |  |  |  |  |  |
 | `numpad` |  |  |  |  |  |  |  |  |

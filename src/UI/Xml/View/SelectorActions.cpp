@@ -64,6 +64,16 @@ namespace UI::Xml::SelectorActions
 								   selector->edit();
 							   }
 						   });
+		Actions::addGlobal("selector.open",
+						   "Open the dialog of the selector named by `arg` (its id), where there is no room for its "
+						   "presets: its `open` becomes 1",
+						   [](const ActionArgs& args)
+						   {
+							   if (auto* selector = named(args))
+							   {
+								   selector->open();
+							   }
+						   });
 		Actions::addGlobal("selector.pick",
 						   "Use the preset. From a row of a selector's `choices`.",
 						   [](const ActionArgs& args)

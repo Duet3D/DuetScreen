@@ -111,6 +111,72 @@ TEST_F(TestTabview, LongTabNames)
 	EXPECT_EQUAL_SCREENSHOT("tabview/long_tab_names.png");
 }
 
+TEST_F(TestTabview, TabsWithIconsShowOnlyThemWhereATitleWouldBeCutShort)
+{
+	TabView tv("tv", screen);
+	tv.setSize(LV_PCT(100), LV_PCT(100));
+	tv.addTab("Move");
+	tv.addTab("Temperatures");
+	tv.addTab("Fans");
+	tv.setTabIcon(0, "move.png");
+	tv.setTabIcon(1, "temperature.png");
+	tv.setTabIcon(2, "fan.png");
+	const auto titlesShown = [&tv]
+	{
+		bool shown = true;
+		for (size_t i = 0; i < tv.getTabCount(); i++)
+		{
+			shown = shown && !tv.getTabButton(i)->getLabel().hasFlag(LV_OBJ_FLAG_HIDDEN);
+		}
+		return shown;
+	};
+	lv_refr_now(nullptr);
+	EXPECT_TRUE(titlesShown()) << "each title fits its share of the bar";
+
+	// Too narrow for "Temperatures" in a third of it: every tab shows only its icon, none a title cut to "…"
+	tv.setWidth(240);
+	lv_refr_now(nullptr);
+	EXPECT_FALSE(titlesShown());
+	EXPECT_EQUAL_SCREENSHOT("tabview/icons_only.png");
+
+	// Wide again, the titles come back
+	tv.setWidth(LV_PCT(100));
+	lv_refr_now(nullptr);
+	EXPECT_TRUE(titlesShown());
+
+	// A tab without an icon would be left showing nothing: so then the titles stay, cut short
+	tv.addTab("Settings");
+	tv.setWidth(240);
+	lv_refr_now(nullptr);
+	EXPECT_TRUE(titlesShown());
+}
+
+TEST_F(TestTabview, TabsShowingOnlyTheirIconsKeepToThemWhenAnotherTabIsSelected)
+{
+	// Settings in a portrait view: each title was cut to "…" as the bar was first laid out, and a label's text, read
+	// back, is what it shows. Measured by that, every title fit when a tab was selected, so they all came back cut
+	// short
+	TabView tv("tv", screen);
+	tv.setSize(240, LV_PCT(100));
+	tv.addTab("Move");
+	tv.addTab("Temperatures");
+	tv.addTab("Fans");
+	tv.setTabIcon(0, "move.png");
+	tv.setTabIcon(1, "temperature.png");
+	tv.setTabIcon(2, "fan.png");
+	lv_refr_now(nullptr);
+	for (size_t selected : {1u, 2u, 0u})
+	{
+		tv.setActiveTab(selected, false);
+		lv_refr_now(nullptr);
+		for (size_t i = 0; i < tv.getTabCount(); i++)
+		{
+			EXPECT_TRUE(tv.getTabButton(i)->getLabel().hasFlag(LV_OBJ_FLAG_HIDDEN))
+				<< "tab " << i << "'s title, with tab " << selected << " selected";
+		}
+	}
+}
+
 // ─── Tab switching ──────────────────────────────────────────────────────────
 
 TEST_F(TestTabview, SetActiveTab)

@@ -164,6 +164,7 @@
       "delete_title": "Delete File",
       "delete_message": "Are you sure you want to delete {:s}?",
       "folder": "Folder",
+      "sort_by": "Sort by",
       "sort_by_date": "Date",
       "sort_by_name": "Name",
       "sort_by_size": "Size",
@@ -215,6 +216,8 @@
       "level_bed_hint": "Runs bed.g (G32)",
       "level": "Level",
       "no_maps": "No saved meshes yet: probe the bed to make one",
+      "no_statistics": "No mesh to show: probe the bed, or select a saved mesh",
+      "no_mesh_shown": "No mesh to show",
       "mesh": "Mesh:",
       "no_mesh": "None",
       "select_mesh": "Select a mesh"
@@ -274,7 +277,8 @@
       "axis_home": "Home {:s}",
       "distance": "Step ({:s})",
       "feedrate": "Speed ({:s})",
-      "disable_motors": "Motors off",
+      "disable_motors": "Disable all motors",
+      "disable_axis_motors": "Disable {:c} motors",
       "machine_position": "Machine Pos ({:s})",
       "set_position": "Set absolute position for axis {:c}",
       "tool_position": "Tool Pos ({:s})",
@@ -294,8 +298,16 @@
         "title": "Confirm Disable Motors",
         "text": "Are you sure you want to disable all motors?"
       },
+      "disable_axis_motors_confirm": {
+        "title": "Confirm Disable {:c} Motors",
+        "text": "Are you sure you want to disable the motors of axis {:c}?"
+      },
       "homing": "Homing",
+      "open_homing": "Home…",
+      "choose_axis": "Axis to jog",
       "not_homed": "Not homed",
+      "home_first": "Home {:c} first",
+      "home_all_first": "Home all first",
       "z_offset": "Z offset",
       "work_zero": "Work zero here",
       "workplace": "Workplace",
@@ -414,6 +426,11 @@
         "rotation_270": "270°"
       },
       "screensaver_timeout": "Screensaver after",
+      "ui_size": "Size",
+      "ui_size_options": {
+        "standard": "Standard",
+        "large": "Large"
+      },
       "send_config_to_duet": "Back up settings to the Duet",
       "show_confirmation_dialogs": "Confirm before acting",
       "units": "Units",
@@ -470,6 +487,7 @@
       "groups": {
         "language_keyboard": "Language and keyboard",
         "machine": "Machine control",
+        "jog_directions": "Jog directions",
         "screen": "Screen",
         "appearance": "Appearance",
         "home": "Home screen",
@@ -509,7 +527,10 @@
         "confirmations": "Ask first before actions that change the machine",
         "units": "How the screen shows distances and speeds. Moves are converted to the Duet's own units (G20/G21)",
         "job_progress": "What the progress bar measures",
+        "jog_right": "What the right arrow jogs",
+        "jog_up": "What the up arrow jogs",
         "screensaver": "Seconds without a touch before the screen dims; 0 for never",
+        "ui_size": "How large buttons and text are; larger shows less at once",
         "colours": "The accent hues and chroma",
         "customise": "Add, move and resize the dashboard's widgets",
         "notification_level": "Messages below this level are not shown",
@@ -732,7 +753,8 @@
       "direction": "Direction",
       "start": "Start spindle",
       "stop": "Stop spindle",
-      "speed_hint": "Used when the spindle starts"
+      "speed_hint": "Used when the spindle starts",
+      "setup": "Speed and direction"
     },
     "temperature": { /* Temperature widgets */
       "bed": "Bed",
@@ -988,11 +1010,7 @@
       "button": "Button",
       "button_desc": "A button that does what you choose when tapped or held",
       "sidebar_button_desc": "A sidebar button that does what you choose when tapped or held",
-      "status_button_desc": "A small button that does what you choose when tapped or held",
-      "tools_style": "Style",
-      "tools_style_auto": "Automatic",
-      "tools_style_equal": "All equally",
-      "tools_style_summary": "One, with the rest summarised"
+      "status_button_desc": "A small button that does what you choose when tapped or held"
     },
     "actions": { /* Actions a user may choose for a widget */
       "none": "Nothing",
@@ -1008,6 +1026,9 @@
       "move_jog": "Jog an axis",
       "move_home": "Home axes",
       "move_disable_motors": "Disable the motors",
+      "move_open_homing": "Open homing",
+      "move_open_work_zero": "Open work zero",
+      "spindle_open": "Open the spindle's speed and direction",
       "move_zero": "Set work zero",
       "move_workplace": "Use a workplace",
       "system_restart": "Restart DuetScreen",

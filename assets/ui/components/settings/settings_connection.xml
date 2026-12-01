@@ -14,23 +14,9 @@
 		<style name="setting_page"/>
 
 		<ds_setting_group name="duet" title_tag="tr.settings.groups.duet">
-			<!-- One of a few, in the order of `connection_methods`: the chosen one is checked -->
-			<ds_setting name="connection_method" title_tag="tr.settings.duet_connection_method">
-				<lv_obj name="options">
-					<style name="setting_options"/>
-					<settings_option name="usb" translation_tag="tr.connection_method.usb"
-									 setting="connection_method" value="0"/>
-					<settings_option name="network" translation_tag="tr.connection_method.network"
-									 setting="connection_method" value="1"/>
-					<settings_option name="uart" translation_tag="tr.connection_method.uart"
-									 setting="connection_method" value="2"/>
-					<!-- In builds with the simulated Duet -->
-					<settings_option name="simulator" translation_tag="tr.connection_method.simulator"
-									 setting="connection_method" value="3">
-						<bind_flag_if_eq subject="source.system.simulator_shown" flag="hidden" ref_value="0"/>
-					</settings_option>
-				</lv_obj>
-			</ds_setting>
+			<!-- One of a few, in the order of `connection_methods`: buttons side by side where they fit, else a list -->
+			<settings_choice name="connection_method" title_tag="tr.settings.duet_connection_method"
+							 setting="connection_method" side_by_side="true"/>
 			<!-- The simulated Duet's own page, while it is the Duet connected to -->
 			<ds_setting name="simulator" title_tag="tr.simulator.title" hint_tag="tr.simulator.hints.page">
 				<bind_flag_if_eq subject="source.settings.simulator_in_use" flag="hidden" ref_value="0"/>
@@ -65,7 +51,8 @@
 				<bind_flag_if_eq subject="source.settings.advanced_settings" flag="hidden" ref_value="0"/>
 				<ds_slider name="slider" label_tag="tr.settings.duet_poll_interval" label_shown="false" numberpad="true"
 						   min="100" max="2000" increment="50" decimals="0" unit="ms" out_of_range="upper"
-						   bind_value="source.settings.poll_interval" width="55%" height="content">
+						   bind_value="source.settings.poll_interval" height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="actions.settings.set" arg="poll_interval"/>
 				</ds_slider>
 			</ds_setting>

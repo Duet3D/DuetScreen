@@ -18,7 +18,7 @@
 		<prop name="detail" type="string" default="''"/>
 		<prop name="state" type="string" default="''"/>
 		<prop name="grow" type="string" default="1"/>
-		<prop name="portrait" type="string" default="widget.portrait"/>
+		<prop name="portrait" type="string" default="size.portrait"/>
 		<prop name="frame" type="string" default="pad_zero"/>
 		<prop name="tap_action" type="string" default=""/>
 		<prop name="tap_arg" type="string" default=""/>
@@ -27,7 +27,7 @@
 	</api>
 
 	<view extends="lv_obj" width="100%" height="100%" scrollable="false" flex_flow="column"
-		  style_flex_cross_place="center" style_flex_track_place="center" style_min_width="110" style_min_height="110">
+		  style_flex_cross_place="center" style_flex_track_place="center" style_min_width="88" style_min_height="88">
 		<style name="pad_zero"/>
 		<style name="$frame"/>
 		<bind_flag_if cond="not (${shown})" flag="hidden"/>
@@ -55,8 +55,13 @@
 				<bind_style_if_eq name="gauge_off" subject="$state" ref_value="off" selector="indicator"/>
 				<bind_style_if_eq name="gauge_fault" subject="$state" ref_value="fault" selector="indicator"/>
 			</ds_arc>
-			<gauge_readout name="readout" text="$text" unit="$unit" grow="$grow" detail="$detail" width="content"
-						   height="content" align="center"/>
+			<!-- The reading as large as fits inside the arc (gauge_reading.xml) -->
+			<ds_fit name="sizes" arrangements="huge large normal" must_fit="sizes" width="70%" height="70%"
+					align="center" scrollable="false" clickable="false">
+				<style name="pad_zero"/>
+				<gauge_readout name="readout" text="$text" unit="$unit" grow="$grow" detail="$detail" width="content"
+							   height="content" align="center"/>
+			</ds_fit>
 		</lv_obj>
 	</view>
 </component>

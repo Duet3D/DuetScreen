@@ -1,7 +1,8 @@
 <!--
-  One axis' position, as a tile: its letter, "Not homed" until it is, and where it is. Tap it to move to a position.
+  One axis' position, as a tile: its letter, "Not homed" until it is, and where it is. Tap it to move to a position,
+  home the axis or turn its motors off: it can be tapped whenever the axis can be homed, so before it can move too.
 
-  Fields:   a source.axes.all row: row.letter, row.position, row.homed, row.jog_usable (src/UI/Xml/Data/AxesSource.h)
+  Fields:   a source.axes.all row: row.letter, row.position, row.homed, row.home_usable (src/UI/Xml/Data/AxesSource.h)
   Actions:  actions.move.set_position (src/UI/Presenters/Control/Move/MoveActions.h)
 -->
 <component>
@@ -10,7 +11,7 @@
 		<style name="axis_tile"/>
 		<style name="pressed" selector="pressed"/>
 		<bind_style name="axis_tile_unhomed" subject="row.homed" ref_value="0"/>
-		<bind_state_if_eq subject="row.jog_usable" state="disabled" ref_value="0"/>
+		<bind_state_if_eq subject="row.home_usable" state="disabled" ref_value="0"/>
 		<action trigger="clicked" name="actions.move.set_position"/>
 
 		<lv_obj name="top" width="content" height="content" flex_flow="row" scrollable="false" clickable="false"

@@ -14,6 +14,7 @@
 #include "UI/Core/Model.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/Theme.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/Binding/Constants.h"
 #include "UI/Xml/Binding/Globals.h"
@@ -22,7 +23,6 @@
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/LayoutLibrary.h"
 #include "UI/Xml/Layout/LayoutStore.h"
-#include "UI/Xml/Layout/PlacementScope.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Theme/ThemeStyles.h"
 #include "UI/Xml/View/Actions.h"
@@ -128,6 +128,8 @@ namespace UI::Xml
 
 		s_paths = paths;
 		lv_xml_init();
+		// Everything read from here on is drawn at the size the user chose
+		UiSize::apply();
 		Translations::init();
 		Globals::init();
 		ThemeStyles::registerAll();
@@ -166,7 +168,6 @@ namespace UI::Xml
 		Layouts::clear();
 		LayoutLibrary::setFolder({});
 		WidgetCatalogue::set({});
-		PlacementScope::releasePage();
 		Themes::clearThemes();
 		Globals::clear();
 		Actions::deinit();

@@ -71,6 +71,7 @@ namespace UI::Xml::Api
 			case AttributeKind::Text:
 			case AttributeKind::ActionArg:
 			case AttributeKind::Items:
+			case AttributeKind::Condition:
 				break;
 			}
 			return "xs:string";

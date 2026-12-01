@@ -1,5 +1,6 @@
 <!--
-  Every axis' position, a tile each, side by side, on as many rows as they need. Tap one to move to a position.
+  Every axis' position, a tile each, side by side, on as many rows as they need. Tap one to move to a position,
+  home its axis or turn its motors off.
 
   Data:     the global source.axes.all (src/UI/Xml/Data/AxesSource.h)
 -->

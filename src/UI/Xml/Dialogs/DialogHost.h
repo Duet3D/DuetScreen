@@ -23,9 +23,11 @@
 
 #pragma once
 
+#include "DialogParts.h"
 #include "DialogStep.h"
 #include "UI/Core/Navigation.h"
 #include "helix_xml.h"
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -186,22 +188,48 @@ namespace UI::Xml
 		/** Move `step`'s content back home, hidden */
 		void park(DialogStep& step);
 
-		/** Show the footer written in `content`, if any, under the body; else hide the footer's place */
-		void showFooter(lv_obj_t* content);
+		/** A place on the card where a part of the step shown goes (DialogParts.h) */
+		struct PartPlace
+		{
+			DialogParts::Part part;	   // The part that goes there
+			const char* name;		   // The chrome's widget it goes in
+			bool slides;			   // Whether it slides with the content to another step, as the title doesn't
+			lv_obj_t* place = nullptr; // That widget; hidden while the step shown has no such part
+			lv_obj_t* shown = nullptr; // The step shown's part, moved there from its content
+			uint32_t index = 0;		   // Where that part goes back to among its content's children
+		};
 
-		/** Put the footer shown back in `content`, where it was written */
-		void returnFooter(lv_obj_t* content);
+		/** Show the parts written in `content` in their places on the card, and hide the places of those it hasn't */
+		void showParts(lv_obj_t* content);
 
-		/** The footer shown was deleted: forget it */
-		static void footerDeletedCb(lv_event_t* e);
+		/** Put the parts shown back in `content`, where they were written */
+		void returnParts(lv_obj_t* content);
+
+		/** A part shown was deleted: forget it */
+		static void partDeletedCb(lv_event_t* e);
 
 		/** Size and place the card for `step`, in the room there is */
 		void layout(DialogStep& step);
 
+		/** The card's children other than the body (its header, its footer) that show: how tall they are together */
+		int32_t aroundBodyHeight() const;
+
+		/**
+		 * In a card as tall as its step, hold the body to the room its other children leave it, as tall as they are
+		 * now; nothing in a card of a set height
+		 */
+		void limitBody();
+
+		/**
+		 * A child of the card other than the body changed size (the header, a ds_fit in it rearranging a long title,
+		 * say): the body has as much more or less room
+		 */
+		static void aroundBodyResizedCb(lv_event_t* e);
+
 		/** Slide `content` in from `fromX` (pixels) to its place in the body */
 		void slideIn(lv_obj_t* content, int32_t fromX);
 
-		/** Tell the chrome's presenter what the header shows */
+		/** Tell the chrome's presenter what the header shows, and whether the step's body is flush */
 		void updateHeader();
 
 		/** Tell navigation whether a dialog is open */
@@ -212,9 +240,12 @@ namespace UI::Xml
 		std::shared_ptr<DialogHostPresenter> m_presenter; // The chrome's presenter
 		lv_obj_t* m_card = nullptr;				   // The card
 		lv_obj_t* m_body = nullptr;				   // Where the step's content goes
-		lv_obj_t* m_footer = nullptr;			   // Where the step's footer goes, under the body; hidden without one
-		lv_obj_t* m_shownFooter = nullptr;		   // The footer of the step shown, moved there from its content
-		uint32_t m_footerIndex = 0;				   // Where that footer goes back to among its content's children
+		std::optional<int32_t> m_childrenRoom; // In a card as tall as its step: the room for its children, the body
+											   // and those around it (the room less its padding, border and gaps)
+		std::array<PartPlace, 2> m_parts{{
+			{.part = DialogParts::Part::header, .name = "header_items", .slides = false}, // Beside the title
+			{.part = DialogParts::Part::footer, .name = "footer", .slides = true},		  // Its buttons, under the body
+		}}; // Where the step shown's parts go on the card
 		lv_obj_t* m_parking = nullptr;			   // Hidden: where owned steps' contents live while not shown
 		bool m_navigation;						   // Whether navigation goes through it
 

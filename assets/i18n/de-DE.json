@@ -214,6 +214,8 @@
       "level_bed_hint": "Führt bed.g aus (G32)",
       "level": "Ausrichten",
       "no_maps": "Noch keine gespeicherten Netze: Bett abtasten, um eins zu erstellen",
+      "no_statistics": "Kein Netz anzuzeigen: Bett abtasten oder ein gespeichertes Netz wählen",
+      "no_mesh_shown": "Kein Netz anzuzeigen",
       "mesh": "Netz:",
       "no_mesh": "Keines",
       "select_mesh": "Netz auswählen"
@@ -274,6 +276,7 @@
       "distance": "Schritt ({:s})",
       "feedrate": "Geschwindigkeit ({:s})",
       "disable_motors": "Motoren aus",
+      "disable_axis_motors": "{:c}-Motoren deaktivieren",
       "machine_position": "Maschinenpos. ({:s})",
       "set_position": "Absolute Position für Achse {:c} setzen",
       "tool_position": "Werkzeugpos. ({:s})",
@@ -293,8 +296,14 @@
         "title": "Motoren deaktivieren bestätigen",
         "text": "Möchten Sie wirklich alle Motoren deaktivieren?"
       },
+      "disable_axis_motors_confirm": {
+        "title": "{:c}-Motoren deaktivieren bestätigen",
+        "text": "Möchten Sie wirklich die Motoren der Achse {:c} deaktivieren?"
+      },
       "homing": "Referenzieren",
       "not_homed": "Nicht referenziert",
+      "home_first": "Zuerst {:c} referenzieren",
+      "home_all_first": "Zuerst alle referenzieren",
       "z_offset": "Z-Versatz",
       "work_zero": "Werkstücknullpunkt hier",
       "workplace": "Arbeitsbereich",
@@ -469,6 +478,7 @@
       "groups": {
         "language_keyboard": "Sprache und Tastatur",
         "machine": "Maschinensteuerung",
+        "jog_directions": "Verfahrrichtungen",
         "screen": "Bildschirm",
         "appearance": "Erscheinungsbild",
         "home": "Startbildschirm",
@@ -508,6 +518,8 @@
         "confirmations": "Vor Aktionen, die die Maschine verändern, zuerst nachfragen",
         "units": "Wie der Bildschirm Wege und Geschwindigkeiten zeigt. Bewegungen werden in die Einheiten des Duet umgerechnet (G20/G21)",
         "job_progress": "Was der Fortschrittsbalken misst",
+        "jog_right": "Was der Pfeil nach rechts verfährt",
+        "jog_up": "Was der Pfeil nach oben verfährt",
         "screensaver": "Sekunden ohne Berührung, bis der Bildschirm dunkler wird; 0 für nie",
         "colours": "Akzentfarbtöne und Chroma",
         "customise": "Widgets des Dashboards hinzufügen, verschieben und skalieren",
@@ -987,11 +999,7 @@
       "button": "Schaltfläche",
       "button_desc": "Eine Schaltfläche, die beim Tippen oder Halten tut, was Sie wählen",
       "sidebar_button_desc": "Eine Seitenleisten-Schaltfläche, die beim Tippen oder Halten tut, was Sie wählen",
-      "status_button_desc": "Eine kleine Schaltfläche, die beim Tippen oder Halten tut, was Sie wählen",
-      "tools_style": "Darstellung",
-      "tools_style_auto": "Automatisch",
-      "tools_style_equal": "Alle gleich",
-      "tools_style_summary": "Eines, die übrigen zusammengefasst"
+      "status_button_desc": "Eine kleine Schaltfläche, die beim Tippen oder Halten tut, was Sie wählen"
     },
     "actions": { /* Actions a user may choose for a widget */
       "none": "Nichts",

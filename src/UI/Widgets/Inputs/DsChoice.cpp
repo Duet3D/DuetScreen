@@ -10,7 +10,9 @@
 #include "UI/Xml/Runtime/Translations.h"
 #include "UI/Xml/View/Actions.h"
 #include "src/xml/parsers/lv_xml_obj_parser.h"
+#include <algorithm>
 #include <charconv>
+#include <fmt/format.h>
 
 namespace UI::Xml
 {
@@ -20,6 +22,7 @@ namespace UI::Xml
 		: LvObj(lv_button_create, name, parent)
 		, m_label("label", getRoot())
 		, m_chevron("chevron", getRoot())
+		, m_parent(parent)
 	{
 		setUserData(this);
 		setFlexFlow(LV_FLEX_FLOW_ROW);
@@ -37,6 +40,14 @@ namespace UI::Xml
 		m_chevron.addStyle(Themes::getLvglStyles().text_muted);
 
 		lv_obj_add_event_cb(getRootPtr(), clickedCb, LV_EVENT_CLICKED, this);
+	}
+
+	DsChoice::~DsChoice()
+	{
+		if (m_box && m_parent != nullptr)
+		{
+			lv_obj_remove_event_cb_with_user_data(m_parent, fitCb, this);
+		}
 	}
 
 	void DsChoice::registerXml()
@@ -62,6 +73,10 @@ namespace UI::Xml
 							{"bind_text",
 							 "Follow a text subject shown instead of the option chosen, e.g. the filament loaded",
 							 AttributeKind::Subject},
+							{"side_by_side",
+							 "\"true\" to show the options as buttons joined side by side, the chosen one checked, "
+							 "wherever they fit the room the parent gives them; else the option chosen and a chevron "
+							 "(default false)"},
 							{"title", "The choice dialog's title, if there is no `title_tag`"},
 							{"title_tag", "Translation key for the choice dialog's title", AttributeKind::Translation}},
 			 .exampleSubjects = {{"source.settings.language_options", "string", "English (UK)\nDeutsch\nFrançais"},
@@ -90,6 +105,10 @@ namespace UI::Xml
 		if (const char* tag = lv_xml_get_value_of(attrs, "title_tag"))
 		{
 			choice->m_titleTag = tag;
+		}
+		if (lv_xml_to_bool(attrOr(attrs, "side_by_side", "false")))
+		{
+			choice->showSideBySide();
 		}
 
 		// The options come first, so the option chosen can be found among them
@@ -122,6 +141,7 @@ namespace UI::Xml
 			start = end + 1;
 		}
 		choice.showChosen();
+		choice.buildButtons();
 	}
 
 	void DsChoice::selectedObserverCb(lv_observer_t* observer, lv_subject_t* subject)
@@ -129,6 +149,7 @@ namespace UI::Xml
 		auto& choice = *static_cast<DsChoice*>(lv_observer_get_user_data(observer));
 		choice.m_chosen = lv_subject_get_int(subject);
 		choice.showChosen();
+		choice.checkChosen();
 	}
 
 	void DsChoice::textObserverCb(lv_observer_t* observer, lv_subject_t* subject)
@@ -157,6 +178,7 @@ namespace UI::Xml
 		{
 			m_label.setText("");
 		}
+		fitMinWidth();
 	}
 
 	void DsChoice::ask()
@@ -189,8 +211,182 @@ namespace UI::Xml
 		{
 			m_chosen = static_cast<int32_t>(index);
 			showChosen();
+			checkChosen();
 		}
 		float value = static_cast<float>(index);
 		lv_obj_send_event(getRootPtr(), Actions::valueConfirmedEvent(), &value);
+	}
+	void DsChoice::showSideBySide()
+	{
+		if (m_box)
+		{
+			return;
+		}
+		m_box = std::make_unique<LvContainer>("options", getRoot());
+		m_box->addStyle(Themes::getComponentStyles().setting_options);
+		m_box->setFlag(LV_OBJ_FLAG_SCROLLABLE, false);
+		m_box->hide();
+		// The buttons fit the room the parent gives the choice, whatever the choice's own size
+		if (m_parent != nullptr)
+		{
+			lv_obj_add_event_cb(m_parent, fitCb, LV_EVENT_SIZE_CHANGED, this);
+		}
+		lv_obj_add_event_cb(getRootPtr(), fitCb, LV_EVENT_STYLE_CHANGED, this);
+		buildButtons();
+	}
+
+	void DsChoice::buildButtons()
+	{
+		if (!m_box)
+		{
+			return;
+		}
+		// Renamed rather than made again, so the option just tapped (whose action may change the options' text, as
+		// the file browser's sort arrow does) keeps its button, and the focus
+		for (size_t i = 0; i < std::min(m_options.size(), m_buttons.size()); i++)
+		{
+			m_buttons[i]->setText(m_options[i]);
+		}
+		// Deleting a button with the focus moves it on, which may lay the screen out and so call fit(): each is out of
+		// m_buttons before it goes, so fit() sees only buttons there are
+		while (m_buttons.size() > m_options.size())
+		{
+			const std::unique_ptr<Button> gone = std::move(m_buttons.back());
+			m_buttons.pop_back();
+		}
+		for (size_t i = m_buttons.size(); i < m_options.size(); i++)
+		{
+			auto button = std::make_unique<Button>(fmt::format("option_{:d}", i), *m_box, m_options[i]);
+			button->addStyle(Themes::getComponentStyles().setting_option);
+			lv_obj_add_event_cb(button->getRootPtr(), buttonClickedCb, LV_EVENT_CLICKED, this);
+			m_buttons.push_back(std::move(button));
+		}
+		checkChosen();
+		fit();
+	}
+
+	void DsChoice::checkChosen()
+	{
+		for (size_t i = 0; i < m_buttons.size(); i++)
+		{
+			m_buttons[i]->setState(LV_STATE_CHECKED, static_cast<int32_t>(i) == m_chosen);
+		}
+	}
+
+	int32_t DsChoice::buttonsWidth() const
+	{
+		if (!m_box || m_buttons.empty())
+		{
+			return 0;
+		}
+		lv_obj_t* box = m_box->getRootPtr();
+		int32_t width =
+			lv_obj_get_style_space_left(box, LV_PART_MAIN) + lv_obj_get_style_space_right(box, LV_PART_MAIN);
+		width += static_cast<int32_t>(m_buttons.size() - 1) * lv_obj_get_style_pad_column(box, LV_PART_MAIN);
+		for (size_t i = 0; i < m_buttons.size(); i++)
+		{
+			lv_obj_t* button = m_buttons[i]->getRootPtr();
+			const lv_font_t* font = lv_obj_get_style_text_font(button, LV_PART_MAIN);
+			const int32_t letterSpace = lv_obj_get_style_text_letter_space(button, LV_PART_MAIN);
+			lv_point_t text{};
+			// The button's own text: while the buttons are being changed, the options may be more or fewer
+			const std::string label(m_buttons[i]->getText());
+			lv_text_get_size(&text, label.c_str(), font, letterSpace, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+			const int32_t natural = text.x + lv_obj_get_style_space_left(button, LV_PART_MAIN) +
+									lv_obj_get_style_space_right(button, LV_PART_MAIN);
+			width += std::max(natural, lv_obj_get_style_min_width(button, LV_PART_MAIN));
+		}
+		return width;
+	}
+
+	int32_t DsChoice::collapsedWidth() const
+	{
+		auto textWidth = [](const LvLabel& label, const std::string& text)
+		{
+			lv_obj_t* obj = label.getRootPtr();
+			lv_point_t size{};
+			lv_text_get_size(&size,
+							 text.c_str(),
+							 lv_obj_get_style_text_font(obj, LV_PART_MAIN),
+							 lv_obj_get_style_text_letter_space(obj, LV_PART_MAIN),
+							 0,
+							 LV_COORD_MAX,
+							 LV_TEXT_FLAG_NONE);
+			return size.x;
+		};
+		return textWidth(m_label, lv_label_get_text(m_label.getRootPtr())) +
+			   lv_obj_get_style_pad_column(getRootPtr(), LV_PART_MAIN) +
+			   textWidth(m_chevron, lv_label_get_text(m_chevron.getRootPtr())) + m_collapsedPadding;
+	}
+
+	void DsChoice::fitMinWidth()
+	{
+		// Only a choice that may show its buttons side by side changes width with its room
+		if (!m_box)
+		{
+			return;
+		}
+		lv_obj_t* root = getRootPtr();
+		// Its padding as it is when collapsed: side by side, the box has none around it
+		if (!m_showingButtons)
+		{
+			m_collapsedPadding =
+				lv_obj_get_style_space_left(root, LV_PART_MAIN) + lv_obj_get_style_space_right(root, LV_PART_MAIN);
+		}
+		if (const int32_t least = collapsedWidth(); lv_obj_get_style_min_width(root, LV_PART_MAIN) != least)
+		{
+			lv_obj_set_style_min_width(root, least, LV_PART_MAIN);
+		}
+	}
+
+	void DsChoice::fit()
+	{
+		if (!m_box || m_parent == nullptr)
+		{
+			return;
+		}
+		lv_obj_t* root = getRootPtr();
+		fitMinWidth();
+		const int32_t needed = buttonsWidth() + lv_obj_get_style_space_left(root, LV_PART_MAIN) +
+							   lv_obj_get_style_space_right(root, LV_PART_MAIN);
+		const bool buttons = !m_buttons.empty() && needed <= lv_obj_get_content_width(m_parent);
+		if (buttons == m_showingButtons)
+		{
+			return; // Already so; and changing it below changes styles, which call this again
+		}
+		m_showingButtons = buttons;
+		// The box is where the choice is, with none of the choice's own padding around it
+		if (buttons)
+		{
+			addStyle(Themes::getLvglStyles().pad_zero);
+		}
+		else
+		{
+			removeStyle(Themes::getLvglStyles().pad_zero);
+		}
+		m_box->setVisible(buttons);
+		m_label.setVisible(!buttons);
+		m_chevron.setVisible(!buttons);
+		// Side by side, a tap is on an option's button: the choice itself opens nothing
+		setFlag(LV_OBJ_FLAG_CLICKABLE, !buttons);
+	}
+
+	void DsChoice::fitCb(lv_event_t* e)
+	{
+		static_cast<DsChoice*>(lv_event_get_user_data(e))->fit();
+	}
+
+	void DsChoice::buttonClickedCb(lv_event_t* e)
+	{
+		auto& choice = *static_cast<DsChoice*>(lv_event_get_user_data(e));
+		const auto* target = static_cast<lv_obj_t*>(lv_event_get_current_target(e));
+		for (size_t i = 0; i < choice.m_buttons.size(); i++)
+		{
+			if (choice.m_buttons[i]->getRootPtr() == target)
+			{
+				choice.pick(i);
+				return;
+			}
+		}
 	}
 } // namespace UI::Xml

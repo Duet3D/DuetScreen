@@ -46,9 +46,10 @@ src/UI/
   Xml/         the framework
     Runtime/   XmlUi (start, stop, reload), Bundles (manifest, checks), HotReload, Services (G-code),
                Translations, GlobalActions
-    Dialogs/   DialogHost (the dialog surface, one step at a time), DsDialog (<ds_dialog>), DsDialogFooter
-               (<ds_dialog_footer>), Prompts (asking a number, a choice or a question from code), PromptStep and
-               PromptPresenters, NumberPad (a number pad's keys and what they type, for numpad.xml)
+    Dialogs/   DialogHost (the dialog surface, one step at a time), DsDialog (<ds_dialog>), DialogParts
+               (<ds_dialog_header>, <ds_dialog_footer>: shown on the card), Prompts (asking a number, a choice or a
+               question from code), PromptStep and PromptPresenters, NumberPad (a number pad's keys and what they
+               type, for numpad.xml)
     Binding/   Subjects, Scope, Globals, Constants, Fields (declaring names), List and Row, History, Surface
     View/      XmlView, XmlPresenter (and the presenter registry), Actions, ValueSelector
     Api/       ApiReference (everything XML can use, gathered from the running UI), ApiMarkdown (docs/XML_UI_API.md),
@@ -57,13 +58,11 @@ src/UI/
     Theme/     ThemeStyles (theme styles and fonts made available to XML)
     Data/      DataSource, DataSources (the list of sources), one file per area: ToolSource (the current tool, as the status bar sums it up),
                ConsoleSource, JobSource, MachineSource, MoveSource, NavigationSource, ResponseSource,
-               TemperatureSource, JogSource (the jog distance and speed every view shares), WidgetSource (widget.*
-               for views that aren't placed widgets), and
-               CustomiseSource (the state of customising the screen)
+               TemperatureSource, JogSource (the jog distance and speed every view shares), ScreenSource (the screen's
+               shape), and CustomiseSource (the state of customising the screen)
     Layout/    WidgetCatalogue (the widgets the user can place), Layout (layout files, and repairing them),
                LayoutStore (the layout each slot shows, and saving the user's), LayoutEditor (customising),
-               PlacementScope (a placed widget's size classes), Geometry (rectangles, finding room), Snap (snapping
-               dragged widgets)
+               Geometry (rectangles, finding room), Snap (snapping dragged widgets)
   Widgets/     every ds_* widget, beside the C++ class behind it; Widgets.cpp registers them
     Buttons/   ds_button, ds_drag_button, ds_password_toggle
     Inputs/    ds_slider, ds_hue_slider, ds_textarea, ds_keyboard, ds_choice, ds_toggle
@@ -197,7 +196,7 @@ Every name starts with where it comes from, so a reader knows where to look, and
 
 | Written | Is |
 | --- | --- |
-| `row.<field>` | the row the widget is in, inside a `<ds_list>` (or a `<ds_scope>`'s item) |
+| `row.<field>` | the row the widget is in, inside a `<ds_list>` |
 | `parent.<field>` | the row that row is in (`parent.parent.<field>` the one around that, ...) |
 | `presenter.<field>` | the view's presenter's |
 | `widget.<field>` | the room the widget's place gives it (see [Widgets](#widgets)) |
@@ -230,7 +229,7 @@ what several places show is one component there, which they all use. Each file s
 | `transfer_progress` | how writing a file to the printer is going: its name over a bar with its percentage |
 | `card_view` | a view filling a card, for a placed widget showing a piece of a page |
 | `heater_row`, `heater_bar` | a heater as a row with its state and targets; its temperature as a thin bar (a `gauge_track`) |
-| `settings_toggle`, `settings_choice`, `settings_option`, `settings_button`, `settings_value` | a setting's row: a switch, a choice from a list, one of a few values, an action, a value shown |
+| `settings_toggle`, `settings_choice`, `settings_button`, `settings_value` | a setting's row: a switch, a choice from a list (or, `side_by_side`, one of a few values as buttons where they fit), an action, a value shown |
 
 ### Lists
 
@@ -274,8 +273,6 @@ An empty `key` shows every row, so a component can leave the choice to a prop.
 <ds_list list="om.fans" item="gauge_bar" item.title="row.name|default:tr.fine_tune.fan"
          item.value="row.actualValue|percent" item.flex_grow="1" flex_flow="column"/>
 ```
-
-`<ds_scope>` takes `item.*` the same way.
 
 Each item is still a row of the list, so its names and actions work as in the full list. The list watches every row's key, so it follows the data: an item appears when its fan does and goes when it goes, and stays right when the rows are refilled (removing fan 1 moves fan 2 into fan 1's row). Key on the item's number rather than its position (for an object model list, `row.index` is both). Any field of the rows can be a key, and every row that matches is shown, so `key="row.state" value="active"` shows every active heater. A keyed list can't be windowed.
 
@@ -328,7 +325,7 @@ Xml::Prompts::askQuestion({.title = _("file.delete_title"), .text = _("file.dele
 
 A page opened from another in the same place, such as Settings › Display › Colours, is a page of a `<ds_pages>`, not a dialog: `actions.navigation.open_page` from inside the stack slides the page it names in, under a header with its title and a button back to the page it came from, and the back key goes back through the stack while it is on screen ([DsPages.h](../src/UI/Widgets/Layout/DsPages.h)).
 
-A value chosen from a row of presets, such as the extruder's feed distance, the jog distance or the babystep size, is a `ValueSelector` a data source owns ([ValueSelector.h](../src/UI/Xml/View/ValueSelector.h)), which also stores the presets; `value_selector.xml` shows it with - and +, `value_selector_presets` its presets in a row, and `value_selector_choice` is one preset, checked while it is in use. The global `actions.selector.*` change it. A preset is an `option_button`, as every one of a few options is (a setting's, the bed mesh's colours, a spindle's direction): checked while its `subject` has its `value`, and running its `action` when tapped; a setting's is a `settings_option`.
+A value chosen from a row of presets, such as the extruder's feed distance, the jog distance or the babystep size, is a `ValueSelector` a data source owns ([ValueSelector.h](../src/UI/Xml/View/ValueSelector.h)), which also stores the presets; `value_selector.xml` shows it with - and +, `value_selector_presets` its presets in a row, and `value_selector_choice` is one preset, checked while it is in use. The global `actions.selector.*` change it. A preset is an `option_button`, as every one of a few options is (a setting's, the bed mesh's colours, a spindle's direction): checked while its `subject` has its `value`, and running its `action` when tapped. A setting's few values are a `settings_choice` with `side_by_side`, whose `<ds_choice>` shows them as such buttons wherever they fit, and as a list where they don't.
 
 A dialog the whole UI shares is hosted once by the home screen, from `modals/`, and opened with a global action, so any view, and any widget the user places, can open it: the speed and extrusion factors (`actions.factors.speed`, `actions.factors.extrusion`) and babystepping (`actions.babystep.open`). The file browser opens the file dialog for a job or macro, and the USB dialog (`source.usb.*`) for a file on a USB drive, to upload it or update the screen with it. Cancelling the job asks first (`actions.job.ask_cancel`).
 
@@ -375,6 +372,7 @@ A layout is a file in a bundle's `layouts/`, listed by the manifest's `layouts`:
 ```
 
 - A `free` layout places each widget in a rectangle of pixels anywhere in an area `width` by `height`: the size of the slot it was made for (the dashboard is 920 by 561 on a 1024x600 screen). A slot of another size shows it scaled to fit. Rectangles may touch but not overlap; the gap between them is the layout's own (the screen leaves the theme's `widget_gap` when it places one). `snap` says whether widgets the user drags snap to the edges near them. A `strip` shows its widgets one after another, in order, sized by their components and placed by the `<ds_layout>`'s own layout, e.g. `flex_flow="column"`.
+- A free slot can have a second layout for a portrait screen (rotated by 90° or 270°), with `"orientation": "portrait"`: the dashboard's is `layouts/dashboard.portrait.json`, 600 by 845. Without one, a portrait screen shows the landscape layout scaled. Each has its own default and user's own, and the user customises the one the screen shows: one made on a portrait screen is saved as `local/layouts/<slot>.portrait.json`, leaving the landscape one as it was. A strip is the same either way (the sidebar turns into a row along the bottom by `source.screen.portrait`).
 - An item names a widget, a unique `id`, and the values of the widget's settings it doesn't leave at their defaults.
 - An item marked `"locked": true` can be moved but not removed or reconfigured. Only the first bundle's layout of a slot can lock (the built-in bundle's, for the built-in slots), and a locked item missing from a later layout is put back: Settings and the E-stop are always on the sidebar.
 - A slot shows the user's own layout (saved by the screen in the local bundle), else the last bundle's. *Reset* on the screen goes back to the last bundle's, so a shared bundle's layout becomes the default.
@@ -433,16 +431,21 @@ The component takes them as props, and uses them as `$name`, or `${name}` inside
 ```
 
 - The component's root is a plain `lv_obj` (not a `ds_*` widget, which has a C++ object of its own). In a free layout it fills its rectangle (the `<ds_layout>` makes it, so it needn't set a size); in a strip it sizes itself, as the sidebar's buttons take the sidebar's width and share its height (`width="100%" flex_grow="1"`).
-- A widget fits what it shows to the room it is given. Lay it out with `%`, `fr` grid tracks and `flex_grow` first, so it looks right at its default and smallest sizes, scrolling only as a last resort. Where that isn't enough, its place's *size classes* are names it can use: `widget.width_class` and `widget.height_class` (0 compact, 1 regular, 2 expanded), `widget.size_class` (the smaller of the two) and `widget.portrait`. Use them for three things only: hiding secondary parts, a larger font for a value, and orientation, with `bind_flag_if` and `bind_style_if` (not `<if>`, which builds its contents again), and say why in a comment:
+- A widget fits what it shows to the room it has. Lay it out with `%`, `fr` grid tracks and `flex_grow` first, so it looks right at its default and smallest sizes, scrolling only as a last resort. Where that isn't enough, put what changes in a `<ds_fit>`: list its arrangements, roomiest first, and name the parts that mustn't overflow; it uses the first arrangement in which none does, and `fit.<arrangement>` is 1 while that one is used, for `bind_flag_if` and `bind_style_if` inside it (not `<if>`, which builds its contents again). Say in a comment what each arrangement is:
 
   ```xml
-  <!-- The standby target goes when the row is too narrow for it -->
-  <ds_button name="standby" bind_text="row.standby">
-      <bind_flag_if cond="widget.width_class eq 0" flag="hidden"/>
-  </ds_button>
+  <!-- The standby target beside the active one where there is room for it -->
+  <ds_fit name="targets" arrangements="both active_only" must_fit="targets.x" flex_flow="row">
+      <ds_button name="active" bind_text="row.active"/>
+      <ds_button name="standby" bind_text="row.standby">
+          <bind_flag_if cond="fit.active_only" flag="hidden"/>
+      </ds_button>
+  </ds_fit>
   ```
 
-  The breakpoints are the theme's consts `widget_regular_min` and `widget_expanded_min`, in pixels like its fonts, so XML never compares pixels and a theme with larger fonts moves them all. A free layout measures each widget's rectangle, which only the layout sizes, so nothing a widget does for its size can change it; a strip's widgets size themselves, so they are always regular. A view that isn't a placed widget, such as a page, has a page's room: the same names, always expanded, so a piece shown both on a page and in a widget (a fan's card, a heater's row) can use them. See [PlacementScope.h](../src/UI/Xml/Layout/PlacementScope.h).
+  It tries each arrangement, so nothing in XML compares sizes: the only numbers are the parts' own minimum sizes, each on the part it describes, and a different font, UI size (Settings > Display > Size), screen shape or translation changes the outcome by itself. A part overflows where its content reaches beyond it; `name.x` checks only across and `name.y` only down, for a part meant to scroll the other way. Text that wraps never overflows, so give it a minimum width. It chooses again when its size, the theme, the font, the language or a part's content changes, before the screen is drawn. See [DsFit.h](../src/UI/Widgets/Layout/DsFit.h).
+
+  A view can also turn what it shows to suit its shape: `size.portrait` is 1 while it is taller than it is wide (a bar running along a tall gauge). Every view measures its own root: a widget in a free layout fills its rectangle; a page fills the area beside the sidebar; a component used as an element has the shape of the view it is in. A view sized by its own content (`width="content"`) mustn't use it, or what it shows would change its shape: the lint reports it. See [SizeScope.h](../src/UI/Xml/View/SizeScope.h).
 - A widget about one of something (a fan, a tool) shows it with a keyed list, so it follows the printer's rows; it shows nothing while the printer has no such one.
 - Printer data, settings and shared choices are global, so a widget shows them wherever it is placed. A widget may name a presenter, and each placed widget then has one of its own: keep only that widget's own state there (see [Concepts](#concepts)).
 - The lint checks each widget file (its component takes every prop and setting, a `row` setting's list and fields exist, every translation key exists) and each widget's component with its default settings.
@@ -458,7 +461,7 @@ Every gauge widget shows one of three faces (`components/gauge/`): `gauge_bar`, 
 | `title`, `value` (int), `text` (the value as shown), `unit`, `min` (int), `max` (int), `target` (int), `detail` | names of what it shows, or constants (`100`, `'°C'`, `tr.<key>`) |
 | `state` | a heater's state, which colours it (standby, off, fault) |
 | `shown` | an expression: hidden while false, e.g. `row.exists` |
-| `grow`, `portrait` | expressions: whether the reading grows with the widget's size class, and whether the gauge is tall and narrow (default `widget.portrait`) |
+| `grow`, `portrait` | expressions: whether the reading grows with the view's size, and whether the gauge is tall and narrow (default `size.portrait`) |
 | `frame` | its root's style: `card` for a widget of its own |
 | `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | the actions run when it is tapped or held (none while empty) |
 
@@ -477,7 +480,7 @@ The custom gauges are a face, or `gauge_list`, with every prop a setting: the us
 
 ### Customising on the screen
 
-*Settings › Display › Customise* starts customising the home screen (the global action `actions.customise.start`). Every placed widget is covered by an edit overlay: a tap selects it, and a drag moves it anywhere it fits (sliding along a widget in its way) or along its strip. A tap on an empty place marks it, and a tap on the mark opens the widget pool to add a widget there, or as near as there is room. While *Snap* is on, a dragged edge near another widget's edge (lined up with it, touching it, or the gap away) or the area's snaps to it, and a guide line shows what it snapped to ([Snap.h](../src/UI/Xml/Layout/Snap.h)). The selected dashboard widget shows crop-tool handles on its corners and edges; a drag that starts near an edge (or a corner) moves it, so the handles needn't be hit exactly, and the middle always moves the whole widget. A toolbar adds, configures and removes widgets, turns snapping on or off, undoes, resets the slot, and ends customising, keeping the changes or throwing them away. Changes show at once; they are saved only at the end, safely (a copy of the old file is kept as `.bak`, and read if the new one can't be; files and new folders are flushed to the card before a save counts as done).
+*Settings › Display › Customise* starts customising the home screen (the global action `actions.customise.start`). Every placed widget is covered by an edit overlay: a tap selects it, and a drag moves it anywhere it fits (sliding along a widget in its way) or along its strip. A tap on an empty place marks it, and a tap on the mark opens the widget pool to add a widget there, or as near as there is room. While *Snap* is on, a dragged edge near another widget's edge (lined up with it, touching it, or the gap away) or the area's snaps to it, and a guide line shows what it snapped to ([Snap.h](../src/UI/Xml/Layout/Snap.h)). The selected dashboard widget shows crop-tool handles on its corners and edges; a drag that starts near an edge (or a corner) moves it, so the handles needn't be hit exactly, and the middle always moves the whole widget. A toolbar adds, configures and removes widgets, turns snapping on or off, undoes, resets the slot, and ends customising, keeping the changes or throwing them away. It runs along the bottom of the screen, or down the right of a portrait one, wrapping into two lines where one doesn't fit (a `<ds_fit>`), until it is dragged elsewhere by its grip. Changes show at once; they are saved only at the end, safely (a copy of the old file is kept as `.bak`, and read if the new one can't be; files and new folders are flushed to the card before a save counts as done).
 
 The toolbar can also save every slot's layout under a name, typed when saving (letters, digits, spaces, `-` and `_`), and load one of them again, or delete it. A saved layout is one file, `/boot/ui/saved/<name>.json`, holding each slot's layout. Loading it is one change, which can be undone, and is kept only when customising ends with *Done*.
 

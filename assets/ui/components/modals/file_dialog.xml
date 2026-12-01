@@ -1,6 +1,7 @@
 <!--
-  The shared file dialog, hosted once by the home screen: start a job (with its details and thumbnail, and an offer to
-  delete it instead: a question, the next step), or run a macro. While a job runs, another can't start, nor the one
+  The shared file dialog, hosted once by the home screen: start a job (with its details and thumbnail, the thumbnail
+  beside them where there is room, else above them; and an offer to delete it instead: a question, the next step), or
+  run a macro. While a job runs, another can't start, nor the one
   running be deleted: OK or Delete is disabled, and a line says why. Open while source.files.dialog is set. The file
   browser opens it for the file tapped; any view opens it for a row of source.files.recent or source.files.macros with
   the global actions `actions.files.ask_start` and `actions.files.ask_run`.
@@ -12,18 +13,31 @@
 	<styles>
 		<!-- With a thumbnail beside it, the text lines up on the left -->
 		<style name="beside_image" text_align="left"/>
+		<!-- The thumbnail beside the details, which keep room enough for a fact and its value on a line; else the
+			 thumbnail above them, which take the width. Styles rather than attributes, which a style added for the
+			 other arrangement couldn't change. -->
+		<style name="beside" layout="flex" flex_flow="row" flex_cross_place="start" flex_track_place="start"/>
+		<style name="above" flex_flow="column_reverse" flex_cross_place="center" flex_track_place="center"/>
+		<style name="text_beside" width="1" flex_grow="1" min_width="280"/>
+		<style name="text_above" width="100%" flex_grow="0" min_width="0"/>
 	</styles>
 
 	<!-- Takes no room: its dialog opens on the dialog surface -->
 	<view extends="lv_obj" width="0" height="0" floating="true">
+		<!-- Most of the width, so its buttons fit whatever the screen -->
 		<ds_dialog name="file_dialog" bind_open="source.files.dialog" bind_title="source.files.dialog_title"
-				   flex_flow="column">
+				   flex_flow="column" width="90%" style_max_width="720">
 
 			<lv_obj name="body" width="100%" height="content" flex_flow="column">
-				<lv_obj name="body_top" width="100%" height="content" flex_flow="row" style_pad_all="0">
-					<lv_obj name="body_text" height="content" flex_grow="1" flex_flow="column" style_text_align="center"
+				<ds_fit name="body_top" arrangements="beside above" must_fit="body_top.x" width="100%" height="content"
+						scrollable="false" style_pad_all="0">
+					<style name="beside"/>
+					<bind_style_if name="above" cond="fit.above"/>
+					<lv_obj name="body_text" height="content" flex_flow="column" style_text_align="center"
 							style_flex_main_place="start" style_flex_cross_place="center" style_flex_track_place="center">
-						<bind_style name="beside_image" subject="source.files.dialog_has_image" ref_value="1"/>
+						<style name="text_beside"/>
+						<bind_style_if name="text_above" cond="fit.above"/>
+						<bind_style_if name="beside_image" cond="source.files.dialog_has_image eq 1 and fit.beside"/>
 						<lv_label name="text" bind_text="source.files.dialog_text" width="100%"/>
 
 						<!-- The job's details -->
@@ -45,7 +59,7 @@
 							  style_min_width="50" style_max_width="300" style_min_height="50" style_max_height="300">
 						<bind_flag_if_eq subject="source.files.dialog_has_image" flag="hidden" ref_value="0"/>
 					</lv_image>
-				</lv_obj>
+				</ds_fit>
 				<!-- Why it can't be started or deleted now, while that is so -->
 				<lv_label name="reason" bind_text="source.files.dialog_reason" width="100%" style_text_align="center">
 					<style name="text_warning"/>

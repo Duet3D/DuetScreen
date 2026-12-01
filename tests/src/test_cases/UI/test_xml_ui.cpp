@@ -261,20 +261,45 @@ namespace
 			</view>
 		</component>)";
 
-	/* One fan, picked by a prop, with the built-in fan card */
+	/* The dialog presenter's numbers sharing each line: at least 90 wide, 10 apart, in a list 300 wide */
+	constexpr std::string_view SHARED_SCREEN = R"(
+		<component presenter="test_dialog">
+			<view extends="lv_obj" width="100%" height="100%">
+				<ds_list name="shared" list="presenter.numbers" item="sized_item" flow="row_wrap" item_min_width="90"
+						 width="300" height="content" style_pad_all="0" style_pad_column="10" style_pad_row="10"/>
+			</view>
+		</component>)";
+
+	/* An item 20 high, or 50 for a row whose value is below 2 */
+	constexpr std::string_view SIZED_ITEM = R"(
+		<component>
+			<view extends="lv_obj" height="content" style_pad_all="0" style_border_width="0" scrollable="false">
+				<lv_obj name="short" width="10" height="20"/>
+				<lv_obj name="tall" width="10" height="50">
+					<bind_flag_if cond="row.value ge 2" flag="hidden"/>
+				</lv_obj>
+			</view>
+		</component>)";
+
+	/* One fan, picked by a prop, with the built-in fan card; and one picked by following a subject, the tool in use */
 	constexpr std::string_view ONE_FAN_SCREEN = R"(
 		<component>
 			<view extends="lv_obj" width="100%" height="100%">
 				<fan_pick name="pick" fan="2"/>
+				<fan_pick name="followed" follow="om.state.currentTool|int"/>
 			</view>
 		</component>)";
 
+	/* A fan picked by its number, `fan`, or by following a subject, `follow` */
 	constexpr std::string_view FAN_PICK = R"(
 		<component>
-			<api><prop name="fan" type="int"/></api>
+			<api>
+				<prop name="fan" type="string" default=""/>
+				<prop name="follow" type="string" default=""/>
+			</api>
 			<view extends="lv_obj" width="100%" height="content">
-				<ds_list name="list" list="om.fans" key="row.index" value="$fan" item="fan_row" width="100%"
-						 height="content"/>
+				<ds_list name="list" list="om.fans" key="row.index" value="$fan" bind_value="$follow" item="fan_row"
+						 width="100%" height="content"/>
 			</view>
 		</component>)";
 
@@ -426,16 +451,25 @@ class TestXmlUi : public UiTestSuite
 		writeFile(bundleFile("components/number_item.xml"), NUMBER_ITEM);
 		writeFile(bundleFile("components/one_fan_screen.xml"), ONE_FAN_SCREEN);
 		writeFile(bundleFile("components/fan_pick.xml"), FAN_PICK);
+		writeFile(bundleFile("components/shared_screen.xml"), SHARED_SCREEN);
+		writeFile(bundleFile("components/sized_item.xml"), SIZED_ITEM);
 		restartWithUserBundles();
 	}
 
-	/** The names of a list's items, which are their rows' indices, in the order shown */
+	/**
+	 * The names of a list's shown items, which are their rows' indices, in the order shown (a keyed list keeps the
+	 * items of rows that don't match, hidden)
+	 */
 	static std::vector<std::string> itemNames(lv_obj_t* list)
 	{
 		std::vector<std::string> names;
 		for (uint32_t i = 0; i < lv_obj_get_child_count(list); i++)
 		{
-			names.emplace_back(lv_obj_get_name(lv_obj_get_child(list, static_cast<int32_t>(i))));
+			lv_obj_t* item = lv_obj_get_child(list, static_cast<int32_t>(i));
+			if (!lv_obj_has_flag(item, LV_OBJ_FLAG_HIDDEN))
+			{
+				names.emplace_back(lv_obj_get_name(item));
+			}
 		}
 		return names;
 	}
@@ -1363,6 +1397,86 @@ TEST_F(TestXmlUi, KeyedListShowsOnlyTheRowsWhoseKeyMatches)
 	EXPECT_EQ(lv_obj_get_child_count(find(view, "windowed")), 0u);
 }
 
+TEST_F(TestXmlUi, ListItemsShareEachLineEquallyInWidthAndHeight)
+{
+	installKeyedScreens();
+	auto& view = makeView("shared_screen");
+	auto& presenter = static_cast<DialogPresenter&>(*view.getPresenter());
+	lv_obj_t* shared = find(view, "shared");
+	const auto item = [&](int32_t i) { return lv_obj_get_child(shared, i); };
+
+	// Three fit on a line at 90 each (290 with the gaps), so each is 93: the five fill the first line, and the last two
+	// are as wide, in the same columns, rather than stretched
+	presenter.setCount(5);
+	lv_obj_update_layout(shared);
+	for (int32_t i = 0; i < 5; i++)
+	{
+		EXPECT_EQ(lv_obj_get_width(item(i)), 93) << "item " << i;
+	}
+	EXPECT_EQ(lv_obj_get_x(item(2)), 206);
+	EXPECT_EQ(lv_obj_get_y(item(3)), lv_obj_get_y(item(0)) + lv_obj_get_height(item(0)) + 10) << "the next line";
+	EXPECT_EQ(lv_obj_get_x(item(4)), lv_obj_get_x(item(1))) << "the same columns";
+
+	// Narrower, two to a line, sharing it again; rows added later are sized too
+	lv_obj_set_width(shared, 200);
+	presenter.setCount(6);
+	lv_obj_update_layout(shared);
+	for (int32_t i = 0; i < 6; i++)
+	{
+		EXPECT_EQ(lv_obj_get_width(item(i)), 95) << "item " << i;
+	}
+	EXPECT_EQ(lv_obj_get_y(item(2)), lv_obj_get_y(item(0)) + lv_obj_get_height(item(0)) + 10);
+
+	// Narrower than one item's least: one to a line, the list's width
+	lv_obj_set_width(shared, 60);
+	lv_obj_update_layout(shared);
+	EXPECT_EQ(lv_obj_get_width(item(0)), 60);
+
+	// A line's items are as tall as its tallest, each line its own: the 0 makes the first line 50, the second is 20
+	lv_obj_set_width(shared, 300);
+	presenter.setValues({5, 0, 5, 5, 5});
+	lv_obj_update_layout(shared);
+	for (int32_t i = 0; i < 3; i++)
+	{
+		EXPECT_EQ(lv_obj_get_height(item(i)), 50) << "item " << i;
+	}
+	EXPECT_EQ(lv_obj_get_height(item(3)), 20);
+	EXPECT_EQ(lv_obj_get_height(item(4)), 20);
+
+	// The tall one gone, its line is as short as the rest again
+	presenter.setValues({5, 5, 5, 5, 5});
+	lv_obj_update_layout(shared);
+	for (int32_t i = 0; i < 5; i++)
+	{
+		EXPECT_EQ(lv_obj_get_height(item(i)), 20) << "item " << i;
+	}
+}
+
+TEST_F(TestXmlUi, ListLinesAboveTheScreenAreAsTallAsTheirItems)
+{
+	installKeyedScreens();
+	auto& view = makeView("shared_screen");
+	auto& presenter = static_cast<DialogPresenter&>(*view.getPresenter());
+	lv_obj_t* shared = find(view, "shared");
+	const auto item = [&](int32_t i) { return lv_obj_get_child(shared, i); };
+	presenter.setValues({0, 5, 5, 5, 5});
+
+	// Scrolled out of sight above the screen's top, where its items' coordinates are negative: the first line is as
+	// tall as its tallest item still, the second as its own (an item's height measured to the screen's top instead
+	// made lines of centred items taller and shorter in turn, so the layout never finished)
+	lv_obj_set_y(shared, -200);
+	lv_obj_update_layout(shared);
+	for (int32_t i = 0; i < 3; i++)
+	{
+		EXPECT_EQ(lv_obj_get_height(item(i)), 50) << "item " << i;
+	}
+	EXPECT_EQ(lv_obj_get_height(item(3)), 20);
+	EXPECT_EQ(lv_obj_get_height(item(4)), 20);
+	lv_area_t last;
+	lv_obj_get_coords(item(4), &last);
+	EXPECT_LT(last.y2, 0) << "every line above the screen";
+}
+
 TEST_F(TestXmlUi, KeyedListFollowsKeysThatChange)
 {
 	installKeyedScreens();
@@ -1378,8 +1492,14 @@ TEST_F(TestXmlUi, KeyedListFollowsKeysThatChange)
 	EXPECT_EQ(itemNames(threes), (std::vector<std::string>{"1"}));
 	EXPECT_EQ(text(threes, "value"), "3");
 
+	// No row matching, none is shown; the item is kept, hidden, and shown again when its row matches again, not built
+	// again (showing another tool, say, is quick)
+	lv_obj_t* item = lv_obj_get_child(threes, 0);
 	presenter.setValues({1, 2});
-	EXPECT_EQ(lv_obj_get_child_count(threes), 0u);
+	EXPECT_TRUE(itemNames(threes).empty());
+	presenter.setValues({2, 3});
+	EXPECT_EQ(itemNames(threes), (std::vector<std::string>{"1"}));
+	EXPECT_EQ(lv_obj_get_child(threes, 0), item) << "the same item";
 
 	// A row before a shown one starting to match goes before it
 	presenter.setValues({1, 3});
@@ -1411,6 +1531,24 @@ TEST_F(TestXmlUi, KeyedListShowsOneFanWithItsActions)
 	load_model_data(THREE_FANS);
 	deliverModelEvents();
 	EXPECT_EQ(lv_obj_get_child_count(list), 1u);
+}
+
+TEST_F(TestXmlUi, KeyedListGivenNoValueFollowsItsBoundValue)
+{
+	installKeyedScreens();
+	auto& view = makeView("one_fan_screen");
+	lv_obj_t* list = find(find(view, "followed"), "list");
+	load_model_data(THREE_FANS);
+	load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"currentTool":1}}})"
+					"\n");
+	deliverModelEvents();
+
+	// The prop left `value` empty: the fan whose number the subject holds is shown, following it
+	EXPECT_EQ(itemNames(list), (std::vector<std::string>{"1"}));
+	load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"currentTool":2}}})"
+					"\n");
+	deliverModelEvents();
+	EXPECT_EQ(itemNames(list), (std::vector<std::string>{"2"}));
 }
 
 TEST_F(TestXmlUi, UserBundleAddsWidgetsAndLayouts)
@@ -1509,8 +1647,6 @@ TEST_F(TestXmlUi, ItemAttributesReachEveryItemAsPropsOrRootAttributes)
 			<view extends="lv_obj" width="100%" height="100%" flex_flow="column">
 				<ds_list name="fans" list="om.fans" key="" value="" item="fan_line" item.speed="row.actualValue|percent"
 						 item.prefix="'Fan'" item.height="40" width="100%" height="content" flex_flow="column"/>
-				<ds_scope name="one" path="om.fans[1]" item="fan_line" item.speed="row.requestedValue|percent"
-						  item.prefix="tr.fan.title" width="100%" height="content"/>
 			</view>
 		</component>)");
 	writeFile(bundleFile("components/fan_line.xml"), R"(
@@ -1539,10 +1675,6 @@ TEST_F(TestXmlUi, ItemAttributesReachEveryItemAsPropsOrRootAttributes)
 	EXPECT_EQ(text(second, "speed"), "50");
 	EXPECT_EQ(text(lv_obj_get_child(fans, 0), "speed"), "30");
 	EXPECT_EQ(lv_obj_get_style_height(second, LV_PART_MAIN), 40);
-
-	lv_obj_t* one = find(view, "one");
-	EXPECT_EQ(text(one, "prefix"), _("fan.title"));
-	EXPECT_EQ(text(one, "speed"), "50");
 }
 
 TEST_F(TestXmlUi, ListFlowPlacesItemsInARowOrAPageAtATime)
@@ -1634,35 +1766,6 @@ TEST_F(TestXmlUi, ActionsCanComeFromPropsAndAnEmptyOneIsNone)
 	EXPECT_TRUE(m_sent.empty());
 	lv_obj_send_event(find(view, "sends"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_EQ(m_sent, std::vector<std::string>{"G28\n"});
-}
-
-TEST_F(TestXmlUi, AScopeWhosePathsUseItsOwnFieldsIsDeletedCleanly)
-{
-	// A path indexed by a field of the scope (row.spindle) observes that field's subject: deleting the scope must
-	// delete it first
-	writeFile(bundleFile("manifest.json"), manifest());
-	writeFile(bundleFile("components/scope_screen.xml"), R"(
-		<component>
-			<view extends="lv_obj" width="100%" height="100%">
-				<ds_scope name="current" path="om.tools[{om.state.currentTool}]" item="scoped_spindle"/>
-			</view>
-		</component>)");
-	writeFile(bundleFile("components/scoped_spindle.xml"), R"(
-		<component>
-			<view extends="lv_label" bind_text="om.spindles[{row.spindle}].max|int"/>
-		</component>)");
-	restartWithUserBundles();
-	EXPECT_TRUE(UI::Xml::getIssues().empty());
-	load_model_data(
-		R"({"key":"","flags":"d99f","result":{"state":{"currentTool":0},"tools":[{"number":0,"spindle":0}],"spindles":[{"max":24000}]}})"
-		"\n");
-	deliverModelEvents();
-
-	auto& view = makeView("scope_screen");
-	lv_obj_t* label = lv_obj_get_child(find(view, "current"), 0);
-	ASSERT_NE(label, nullptr);
-	EXPECT_STREQ(lv_label_get_text(label), "24000");
-	m_views.clear(); // Crashed when the scope deleted row.spindle before the path observing it
 }
 
 TEST_F(TestXmlUi, HeaterAndFanActionsWorkFromAnyHeaterOrFanTheyAreGiven)

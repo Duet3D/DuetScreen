@@ -184,9 +184,7 @@ namespace UI
 		Xml::List<FileRow> m_files;			  // Shown files
 		Xml::List<CrumbRow> m_crumbs;		  // Open folder's path
 		Xml::IntSubject m_sort;				  // Order: 0 name, 1 date, 2 size
-		Xml::StringSubject<32> m_sortName;	  // Name-order button text
-		Xml::StringSubject<32> m_sortDate;	  // Date-order button text
-		Xml::StringSubject<32> m_sortSize;	  // Size-order button text
+		Xml::StringSubject<128> m_sortOptions; // `sort_options`: the orders, one per line
 		Xml::IntSubject m_tiles;			  // 1 when showing tiles
 		Xml::IntSubject m_inSubfolder;		  // 1 while a folder below the base folder is open
 		Xml::IntSubject m_empty;			  // 1 once the open folder is read and has nothing in it

@@ -6,6 +6,7 @@
 #include "UI/Core/Navigation.h"
 #include "UI/Lvgl/Transitions.h"
 #include "UI/Styles/Styles.h"
+#include "UI/Styles/UiSize.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/Runtime/Translations.h"
@@ -18,7 +19,8 @@ namespace UI::Xml
 
 	namespace
 	{
-		/** The size of the back button's icon, before the title of the page it goes back to */
+		/** The size of the back button's icon, before the title of the page it goes back to, at the Standard size (see
+		 * UiSize::px(), as the gap below) */
 		constexpr lv_coord_t BACK_ICON_SIZE = 24;
 
 		/** The gap between the header and the page, and between the back button and the title */
@@ -32,20 +34,20 @@ namespace UI::Xml
 		: LvContainer(name, parent)
 	{
 		setStylePad(0);
-		setStylePad(HEADER_GAP, LV_PART_MAIN, Padding::ROW);
+		setStylePad(UiSize::px(HEADER_GAP), LV_PART_MAIN, Padding::ROW);
 		setFlexFlow(LV_FLEX_FLOW_COLUMN);
 		setFlag(LV_OBJ_FLAG_SCROLLABLE, false);
 
 		m_header.setSize(LV_PCT(100), LV_SIZE_CONTENT);
 		m_header.setStylePad(0);
-		m_header.setStylePad(HEADER_GAP, LV_PART_MAIN, Padding::COLUMN);
+		m_header.setStylePad(UiSize::px(HEADER_GAP), LV_PART_MAIN, Padding::COLUMN);
 		m_header.setFlexFlow(LV_FLEX_FLOW_ROW);
 		m_header.setFlexAlign(LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 		m_header.setFlag(LV_OBJ_FLAG_SCROLLABLE, false);
 		m_header.hide();
 
 		m_back.setIcon("back.png");
-		m_back.setIconBeforeText(true, BACK_ICON_SIZE);
+		m_back.setIconBeforeText(true, UiSize::px(BACK_ICON_SIZE));
 		m_back.setSize(LV_SIZE_CONTENT, LV_SIZE_CONTENT);
 		m_back.addClickedCallback([this](lv_event_t*) { back(); });
 

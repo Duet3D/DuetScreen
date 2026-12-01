@@ -1,0 +1,24 @@
+<!--
+  Every tool, then every bed and chamber, each a tile summing it up (tools_tile.xml): its heaters'
+  temperatures and targets, its state on its edge. Tap one to open its full control in a shared dialog
+  (modals/tool_dialogs.xml). Shown where there is no room for their cards (tools_overview.xml): down, a grid of tiles;
+  across, rows.
+
+  One grid: the beds and chambers go on where the tools end. Each line is shared, as many on it as fit at their least
+  width, all as wide and as tall as the tallest (a tool with two heaters), so they line up whatever their number.
+
+  Props:    across      "1" for rows, else tiles
+            min_width   an item's least width (default 120, a tile's)
+  Data:     source.tool.overview (src/UI/Xml/Data/ToolSource.h)
+  Actions:  actions.tool.open_tile
+-->
+<component>
+	<api>
+		<prop name="across" type="string" default="0"/>
+		<prop name="min_width" type="string" default="120"/>
+	</api>
+	<view extends="ds_list" list="source.tool.overview" item="tools_tile" item.tap="actions.tool.open_tile"
+		  item.tap_arg="{row.index}" item.shown="0" item.across="$across"
+		  flow="row_wrap" item_min_width="$min_width" width="100%" height="content" style_pad_all="0"
+		  style_pad_row="8" style_pad_column="8" scrollable="false"/>
+</component>

@@ -33,7 +33,8 @@ namespace UI
 			Beside = 2, // Beside the name, in a small square
 		};
 
-		/** The side of the square beside the name, px (as dashboard_job_status.xml sizes it) */
+		/** The side of the square beside the name, px at the Standard size (as dashboard_job_status.xml sizes it; see
+		 * UiSize::px()) */
 		static constexpr int32_t BESIDE_SIZE = 56;
 
 		/** Create the presenter */

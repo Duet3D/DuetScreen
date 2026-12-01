@@ -22,9 +22,8 @@
 /* Required to make gradients look correct on our display */
 #define LV_COLOR_DEPTH 32
 
-/* 20MB of memory for LVGL, mostly this is for the unit tests but it doesn't hurt to have it here too. Can be reduced in
- * the future if required */
-#define LV_MEM_SIZE (20 * 1024 * 1024U)
+/* LVGL allocates with the system's malloc rather than a heap of its own. lv_mem_monitor() reports nothing with it. */
+#define LV_USE_STDLIB_MALLOC LV_STDLIB_CLIB
 #define LV_DRAW_THREAD_STACK_SIZE (32 * 1024U)
 
 /* 100fps refresh rate. Since thread priority is not guaranteed this means even when the fps drops due to other
@@ -48,6 +47,9 @@
 
 /* Object style caching */
 #define LV_OBJ_STYLE_CACHE 1
+/* Looking up the styles took more than half of the time of laying out a page on the T113; about 140 bytes for each widget
+ * that has been shown */
+#define LV_OBJ_LAYOUT_STYLE_CACHE 1
 
 /* We use our own theme */
 #define LV_USE_THEME_DEFAULT 0

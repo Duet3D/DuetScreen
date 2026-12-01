@@ -11,6 +11,12 @@
  *     layout replaces the built-in one, and "reset" goes back to it
  *   - it *shows* the user's own layout if there is one, else the default
  *
+ * A free slot can have a layout for each shape of screen (Orientation, see Layout.h), each with its own default and
+ * user's own: the screen's shape (setOrientation()) picks which one find(), defaultFor(), saved() and revert() mean,
+ * and a portrait screen shows the landscape layout of a slot that has no portrait one. save() and preview() go to
+ * the layout's own orientation, so editing on a portrait screen never changes the landscape layout. The user's own
+ * portrait layout is saved as `<slot>.portrait.json`.
+ *
  * The user's own layouts are a bundle of their own, the local bundle (`local/` in the user bundle folder), which the
  * on-screen editor writes and which loads after every other bundle. Like every other customisation it is only files
  * in the user bundle folder, so copying that folder copies everything the user has set up.
@@ -56,6 +62,16 @@ namespace UI::Xml
 		/** Forget every layout */
 		void clear();
 
+		/**
+		 * Show the layouts made for a screen of this shape: `slot`'s portrait layout, if it has one, while the screen
+		 * is portrait. Anything previewed is dropped (end an edit first: LayoutEditor::cancel()). Listeners are told
+		 * every slot has changed, if the shape did.
+		 */
+		void setOrientation(Orientation orientation);
+
+		/** The screen's shape, as last set (landscape until then) */
+		Orientation orientation();
+
 		/** The layout `slot` shows, or nullptr if it has none */
 		const Layout* find(std::string_view slot);
 
@@ -69,8 +85,8 @@ namespace UI::Xml
 		std::vector<std::string> slots();
 
 		/**
-		 * Make `layout` the one its slot shows, and save it as the user's own: or, if it is the default, delete the
-		 * user's own so the default shows. It is repaired first. Listeners are told.
+		 * Make `layout` the one its slot shows on a screen of its orientation, and save it as the user's own: or, if it
+		 * is the default, delete the user's own so the default shows. It is repaired first. Listeners are told.
 		 * @param error Set to what went wrong if false is returned; the layout is shown anyway
 		 */
 		bool save(Layout layout, std::string& error);

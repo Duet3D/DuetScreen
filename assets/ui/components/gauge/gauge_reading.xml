@@ -1,9 +1,11 @@
 <!--
-  A gauge's value and its unit, e.g. "61.2 °C", larger the more room the widget has (unless `grow` is false).
+  A gauge's value and its unit, e.g. "61.2 °C", as large as fits the gauge it is in (unless `grow` is false): in a
+  <ds_fit arrangements="huge large normal">, which the gauges (gauge_value.xml, gauge_arc.xml, gauge_bar.xml) put
+  around it with the part it must fit.
 
   Props:    text  the value as shown (a name)    unit  its unit (a name)
-            grow  an expression: whether the value grows with the widget's size class
-  Fields:   the placed widget's widget.size_class
+            grow  an expression: whether the value grows to the room there is
+  Fields:   fit.huge, fit.large of the <ds_fit> it is in
 -->
 <component>
 	<api>
@@ -17,9 +19,9 @@
 		<style name="pad_zero"/>
 		<lv_label name="value" bind_text="$text">
 			<style name="widget_value"/>
-			<!-- The value is the gauge's point, so it grows with the room there is -->
-			<bind_style_if name="widget_value_large" cond="(${grow}) and widget.size_class eq 1"/>
-			<bind_style_if name="widget_value_huge" cond="(${grow}) and widget.size_class eq 2"/>
+			<!-- The value is the gauge's point, so it is as large as fits -->
+			<bind_style_if name="widget_value_large" cond="(${grow}) and fit.large"/>
+			<bind_style_if name="widget_value_huge" cond="(${grow}) and fit.huge"/>
 		</lv_label>
 		<lv_label name="unit" bind_text="$unit" style_pad_bottom="3">
 			<style name="widget_detail"/>

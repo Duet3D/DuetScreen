@@ -1,0 +1,17 @@
+<!--
+  The shared work zero dialog, for a CNC, hosted once by the home screen: the workplace in use, and making the current
+  position zero (move_work_zero.xml). Any view opens it with the global action `actions.move.open_work_zero`, e.g. the
+  Move tab where it has no room for the work zero panel.
+
+  Data:     source.axes.work_zero_open (src/UI/Xml/Data/AxesSource.h)
+-->
+<component>
+	<!-- Takes no room: its dialog opens on the dialog surface -->
+	<view extends="lv_obj" width="0" height="0" floating="true">
+		<ds_dialog name="work_zero_dialog" bind_open="source.axes.work_zero_open" title_tag="tr.move.work_zero"
+				   width="60%" height="content" flush="true">
+			<!-- The dialog says what it is: the group needs no title of its own, and its box is the dialog's body -->
+			<move_work_zero name="work_zero" title="" flush="true"/>
+		</ds_dialog>
+	</view>
+</component>

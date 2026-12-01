@@ -11,9 +11,10 @@ Every name starts with where it comes from, so a reader knows where to look ([Na
 | `om.<path>` | the printer's object model | [Object model](#object-model) |
 | `source.<source>.<field>` | a data source's | [Global data](#global-data), `<Source>Source.cpp` |
 | `presenter.<field>` | the presenter of the view the widget is in | [Presenters](#presenters) |
-| `row.<field>` | the list row (or `<ds_scope>` item) the widget is in | its list |
+| `row.<field>` | the list row the widget is in | its list |
 | `parent.<field>` | the row around that one (`parent.parent.…` further out) | its list |
-| `widget.<field>` | the room the widget's place gives it | [Placed widgets' names](#placed-widgets-names) |
+| `size.<field>` | the shape of the view the widget is in | [A view's shape](#a-views-shape) |
+| `fit.<arrangement>` | 1 while the `<ds_fit>` the widget is in uses that arrangement | [ds_fit](#ds_fit) |
 | `tr.<key>` | a translation, in `translation_tag`, the `*_tag` attributes and converter arguments; where a subject is bound, a constant holding the translation | [en-GB.json](../assets/i18n/en-GB.json) |
 | `100`, `'text'` | where a subject is bound, a constant: a whole number, or the text between the quotes | [Constants.h](../src/UI/Xml/Binding/Constants.h) |
 | `presenter.<action>` | an action of the presenter of an enclosing view | [Presenters](#presenters) |
@@ -37,7 +38,6 @@ Every field of the printer's object model has a name, written as RepRapFirmware 
 - Only what is used is fetched: a top-level part of the object model (`heat`, `move`, `global`, …) is asked for once a name, list or watcher refers to it, and kept up to date while one does. Through an SBC (DSF), which sends the whole model, all of it is there.
 - An array is a list: `<ds_list list="om.heat.heaters" item="…">` makes a row per item, nulls included, so a row's `row.index` is the item's index (the heater number). Inside a row, the item's fields are `row.*`, `row.current` or `row.model.pid.p`, and its arrays are lists: `<ds_list list="row.heaters">` in a row of `om.tools`. The row around it is `parent.*`, so in a row of a tool's `heaters`, `parent.active[{row.index}]` is the tool's target for that heater.
 - An index can be another subject's value, written `{name}`, which joins one part of the object model to another: `om.heat.heaters[{row.value}].current` in a row of a tool's heaters, or `om.tools[{om.state.currentTool}].name`. The name follows when the index changes; nothing is rebuilt.
-- `<ds_scope path="om.…" item="…">` builds a component in a row of one item: its fields are `row.*`, as in a list row.
 - The name sets what the subject holds: the value as text, or after `|` what a converter makes of it: `om.fans[0].actualValue|percent`. A converter's argument follows `:`, as in `|fixed:1`.
 
 Each row of an object model list:
@@ -90,16 +90,22 @@ From [AxesSource.cpp](../src/UI/Xml/Data/AxesSource.cpp).
 | --- | --- | --- |
 | `source.axes.x.homed` | int | 1 when homed |
 | `source.axes.x.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
-| `source.axes.x.plus_usable` | int | 1 if the axis can be jogged forwards: as jog_usable, but 0 at its maximum while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.x.minus_usable` | int | 1 if the axis can be jogged backwards: as jog_usable, but 0 at its minimum while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.x.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.x.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.x.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.x.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 | `source.axes.y.homed` | int | 1 when homed |
 | `source.axes.y.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
-| `source.axes.y.plus_usable` | int | 1 if the axis can be jogged forwards: as jog_usable, but 0 at its maximum while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.y.minus_usable` | int | 1 if the axis can be jogged backwards: as jog_usable, but 0 at its minimum while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.y.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.y.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.y.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.y.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 | `source.axes.z.homed` | int | 1 when homed |
 | `source.axes.z.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
-| `source.axes.z.plus_usable` | int | 1 if the axis can be jogged forwards: as jog_usable, but 0 at its maximum while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.z.minus_usable` | int | 1 if the axis can be jogged backwards: as jog_usable, but 0 at its minimum while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.z.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.z.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.z.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.z.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 | `source.axes.all` | list | Every axis the user sees, in the printer's order |
 | `source.axes.all_homed` | int | 1 when every axis the user sees is homed |
 | `source.axes.home_all_usable` | int | 1 if all axes can be homed |
@@ -108,10 +114,16 @@ From [AxesSource.cpp](../src/UI/Xml/Data/AxesSource.cpp).
 | `source.axes.others_shown` | int | 1 if there are axes other than X, Y and Z |
 | `source.axes.others_choice_shown` | int | 1 if there are two or more axes other than X, Y and Z, so one is chosen to be jogged |
 | `source.axes.other.letter` | text | The letter of the axis chosen from `others`, e.g. "U" |
+| `source.axes.others_options` | text | The letters of `others`, one per line, for a <ds_choice> of the axis jogged (actions.move.choose_axis) |
+| `source.axes.others_index` | int | The index in `others` of the axis chosen to be jogged, or -1 |
+| `source.axes.homing_open` | int | 1 while the shared homing dialog is open (actions.move.open_homing) |
+| `source.axes.work_zero_open` | int | 1 while the shared work zero dialog is open (actions.move.open_work_zero) |
 | `source.axes.other.homed` | int | 1 when homed |
 | `source.axes.other.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
-| `source.axes.other.plus_usable` | int | 1 if the axis can be jogged forwards: as jog_usable, but 0 at its maximum while the printer keeps axes within their limits (M564 S1) |
-| `source.axes.other.minus_usable` | int | 1 if the axis can be jogged backwards: as jog_usable, but 0 at its minimum while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.other.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.other.backward_usable` | int | 1 if its backward arrow, pointing down (left for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
+| `source.axes.other.forward_sign` | text | The way its forward arrow jogs the axis, for its label: "+", or "−" while its arrows are swapped |
+| `source.axes.other.backward_sign` | text | The way its backward arrow jogs the axis, for its label: "−", or "+" while its arrows are swapped |
 
 Each row of `source.axes.all`:
 
@@ -124,6 +136,9 @@ Each row of `source.axes.all`:
 | `row.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `row.home_usable` | int | 1 if it can be homed |
 | `row.chosen` | int | In `source.axes.others`: 1 for the axis chosen to be jogged, else 0 |
+| `row.reversed` | int | 1 if its arrows are swapped: forward (up, or right for X) jogs it backwards (actions.move.reverse_jog) |
+| `row.directions` | text | The ways its forward arrow can jog it, one per line, e.g. "X+" and "X−", for a <ds_choice> of `reversed` (actions.move.reverse_jog) |
+| `row.direction_hint` | text | Which its forward arrow is, translated, for the hint of a choice of `directions`: "What the up arrow jogs", or the right arrow for X |
 
 Each row of `source.axes.others`:
 
@@ -136,6 +151,9 @@ Each row of `source.axes.others`:
 | `row.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `row.home_usable` | int | 1 if it can be homed |
 | `row.chosen` | int | In `source.axes.others`: 1 for the axis chosen to be jogged, else 0 |
+| `row.reversed` | int | 1 if its arrows are swapped: forward (up, or right for X) jogs it backwards (actions.move.reverse_jog) |
+| `row.directions` | text | The ways its forward arrow can jog it, one per line, e.g. "X+" and "X−", for a <ds_choice> of `reversed` (actions.move.reverse_jog) |
+| `row.direction_hint` | text | Which its forward arrow is, translated, for the hint of a choice of `directions`: "What the up arrow jogs", or the right arrow for X |
 
 ### babystep
 
@@ -148,7 +166,9 @@ From [BabystepSource.cpp](../src/UI/Xml/Data/BabystepSource.cpp).
 | `source.babystep.step.title` | text | The title, e.g. "Feed Distance (mm)" |
 | `source.babystep.step.value` | text | The value, e.g. "0.1" (actions.selector.* with arg `babystep.step`) |
 | `source.babystep.step.unit` | text | The value's unit, e.g. "mm"; empty if it has none |
+| `source.babystep.step.text` | text | The value and its unit, e.g. "10 mm": for a button that opens its dialog (actions.selector.open with arg `babystep.step`) |
 | `source.babystep.step.choices` | list | The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice) |
+| `source.babystep.step.open` | int | 1 while its dialog is open (value_selector_dialog.xml), which empties it |
 
 Each row of `source.babystep.step.choices`:
 
@@ -213,11 +233,15 @@ From [ExtruderSource.cpp](../src/UI/Xml/Data/ExtruderSource.cpp).
 | `source.extruder.distance.title` | text | The title, e.g. "Feed Distance (mm)" |
 | `source.extruder.distance.value` | text | The value, e.g. "0.1" (actions.selector.* with arg `extruder.distance`) |
 | `source.extruder.distance.unit` | text | The value's unit, e.g. "mm"; empty if it has none |
+| `source.extruder.distance.text` | text | The value and its unit, e.g. "10 mm": for a button that opens its dialog (actions.selector.open with arg `extruder.distance`) |
 | `source.extruder.distance.choices` | list | The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice) |
+| `source.extruder.distance.open` | int | 1 while its dialog is open (value_selector_dialog.xml), which empties it |
 | `source.extruder.feedrate.title` | text | The title, e.g. "Feed Distance (mm)" |
 | `source.extruder.feedrate.value` | text | The value, e.g. "0.1" (actions.selector.* with arg `extruder.feedrate`) |
 | `source.extruder.feedrate.unit` | text | The value's unit, e.g. "mm"; empty if it has none |
+| `source.extruder.feedrate.text` | text | The value and its unit, e.g. "10 mm": for a button that opens its dialog (actions.selector.open with arg `extruder.feedrate`) |
 | `source.extruder.feedrate.choices` | list | The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice) |
+| `source.extruder.feedrate.open` | int | 1 while its dialog is open (value_selector_dialog.xml), which empties it |
 
 Each row of `source.extruder.distance.choices`:
 
@@ -349,18 +373,39 @@ From [ToolSource.cpp](../src/UI/Xml/Data/ToolSource.cpp).
 | `source.tool.current.fault` | int | 1 if any of the current tool's heaters has a fault, else 0 |
 | `source.tool.shown` | int | The tool the dashboard's tools widget shows in detail: the one picked (actions.tool.show), else the tool in use, else the first; -1 for none |
 | `source.tool.following` | int | 1 while the tool shown follows the tool in use, 0 once one is picked |
-| `source.tool.summary_auto` | int | 1 if the tools widget's automatic style shows one tool with the rest summarised: unless every tool is a print head (no spindle) and they, the beds and the chambers have 3 heater rows or fewer, which it shows equally |
+| `source.tool.dialog_open` | int | 1 while the shared tool dialog is open (actions.tool.open_tile) |
+| `source.tool.dialog_tool` | int | The tool the tool dialog shows, or -1 for none |
+| `source.tool.dialog_title` | text | The tool dialog's title: the tool's name, e.g. "Tool 0" |
+| `source.tool.heater_dialog_open` | int | 1 while the shared dialog of a bed's or chamber's heater is open (actions.tool.open_tile) |
+| `source.tool.heater_dialog` | int | The heater that dialog shows, or -1 for none |
 | `source.tool.tiles` | list | A tile per tool, for the tools widget's summary (actions.tool.show); a tile's heaters are its tool's, om.tools[{row.number}].heaters |
+| `source.tool.overview` | list | A tile per tool, then per bed's and chamber's heater (a row's `heater`), each opening its full control (actions.tool.open_tile with its row.index) |
 
 Each row of `source.tool.tiles`:
 
 | Name | Type | Description |
 | --- | --- | --- |
 | `row.index` | int | Position in the list, from 0 |
-| `row.number` | int | The tool's number (actions.tool.show) |
-| `row.label` | text | E.g. "T0" |
-| `row.name` | text | Its name, else e.g. "Tool 0" |
+| `row.number` | int | The tool's number (actions.tool.show); -1 for a bed's or chamber's heater |
+| `row.heater` | int | A bed's or chamber's heater's number; -1 for a tool |
+| `row.label` | text | E.g. "T0"; a heater's name, e.g. "Bed" or "Chamber 1" |
+| `row.name` | text | A tool's name, else e.g. "Tool 0"; empty for a heater |
 | `row.state` | text | "active", "standby", "off" or "fault": its heaters' state, any fault marking it |
+| `row.state_text` | text | Its state in words, e.g. "Standby" |
+| `row.in_use` | int | 1 if it is the tool in use |
+| `row.shown` | int | 1 if it is the tool shown in detail |
+
+Each row of `source.tool.overview`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.number` | int | The tool's number (actions.tool.show); -1 for a bed's or chamber's heater |
+| `row.heater` | int | A bed's or chamber's heater's number; -1 for a tool |
+| `row.label` | text | E.g. "T0"; a heater's name, e.g. "Bed" or "Chamber 1" |
+| `row.name` | text | A tool's name, else e.g. "Tool 0"; empty for a heater |
+| `row.state` | text | "active", "standby", "off" or "fault": its heaters' state, any fault marking it |
+| `row.state_text` | text | Its state in words, e.g. "Standby" |
 | `row.in_use` | int | 1 if it is the tool in use |
 | `row.shown` | int | 1 if it is the tool shown in detail |
 
@@ -398,11 +443,15 @@ From [JogSource.cpp](../src/UI/Xml/Data/JogSource.cpp).
 | `source.jog.distance.title` | text | The title, e.g. "Feed Distance (mm)" |
 | `source.jog.distance.value` | text | The value, e.g. "0.1" (actions.selector.* with arg `jog.distance`) |
 | `source.jog.distance.unit` | text | The value's unit, e.g. "mm"; empty if it has none |
+| `source.jog.distance.text` | text | The value and its unit, e.g. "10 mm": for a button that opens its dialog (actions.selector.open with arg `jog.distance`) |
 | `source.jog.distance.choices` | list | The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice) |
+| `source.jog.distance.open` | int | 1 while its dialog is open (value_selector_dialog.xml), which empties it |
 | `source.jog.feedrate.title` | text | The title, e.g. "Feed Distance (mm)" |
 | `source.jog.feedrate.value` | text | The value, e.g. "0.1" (actions.selector.* with arg `jog.feedrate`) |
 | `source.jog.feedrate.unit` | text | The value's unit, e.g. "mm"; empty if it has none |
+| `source.jog.feedrate.text` | text | The value and its unit, e.g. "10 mm": for a button that opens its dialog (actions.selector.open with arg `jog.feedrate`) |
 | `source.jog.feedrate.choices` | list | The presets, each with `text` and `selected` (actions.selector.pick, actions.selector.edit_choice) |
+| `source.jog.feedrate.open` | int | 1 while its dialog is open (value_selector_dialog.xml), which empties it |
 
 Each row of `source.jog.distance.choices`:
 
@@ -466,6 +515,14 @@ From [ResponseSource.cpp](../src/UI/Xml/Data/ResponseSource.cpp).
 | --- | --- | --- |
 | `source.response.count` | int | Number of responses received; changes with every response |
 
+### screen
+
+From [ScreenSource.cpp](../src/UI/Xml/Data/ScreenSource.cpp).
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `source.screen.portrait` | int | 1 if the screen is taller than it is wide (rotated by 90° or 270°), else 0. For the home screen's layout: a view fits itself to its own size, size.* |
+
 ### settings
 
 From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
@@ -478,6 +535,7 @@ From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
 | `source.settings.keyboard_layout_options` | text | What `source.settings.keyboard_layout` can be, one per line, translated |
 | `source.settings.confirmations` | int | 1 if actions on the machine are confirmed first (actions.settings.set) |
 | `source.settings.units` | int | The unit the screen shows distances and speeds in: 0 millimetres, 1 inches. The Duet's own (G20/G21) is unaffected: moves are converted to it (actions.settings.set) |
+| `source.settings.units_options` | text | What `source.settings.units` can be, one per line, translated |
 | `source.settings.progress_source` | int | Index of how a job's progress is worked out (actions.settings.set) |
 | `source.settings.progress_source_options` | text | What `source.settings.progress_source` can be, one per line, translated |
 | `source.settings.theme` | int | Index of the theme in use (actions.settings.set) |
@@ -486,8 +544,10 @@ From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
 | `source.settings.font_options` | text | What `source.settings.font` can be, one per line, translated |
 | `source.settings.icon_set` | int | Index of the icon set in use (actions.settings.set) |
 | `source.settings.icon_set_options` | text | What `source.settings.icon_set` can be, one per line, translated |
-| `source.settings.rotation` | int | Index of the screen's rotation (actions.settings.set) |
+| `source.settings.rotation` | int | The screen's rotation, clockwise: 0 none, 1 90°, 2 180°, 3 270° (actions.settings.set) |
 | `source.settings.rotation_options` | text | What `source.settings.rotation` can be, one per line, translated |
+| `source.settings.ui_size` | int | Index of the size the UI is drawn at, in UiSize::SIZES (0 Standard, 1 Large); changing it builds the UI again (actions.settings.set) |
+| `source.settings.ui_size_options` | text | What `source.settings.ui_size` can be, one per line, translated |
 | `source.settings.animations` | int | 1 if the UI animates (actions.settings.set) |
 | `source.settings.dark` | int | 1 if the theme in use is in dark mode; it changes only if its palette can (source.theme.customisable) (actions.settings.set) |
 | `source.settings.brightness` | int | The screen's brightness, 0-100 (actions.settings.set) |
@@ -524,6 +584,7 @@ From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
 | `source.settings.simulator_reply_delay` | int | ms the simulated Duet takes to answer each request (actions.settings.set) |
 | `source.settings.simulator_noise` | int | Noise on the simulated Duet's temperatures, tenths of °C (edited in °C) (actions.settings.set) |
 | `source.settings.machine_position_mode` | int | 1 if positions are shown in, and moves to a position use, machine coordinates (G53), ignoring the workplace's offsets (actions.settings.set) |
+| `source.settings.machine_position_mode_options` | text | What `source.settings.machine_position_mode` can be, one per line, translated |
 | `source.settings.duet_ip` | text | The Duet's IP address (actions.settings.set, actions.settings.ask) |
 | `source.settings.duet_password` | text | The Duet's password (actions.settings.set) |
 | `source.settings.simulator_name` | text | The simulated Duet's name (network.name) (actions.settings.set) |
@@ -672,6 +733,7 @@ From [SpindleSource.cpp](../src/UI/Xml/Data/SpindleSource.cpp).
 | `source.spindle.reverse` | int | 1 if it starts in reverse (actions.spindle.direction); while it turns, 1 if it turns in reverse |
 | `source.spindle.can_reverse` | int | 1 if it can turn in reverse |
 | `source.spindle.presets` | list | Quick speeds, a quarter of its highest up to its highest |
+| `source.spindle.dialog_open` | int | 1 while the dialog of its speed and direction is open (actions.spindle.open), which empties it |
 | `source.spindle.presets_shown` | int | 1 if there are quick speeds: its highest speed is known |
 
 Each row of `source.spindle.presets`:
@@ -792,11 +854,14 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.job.pause` | Pause the job. Offered to users for their widgets' action settings, as `tr.actions.job_pause`. | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
 | `actions.job.print_again` | Start the last job again | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
 | `actions.job.resume` | Resume the paused job. Offered to users for their widgets' action settings, as `tr.actions.job_resume`. | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
-| `actions.move.choose_axis` | Choose the axis other than X, Y and Z that is jogged: raise it from a row of `source.axes.others`, or `arg` is its letter | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
-| `actions.move.disable_motors` | Disable the motors (M18), asking first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_disable_motors`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.choose_axis` | Choose the axis other than X, Y and Z that is jogged: raise it from a row of `source.axes.others`, or `arg` is its letter, or without either from a <ds_choice> of `source.axes.others_options` (the index picked) | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.disable_motors` | Disable the motors (M18): one axis' if `arg` is its letter alone or it is raised from a row of `source.axes.all` or `others`; all of them for any other `arg`, e.g. none or `all`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_disable_motors`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.home` | Home: `arg` is `X`, `Y`, `Z`, `XY` or `all`, or raise it from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_home`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
-| `actions.move.jog` | Jog by the chosen distance at the chosen speed (source.jog). `arg` is `X+`, `Z-`, …; `other+` or `other-` for the axis chosen from source.axes.others; from a row of `source.axes.all` or `others`, `+` or `-`. Offered to users for their widgets' action settings, as `tr.actions.move_jog`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
-| `actions.move.set_position` | Ask for a position and move there. `arg` is the axis letter, or raise it from a row of `source.axes.all` or `others`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.jog` | Jog by the chosen distance at the chosen speed (source.jog). `arg` is the axis and the way, `X+`, `Z-`, …, or the arrow pressed, `Y forward` (pointing up, or right for X) or `Y backward`, which jogs the way its `source.axes.<axis>.forward_sign` or `backward_sign` says; `other…` for the axis chosen from source.axes.others; from a row of `source.axes.all` or `others`, just the way or the arrow. Offered to users for their widgets' action settings, as `tr.actions.move_jog`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.open_homing` | Open the shared homing dialog: home all, each axis, motors off. Offered to users for their widgets' action settings, as `tr.actions.move_open_homing`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.open_work_zero` | Open the shared work zero dialog, for a CNC: the workplace in use, and zeroing axes. Offered to users for their widgets' action settings, as `tr.actions.move_open_work_zero`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.reverse_jog` | Swap an axis' arrows, so forward (up, or right for X) jogs it backwards, or put them back: from a <ds_choice> of its `directions` in a row of `source.axes.all` or `others`, the index picked (1 swaps them). Kept as a setting of the screen. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.set_position` | Ask for a position and move there, offering to home the axis (on a delta, every axis) and turn its motors off too (only they until it can move). `arg` is the axis letter, or raise it from a row of `source.axes.all` or `others`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.workplace` | Use workplace `arg`, 1-9: G54 to G59, then G59.1 to G59.3. Offered to users for their widgets' action settings, as `tr.actions.move_workplace`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.zero` | Make the current position work zero in the workplace in use (G10 L20): `arg` is the axis letter or `all`, or raise it from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_zero`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.navigation.back` | Close the top modal, or else go back a screen | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
@@ -807,6 +872,7 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.selector.edit` | Ask for a value for the selector named by `arg` (its id) with a number pad | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.selector.edit_choice` | Ask for a new value for the preset with a number pad, and use it. From a row of a selector's `choices`. | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.selector.increment` | Step the selector named by `arg` (its id) up | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
+| `actions.selector.open` | Open the dialog of the selector named by `arg` (its id), where there is no room for its presets: its `open` becomes 1 | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.selector.pick` | Use the preset. From a row of a selector's `choices`. | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.settings.ask` | Ask for the text setting `arg` names on the number keys, e.g. the Duet's IP address | [SettingsActions.cpp](../src/UI/Presenters/Settings/SettingsActions.cpp) |
 | `actions.settings.set` | Change the setting `arg` names (source.settings.<name>) to the edited value: a switch's 0 or 1, a choice's index, a slider's value, or a text area's text. `arg="<name>=<value>"` sets it to that value instead, e.g. from a row of buttons. | [SettingsActions.cpp](../src/UI/Presenters/Settings/SettingsActions.cpp) |
@@ -817,6 +883,7 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.simulator.toggle` | Give the tool the heater or fan, or take it away. From a row of a tool's `heaters` or `fans` in source.simulator.tools. | [SimulatorActions.cpp](../src/UI/Presenters/Settings/SimulatorActions.cpp) |
 | `actions.spindle.direction` | Choose the direction the tool in use's spindle starts in, `arg` `forward` or `reverse`; while it turns, turn it that way now | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
 | `actions.spindle.faster` | Turn the spindle of the tool numbered `arg` 1000 rpm faster from now on (M568 F) | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
+| `actions.spindle.open` | Open the dialog of the tool in use's spindle's speed and direction, where there is no room for them. Offered to users for their widgets' action settings, as `tr.actions.spindle_open`. | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
 | `actions.spindle.preset` | Start the tool in use's spindle at a quick speed from now on (M568 F). From a row of source.spindle.presets. | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
 | `actions.spindle.set_rpm` | Ask for the speed the tool numbered `arg` turns its spindle at, and set it (M568 F) | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
 | `actions.spindle.slower` | Turn the spindle of the tool numbered `arg` 1000 rpm slower from now on (M568 F) | [SpindleActions.cpp](../src/UI/Presenters/Control/Temperature/SpindleActions.cpp) |
@@ -830,6 +897,7 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.system.restart` | Restart the DuetScreen program. Offered to users for their widgets' action settings, as `tr.actions.system_restart`. | [SystemActions.cpp](../src/UI/Presenters/Settings/SystemActions.cpp) |
 | `actions.system.send_config` | Back the screen's settings up to the Duet, as duetscreen.json in its system folder, and say whether it worked | [SystemActions.cpp](../src/UI/Presenters/Settings/SystemActions.cpp) |
 | `actions.system.upgrade_from_github` | Upgrade to the latest release on GitHub, reporting an error if it fails to start | [SystemActions.cpp](../src/UI/Presenters/Settings/SystemActions.cpp) |
+| `actions.tool.open_tile` | Open the full control of the tile `arg` (its row.index) of source.tool.overview in its shared dialog: a tool's card, or a bed's or chamber's heater's row | [ToolActions.cpp](../src/UI/Presenters/Control/Temperature/ToolActions.cpp) |
 | `actions.tool.show` | Show the tool numbered `arg` in detail in the dashboard's tools widget, without selecting it; the tool in use, or `auto`, follows the tool in use again | [ToolActions.cpp](../src/UI/Presenters/Control/Temperature/ToolActions.cpp) |
 | `actions.tool.toggle` | Select the tool numbered `arg`, or deselect it if selected, e.g. `arg="{row.index}"` in a row of `om.tools`. Offered to users for their widgets' action settings, as `tr.actions.tool_toggle`. | [ToolActions.cpp](../src/UI/Presenters/Control/Temperature/ToolActions.cpp) |
 | `actions.usb.cancel_upload` | Cancel the upload from a USB drive that is going (source.usb.uploading): what was written of it is deleted | [UsbActions.cpp](../src/UI/Presenters/FileBrowser/UsbActions.cpp) |
@@ -926,9 +994,7 @@ Each row of `presenter.saved`:
 | `presenter.files` | list | One row per file and folder in the open folder, in the chosen order |
 | `presenter.crumbs` | list | The open folder's path from the base folder down, e.g. "0:/gcodes", "parts" |
 | `presenter.sort` | int | Order: 0 by name, 1 by date, 2 by size |
-| `presenter.sort_name` | text | The name-order button's text, with an arrow showing the direction when it is in use |
-| `presenter.sort_date` | text | As `sort_name`, for the date order |
-| `presenter.sort_size` | text | As `sort_name`, for the size order |
+| `presenter.sort_options` | text | The orders, one per line, for a <ds_choice>: by name, date and size, the one in use with an arrow showing its direction |
 | `presenter.tiles` | int | 1 when files are shown as tiles, 0 as a list |
 | `presenter.in_subfolder` | int | 1 while a folder below the base folder is open (so there is one above) |
 | `presenter.empty` | int | 1 once the open folder has been read and has nothing in it, else 0 |
@@ -965,7 +1031,7 @@ Each row of `presenter.crumbs`:
 | `presenter.files.open` | Open the folder, or ask to start the job or run the macro. From a row of `files`. |
 | `presenter.files.refresh` | Read the folder again |
 | `presenter.files.search` | Open the search line, or close it and show every file again |
-| `presenter.files.sort` | Sort by `arg`: `name`, `date` or `size`; choosing the order in use reverses it. Remembered. |
+| `presenter.files.sort` | Sort by the line of `sort_options` picked (value_confirmed of a <ds_choice>): by name, date or size; choosing the order in use reverses it. Remembered. |
 | `presenter.files.up` | Open the folder above the open one |
 
 ### dialog_choice
@@ -999,7 +1065,8 @@ Used by `dialog_host`.
 | `presenter.from` | text | The title of the step it came from; empty on a dialog's first step |
 | `presenter.can_go_back` | int | 1 if the back button shows: a later step that isn't blocking |
 | `presenter.can_close` | int | 1 if the close button shows: no step of the dialog is blocking |
-| `presenter.header_shown` | int | 1 if the header has anything to show: a title, or a button (a blocking step without a title has none) |
+| `presenter.flush` | int | 1 if the step's content is flush (a ds_dialog's `flush`): rows reaching the card's edges, with no padding around them |
+| `presenter.header_shown` | int | 1 if the header has anything to show: a title, a button or the step's own widgets (a blocking step with neither a title nor a <ds_dialog_header> has none) |
 
 | Action | Description |
 | --- | --- |
@@ -1159,12 +1226,15 @@ Used by `heightmap`.
 | `presenter.stats.max` | text | Highest deviation in the displayed unit |
 | `presenter.stats.mean` | text | Mean error in the displayed unit |
 | `presenter.stats.rms` | text | RMS error in the displayed unit |
+| `presenter.stats.shown` | int | 1 if there are statistics to show: a mesh with points is shown |
+| `presenter.statistics_open` | int | 1 while the statistics' dialog is open (heightmap.open_statistics), which empties it |
 | `presenter.mode` | int | How values are coloured: 0 fixed (±0.25 mm), 1 auto (the map's own range) |
 | `presenter.levelling_usable` | int | 1 if the bed can be levelled or probed: connected and no job running |
 
 | Action | Description |
 | --- | --- |
 | `presenter.heightmap.mode` | Colour values by `arg`: `fixed` (±0.25 mm) or `auto` (the map's own range) |
+| `presenter.heightmap.open_statistics` | Open the dialog of the shown mesh's statistics, where the tab has no room for them |
 | `presenter.heightmap.show` | Show the saved mesh picked in the choice of `map_options` (value_confirmed: its line) |
 | `presenter.heightmap.toggle` | Make the printer use the mesh shown (G29 S1), or stop using it (G29 S2) |
 
@@ -1179,6 +1249,37 @@ Used by `dashboard_job_status`.
 | Action | Description |
 | --- | --- |
 | `presenter.job_status.layout` | The job's card was laid out (`layout_changed`, on the card): place the thumbnail, whose path is `arg`, above the name if the room the card's growing child gets is at least as tall as the square beside it, else beside it; nowhere if `arg` is empty |
+
+### move_position_dialog
+
+Used by `move_position_dialog`.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `presenter.number.text` | text | What has been typed |
+| `presenter.number.range` | text | The numbers that can be typed, e.g. "0 to 280"; empty for any |
+| `presenter.number.unit` | text | The number's unit, shown after it, e.g. "s"; empty for none |
+| `presenter.number.confirmable` | int | 1 if what has been typed can be used: a number within the limits (nothing typed is 0), or any digits and dots |
+| `presenter.number.signed` | int | 1 if the number may be negative, so the sign key works |
+| `presenter.number.decimal` | int | 1 if the number may have a fraction, so the dot key works |
+| `presenter.number.steppable` | int | 1 if − and + step the number (`number.step`) |
+| `presenter.movable` | int | 1 if the axis can move now: it is homed, or the printer allows moves before homing |
+| `presenter.blocked` | text | Why the axis can't move now, e.g. "Home X first"; empty if it can |
+| `presenter.home_title` | text | The homing button's label, e.g. "Home X", or "Home all" on a delta |
+| `presenter.disable_motors_title` | text | The disable motors button's label, e.g. "Disable X motors" |
+| `presenter.confirmable` | int | 1 if the position typed can be used: the axis can move, and it is within the limits |
+
+| Action | Description |
+| --- | --- |
+| `presenter.cancel` | Go back without moving, as the back button does |
+| `presenter.confirm` | Move to the position typed, if it can be used, and go back |
+| `presenter.disable_motors` | Turn the axis' motors off: ask first as the dialog's next step, if actions are confirmed; once agreed, go back without moving, then turn them off |
+| `presenter.home` | Home the axis (on a delta, every axis): ask first as the dialog's next step, if actions are confirmed; once agreed, go back without moving, then home |
+| `presenter.number.backspace` | Remove the last character shown, whether typed or the value the pad starts with |
+| `presenter.number.clear` | Empty what is typed |
+| `presenter.number.key` | Type the key `arg`: a digit or a dot. The first key replaces the value the pad starts with. |
+| `presenter.number.sign` | Make the number negative, or positive again, if it may be negative |
+| `presenter.number.step` | Take the step off the number (`arg` -1) or add it (1), within the limits, if it has a step |
 
 ### notifications
 
@@ -1506,6 +1607,7 @@ Also takes every `lv_obj` attribute.
 | `bind_options` | Follow a text subject holding the options, one per line |
 | `bind_selected` | Follow an int subject for the index of the option chosen; -1 for none |
 | `bind_text` | Follow a text subject shown instead of the option chosen, e.g. the filament loaded |
+| `side_by_side` | "true" to show the options as buttons joined side by side, the chosen one checked, wherever they fit the room the parent gives them; else the option chosen and a chevron (default false) |
 | `title` | The choice dialog's title, if there is no `title_tag` |
 | `title_tag` | Translation key for the choice dialog's title |
 
@@ -1546,6 +1648,7 @@ Also takes every `lv_obj` attribute.
 | `height` | The card's height: `content` (default) to fit the content, scrolling once it reaches the room there is, or a percentage or pixels for a card of a set height whose content fills it |
 | `blocking` | "true" if it must be answered: no close or back button, and tapping outside or the back key do nothing, for it and the steps under it (default false) |
 | `alert` | "true" for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false) |
+| `flush` | "true" for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false) |
 
 ### ds_dialog_footer
 
@@ -1568,6 +1671,26 @@ Also takes every `lv_obj` attribute.
 ```
 
 ![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_dialog_footer.png)
+
+### ds_dialog_header
+
+What a dialog step has to say or do about all of it, written in a `<ds_dialog>` or a prompt: a row, shown in the card's header between the step's title and the close button while the step shows, e.g. the state of what the dialog is about and a button acting on it. Styled `dialog_header_items`.
+
+Also takes every `lv_obj` attribute.
+
+```xml
+<ds_dialog_header>
+	<lv_label name="in_use" translation_tag="tr.tools.in_use">
+		<style name="chip"/>
+	</lv_label>
+	<ds_button name="select" translation_tag="tr.tools.select">
+		<style name="dialog_button"/>
+		<style name="action_btn"/>
+	</ds_button>
+</ds_dialog_header>
+```
+
+![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_dialog_header.png)
 
 ### ds_dialog_host
 
@@ -1598,6 +1721,30 @@ Also takes every `lv_obj` attribute.
 | `icon` | Icon file from the icon set, e.g. "estop.png" |
 | `hint` | Shown curved around the edge until it is held, if there is no `hint_tag` |
 | `hint_tag` | Translation key for the hint |
+
+### ds_fit
+
+Lays what is inside it out in the roomiest of its arrangements that fits: `fit.<arrangement>` is 1 while that one is used, for bind_flag_if and bind_style_if inside it. Each is tried in turn, roomiest first, and the first in which no part named in `must_fit` overflows (its content reaching beyond it) is used; if none fits, the last. It chooses again when its size, the theme, the font, the language or a part's content changes. See src/UI/Widgets/Layout/DsFit.h.
+
+Also takes every `lv_obj` attribute.
+
+```xml
+<ds_fit arrangements="wide narrow" must_fit="row.x" width="100%" height="content">
+	<lv_obj name="row" width="100%" height="content" flex_flow="row">
+		<lv_label text="Every part on one line"/>
+		<lv_label text="when there is room">
+			<bind_flag_if cond="fit.narrow" flag="hidden"/>
+		</lv_label>
+	</lv_obj>
+</ds_fit>
+```
+
+![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_fit.png)
+
+| Attribute | Description |
+| --- | --- |
+| `arrangements` | The arrangements' names, roomiest first, separated by spaces; each is `fit.<name>` inside it |
+| `must_fit` | The names of the parts that mustn't overflow, separated by spaces: inside it, or its own name; a name checks every part so called, e.g. each item of a list. `name.x` only across, `name.y` only down, for a part meant to scroll the other way. `room` is the room it is shown in: the nearest of it and what it is inside that isn't as tall (or as wide) as its content, e.g. a dialog's body, so a ds_fit as tall as what it holds can fit the screen |
 
 ### ds_graph
 
@@ -1751,17 +1898,18 @@ Also takes every `lv_obj` attribute.
 | `windowed` | "true" to build only the rows on screen, building and deleting rows as the list scrolls (default false) |
 | `item_height` | Windowed: each item's height in pixels (required when windowed) |
 | `item_width` | Windowed: each item's width in pixels, or `content` for each item's own width (column flow only; the list scrolls sideways); the list's full width if not given |
+| `item_min_width` | Not windowed, with `flow="row_wrap"`: the lines are shared, as many items on a line as fit at this width each, all as wide, filling the line, e.g. tiles that line up whatever their number; and each line's items as tall as the tallest content on it. The items' own width and least height are ignored; the list's width mustn't be its content's, nor anything in an item grow to fill it. |
 | `flow` | How the items are placed: `column`, one per line; `row`, side by side; `row_wrap`, as many per line as fit; or `pages`, one at a time, each filling the list, swiped through sideways with a dot per item below (styled by the theme's list_pages, list_page_dot and list_page_dot_current). Without it, a list is laid out by its own flex attributes, and a windowed list in a column. A windowed list takes `column` or `row_wrap`. |
 | `limit` | Show only the first this many rows, e.g. a widget's setting: `limit="$count"`; every row if not given or below 0 |
 | `follow_end` | "true" to keep a list that isn't windowed showing its last rows as rows are added, like a log, unless the user has scrolled back (default false) |
 | `key` | A field of the rows, written `row.<field>`: only the rows whose `key` is `value` are shown, as the data changes. Not with `windowed`. Empty for every row, so a component can leave it to a prop. |
 | `value` | With `key`, the value shown rows have, as XML writes one: `2` for an int, the text for a text, e.g. `<ds_list list="om.fans" key="row.index" value="2" item="…"/>` shows fan 2 |
-| `bind_value` | With `key`, instead of `value`: follow a subject for the value shown rows have, e.g. `bind_value="om.state.currentTool"` with `key="row.index"` shows the tool in use |
+| `bind_value` | With `key`, instead of `value`: follow a subject for the value shown rows have, e.g. `bind_value="om.state.currentTool"` with `key="row.index"` shows the tool in use. An empty `value` leaves it to `bind_value`, so a component can take either from a prop. |
 | `item.<attribute>` | Given to every item as if written where it is used: a prop of the item component, e.g. `item.title="row.name"`, or an attribute of its root, e.g. `item.flex_grow="1"`. Its names are looked up in the item's row. |
 
 ### ds_move_handle
 
-A grip that moves the widget it is in around that widget's parent when dragged, e.g. a floating toolbar's. The first drag takes the widget out of its parent's layout; it is kept inside its parent. What the grip looks like is the XML inside it.
+A grip that moves the widget it is in around that widget's parent when dragged, e.g. a floating toolbar's. The first drag takes the widget out of its parent's layout; it is kept inside its parent, also when either changes size later. What the grip looks like is the XML inside it.
 
 Also takes every `lv_obj` attribute.
 
@@ -1892,24 +2040,6 @@ Also takes every `lv_obj` attribute.
 | `bind_x2` | Follow an int subject for `x2` |
 | `bind_y2` | Follow an int subject for `y2` |
 
-### ds_scope
-
-Builds one component in a scope where names are relative to an object model element, as in a row of an object model list: `current`, `model.pid.p`, `heaters` as a list. When an index of the path is a subject's value, the names follow the element it points at, without rebuilding.
-
-Also takes every `lv_obj` attribute.
-
-```xml
-<ds_scope path="om.tools[{om.state.currentTool}]" item="tools_current" width="300"/>
-```
-
-![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_scope.png)
-
-| Attribute | Description |
-| --- | --- |
-| `path` | The element (required): an `om.` path, whose indices may be `{name}`, a subject's value |
-| `item` | The component built (required) |
-| `item.<attribute>` | Given to the item as if written where it is used: a prop of the item component, or an attribute of its root. Its names are looked up in the item's scope. |
-
 ### ds_setting
 
 One setting, a row: its title, a hint under it if it has one, then its control, the children written inside it, at the end of the row. Tapping the row anywhere works the control as tapping it would, if it is a switch, a button or a `<ds_choice>`. In a group, an `lv_obj` with the `setting_group` style under a label with the `setting_group_title` style. In a dialog's list, add the `dialog_row` style.
@@ -1938,6 +2068,7 @@ Also takes every `lv_obj` attribute.
 | `badge` | A word after the title saying what sort of setting it is, e.g. "Advanced", if there is no `badge_tag` |
 | `badge_tag` | Translation key for the badge; follows language changes |
 | `bind_hint` | Follow a text subject for the hint, e.g. how something went; no hint while it is empty |
+| `title_over` | "true" to put the control under the title rather than at the end of the row: for a few settings side by side in a row, each as wide as its title or its control needs (default false) |
 
 ### ds_setting_group
 
@@ -1966,6 +2097,7 @@ Also takes every `lv_obj` attribute.
 | `note_tag` | Translation key for the note, e.g. who sets the settings; follows language changes |
 | `danger` | "true" for a group whose actions can't be undone, such as erasing every setting: the box is edged in the error colour (`setting_group_danger`) |
 | `fill` | "true" for a box that fills the group's height rather than its rows' (give the group a height, or flex_grow), e.g. for a list that scrolls in it |
+| `flush` | "true" for a group that is a flush dialog's content (`<ds_dialog flush>`), which titles it: the box has no edge or corners (`setting_group_flush`), its rows reaching the card's edges |
 
 ### ds_slider
 
@@ -2003,6 +2135,8 @@ Also takes every `lv_obj` attribute.
 | `default` | A value to go back to: a Reset button shows while the value is anything else, and raises `value_confirmed` with it |
 | `bind_min` | Follow an int subject for the bottom of the range (scaled by `value_scale`) |
 | `bind_max` | Follow an int subject for the top of the range (scaled by `value_scale`) |
+| `track_min_width` | The least length of the bar's track, so the slider is never narrower than its buttons, its value and that (default 60): longer where a short bar would be too coarse to set the value with |
+| `arc_if` | A condition, as `cond=` is: while it holds, the value is set on an arc, with the value in its middle, instead of a bar, e.g. `arc_if="fit.arc"` in a <ds_fit> that uses it where a bar's `track_min_width` doesn't fit |
 
 ### ds_tabs
 
@@ -2026,6 +2160,8 @@ Also takes every `lv_obj` attribute.
 | Attribute | Description |
 | --- | --- |
 | `side` | Where the tab buttons are: top (the default), bottom, left or right. Down a side, each tab is a row as wide as the column, its icon before its title |
+| `top_if` | A condition, as `cond=` is: while it holds, the tab buttons are over the content instead of at `side`, e.g. `top_if="fit.top"` in a <ds_fit> that puts them there where the content and a column of tabs don't both fit (`content_min_width`) |
+| `content_min_width` | The least width the tabs' content needs, so a tab view with its bar down a side is as wide as both need, and overflows a narrower place |
 | `tab_max_width` | The widest a tab may be, in pixels; a title too long for it ends in "…". Down a side, the column is as wide as its widest tab, so no wider than this |
 
 ### ds_tabs-tab
@@ -2149,16 +2285,13 @@ The built-in slots and the layout each shows until the user changes it.
 | `sidebar` | strip | `home`: `page_home`; `control`: `page_control`; `files`: `page_files`; `console`: `page_console`; `settings`: `page_settings`, locked; `estop`: `estop`, locked |
 | `status_bar` | strip | none |
 
-### Placed widgets' names
+### A view's shape
 
-A placed widget's component can use these, as well as its presenter's names and the globals, to fit what it shows to the room it has; any other view has a page's room, every class expanded. E.g. `<bind_flag_if cond="widget.width_class eq 0" flag="hidden"/>` hides a part when the widget is narrow. The breakpoints are the theme's consts `widget_regular_min` and `widget_expanded_min`. See [PlacementScope.h](../src/UI/Xml/Layout/PlacementScope.h) for when to use them.
+Every view (a page, a placed widget, a dialog) can use these, as well as its presenter's names and the globals, to turn what it shows to suit its shape, e.g. `<bind_style_if name="bar_upright" cond="size.portrait"/>` runs a bar along a tall gauge. A component used as an element has its view's shape. Whether something fits is a `<ds_fit>`'s to say: it lays what is inside it out in the roomiest of its arrangements that fits, `fit.<arrangement>` being 1 while that one is used. See [SizeScope.h](../src/UI/Xml/View/SizeScope.h) and [DsFit.h](../src/UI/Widgets/Layout/DsFit.h).
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `widget.width_class` | int | How wide the widget's place is: 0 compact, 1 regular, 2 expanded, by the theme's breakpoints (widget_regular_min, widget_expanded_min); always 1 in a strip, and 2 outside a placed widget |
-| `widget.height_class` | int | How tall the widget's place is, as `widget.width_class` |
-| `widget.size_class` | int | The smaller of `widget.width_class` and `widget.height_class`: how big something that needs both, such as an arc, can be |
-| `widget.portrait` | int | 1 if the widget's place is taller than it is wide, else 0 |
+| `size.portrait` | int | 1 if the view is taller than it is wide, else 0 |
 
 ### Placeable widgets
 
@@ -2356,7 +2489,7 @@ At its smallest, 200×136 px:
 
 **Current tool**: The tool in use, with its heaters' temperatures
 
-In Temperatures; placed in `dashboard`; component `dashboard_current_tool` ([current_tool.json](../assets/ui/widgets/temperature/current_tool.json)). In a free layout it is 458×184 px, and at least 240×130 px.
+In Temperatures; placed in `dashboard`; component `dashboard_tool_card` ([current_tool.json](../assets/ui/widgets/temperature/current_tool.json)). In a free layout it is 458×184 px, and at least 240×130 px.
 
 ![current_tool](../tests/ref_imgs/xml_ui_api/widgets/current_tool.png)
 
@@ -2734,7 +2867,7 @@ At its smallest, 272×184 px:
 
 **Jog distance and speed**: How far and how fast every jog goes; hold one to change it
 
-In Motion; placed in `dashboard`; component `move_jog_choices` ([jog_choices.json](../assets/ui/widgets/motion/jog_choices.json)). In a free layout it is 642×136 px, and at least 458×136 px.
+In Motion; placed in `dashboard`; component `move_jog_choices_widget` ([jog_choices.json](../assets/ui/widgets/motion/jog_choices.json)). In a free layout it is 642×136 px, and at least 458×136 px.
 
 ![jog_choices](../tests/ref_imgs/xml_ui_api/widgets/jog_choices.png)
 
@@ -2782,11 +2915,11 @@ At its smallest, 272×184 px:
 
 **Move**: The Move tab: jog and home every axis, babystep, and choose the jog distance and speed
 
-In Motion; placed in `dashboard`; component `move` ([move.json](../assets/ui/widgets/motion/move.json)). In a free layout it is 920×527 px, and at least 600×480 px.
+In Motion; placed in `dashboard`; component `move` ([move.json](../assets/ui/widgets/motion/move.json)). In a free layout it is 920×527 px, and at least 350×350 px.
 
 ![move](../tests/ref_imgs/xml_ui_api/widgets/move.png)
 
-At its smallest, 600×480 px:
+At its smallest, 350×350 px:
 
 ![move at its smallest](../tests/ref_imgs/xml_ui_api/widgets/move_smallest.png)
 
@@ -3183,10 +3316,6 @@ At its smallest, 240×130 px:
 
 ![tools at its smallest](../tests/ref_imgs/xml_ui_api/widgets/tools_smallest.png)
 
-| Setting | Shown as | Takes | Default |
-| --- | --- | --- | --- |
-| `style` | Style | one of `0`, `1`, `2` | `0` |
-
 ## Components
 
 The components of the built-in bundle. A user bundle replaces one by giving its own the same name; a component is used as an element (`<fan_row/>`) or as a list's `item`.
@@ -3196,7 +3325,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`babystep`](#babystep) |  | `hide_title` | `babystep_dialog`, `move` | [babystep.xml](../assets/ui/components/common/babystep.xml) |
 | `babystep_dialog` |  |  | `home` | [babystep_dialog.xml](../assets/ui/components/modals/babystep_dialog.xml) |
 | `card_view` |  | `view`, `presenter` | `babystep`, `extrude`, `job_status`, `jobs`, `macros` | [card_view.xml](../assets/ui/components/common/card_view.xml) |
-| `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `job_ready`, `job_recent_row` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
+| `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move`, `tools_current`, `tools_tile` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
 | `chevron_button` |  |  | `settings_connection`, `settings_display`, `settings_wifi_network` | [chevron_button.xml](../assets/ui/components/common/chevron_button.xml) |
 | [`console`](#console) | `gcode_reference` |  | `home`, `console` | [console.xml](../assets/ui/components/console/console.xml) |
 | `console_command_list` | `gcode_reference` |  | `console_command_list` | [console_command_list.xml](../assets/ui/components/console/console_command_list.xml) |
@@ -3207,6 +3336,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `console_recent` |  |  | `console` | [console_recent.xml](../assets/ui/components/console/console_recent.xml) |
 | [`control`](#control) |  |  | `home` | [control.xml](../assets/ui/components/control/control.xml) |
 | [`customise`](#home) | `customise` |  | `home` | [customise.xml](../assets/ui/components/customise/customise.xml) |
+| `customise_button` |  |  | `customise` | [customise_button.xml](../assets/ui/components/customise/customise_button.xml) |
 | `customise_catalogue_category` |  |  | `customise` | [customise_catalogue_category.xml](../assets/ui/components/customise/customise_catalogue_category.xml) |
 | `customise_catalogue_item` |  |  | `customise_catalogue_category` | [customise_catalogue_item.xml](../assets/ui/components/customise/customise_catalogue_item.xml) |
 | `customise_corner_handle` |  | `key`, `corner` | `customise_free_item` | [customise_corner_handle.xml](../assets/ui/components/customise/customise_corner_handle.xml) |
@@ -3220,7 +3350,6 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `customise_setting` |  |  | `customise` | [customise_setting.xml](../assets/ui/components/customise/customise_setting.xml) |
 | [`dashboard`](#home) |  |  | `home` | [dashboard.xml](../assets/ui/components/dashboard/dashboard.xml) |
 | `dashboard_button` |  | `label`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `button`, `gcode_button` | [dashboard_button.xml](../assets/ui/components/dashboard/dashboard_button.xml) |
-| `dashboard_current_tool` |  |  | `current_tool` | [dashboard_current_tool.xml](../assets/ui/components/dashboard/dashboard_current_tool.xml) |
 | `dashboard_fan` |  | `fan` | `fan` | [dashboard_fan.xml](../assets/ui/components/dashboard/dashboard_fan.xml) |
 | `dashboard_files` |  |  | `files` | [dashboard_files.xml](../assets/ui/components/dashboard/dashboard_files.xml) |
 | `dashboard_job` |  | `macros` | `job` | [dashboard_job.xml](../assets/ui/components/dashboard/dashboard_job.xml) |
@@ -3228,17 +3357,15 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`dashboard_job_status`](#home) | `job_status` |  | `dashboard_files`, `dashboard_job` | [dashboard_job_status.xml](../assets/ui/components/dashboard/dashboard_job_status.xml) |
 | `dashboard_temperature_graph` |  | `seconds`, `legend` | `temperature_graph` | [dashboard_temperature_graph.xml](../assets/ui/components/dashboard/dashboard_temperature_graph.xml) |
 | `dashboard_text` |  | `text`, `size`, `colour`, `align`, `background` | `text` | [dashboard_text.xml](../assets/ui/components/dashboard/dashboard_text.xml) |
-| `dashboard_tool_card` |  | `tool` | `tool` | [dashboard_tool_card.xml](../assets/ui/components/dashboard/dashboard_tool_card.xml) |
-| `dashboard_tool_tile` |  |  | `dashboard_tools` | [dashboard_tool_tile.xml](../assets/ui/components/dashboard/dashboard_tool_tile.xml) |
-| `dashboard_tool_tile_heater` |  |  | `dashboard_tool_tile` | [dashboard_tool_tile_heater.xml](../assets/ui/components/dashboard/dashboard_tool_tile_heater.xml) |
-| `dashboard_tools` |  | `style` | `tools` | [dashboard_tools.xml](../assets/ui/components/dashboard/dashboard_tools.xml) |
+| `dashboard_tool_card` |  | `tool`, `follow`, `missing` | `current_tool`, `tool` | [dashboard_tool_card.xml](../assets/ui/components/dashboard/dashboard_tool_card.xml) |
+| `dashboard_tools` |  |  | `tools` | [dashboard_tools.xml](../assets/ui/components/dashboard/dashboard_tools.xml) |
 | `dialog_choice` | `dialog_choice` |  |  | [dialog_choice.xml](../assets/ui/components/dialogs/dialog_choice.xml) |
 | `dialog_choice_row` |  |  | `dialog_choice` | [dialog_choice_row.xml](../assets/ui/components/dialogs/dialog_choice_row.xml) |
 | [`dialog_host`](#dialog_host) | `dialog_host` |  |  | [dialog_host.xml](../assets/ui/components/dialogs/dialog_host.xml) |
 | [`dialog_number`](#dialog_number) | `dialog_number` |  |  | [dialog_number.xml](../assets/ui/components/dialogs/dialog_number.xml) |
 | `dialog_number_preset` |  |  | `dialog_number` | [dialog_number_preset.xml](../assets/ui/components/dialogs/dialog_number_preset.xml) |
 | [`dialog_question`](#dialog_question) | `dialog_question` |  |  | [dialog_question.xml](../assets/ui/components/dialogs/dialog_question.xml) |
-| `fact_row` |  | `title_tag`, `value` | `file_dialog`, `heightmap`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
+| `fact_row` |  | `title_tag`, `value` | `file_dialog`, `heightmap_statistics`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
 | `factors` |  |  | `home` | [factors.xml](../assets/ui/components/modals/factors.xml) |
 | `factors_dialog` |  | `open`, `title`, `factors`, `all`, `all_shown` | `factors` | [factors_dialog.xml](../assets/ui/components/modals/factors_dialog.xml) |
 | `factors_preset` |  |  | `factors_row` | [factors_preset.xml](../assets/ui/components/modals/factors_preset.xml) |
@@ -3270,11 +3397,14 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`hardware_test`](#hardware_test) | `hardware_test` |  |  | [hardware_test.xml](../assets/ui/components/hardware_test/hardware_test.xml) |
 | `hardware_test_answers` |  | `action`, `usable` | `hardware_test` | [hardware_test_answers.xml](../assets/ui/components/hardware_test/hardware_test_answers.xml) |
 | `hardware_test_result` |  |  | `hardware_test` | [hardware_test_result.xml](../assets/ui/components/hardware_test/hardware_test_result.xml) |
-| `heater_bar` |  | `heater` | `dashboard_tool_tile_heater`, `dialog_number`, `heater_row` | [heater_bar.xml](../assets/ui/components/common/heater_bar.xml) |
+| `heater_bar` |  | `heater` | `dialog_number`, `heater_row`, `tools_tile_heater` | [heater_bar.xml](../assets/ui/components/common/heater_bar.xml) |
 | `heater_row` |  | `label`, `active`, `standby`, `compact` | `tools_slot_heater`, `tools_tool_heater` | [heater_row.xml](../assets/ui/components/common/heater_row.xml) |
 | [`heightmap`](#heightmap) | `heightmap` |  | `control`, `heightmap` | [heightmap.xml](../assets/ui/components/control/heightmap/heightmap.xml) |
+| `heightmap_colours` |  |  | `heightmap` | [heightmap_colours.xml](../assets/ui/components/control/heightmap/heightmap_colours.xml) |
+| `heightmap_statistics` |  |  | `heightmap` | [heightmap_statistics.xml](../assets/ui/components/control/heightmap/heightmap_statistics.xml) |
 | [`home`](#home) |  |  |  | [home.xml](../assets/ui/components/home/home.xml) |
 | [`home_main_window`](#home) |  |  | `home` | [home_main_window.xml](../assets/ui/components/home/home_main_window.xml) |
+| `homing_dialog` |  |  | `home` | [homing_dialog.xml](../assets/ui/components/modals/homing_dialog.xml) |
 | `job_control` |  | `control`, `action`, `look` | `dashboard_job_status` | [job_control.xml](../assets/ui/components/dashboard/job_control.xml) |
 | `job_detail` |  | `title_tag`, `value` | `dashboard_job_status` | [job_detail.xml](../assets/ui/components/dashboard/job_detail.xml) |
 | `job_macro` |  |  | `job_ready` | [job_macro.xml](../assets/ui/components/dashboard/job_macro.xml) |
@@ -3282,18 +3412,20 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `job_recent_row` |  |  | `job_ready` | [job_recent_row.xml](../assets/ui/components/dashboard/job_recent_row.xml) |
 | `list_header` |  | `title` | `temperature`, `value_selector` | [list_header.xml](../assets/ui/components/common/list_header.xml) |
 | [`move`](#control) |  |  | `control`, `move` | [move.xml](../assets/ui/components/control/move/move.xml) |
-| `move_axis` |  | `letter`, `axis`, `plus`, `minus` | `move`, `move_z_card` | [move_axis.xml](../assets/ui/components/control/move/move_axis.xml) |
-| `move_axis_choice` |  |  | `move` | [move_axis_choice.xml](../assets/ui/components/control/move/move_axis_choice.xml) |
+| `move_axis` |  | `letter`, `axis`, `jog`, `choosable`, `options`, `chosen` | `move`, `move_z_card` | [move_axis.xml](../assets/ui/components/control/move/move_axis.xml) |
+| `move_compact_settings` |  |  | `move` | [move_compact_settings.xml](../assets/ui/components/control/move/move_compact_settings.xml) |
 | `move_coordinates` |  |  | `move` | [move_coordinates.xml](../assets/ui/components/control/move/move_coordinates.xml) |
 | `move_home_axis` |  |  | `move_homing` | [move_home_axis.xml](../assets/ui/components/control/move/move_home_axis.xml) |
-| `move_homing` |  |  | `move` | [move_homing.xml](../assets/ui/components/control/move/move_homing.xml) |
-| `move_jog_button` |  | `usable`, `jog` | `move_axis`, `move_xy` | [move_jog_button.xml](../assets/ui/components/control/move/move_jog_button.xml) |
-| `move_jog_choices` |  |  | `move`, `jog_choices` | [move_jog_choices.xml](../assets/ui/components/control/move/move_jog_choices.xml) |
+| `move_homing` |  |  | `homing_dialog`, `move` | [move_homing.xml](../assets/ui/components/control/move/move_homing.xml) |
+| `move_jog_button` |  | `axis`, `jog`, `arrow`, `letter` | `move_axis`, `move_xy` | [move_jog_button.xml](../assets/ui/components/control/move/move_jog_button.xml) |
+| `move_jog_choices` |  |  | `move`, `move_jog_choices_widget` | [move_jog_choices.xml](../assets/ui/components/control/move/move_jog_choices.xml) |
+| `move_jog_choices_widget` |  |  | `jog_choices` | [move_jog_choices_widget.xml](../assets/ui/components/control/move/move_jog_choices_widget.xml) |
 | `move_overrides` |  |  | `move` | [move_overrides.xml](../assets/ui/components/control/move/move_overrides.xml) |
 | `move_position` |  |  | `move_positions` | [move_position.xml](../assets/ui/components/control/move/move_position.xml) |
+| [`move_position_dialog`](#move_position_dialog) | `move_position_dialog` |  |  | [move_position_dialog.xml](../assets/ui/components/control/move/move_position_dialog.xml) |
 | `move_positions` |  |  | `move`, `move_positions_card` | [move_positions.xml](../assets/ui/components/control/move/move_positions.xml) |
 | `move_positions_card` |  |  | `axes` | [move_positions_card.xml](../assets/ui/components/control/move/move_positions_card.xml) |
-| `move_work_zero` |  |  | `move` | [move_work_zero.xml](../assets/ui/components/control/move/move_work_zero.xml) |
+| `move_work_zero` |  |  | `move`, `work_zero_dialog` | [move_work_zero.xml](../assets/ui/components/control/move/move_work_zero.xml) |
 | `move_workplace` |  | `number`, `column`, `row` | `move_work_zero` | [move_workplace.xml](../assets/ui/components/control/move/move_workplace.xml) |
 | `move_xy` |  |  | `move`, `move_xy_card` | [move_xy.xml](../assets/ui/components/control/move/move_xy.xml) |
 | `move_xy_card` |  |  | `jog_xy` | [move_xy_card.xml](../assets/ui/components/control/move/move_xy_card.xml) |
@@ -3303,22 +3435,22 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `notifications_alert_axis` |  |  | `notifications` | [notifications_alert_axis.xml](../assets/ui/components/notifications/notifications_alert_axis.xml) |
 | `notifications_alert_choice` |  |  | `notifications` | [notifications_alert_choice.xml](../assets/ui/components/notifications/notifications_alert_choice.xml) |
 | `notifications_alert_jog` |  | `step` | `notifications_alert_axis` | [notifications_alert_jog.xml](../assets/ui/components/notifications/notifications_alert_jog.xml) |
-| `numpad` |  | `pad` | `dialog_number`, `notifications` | [numpad.xml](../assets/ui/components/dialogs/numpad.xml) |
+| `numpad` |  | `pad` | `dialog_number`, `move_position_dialog`, `notifications` | [numpad.xml](../assets/ui/components/dialogs/numpad.xml) |
 | `numpad_key` |  | `key`, `column`, `row`, `pad` | `numpad` | [numpad_key.xml](../assets/ui/components/dialogs/numpad_key.xml) |
 | [`object_cancel`](#object_cancel) | `object_cancel` |  | `control`, `object_cancel` | [object_cancel.xml](../assets/ui/components/control/object_cancel/object_cancel.xml) |
 | `object_cancel_key` |  | `title_tag`, `current`, `cancelled` | `object_cancel` | [object_cancel_key.xml](../assets/ui/components/control/object_cancel/object_cancel_key.xml) |
 | `object_cancel_outline` |  |  | `object_cancel` | [object_cancel_outline.xml](../assets/ui/components/control/object_cancel/object_cancel_outline.xml) |
 | `object_cancel_row` |  |  | `object_cancel` | [object_cancel_row.xml](../assets/ui/components/control/object_cancel/object_cancel_row.xml) |
-| `option_button` |  | `subject`, `value`, `action`, `arg` | `factors_dialog`, `factors_preset`, `file_browser`, `heightmap`, `settings_option`, `settings_simulator`, `settings_simulator_choice`, `settings_simulator_fan`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_spindle`, `tools_current`, `tools_spindle_preset`, `usb_dialog`, `value_selector_choice` | [option_button.xml](../assets/ui/components/common/option_button.xml) |
+| `option_button` |  | `subject`, `value`, `action`, `arg` | `factors_dialog`, `factors_preset`, `file_browser`, `heightmap_colours`, `settings_simulator`, `settings_simulator_choice`, `settings_simulator_fan`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_spindle`, `tools_spindle_preset`, `tools_spindle_setup`, `usb_dialog`, `value_selector_choice` | [option_button.xml](../assets/ui/components/common/option_button.xml) |
 | [`settings`](#settings) |  |  | `home` | [settings.xml](../assets/ui/components/settings/settings.xml) |
 | `settings_button` |  | `label_tag`, `action`, `arg`, `danger` | `settings_developer`, `settings_display`, `settings_simulator`, `settings_system`, `settings_wifi` | [settings_button.xml](../assets/ui/components/settings/settings_button.xml) |
-| `settings_choice` |  | `title_tag`, `setting` | `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |
+| `settings_choice` |  | `title_tag`, `setting`, `side_by_side` | `move_coordinates`, `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |
 | [`settings_connection`](#settings_connection) |  |  | `settings` | [settings_connection.xml](../assets/ui/components/settings/settings_connection.xml) |
 | [`settings_developer`](#settings_developer) |  |  | `settings` | [settings_developer.xml](../assets/ui/components/settings/settings_developer.xml) |
 | [`settings_display`](#settings_display) |  |  | `settings` | [settings_display.xml](../assets/ui/components/settings/settings_display.xml) |
 | [`settings_general`](#settings) |  |  | `settings` | [settings_general.xml](../assets/ui/components/settings/settings_general.xml) |
+| `settings_jog_direction` |  |  | `settings_general` | [settings_jog_direction.xml](../assets/ui/components/settings/settings_jog_direction.xml) |
 | [`settings_notifications`](#settings_notifications) |  |  | `settings` | [settings_notifications.xml](../assets/ui/components/settings/settings_notifications.xml) |
-| `settings_option` |  | `setting`, `value` | `move_coordinates`, `settings_connection`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_option.xml](../assets/ui/components/settings/settings_option.xml) |
 | [`settings_simulator`](#settings_simulator) |  |  | `settings` | [settings_simulator.xml](../assets/ui/components/settings/settings_simulator.xml) |
 | `settings_simulator_axis` |  |  | `settings_simulator` | [settings_simulator_axis.xml](../assets/ui/components/settings/settings_simulator_axis.xml) |
 | `settings_simulator_choice` |  |  | `settings_simulator_tool` | [settings_simulator_choice.xml](../assets/ui/components/settings/settings_simulator_choice.xml) |
@@ -3351,21 +3483,33 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `temperature_tool` |  |  | `temperature` | [temperature_tool.xml](../assets/ui/components/control/temperature/temperature_tool.xml) |
 | `temperature_tool_heater` |  |  | `temperature_tool` | [temperature_tool_heater.xml](../assets/ui/components/control/temperature/temperature_tool_heater.xml) |
 | `thumbnail_box` |  | `src` | `dashboard_job_status`, `file_browser_picture`, `job_ready`, `job_recent_row` | [thumbnail_box.xml](../assets/ui/components/common/thumbnail_box.xml) |
+| `tool_dialogs` |  |  | `home` | [tool_dialogs.xml](../assets/ui/components/modals/tool_dialogs.xml) |
 | [`tools`](#tools) |  |  | `control` | [tools.xml](../assets/ui/components/control/tools/tools.xml) |
-| `tools_beds` |  | `compact` | `dashboard_tools`, `tools_list` | [tools_beds.xml](../assets/ui/components/control/tools/tools_beds.xml) |
-| `tools_current` |  |  | `tools` | [tools_current.xml](../assets/ui/components/control/tools/tools_current.xml) |
+| `tools_beds` |  | `compact` | `tools_list`, `tools_summary` | [tools_beds.xml](../assets/ui/components/control/tools/tools_beds.xml) |
+| `tools_current` |  | `compact` | `tools` | [tools_current.xml](../assets/ui/components/control/tools/tools_current.xml) |
+| `tools_extrude_buttons` |  |  | `tools_current` | [tools_extrude_buttons.xml](../assets/ui/components/control/tools/tools_extrude_buttons.xml) |
 | `tools_extrusion_factor` |  |  | `tools_current` | [tools_extrusion_factor.xml](../assets/ui/components/control/tools/tools_extrusion_factor.xml) |
-| `tools_list` |  | `compact` | `dashboard_tools`, `tools` | [tools_list.xml](../assets/ui/components/control/tools/tools_list.xml) |
-| `tools_slot_heater` |  | `label_tag`, `compact` | `tools_beds` | [tools_slot_heater.xml](../assets/ui/components/control/tools/tools_slot_heater.xml) |
-| `tools_spindle_preset` |  |  | `tools_current` | [tools_spindle_preset.xml](../assets/ui/components/control/tools/tools_spindle_preset.xml) |
-| `tools_tool` |  | `compact` | `dashboard_current_tool`, `dashboard_tool_card`, `dashboard_tools`, `tools_list` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
+| `tools_list` |  | `compact`, `columns` | `tools_overview` | [tools_list.xml](../assets/ui/components/control/tools/tools_list.xml) |
+| `tools_overview` |  | `compact` | `dashboard_tools`, `tools` | [tools_overview.xml](../assets/ui/components/control/tools/tools_overview.xml) |
+| `tools_slot_heater` |  | `label_tag`, `compact` | `tool_dialogs`, `tools_beds` | [tools_slot_heater.xml](../assets/ui/components/control/tools/tools_slot_heater.xml) |
+| `tools_spindle_preset` |  |  | `tools_spindle_setup` | [tools_spindle_preset.xml](../assets/ui/components/control/tools/tools_spindle_preset.xml) |
+| `tools_spindle_setup` |  |  | `tools`, `tools_current` | [tools_spindle_setup.xml](../assets/ui/components/control/tools/tools_spindle_setup.xml) |
+| `tools_state_chip` |  | `state`, `text` | `tools_tile` | [tools_state_chip.xml](../assets/ui/components/control/tools/tools_state_chip.xml) |
+| `tools_summary` |  | `compact` | `tools_overview` | [tools_summary.xml](../assets/ui/components/control/tools/tools_summary.xml) |
+| `tools_tile` |  | `tap`, `tap_arg`, `shown`, `across` | `dashboard_tool_card`, `tools_summary`, `tools_tiles` | [tools_tile.xml](../assets/ui/components/control/tools/tools_tile.xml) |
+| `tools_tile_heater` |  | `heater`, `across` | `tools_tile` | [tools_tile_heater.xml](../assets/ui/components/control/tools/tools_tile_heater.xml) |
+| `tools_tiles` |  | `across`, `min_width` | `tools_overview` | [tools_tiles.xml](../assets/ui/components/control/tools/tools_tiles.xml) |
+| `tools_tool` |  | `compact`, `column`, `dialog` | `dashboard_tool_card`, `tool_dialogs`, `tools_list`, `tools_summary` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
 | `tools_tool_heater` |  | `compact` | `tools_tool` | [tools_tool_heater.xml](../assets/ui/components/control/tools/tools_tool_heater.xml) |
 | `transfer_progress` |  |  | `usb_dialog` | [transfer_progress.xml](../assets/ui/components/common/transfer_progress.xml) |
 | `usb_dialog` |  |  | `home` | [usb_dialog.xml](../assets/ui/components/modals/usb_dialog.xml) |
 | `value_button` |  | `title_tag`, `value`, `value_style` | `dashboard_job_status`, `heater_row`, `settings_simulator_axis`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_sensor`, `settings_simulator_spindle` | [value_button.xml](../assets/ui/components/common/value_button.xml) |
-| `value_selector` |  | `selector`, `title`, `value`, `choices` | `temperature_extrusion` | [value_selector.xml](../assets/ui/components/common/value_selector.xml) |
+| `value_selector` |  | `selector`, `title`, `value`, `choices`, `hide_title` | `temperature_extrusion`, `value_selector_dialog` | [value_selector.xml](../assets/ui/components/common/value_selector.xml) |
 | `value_selector_choice` |  | `format` | `value_selector_presets` | [value_selector_choice.xml](../assets/ui/components/common/value_selector_choice.xml) |
+| `value_selector_dialog` |  | `selector`, `open`, `title`, `value`, `choices` | `value_selector_dialogs` | [value_selector_dialog.xml](../assets/ui/components/modals/value_selector_dialog.xml) |
+| `value_selector_dialogs` |  |  | `home` | [value_selector_dialogs.xml](../assets/ui/components/modals/value_selector_dialogs.xml) |
 | `value_selector_presets` |  | `choices` | `babystep`, `move_jog_choices`, `tools_current`, `value_selector` | [value_selector_presets.xml](../assets/ui/components/common/value_selector_presets.xml) |
+| `work_zero_dialog` |  |  | `home` | [work_zero_dialog.xml](../assets/ui/components/modals/work_zero_dialog.xml) |
 
 ### Views
 
@@ -3436,6 +3580,10 @@ Also shows `customise`, `dashboard`, `dashboard_job_status`, `home_main_window`,
 #### job_ready
 
 ![job_ready](../tests/ref_imgs/xml_ui_api/views/job_ready.png)
+
+#### move_position_dialog
+
+![move_position_dialog](../tests/ref_imgs/xml_ui_api/views/move_position_dialog.png)
 
 #### object_cancel
 
@@ -3650,7 +3798,7 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `tab_button` | ![tab_button](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/tab_button.png) | merge=tab_btn |
 | `tab_bar_side` | ![tab_bar_side](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/tab_bar_side.png) | bg_color=#bg bg_opa=100% radius=#radius pad_all=8 pad_row=4 border_color=#border_muted border_width=#border_width border_opa=100% |
 | `tab_button_side` | ![tab_button_side](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/tab_button_side.png) | width=100% height=content min_width=content min_height=52 pad_hor=12 pad_ver=8 pad_column=12 bg_opa=0 border_width=0 shadow_width=0 text_color=#text text_font=font_title |
-| `tab_button_top` | ![tab_button_top](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/tab_button_top.png) | merge=text_header width=15% height=100% min_width=content min_height=content |
+| `tab_button_top` | ![tab_button_top](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/tab_button_top.png) | width=1 flex_grow=1 height=100% min_height=content text_color=#text text_font=font_title |
 | `slider_buttons` |  | width=40 height=40 |
 | `list_header` |  | *(not set)* |
 | `list_title` | ![list_title](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/list_title.png) | merge=text_emphasis |
@@ -3676,8 +3824,11 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `dialog_title` | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_title.png) | text_color=#text_header text_font=font_header |
 | `dialog_from` | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_from.png) | text_color=#text_muted text_font=font_subdued |
 | `dialog_icon_button` |  | width=40 height=40 pad_all=8 |
+| `dialog_header_items` | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_header_items.png) | width=content height=content layout=flex flex_flow=row flex_cross_place=center flex_track_place=center pad_all=0 pad_column=8 |
 | `dialog_body` |  | pad_hor=14 pad_ver=12 |
+| `dialog_body_flush` |  | pad_all=0 |
 | `dialog_footer` | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_footer.png) | width=100% height=content layout=flex flex_flow=row flex_main_place=end pad_hor=14 pad_top=0 pad_bottom=12 pad_column=8 |
+| `dialog_footer_flush` | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_footer_flush.png) | pad_top=12 |
 | `dialog_button` |  | min_width=120 min_height=40 pad_hor=16 |
 | `dialog_row` | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_row.png) | min_height=44 pad_hor=4 pad_ver=4 pad_column=10 radius=0 bg_opa=0 border_side=bottom border_width=1 border_color=#border_muted border_opa=100% |
 | `dialog_row_chosen` | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_row_chosen.png) | text_color=#primary |
@@ -3685,6 +3836,7 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `setting_section` | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_section.png) | width=100% height=content layout=flex flex_flow=column pad_all=0 pad_row=6 bg_opa=0 border_width=0 |
 | `setting_group` | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_group.png) | width=100% height=content layout=flex flex_flow=column pad_all=0 pad_row=#border_width bg_color=#border_muted bg_opa=100% radius=#radius clip_corner=true border_color=#border_muted border_width=#border_width border_opa=100% |
 | `setting_group_title` | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_group_title.png) | text_color=#text_muted text_font=font_emphasis text_letter_space=1 pad_left=4 |
+| `setting_group_flush` |  | radius=0 border_width=0 |
 | `setting_group_danger` |  | bg_color=#error border_color=#error |
 | `setting_list` | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_list.png) | width=100% height=content layout=flex flex_flow=column pad_all=0 pad_row=#border_width bg_opa=0 border_width=0 |
 | `setting_row` | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_row.png) | width=100% min_height=56 pad_hor=14 pad_ver=8 pad_column=16 radius=0 bg_color=lighten(#bg, 0.025) bg_opa=100% border_width=0 |
@@ -3694,10 +3846,16 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `setting_badge` | ![setting_badge](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_badge.png) | text_color=#text_muted text_font=font_small text_letter_space=1 pad_hor=6 pad_ver=1 radius=#radius border_color=#border border_width=#border_width border_opa=100% |
 | `chip` | ![chip](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip.png) | text_color=#text_muted text_font=font_small radius=circle pad_hor=10 pad_ver=2 border_color=#border border_width=#border_width border_opa=100% |
 | `chip_accent` | ![chip_accent](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_accent.png) | text_color=#text bg_color=#primary_muted bg_opa=100% border_width=0 outline_color=#primary outline_width=1 outline_opa=100% outline_pad=-1 |
+| `chip_active` | ![chip_active](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_active.png) | text_color=#primary border_color=#primary |
+| `chip_standby` | ![chip_standby](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_standby.png) | text_color=#secondary border_color=#secondary |
+| `chip_fault` | ![chip_fault](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/chip_fault.png) | text_color=#error border_color=#error |
+| `setting_group_across` |  | flex_flow=row pad_column=0 bg_color=lighten(#bg, 0.025) border_side=top\|bottom\|right |
+| `setting_across` | ![setting_across](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_across.png) | width=1 flex_grow=1 bg_opa=0 border_side=left border_color=#border_muted border_width=#border_width border_opa=100% |
 | `setting_control` |  | min_height=40 min_width=64 pad_hor=12 |
 | `setting_value` | ![setting_value](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_value.png) | min_height=40 pad_hor=4 pad_column=8 bg_opa=0 border_width=0 shadow_width=0 outline_width=0 text_color=#text_muted |
 | `setting_controls` | ![setting_controls](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_controls.png) | width=70% height=content layout=flex flex_flow=row_wrap flex_main_place=end flex_cross_place=center flex_track_place=end pad_all=0 pad_row=8 pad_column=8 bg_opa=0 border_width=0 |
-| `setting_options` | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_options.png) | width=content height=content layout=flex flex_flow=row pad_all=0 pad_column=#border_width bg_color=#border_muted bg_opa=100% radius=#radius clip_corner=true border_color=#border_muted border_width=#border_width border_opa=100% |
+| `setting_slider` |  | width=55% |
+| `setting_options` | ![setting_options](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_options.png) | width=content height=content layout=flex flex_flow=row pad_all=0 pad_column=#border_width pad_row=#border_width bg_color=#border_muted bg_opa=100% radius=#radius clip_corner=true border_color=#border_muted border_width=#border_width border_opa=100% |
 | `setting_option` |  | min_height=40 min_width=64 pad_hor=14 radius=0 border_width=0 shadow_width=0 |
 | `numpad` |  | pad_row=8 pad_column=8 |
 | `numpad_readout` | ![numpad_readout](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/numpad_readout.png) | bg_color=#bg_dark bg_opa=100% border_color=#primary border_width=1 border_opa=100% radius=#radius pad_hor=12 pad_ver=6 pad_column=12 |
@@ -3751,8 +3909,6 @@ Used as attribute values, e.g. `style_radius="#radius"`.
 | `#pad_tiny` | 1 |
 | `#shadow_offset` | 3 |
 | `#transition_time` | 80 |
-| `#widget_regular_min` | 180 |
-| `#widget_expanded_min` | 400 |
 | `#widget_gap` | 5 |
 | `#data_colours` | colour |
 

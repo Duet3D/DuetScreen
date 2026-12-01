@@ -85,7 +85,15 @@ namespace UI::Xml
 				   AttributeKind::Subject},
 				  {"bind_max",
 				   "Follow an int subject for the top of the range (scaled by `value_scale`)",
-				   AttributeKind::Subject}},
+				   AttributeKind::Subject},
+				  {"track_min_width",
+				   "The least length of the bar's track, so the slider is never narrower than its buttons, its "
+				   "value and that (default 60): longer where a short bar would be too coarse to set the value with"},
+				  {"arc_if",
+				   "A condition, as `cond=` is: while it holds, the value is set on an arc, with the value in its "
+				   "middle, instead of a bar, e.g. `arc_if=\"fit.arc\"` in a <ds_fit> that uses it where a bar's "
+				   "`track_min_width` doesn't fit",
+				   AttributeKind::Condition}},
 			 .exampleSubjects = {{"source.settings.brightness", "int", "60"}}},
 			xmlCreate,
 			xmlApply);
@@ -233,6 +241,16 @@ namespace UI::Xml
 		{
 			lv_subject_add_observer_obj(subject, valueObserverCb, root, &slider);
 		}
+		if (const char* width = lv_xml_get_value_of(attrs, "track_min_width"))
+		{
+			slider.setTrackMinWidth(lv_xml_to_length(width));
+		}
+		followCondition(state, attrs, "arc_if", root, arcIfChanged, &slider);
+	}
+
+	void DsSlider::arcIfChanged(void* slider, bool holds)
+	{
+		static_cast<DsSlider*>(slider)->setArcShape(holds);
 	}
 
 	void DsSlider::labelObserverCb(lv_observer_t* observer, lv_subject_t* subject)

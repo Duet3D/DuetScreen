@@ -1,5 +1,5 @@
 <!--
-  The Display settings page: the screen (brightness, screensaver, rotation, animations), its appearance (the theme,
+  The Display settings page: the screen (brightness, screensaver, rotation, size, animations), its appearance (the theme,
   dark mode, the way to the theme's colours, the font and icons) and customising the home screen (the global action
   customise.start, src/UI/Presenters/Customise/CustomiseActions.h). The colours are a page of their own
   (settings_theme_preview.xml), opened in place. Each setting is a row (ds_setting) in a group, applied as soon as it is
@@ -18,8 +18,9 @@
 		<ds_setting_group name="screen" title_tag="tr.settings.groups.screen">
 			<ds_setting name="brightness" title_tag="tr.settings.brightness">
 				<ds_slider name="slider" label_tag="tr.settings.brightness" label_shown="false" numberpad="true" min="0"
-						   max="100" decimals="0" unit="%" bind_value="source.settings.brightness" send="change" width="55%"
+						   max="100" decimals="0" unit="%" bind_value="source.settings.brightness" send="change"
 						   height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="actions.settings.set" arg="brightness"/>
 				</ds_slider>
 			</ds_setting>
@@ -27,20 +28,17 @@
 						hint_tag="tr.settings.hints.screensaver">
 				<ds_slider name="slider" label_tag="tr.settings.screensaver_timeout" label_shown="false" numberpad="true"
 						   min="0" max="300" increment="10" decimals="0" unit="s" out_of_range="upper"
-						   bind_value="source.settings.screensaver_timeout" width="55%" height="content">
+						   bind_value="source.settings.screensaver_timeout" height="content">
+					<style name="setting_slider"/>
 					<action trigger="value_confirmed" name="actions.settings.set" arg="screensaver_timeout"/>
 				</ds_slider>
 			</ds_setting>
-			<!-- One of a few: the chosen one is checked -->
-			<ds_setting name="screen_rotation" title_tag="tr.settings.screen_rotation">
-				<lv_obj name="options">
-					<style name="setting_options"/>
-					<settings_option name="rotation_0" translation_tag="tr.settings.screen_rotation_options.rotation_0"
-									 setting="rotation" value="0"/>
-					<settings_option name="rotation_180" translation_tag="tr.settings.screen_rotation_options.rotation_180"
-									 setting="rotation" value="1"/>
-				</lv_obj>
-			</ds_setting>
+			<!-- One of a few: buttons side by side where they fit, else a list -->
+			<settings_choice name="screen_rotation" title_tag="tr.settings.screen_rotation"
+							 setting="rotation" side_by_side="true"/>
+			<!-- One of UiSize::SIZES (src/UI/Styles/UiSize.h): a list, so a size added there is offered too -->
+			<settings_choice name="ui_size" title_tag="tr.settings.ui_size" hint_tag="tr.settings.hints.ui_size"
+							 setting="ui_size"/>
 			<settings_toggle name="enable_animations" title_tag="tr.settings.enable_animations" setting="animations"/>
 		</ds_setting_group>
 

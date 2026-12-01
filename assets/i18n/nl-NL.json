@@ -214,6 +214,8 @@
       "level_bed_hint": "Voert bed.g uit (G32)",
       "level": "Uitlijnen",
       "no_maps": "Nog geen opgeslagen meshes: meet het bed om er een te maken",
+      "no_statistics": "Geen mesh om te tonen: meet het bed of kies een opgeslagen mesh",
+      "no_mesh_shown": "Geen mesh om te tonen",
       "mesh": "Mesh:",
       "no_mesh": "Geen",
       "select_mesh": "Kies een mesh"
@@ -274,6 +276,7 @@
       "distance": "Stap ({:s})",
       "feedrate": "Snelheid ({:s})",
       "disable_motors": "Motoren uit",
+      "disable_axis_motors": "Motoren {:c} uitschakelen",
       "machine_position": "Machinepositie ({:s})",
       "set_position": "Absolute positie instellen voor as {:c}",
       "tool_position": "Gereedschapspositie ({:s})",
@@ -293,8 +296,14 @@
         "title": "Motoren uitschakelen bevestigen",
         "text": "Weet u zeker dat u alle motoren wilt uitschakelen?"
       },
+      "disable_axis_motors_confirm": {
+        "title": "Motoren {:c} uitschakelen bevestigen",
+        "text": "Weet u zeker dat u de motoren van as {:c} wilt uitschakelen?"
+      },
       "homing": "Homen",
       "not_homed": "Niet gehomed",
+      "home_first": "Eerst {:c} homen",
+      "home_all_first": "Eerst alles homen",
       "z_offset": "Z-offset",
       "work_zero": "Werknulpunt hier",
       "workplace": "Werkcoördinaten",
@@ -469,6 +478,7 @@
       "groups": {
         "language_keyboard": "Taal en toetsenbord",
         "machine": "Machinebediening",
+        "jog_directions": "Jogrichtingen",
         "screen": "Beeldscherm",
         "appearance": "Weergave",
         "home": "Startscherm",
@@ -508,6 +518,8 @@
         "confirmations": "Eerst vragen bij handelingen die de machine veranderen",
         "units": "Hoe het scherm afstanden en snelheden toont. Bewegingen worden omgerekend naar de eenheden van de Duet (G20/G21)",
         "job_progress": "Wat de voortgangsbalk meet",
+        "jog_right": "Wat de pijl naar rechts verplaatst",
+        "jog_up": "Wat de pijl omhoog verplaatst",
         "screensaver": "Seconden zonder aanraking voordat het scherm dimt; 0 voor nooit",
         "colours": "Accenttinten en chroma",
         "customise": "Widgets van het dashboard toevoegen, verplaatsen en schalen",
@@ -987,11 +999,7 @@
       "button": "Knop",
       "button_desc": "Een knop die doet wat u kiest bij tikken of vasthouden",
       "sidebar_button_desc": "Een zijbalkknop die doet wat u kiest bij tikken of vasthouden",
-      "status_button_desc": "Een kleine knop die doet wat u kiest bij tikken of vasthouden",
-      "tools_style": "Stijl",
-      "tools_style_auto": "Automatisch",
-      "tools_style_equal": "Allemaal gelijk",
-      "tools_style_summary": "Eén, de rest samengevat"
+      "status_button_desc": "Een kleine knop die doet wat u kiest bij tikken of vasthouden"
     },
     "actions": { /* Actions a user may choose for a widget */
       "none": "Niets",
