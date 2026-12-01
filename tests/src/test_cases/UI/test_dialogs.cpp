@@ -7,6 +7,7 @@
  */
 
 #include "UI/Styles/UiSize.h"
+#include "UI/Widgets/Layout/DsFit.h"
 #include "UI/Xml/Dialogs/Prompts.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/XmlPresenter.h"
@@ -54,6 +55,9 @@ namespace
 			f.field("form", form, "Opens the form; open from the start");
 			f.field("flush", flush, "Opens the flush dialog");
 			f.field("headed", headed, "Opens the dialog with widgets in its header");
+			f.field("long_headed", longHeaded, "Opens the dialog with widgets in its header and a title of its own");
+			f.field("long_title", longTitle, "That dialog's title");
+			f.field("wide", wide, "1 to show a wide widget in its header");
 		}
 
 		/** The subject opening the dialog called `name` */
@@ -67,10 +71,14 @@ namespace
 		UI::Xml::IntSubject form{1};
 		UI::Xml::IntSubject flush;
 		UI::Xml::IntSubject headed;
+		UI::Xml::IntSubject longHeaded;
+		UI::Xml::StringSubject<128> longTitle{
+			"A title far too long to share its line with the widgets of the header beside it"};
+		UI::Xml::IntSubject wide;
 		std::vector<std::string> calls;
 	};
 
-	/* The surface, two dialogs, a blocking one, a flush one, one with widgets in its header and an alert */
+	/* The surface, two dialogs, a blocking one, a flush one, two with widgets in their headers and an alert */
 	constexpr std::string_view DIALOGS_SCREEN = R"(
 		<component presenter="test_dialogs">
 			<view extends="lv_obj" width="100%" height="100%" style_pad_all="0">
@@ -100,6 +108,15 @@ namespace
 						<ds_button name="act" text="Act"/>
 					</ds_dialog_header>
 					<lv_label name="text" text="Headed"/>
+				</ds_dialog>
+				<ds_dialog name="long_headed" bind_open="presenter.long_headed" bind_title="presenter.long_title">
+					<ds_dialog_header name="header_part">
+						<ds_button name="long_act" text="Act"/>
+						<ds_button name="wide" text="Wide" width="560">
+							<bind_flag_if_eq subject="presenter.wide" flag="hidden" ref_value="0"/>
+						</ds_button>
+					</ds_dialog_header>
+					<lv_label name="text" text="Long"/>
 				</ds_dialog>
 				<ds_dialog name="alert" bind_open="presenter.alert" title="Alert" alert="true">
 					<action trigger="dismissed" name="presenter.test.dismissed_alert"/>
@@ -299,6 +316,83 @@ TEST_F(DialogSurface, AStepsHeaderWidgetsShowInTheHeaderWhileItIsShown)
 	TestDialogs::tapHeader("close");
 	EXPECT_EQ(lv_obj_get_parent(lv_obj_get_parent(act)), headed);
 	EXPECT_EQ(lv_obj_get_index(lv_obj_get_parent(act)), 0);
+}
+
+TEST_F(DialogSurface, ATitleTooLongForTheHeaderWidgetsBesideItHasThemUnderIt)
+{
+	show("dialogs_screen");
+	const auto arrangement = [] { return std::string(UI::Xml::DsFit::of(chrome("heading"))->chosen()); };
+	const auto coords = [](lv_obj_t* obj)
+	{
+		lv_area_t area;
+		lv_obj_get_coords(obj, &area);
+		return area;
+	};
+
+	// A title that fits on a line beside them
+	presenter().headed.set(1);
+	lv_refr_now(nullptr);
+	EXPECT_EQ(arrangement(), "beside");
+	UI::closeDialogs();
+
+	// One that doesn't wraps across the header, the widgets on a line under it, at its end; the close button stays
+	presenter().longHeaded.set(1);
+	lv_refr_now(nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("long_headed"), nullptr);
+	EXPECT_EQ(arrangement(), "under");
+	const lv_area_t title = coords(chrome("title"));
+	const lv_area_t act = coords(TestDialogs::find("long_act"));
+	const lv_area_t close = coords(chrome("close"));
+	EXPECT_GT(lv_area_get_height(&title),
+			  lv_font_get_line_height(lv_obj_get_style_text_font(chrome("title"), LV_PART_MAIN)))
+		<< "wrapped";
+	EXPECT_GT(act.y1, title.y2) << "under the title";
+	EXPECT_LT(act.x2, close.x1) << "before the close button";
+	EXPECT_LT(title.x2, close.x1);
+	EXPECT_LE(coords(chrome("header")).x2, coords(chrome("card")).x2) << "nothing reaches beyond the card";
+	const int32_t tall = lv_obj_get_height(chrome("header"));
+	UI::closeDialogs();
+
+	// A dialog after it whose title fits beside them has them beside it again, in a header no taller than it needs
+	presenter().headed.set(1);
+	lv_refr_now(nullptr);
+	EXPECT_EQ(arrangement(), "beside");
+	EXPECT_LT(lv_obj_get_height(chrome("header")), tall);
+	UI::closeDialogs();
+
+	// While a dialog is open: its title becoming short enough has them beside it again
+	presenter().longHeaded.set(1);
+	lv_refr_now(nullptr);
+	EXPECT_EQ(arrangement(), "under");
+	presenter().longTitle.set("Short");
+	lv_refr_now(nullptr);
+	EXPECT_EQ(arrangement(), "beside");
+
+	// A title on one line, too long to fit beside them, becoming short enough
+	std::string oneLine = "A title";
+	lv_point_t size{};
+	const lv_font_t* font = lv_obj_get_style_text_font(chrome("title"), LV_PART_MAIN);
+	while (size.x < lv_obj_get_width(chrome("heading")) - 20)
+	{
+		oneLine += "x";
+		lv_text_get_size(&size, oneLine.c_str(), font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+	}
+	presenter().longTitle.set(oneLine.c_str());
+	lv_refr_now(nullptr);
+	EXPECT_EQ(arrangement(), "under");
+	EXPECT_EQ(lv_obj_get_height(chrome("title")), lv_font_get_line_height(font)) << "on one line";
+	presenter().longTitle.set("Short");
+	lv_refr_now(nullptr);
+	EXPECT_EQ(arrangement(), "beside");
+
+	// And its widgets: grown too wide to fit beside the title (not under it), then narrow again
+	presenter().wide.set(1);
+	lv_refr_now(nullptr);
+	EXPECT_EQ(arrangement(), "under");
+	presenter().wide.set(0);
+	lv_refr_now(nullptr);
+	EXPECT_EQ(arrangement(), "beside");
+	UI::closeDialogs();
 }
 
 TEST_F(DialogSurface, ClosingAStepByItsSubjectTakesTheStepsAboveIt)
