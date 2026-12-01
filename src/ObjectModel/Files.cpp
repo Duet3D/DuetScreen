@@ -324,36 +324,41 @@ namespace OM::FileSystem
 	{
 		ZoneScoped;
 		std::error_code error;
-		std::filesystem::directory_iterator entries(path, error);
-		if (error)
-		{
-			return std::unexpected(error.message());
-		}
 		ItemList items;
-		for (const std::filesystem::directory_entry& entry : entries)
+		// increment() with the error code: a range-for's ++ throws when a drive pulled out part-way can't be read on
+		for (auto it = std::filesystem::directory_iterator(path, error);
+			 !error && it != std::filesystem::directory_iterator();
+			 it.increment(error))
 		{
+			const std::filesystem::directory_entry& entry = *it;
 			const std::string name = entry.path().filename().string();
 			if (name.starts_with('.') || name == "System Volume Information")
 			{
 				continue;
 			}
-			const bool folder = entry.is_directory(error);
-			if (!folder && !entry.is_regular_file(error))
+			std::error_code lookError; // One that can't be looked at is left out, below; a size that can't be read is 0
+			const bool folder = entry.is_directory(lookError);
+			if (!folder && !entry.is_regular_file(lookError))
 			{
 				continue; // a link to nowhere, a device
 			}
 			auto item =
 				std::make_shared<FileSystemItem>(folder ? FileSystemItemType::folder : FileSystemItemType::file, name);
 			item->SetPath(path);
-			item->SetSize(folder ? 0 : static_cast<size_t>(entry.file_size(error)));
+			const std::uintmax_t size = folder ? 0 : entry.file_size(lookError);
+			item->SetSize(lookError ? 0 : static_cast<size_t>(size));
 			// As the printer gives dates: "2025-03-18T18:21:58", the screen's local time
-			const auto written = std::chrono::file_clock::to_sys(entry.last_write_time(error));
+			const auto written = std::chrono::file_clock::to_sys(entry.last_write_time(lookError));
 			const std::time_t seconds = std::chrono::system_clock::to_time_t(
 				std::chrono::time_point_cast<std::chrono::system_clock::duration>(written));
 			std::tm local{};
 			localtime_r(&seconds, &local);
 			item->SetDate(fmt::format("{:%Y-%m-%dT%H:%M:%S}", local));
 			items.push_back(std::move(item));
+		}
+		if (error)
+		{
+			return std::unexpected(error.message());
 		}
 		return items;
 	}
