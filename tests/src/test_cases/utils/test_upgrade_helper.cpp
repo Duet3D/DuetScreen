@@ -2,13 +2,15 @@
  * test_upgrade_helper.cpp
  *
  * Checking an update archive before installing it (src/utils/UpgradeHelper.h), as the screen's update service does,
- * and listing a folder on a USB drive (OM::FileSystem::ListLocalFolder).
+ * an install from a USB drive that fails, and listing a folder on a USB drive (OM::FileSystem::ListLocalFolder).
  */
 
 #include "ObjectModel/Files.h"
 #include "test_utils/TestSuite.h"
 #include "utils/UpgradeHelper.h"
+#include <chrono>
 #include <fstream>
+#include <future>
 #include <gtest/gtest.h>
 #include <string>
 
@@ -128,4 +130,20 @@ TEST_F(TestUpgradeHelper, AFolderOnADriveIsListedWithSizesAndDates)
 		<< "as the printer gives dates, e.g. 2025-03-18T18:21:58: " << file->GetDate();
 
 	EXPECT_FALSE(OM::FileSystem::ListLocalFolder((drive / "missing").string()));
+}
+
+TEST_F(TestUpgradeHelper, AnUpdateThatCantBeCopiedFromTheDriveFailsSayingSo)
+{
+	// It can be found but not read (EACCES), as one on a drive pulled out while it is copied can't (EIO)
+	const std::filesystem::path drive = plugInUsbDrive();
+	const std::filesystem::path file = drive / "DuetScreen.tar.gz";
+	std::filesystem::copy_file(update(""), file);
+	std::filesystem::permissions(file, std::filesystem::perms::none);
+
+	std::promise<std::string> why;
+	UpgradeHelper::installFromUsb(file.string(), [&why](std::string reason) { why.set_value(std::move(reason)); });
+	std::future<std::string> failed = why.get_future();
+	ASSERT_EQ(failed.wait_for(std::chrono::seconds(10)), std::future_status::ready);
+	EXPECT_NE(failed.get().find("couldn't be copied"), std::string::npos);
+	std::filesystem::permissions(file, std::filesystem::perms::owner_all);
 }

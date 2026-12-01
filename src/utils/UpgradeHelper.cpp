@@ -374,7 +374,8 @@ namespace UpgradeHelper
 
 			const std::string content{std::istreambuf_iterator<char>(statusFile), std::istreambuf_iterator<char>()};
 			nlohmann::json statusJson = nlohmann::json::parse(content, nullptr, false);
-			std::filesystem::remove(statusPath);
+			std::error_code ec; // One that can't be removed is shown again at the next start, not a crash
+			std::filesystem::remove(statusPath, ec);
 			if (statusJson.is_discarded())
 			{
 				LOG_ERROR("Failed to parse upgrade status file: {:s}", statusPath.string());
@@ -765,9 +766,11 @@ namespace UpgradeHelper
 		}
 
 		removeTmpFile(); // Remove any previous upgrade file
-		if (!std::filesystem::copy_file(filePath, TMP_FILEPATH))
+		// An error code: a drive pulled out while it is copied (EIO), or /tmp full, fails the install, not a crash
+		std::error_code ec;
+		if (!std::filesystem::copy_file(filePath, TMP_FILEPATH, ec))
 		{
-			LOG_ERROR("Failed to copy file \"{:s}\" to /tmp", filePath);
+			LOG_ERROR("Failed to copy file \"{:s}\" to /tmp: {:s}", filePath, ec.message());
 			return false;
 		}
 		LOG_DBG("File \"{:s}\" copied to " TMP_FILEPATH, filePath);
@@ -777,14 +780,21 @@ namespace UpgradeHelper
 	static bool moveTmpFileToBoot()
 	{
 		ZoneScoped;
-		std::filesystem::remove(BOOT_FILEPATH);
-		if (!std::filesystem::exists(TMP_FILEPATH))
+		// Error codes: a boot partition that is full (ENOSPC) or can't be written fails the install, not a crash
+		std::error_code ec;
+		std::filesystem::remove(BOOT_FILEPATH, ec);
+		if (!std::filesystem::exists(TMP_FILEPATH, ec))
 		{
-			LOG_ERROR("Temporary upgrade file " TMP_FILEPATH " does not exist");
+			LOG_ERROR("Temporary upgrade file " TMP_FILEPATH " does not exist{:s}", ec ? ": " + ec.message() : "");
 			return false;
 		}
-		std::filesystem::copy_file(TMP_FILEPATH, BOOT_FILEPATH);
-		std::filesystem::remove(TMP_FILEPATH);
+		if (!std::filesystem::copy_file(TMP_FILEPATH, BOOT_FILEPATH, ec))
+		{
+			LOG_ERROR("Failed to copy " TMP_FILEPATH " to " BOOT_FILEPATH ": {:s}", ec.message());
+			std::filesystem::remove(BOOT_FILEPATH, ec); // Not half an update for the update service to find
+			return false;
+		}
+		removeTmpFile();
 		LOG_DBG("File moved from " TMP_FILEPATH " to " BOOT_FILEPATH);
 		return true;
 	}
