@@ -497,6 +497,7 @@
         "colour_roles": "Funções das cores"
       },
       "cache_cleared": "Cache limpa",
+      "cache_clear_failed": "Não foi possível limpar a cache: {:s}",
       "update": "Atualizar",
       "back_up": "Copiar",
       "backup_saved": "Definições guardadas no Duet como duetscreen.json",

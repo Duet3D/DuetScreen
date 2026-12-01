@@ -497,6 +497,7 @@
         "colour_roles": "Kleurrollen"
       },
       "cache_cleared": "Cache gewist",
+      "cache_clear_failed": "De cache kon niet worden gewist: {:s}",
       "update": "Bijwerken",
       "back_up": "Back-up",
       "backup_saved": "Instellingen opgeslagen op de Duet als duetscreen.json",

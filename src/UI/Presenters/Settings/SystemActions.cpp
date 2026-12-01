@@ -47,14 +47,20 @@ namespace UI::SystemActions
 		/** `actions.system.clear_cache` */
 		void clearCache(const Xml::ActionArgs&)
 		{
-			if (std::filesystem::exists(NVS_FOLDER))
-			{
-				std::filesystem::remove_all(NVS_FOLDER);
-			}
+			// An error code: what can't be removed (a failing SD card) is said, not a crash
+			std::error_code ec;
+			std::filesystem::remove_all(NVS_FOLDER, ec);
 			Comm::FileInfoCache::get().clear();
 			if (auto* system = Xml::DataSources::find<Xml::SystemSource>())
 			{
 				system->update();
+			}
+			if (ec)
+			{
+				LOG_ERROR("Couldn't clear the cache, {:s}: {:s}", NVS_FOLDER, ec.message());
+				Model::get().post<EventType::Response>(ResponseType::ERROR,
+													   _("settings.cache_clear_failed", ec.message()));
+				return;
 			}
 			Model::get().post<EventType::Response>(ResponseType::SUCCESS, _("settings.cache_cleared"));
 		}

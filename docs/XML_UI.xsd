@@ -2327,6 +2327,7 @@
 			<xs:enumeration value="tr.settings.brightness"/>
 			<xs:enumeration value="tr.settings.build_time"/>
 			<xs:enumeration value="tr.settings.buildroot_version"/>
+			<xs:enumeration value="tr.settings.cache_clear_failed"/>
 			<xs:enumeration value="tr.settings.cache_cleared"/>
 			<xs:enumeration value="tr.settings.clear_duetscreen_cache"/>
 			<xs:enumeration value="tr.settings.colours"/>

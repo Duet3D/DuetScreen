@@ -506,6 +506,7 @@
         "colour_roles": "Colour roles"
       },
       "cache_cleared": "Cache cleared",
+      "cache_clear_failed": "Couldn't clear the cache: {:s}",
       "update": "Update",
       "back_up": "Back up",
       "backup_saved": "Settings saved on the Duet as duetscreen.json",

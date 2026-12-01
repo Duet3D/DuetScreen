@@ -498,6 +498,7 @@
       },
       "enable_animations": "Animazioni",
       "cache_cleared": "Cache svuotata",
+      "cache_clear_failed": "Impossibile svuotare la cache: {:s}",
       "update": "Aggiorna",
       "back_up": "Backup",
       "backup_saved": "Impostazioni salvate sul Duet come duetscreen.json",

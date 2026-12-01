@@ -497,6 +497,7 @@
         "colour_roles": "Farbrollen"
       },
       "cache_cleared": "Cache geleert",
+      "cache_clear_failed": "Der Cache konnte nicht geleert werden: {:s}",
       "update": "Aktualisieren",
       "back_up": "Sichern",
       "backup_saved": "Einstellungen auf dem Duet als duetscreen.json gespeichert",

@@ -497,6 +497,7 @@
         "colour_roles": "Funciones de color"
       },
       "cache_cleared": "Caché vaciada",
+      "cache_clear_failed": "No se pudo vaciar la caché: {:s}",
       "update": "Actualizar",
       "back_up": "Copiar",
       "backup_saved": "Ajustes guardados en el Duet como duetscreen.json",
