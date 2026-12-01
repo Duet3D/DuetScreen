@@ -36,6 +36,9 @@ namespace UI::Xml::DialogParts
 	/** Register the parts' elements with the XML engine */
 	void registerXml();
 
-	/** The part `part` written in `content` (one of its children, or shown on the card), or nullptr */
+	/**
+	 * The part `part` written in `content` (one of its children, or shown on the card), or nullptr; the first written,
+	 * if it has more than one
+	 */
 	lv_obj_t* in(lv_obj_t* content, Part part);
 } // namespace UI::Xml::DialogParts

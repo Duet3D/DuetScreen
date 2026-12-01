@@ -61,6 +61,7 @@ namespace
 			f.field("long_title", longTitle, "That dialog's title");
 			f.field("wide", wide, "1 to show a wide widget in its header");
 			f.field("untitled_headed", untitledHeaded, "Opens the blocking dialog with widgets in its header only");
+			f.field("two_footers", twoFooters, "Opens the dialog with two footers");
 			f.field("tall_headed", tallHeaded, "Opens the dialog taller than the room, with widgets in its header");
 		}
 
@@ -80,11 +81,15 @@ namespace
 			"A title far too long to share its line with the widgets of the header beside it"};
 		UI::Xml::IntSubject wide;
 		UI::Xml::IntSubject untitledHeaded;
+		UI::Xml::IntSubject twoFooters;
 		UI::Xml::IntSubject tallHeaded;
 		std::vector<std::string> calls;
 	};
 
-	/* The surface, two dialogs, a blocking one, a flush one, four with widgets in their headers and an alert */
+	/*
+	 * The surface, two dialogs, a blocking one, a flush one, four with widgets in their headers, one with two footers
+	 * and an alert
+	 */
 	constexpr std::string_view DIALOGS_SCREEN = R"(
 		<component presenter="test_dialogs">
 			<view extends="lv_obj" width="100%" height="100%" style_pad_all="0">
@@ -129,6 +134,15 @@ namespace
 						<ds_button name="untitled_act" text="Act"/>
 					</ds_dialog_header>
 					<lv_label name="text" text="Untitled"/>
+				</ds_dialog>
+				<ds_dialog name="two_footers" bind_open="presenter.two_footers" title="Two footers">
+					<ds_dialog_footer name="first_footer">
+						<ds_button name="first_done" text="First"/>
+					</ds_dialog_footer>
+					<lv_label name="text" text="Two footers"/>
+					<ds_dialog_footer name="second_footer">
+						<ds_button name="second_done" text="Second"/>
+					</ds_dialog_footer>
 				</ds_dialog>
 				<ds_dialog name="tall_headed" bind_open="presenter.tall_headed" bind_title="presenter.long_title">
 					<ds_dialog_header name="header_part">
@@ -371,6 +385,18 @@ TEST_F(DialogSurface, HeaderWidgetsStayInTheContentOfAChromeWithNoPlaceForThem)
 	lv_obj_t* part = lv_obj_get_parent(TestDialogs::find("untitled_act"));
 	EXPECT_EQ(lv_obj_get_parent(part), TestDialogs::shownNamed("untitled_headed")) << "left in the content";
 	presenter().untitledHeaded.set(0);
+}
+
+TEST_F(DialogSurface, OfTwoPartsOfAKindTheFirstWrittenIsShown)
+{
+	show("dialogs_screen");
+	presenter().twoFooters.set(1);
+	lv_refr_now(nullptr);
+	lv_obj_t* content = TestDialogs::shownNamed("two_footers");
+	ASSERT_NE(content, nullptr);
+	EXPECT_EQ(lv_obj_get_parent(lv_obj_get_parent(TestDialogs::find("first_done"))), chrome("footer"));
+	EXPECT_EQ(lv_obj_get_parent(lv_obj_get_parent(TestDialogs::find("second_done"))), content) << "left in the content";
+	UI::closeDialogs();
 }
 
 TEST_F(DialogSurface, ATitleTooLongForTheHeaderWidgetsBesideItHasThemUnderIt)
