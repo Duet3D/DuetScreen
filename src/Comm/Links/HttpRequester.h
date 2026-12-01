@@ -4,10 +4,11 @@
  * Sends a network link's HTTP requests (HttpLink's rr_ requests, DsfLink's /machine requests) through one HTTP client,
  * so its connections are kept alive between requests. Requests go in lanes:
  *
- *   - urgent: sent at once, ahead of everything and whatever is in flight (an emergency stop)
- *   - normal: a few at a time, in turn (the object model, file information, thumbnails)
- *   - slow:   one at a time, in a lane of their own (files coming or going, DSF's G-code, which answers only once it
- *             has run), so they never hold up the normal lane, and the printer is still heard from meanwhile
+ *   - urgent:  sent at once, ahead of everything and whatever is in flight (an emergency stop)
+ *   - normal:  a few at a time, in turn (the object model, file information, thumbnails)
+ *   - ordered: one at a time, so they arrive in the order sent (DSF's G-code)
+ *   - slow:    one at a time (files coming or going), so they never hold up the other lanes, and the printer is still
+ *              heard from, and G-code still sent, meanwhile
  *
  * A file written is sent as it is read, a piece at a time, with progress told after each: libhv's asynchronous client
  * takes a body only whole, so it goes from a thread of its own, through a client of its own. close() stops it after
@@ -57,18 +58,19 @@ namespace Comm
 		{
 			urgent,
 			normal,
+			ordered,
 			slow,
 		};
 
 		/** One request */
 		struct Request
 		{
-			http_method method = HTTP_GET; // E.g. HTTP_GET
-			std::string path;			   // E.g. "/rr_model"
-			hv::QueryParams query = {};	   // Its parameters
-			uint16_t timeout = 5;		   // How long its response may take, seconds
-			Lane lane = Lane::normal;	   // Which lane it goes in
-			std::string body = {};		   // What is sent with it
+			http_method method = HTTP_GET;			 // E.g. HTTP_GET
+			std::string path;						 // E.g. "/rr_model"
+			hv::QueryParams query = {};				 // Its parameters
+			uint16_t timeout = 5;					 // How long its response may take, seconds
+			Lane lane = Lane::normal;				 // Which lane it goes in
+			std::string body = {};					 // What is sent with it
 			std::optional<FileContents> upload = {}; // Sent instead of `body`, a piece at a time (a file written)
 			Progress progress = {};					 // Told as the pieces of `upload` are sent
 		};
@@ -124,12 +126,12 @@ namespace Comm
 		/** A request with its handler, waiting its turn or in flight */
 		struct Pending
 		{
-			HttpRequestPtr request;					 // The request
-			Lane lane;								 // Its lane
-			ResponseHandler handler;				 // Given its response
-			std::optional<FileContents> upload;		 // Its body, sent a piece at a time, if it is a file written
-			Progress progress;						 // Told as the pieces of `upload` are sent
-			std::shared_ptr<std::atomic_bool> stop;	 // Set to stop sending `upload` (close())
+			HttpRequestPtr request;					// The request
+			Lane lane;								// Its lane
+			ResponseHandler handler;				// Given its response
+			std::optional<FileContents> upload;		// Its body, sent a piece at a time, if it is a file written
+			Progress progress;						// Told as the pieces of `upload` are sent
+			std::shared_ptr<std::atomic_bool> stop; // Set to stop sending `upload` (close())
 		};
 
 		/** The request `request` describes, with the headers and the URL */

@@ -167,13 +167,13 @@ namespace Comm
 		{
 			inLane += pending.lane == lane ? 1 : 0;
 		}
-		return inLane < (lane == Lane::slow ? 1 : m_maxNormal);
+		return inLane < (lane == Lane::ordered || lane == Lane::slow ? 1 : m_maxNormal);
 	}
 
 	void HttpRequester::sendQueued()
 	{
 		ZoneScoped;
-		// In turn within a lane; a slow request waiting doesn't hold up a normal one behind it
+		// In turn within a lane; a request waiting in one lane doesn't hold up another lane's behind it
 		for (auto it = m_queue.begin(); it != m_queue.end() && !m_closed;)
 		{
 			if (!hasRoom(it->lane))

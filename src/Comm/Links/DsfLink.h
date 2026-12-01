@@ -12,7 +12,8 @@
  *   - /machine/directory, /machine/fileinfo and /machine/file list, describe, read, write and delete files, with the
  *     field names RepRapFirmware uses; a thumbnail comes whole in its file's information, which holds every thumbnail
  * of the file, so it is fetched once for them all
- *   - G-code is sent one request at a time, in order; an emergency stop goes ahead of everything
+ *   - G-code is sent one request at a time, in order, in a lane of its own (not behind a file being written); an
+ *     emergency stop goes ahead of everything
  *
  * The connection finds it is talking to DSF when rr_connect says so (see HttpLink.h).
  */

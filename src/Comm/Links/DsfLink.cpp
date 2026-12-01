@@ -244,7 +244,7 @@ namespace Comm
 					 .path = "/machine/code",
 					 .query = std::move(query),
 					 .timeout = HTTP_TIMEOUT,
-					 .lane = HttpRequester::Lane::slow,
+					 .lane = HttpRequester::Lane::ordered,
 					 .body = std::string(gcode)},
 					[gcode = std::string(gcode)](const HttpRequester::Response& response)
 					{

@@ -2,8 +2,8 @@
  * test_dsf_link.cpp
  *
  * Talking to a Duet with an SBC (src/Comm/Links/DsfLink.h), played by a local server that answers as DSF does: the
- * session, the object model pushed over the WebSocket, what DSF says in the model's messages, and G-code, which DSF
- * answers only once it has run, unless it is asked to answer at once.
+ * session, the object model pushed over the WebSocket, what DSF says in the model's messages, G-code, which DSF
+ * answers only once it has run, unless it is asked to answer at once, and files written.
  */
 
 #include "Comm/Links/DsfLink.h"
@@ -31,7 +31,8 @@ namespace
 
 	/**
 	 * DSF, as far as the tests need it. G-code sent to run before it is answered (not async) is answered once it has
-	 * run: a macro (M98) runs until an alert it shows (M291 S2) is answered with M292.
+	 * run: a macro (M98) runs until an alert it shows (M291 S2) is answered with M292. A file written is answered
+	 * when the test ends, as if the SD card were slow.
 	 */
 	class FakeDsf
 	{
@@ -60,6 +61,14 @@ namespace
 							}
 							return static_cast<int>(HTTP_STATUS_OK);
 						});
+			m_http.PUT("/machine/file/*",
+					   [this](const HttpContextPtr& context)
+					   {
+						   std::lock_guard lock(m_mutex);
+						   m_written++;
+						   m_running.push_back(context);
+						   return HTTP_STATUS_UNFINISHED; // answered once it is written
+					   });
 			m_socket.onopen = [this](const WebSocketChannelPtr& channel, const HttpRequestPtr&)
 			{
 				{
@@ -103,8 +112,15 @@ namespace
 			return std::ranges::any_of(m_codes, [start](const std::string& code) { return code.starts_with(start); });
 		}
 
+		/** How many files have been sent to be written */
+		size_t written()
+		{
+			std::lock_guard lock(m_mutex);
+			return m_written;
+		}
+
 	  private:
-		/** Answer the codes still running: they have run (m_mutex held) */
+		/** Answer the codes still running and the files being written: they are done (m_mutex held) */
 		void release()
 		{
 			for (const HttpContextPtr& context : m_running)
@@ -121,6 +137,7 @@ namespace
 		std::mutex m_mutex;					   // Guards m_channel: the server runs on a thread of its own
 		WebSocketChannelPtr m_channel;		   // The WebSocket open, once there is one
 		std::vector<std::string> m_codes;	   // The G-code sent, oldest first
+		size_t m_written = 0;				   // How many files have been sent to be written
 		std::vector<HttpContextPtr> m_running; // The requests of codes still running, not yet answered
 	};
 
@@ -217,4 +234,26 @@ TEST_F(TestDsfLink, AnAlertsAnswerIsntHeldBehindTheMacroShowingIt)
 	link.sendGcode("M292 S3");
 	tasks.runUntil([&dsf] { return dsf.received("M292"); }, std::chrono::seconds(2));
 	EXPECT_TRUE(dsf.received("M292"));
+}
+
+TEST_F(TestDsfLink, GcodeIsntHeldBehindAFileBeingWritten)
+{
+	FakeDsf dsf;
+	Comm::DsfLink link(dsf.host(), "", post());
+	open(link);
+
+	// A job being uploaded, which takes a while
+	std::optional<std::expected<void, Comm::ReplyError>> written;
+	link.writeFile("0:/gcodes/big.gcode",
+				   Comm::FileContents::bytes(std::string(10000, 'G')),
+				   nullptr,
+				   [&written](std::expected<void, Comm::ReplyError> result) { written = result; });
+	tasks.runUntil([&dsf] { return dsf.written() == 1; }, std::chrono::seconds(2));
+	ASSERT_EQ(dsf.written(), 1u);
+
+	// The print running meanwhile is paused at once
+	link.sendGcode("M25");
+	tasks.runUntil([&dsf] { return dsf.received("M25"); }, std::chrono::seconds(2));
+	EXPECT_TRUE(dsf.received("M25"));
+	EXPECT_FALSE(written) << "still being written";
 }
