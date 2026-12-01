@@ -163,6 +163,7 @@
       "delete_title": "Elimina file",
       "delete_message": "Sei sicuro di voler eliminare {:s}?",
       "folder": "Cartella",
+      "sort_by": "Ordina per",
       "sort_by_date": "Data",
       "sort_by_name": "Nome",
       "sort_by_size": "Dimensione",
@@ -301,6 +302,8 @@
         "text": "Sei sicuro di voler disattivare i motori dell'asse {:c}?"
       },
       "homing": "Azzeramento",
+      "open_homing": "Home…",
+      "choose_axis": "Asse da muovere",
       "not_homed": "Non azzerato",
       "home_first": "Prima fai home di {:c}",
       "home_all_first": "Prima fai home di tutti",
@@ -423,6 +426,11 @@
         "rotation_270": "270°"
       },
       "screensaver_timeout": "Salvaschermo dopo",
+      "ui_size": "Dimensione",
+      "ui_size_options": {
+        "standard": "Standard",
+        "large": "Grande"
+      },
       "show_confirmation_dialogs": "Conferma prima di agire",
       "units": "Unità",
       "units_options": {
@@ -523,6 +531,7 @@
         "jog_right": "Cosa muove la freccia destra",
         "jog_up": "Cosa muove la freccia su",
         "screensaver": "Secondi senza tocchi prima che lo schermo si attenui; 0 per mai",
+        "ui_size": "Quanto sono grandi pulsanti e testo; più grande mostra meno alla volta",
         "colours": "Tonalità d'accento e croma",
         "customise": "Aggiungi, sposta e ridimensiona i widget della dashboard",
         "notification_level": "I messaggi sotto questo livello non vengono mostrati",
@@ -745,7 +754,8 @@
       "direction": "Direzione",
       "start": "Avvia mandrino",
       "stop": "Ferma mandrino",
-      "speed_hint": "Usata all'avvio del mandrino"
+      "speed_hint": "Usata all'avvio del mandrino",
+      "setup": "Velocità e direzione"
     },
     "temperature": {
       "bed": "Piano",
@@ -1017,6 +1027,9 @@
       "move_jog": "Muovi un asse",
       "move_home": "Azzera gli assi",
       "move_disable_motors": "Disattiva i motori",
+      "move_open_homing": "Apri azzeramento",
+      "move_open_work_zero": "Apri lo zero pezzo",
+      "spindle_open": "Apri velocità e direzione del mandrino",
       "move_zero": "Imposta lo zero pezzo",
       "move_workplace": "Usa un sistema di lavoro",
       "system_restart": "Riavvia DuetScreen",

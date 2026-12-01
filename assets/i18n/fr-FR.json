@@ -163,6 +163,7 @@
       "delete_title": "Supprimer le fichier",
       "delete_message": "Voulez-vous vraiment supprimer {:s} ?",
       "folder": "Dossier",
+      "sort_by": "Trier par",
       "sort_by_date": "Date",
       "sort_by_name": "Nom",
       "sort_by_size": "Taille",
@@ -301,6 +302,8 @@
         "text": "Voulez-vous vraiment désactiver les moteurs de l'axe {:c} ?"
       },
       "homing": "Origine",
+      "open_homing": "Référencer…",
+      "choose_axis": "Axe à déplacer",
       "not_homed": "Origine non faite",
       "home_first": "Référencer {:c} d'abord",
       "home_all_first": "Tout référencer d'abord",
@@ -423,6 +426,11 @@
         "rotation_270": "270°"
       },
       "screensaver_timeout": "Économiseur d’écran après",
+      "ui_size": "Taille",
+      "ui_size_options": {
+        "standard": "Standard",
+        "large": "Grande"
+      },
       "show_confirmation_dialogs": "Confirmer avant d'agir",
       "units": "Unités",
       "units_options": {
@@ -522,6 +530,7 @@
         "jog_right": "Ce que déplace la flèche droite",
         "jog_up": "Ce que déplace la flèche haut",
         "screensaver": "Secondes sans toucher avant que l'écran ne s'assombrisse ; 0 pour jamais",
+        "ui_size": "Taille des boutons et du texte ; plus grand en montre moins à la fois",
         "colours": "Teintes d'accent et chroma",
         "customise": "Ajouter, déplacer et redimensionner les widgets du tableau de bord",
         "notification_level": "Les messages sous ce niveau ne sont pas affichés",
@@ -744,7 +753,8 @@
       "direction": "Sens",
       "start": "Démarrer la broche",
       "stop": "Arrêter la broche",
-      "speed_hint": "Utilisée au démarrage de la broche"
+      "speed_hint": "Utilisée au démarrage de la broche",
+      "setup": "Vitesse et sens"
     },
     "temperature": {
       "bed": "Plateau",
@@ -1016,6 +1026,9 @@
       "move_jog": "Déplacer un axe",
       "move_home": "Mettre les axes à l'origine",
       "move_disable_motors": "Désactiver les moteurs",
+      "move_open_homing": "Ouvrir le référencement",
+      "move_open_work_zero": "Ouvrir le zéro pièce",
+      "spindle_open": "Ouvrir la vitesse et le sens de la broche",
       "move_zero": "Définir le zéro pièce",
       "move_workplace": "Utiliser un repère de travail",
       "system_restart": "Redémarrer DuetScreen",

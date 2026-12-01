@@ -161,6 +161,7 @@
       "run_macro_title": "Ejecutar macro",
       "start_print_title": "Iniciar impresión",
       "folder": "Carpeta",
+      "sort_by": "Ordenar por",
       "sort_by_date": "Fecha",
       "sort_by_name": "Nombre",
       "sort_by_size": "Tamaño",
@@ -301,6 +302,8 @@
         "text": "¿Está seguro de que desea desactivar los motores del eje {:c}?"
       },
       "homing": "Origen",
+      "open_homing": "Origen…",
+      "choose_axis": "Eje a mover",
       "not_homed": "Sin origen",
       "home_first": "Primero origen {:c}",
       "home_all_first": "Primero origen todos",
@@ -423,6 +426,11 @@
         "rotation_270": "270°"
       },
       "screensaver_timeout": "Salvapantallas tras",
+      "ui_size": "Tamaño",
+      "ui_size_options": {
+        "standard": "Estándar",
+        "large": "Grande"
+      },
       "show_confirmation_dialogs": "Confirmar antes de actuar",
       "units": "Unidades",
       "units_options": {
@@ -522,6 +530,7 @@
         "jog_right": "Lo que mueve la flecha derecha",
         "jog_up": "Lo que mueve la flecha arriba",
         "screensaver": "Segundos sin tocar antes de que la pantalla se atenúe; 0 para nunca",
+        "ui_size": "Tamaño de los botones y el texto; más grande muestra menos a la vez",
         "colours": "Tonos de acento y croma",
         "customise": "Añadir, mover y redimensionar los widgets del panel",
         "notification_level": "Los mensajes por debajo de este nivel no se muestran",
@@ -744,7 +753,8 @@
       "direction": "Dirección",
       "start": "Arrancar husillo",
       "stop": "Parar husillo",
-      "speed_hint": "Se usa al arrancar el husillo"
+      "speed_hint": "Se usa al arrancar el husillo",
+      "setup": "Velocidad y dirección"
     },
     "temperature": {
       "bed": "Cama",
@@ -1016,6 +1026,9 @@
       "move_jog": "Mover un eje",
       "move_home": "Llevar los ejes al origen",
       "move_disable_motors": "Desactivar los motores",
+      "move_open_homing": "Abrir origen",
+      "move_open_work_zero": "Abrir cero de trabajo",
+      "spindle_open": "Abrir la velocidad y dirección del husillo",
       "move_zero": "Fijar cero de trabajo",
       "move_workplace": "Usar un sistema de trabajo",
       "system_restart": "Reiniciar DuetScreen",

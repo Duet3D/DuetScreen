@@ -163,6 +163,7 @@
       "delete_title": "Bestand verwijderen",
       "delete_message": "Weet je zeker dat je {:s} wilt verwijderen?",
       "folder": "Map",
+      "sort_by": "Sorteren op",
       "sort_by_date": "Datum",
       "sort_by_name": "Naam",
       "sort_by_size": "Grootte",
@@ -301,6 +302,8 @@
         "text": "Weet u zeker dat u de motoren van as {:c} wilt uitschakelen?"
       },
       "homing": "Homen",
+      "open_homing": "Homen…",
+      "choose_axis": "As om te verplaatsen",
       "not_homed": "Niet gehomed",
       "home_first": "Eerst {:c} homen",
       "home_all_first": "Eerst alles homen",
@@ -423,6 +426,11 @@
         "rotation_270": "270°"
       },
       "screensaver_timeout": "Schermbeveiliging na",
+      "ui_size": "Grootte",
+      "ui_size_options": {
+        "standard": "Standaard",
+        "large": "Groot"
+      },
       "show_confirmation_dialogs": "Bevestigen voor handelingen",
       "units": "Eenheden",
       "units_options": {
@@ -522,6 +530,7 @@
         "jog_right": "Wat de pijl naar rechts verplaatst",
         "jog_up": "Wat de pijl omhoog verplaatst",
         "screensaver": "Seconden zonder aanraking voordat het scherm dimt; 0 voor nooit",
+        "ui_size": "Hoe groot knoppen en tekst zijn; groter toont minder tegelijk",
         "colours": "Accenttinten en chroma",
         "customise": "Widgets van het dashboard toevoegen, verplaatsen en schalen",
         "notification_level": "Berichten onder dit niveau worden niet getoond",
@@ -744,7 +753,8 @@
       "direction": "Richting",
       "start": "Spil starten",
       "stop": "Spil stoppen",
-      "speed_hint": "Gebruikt wanneer de spil start"
+      "speed_hint": "Gebruikt wanneer de spil start",
+      "setup": "Toerental en richting"
     },
     "temperature": {
       "bed": "Bed",
@@ -1016,6 +1026,9 @@
       "move_jog": "Een as verplaatsen",
       "move_home": "Assen homen",
       "move_disable_motors": "Motoren uitschakelen",
+      "move_open_homing": "Homen openen",
+      "move_open_work_zero": "Werknulpunt openen",
+      "spindle_open": "Toerental en richting van de spil openen",
       "move_zero": "Werknulpunt instellen",
       "move_workplace": "Werkcoördinaten kiezen",
       "system_restart": "DuetScreen herstarten",

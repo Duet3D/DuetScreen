@@ -163,6 +163,7 @@
       "folder": "Ordner",
       "delete_title": "Datei löschen",
       "delete_message": "Möchtest du {:s} wirklich löschen?",
+      "sort_by": "Sortieren nach",
       "sort_by_date": "Datum",
       "sort_by_name": "Name",
       "sort_by_size": "Größe",
@@ -301,6 +302,8 @@
         "text": "Möchten Sie wirklich die Motoren der Achse {:c} deaktivieren?"
       },
       "homing": "Referenzieren",
+      "open_homing": "Referenzieren…",
+      "choose_axis": "Zu verfahrende Achse",
       "not_homed": "Nicht referenziert",
       "home_first": "Zuerst {:c} referenzieren",
       "home_all_first": "Zuerst alle referenzieren",
@@ -423,6 +426,11 @@
         "rotation_270": "270°"
       },
       "screensaver_timeout": "Bildschirmschoner nach",
+      "ui_size": "Größe",
+      "ui_size_options": {
+        "standard": "Standard",
+        "large": "Groß"
+      },
       "show_confirmation_dialogs": "Vor Aktionen nachfragen",
       "units": "Einheiten",
       "units_options": {
@@ -522,6 +530,7 @@
         "jog_right": "Was der Pfeil nach rechts verfährt",
         "jog_up": "Was der Pfeil nach oben verfährt",
         "screensaver": "Sekunden ohne Berührung, bis der Bildschirm dunkler wird; 0 für nie",
+        "ui_size": "Wie groß Schaltflächen und Text sind; größer zeigt weniger auf einmal",
         "colours": "Akzentfarbtöne und Chroma",
         "customise": "Widgets des Dashboards hinzufügen, verschieben und skalieren",
         "notification_level": "Meldungen unter dieser Stufe werden nicht angezeigt",
@@ -744,7 +753,8 @@
       "direction": "Richtung",
       "start": "Spindel starten",
       "stop": "Spindel stoppen",
-      "speed_hint": "Gilt beim Start der Spindel"
+      "speed_hint": "Gilt beim Start der Spindel",
+      "setup": "Drehzahl und Richtung"
     },
     "temperature": {
       "bed": "Bett",
@@ -1016,6 +1026,9 @@
       "move_jog": "Achse verfahren",
       "move_home": "Achsen referenzieren",
       "move_disable_motors": "Motoren deaktivieren",
+      "move_open_homing": "Referenzieren öffnen",
+      "move_open_work_zero": "Werkstücknullpunkt öffnen",
+      "spindle_open": "Drehzahl und Richtung der Spindel öffnen",
       "move_zero": "Werkstücknullpunkt setzen",
       "move_workplace": "Arbeitsbereich wählen",
       "system_restart": "DuetScreen neu starten",
