@@ -238,7 +238,9 @@ namespace UI
 	{
 		ZoneScoped;
 		readUid();
-		std::filesystem::create_directories(LOG_FOLDER);
+		// If it can't be made (a failing SD card), the log file can't be created: that is reported then
+		std::error_code ec;
+		std::filesystem::create_directories(LOG_FOLDER, ec);
 
 		// The drive in use: the one mounted now, then as drives come and go
 		registerEventListener<EventType::UsbDrive>(this, &HardwareTestPresenter::usbDriveChanged);
@@ -994,10 +996,12 @@ namespace UI
 	{
 		ZoneScoped;
 		std::string path = fmt::format("{:s}{:s}_{:s}.log", LOG_FOLDER, m_serialNumber, m_uid);
+		// Error codes: a name that can't be looked at (a failing SD card) is tried, and fails as the log is created
+		std::error_code ec;
 #if SIMULATION
-		std::filesystem::remove(path);
+		std::filesystem::remove(path, ec);
 #endif
-		for (size_t number = 1; std::filesystem::exists(path) && number < 10'000; number++)
+		for (size_t number = 1; std::filesystem::exists(path, ec) && number < 10'000; number++)
 		{
 			path = fmt::format("{:s}{:s}_{:s}_{:04d}.log", LOG_FOLDER, m_serialNumber, m_uid, number);
 		}
