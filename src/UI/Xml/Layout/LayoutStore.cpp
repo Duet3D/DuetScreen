@@ -207,7 +207,14 @@ namespace UI::Xml::Layouts
 		bool ensureLocalManifest(std::string& error)
 		{
 			const std::filesystem::path manifest = s_localDir / "manifest.json";
-			if (std::filesystem::exists(manifest))
+			std::error_code ec;
+			const bool exists = std::filesystem::exists(manifest, ec);
+			if (ec)
+			{
+				error = fmt::format("can't look at {:s}: {:s}", manifest.string(), ec.message());
+				return false;
+			}
+			if (exists)
 			{
 				return true;
 			}
@@ -409,7 +416,14 @@ namespace UI::Xml::Layouts
 		{
 			return false;
 		}
-		if (std::filesystem::exists(file))
+		std::error_code ec;
+		const bool exists = std::filesystem::exists(file, ec);
+		if (ec)
+		{
+			error = fmt::format("can't look at {:s}: {:s}", file.string(), ec.message());
+			return false;
+		}
+		if (exists)
 		{
 			// Keep the old contents first, the same way, so there is always a whole copy of one or the other
 			auto old = readFile(file);

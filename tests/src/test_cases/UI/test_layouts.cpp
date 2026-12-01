@@ -519,6 +519,30 @@ TEST_F(TestLayoutStore, SafeWritesCreateTheFoldersOnTheWay)
 	EXPECT_FALSE(error.empty());
 }
 
+TEST_F(TestLayoutStore, AFileThatCantBeLookedAtIsntWrittenAndSaysWhy)
+{
+	// A link to itself can't be looked at (ELOOP), as a file on a failing SD card can't (EIO)
+	const fs::path file = m_dir / "layouts" / "dashboard.json";
+	fs::create_directories(file.parent_path());
+	fs::create_symlink(file.filename(), file);
+	use({{dashboard({}), "builtin.json"}});
+	std::string error;
+	bool saved = true;
+	EXPECT_NO_THROW(saved = Layouts::save(dashboard({{.id = "a", .widget = "graph", .w = 400, .h = 300}}), error));
+	EXPECT_FALSE(saved);
+	EXPECT_NE(error.find("dashboard.json"), std::string::npos) << error;
+
+	// Nor is the local bundle's manifest
+	fs::remove(file);
+	fs::remove(m_dir / "manifest.json");
+	fs::create_symlink("manifest.json", m_dir / "manifest.json");
+	saved = true;
+	error.clear();
+	EXPECT_NO_THROW(saved = Layouts::save(dashboard({{.id = "a", .widget = "graph", .w = 400, .h = 300}}), error));
+	EXPECT_FALSE(saved);
+	EXPECT_NE(error.find("manifest.json"), std::string::npos) << error;
+}
+
 TEST_F(TestLayoutStore, SavedLayoutsAreRepaired)
 {
 	use({{dashboard({}), "builtin.json"}});
@@ -804,6 +828,20 @@ TEST_F(TestLayoutStore, SavedLayoutsAreListedLoadedAndDeletedByName)
 	EXPECT_TRUE(Library::remove("Mine"));
 	EXPECT_FALSE(Library::remove("Mine"));
 	EXPECT_EQ(Library::names(), (std::vector<std::string>{"Another one", "Broken"}));
+	Library::setFolder({});
+}
+
+TEST_F(TestLayoutStore, SavedLayoutsThatCantBeLookedAtArentListed)
+{
+	namespace Library = UI::Xml::LayoutLibrary;
+	const fs::path folder = m_dir / "saved";
+	Library::setFolder(folder);
+	std::string error;
+	ASSERT_TRUE(Library::save("Mine", {}, error)) << error;
+	fs::create_symlink("Loop.json", folder / "Loop.json"); // can't be looked at (ELOOP), as on a failing SD card
+	std::vector<std::string> names;
+	EXPECT_NO_THROW(names = Library::names());
+	EXPECT_EQ(names, std::vector<std::string>{"Mine"});
 	Library::setFolder({});
 }
 

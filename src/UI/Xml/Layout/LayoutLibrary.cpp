@@ -51,10 +51,14 @@ namespace UI::Xml::LayoutLibrary
 		{
 			return result;
 		}
-		for (const auto& entry : std::filesystem::directory_iterator(s_folder, ec))
+		// Error codes throughout: a file that can't be looked at (a failing SD card) is left out, not a crash
+		for (auto it = std::filesystem::directory_iterator(s_folder, ec);
+			 !ec && it != std::filesystem::directory_iterator();
+			 it.increment(ec))
 		{
-			const std::string stem = entry.path().stem().string();
-			if (entry.is_regular_file() && entry.path().extension() == ".json" && isValidName(stem))
+			std::error_code typeError;
+			const std::string stem = it->path().stem().string();
+			if (it->is_regular_file(typeError) && it->path().extension() == ".json" && isValidName(stem))
 			{
 				result.push_back(stem);
 			}
