@@ -3,6 +3,7 @@
  */
 
 #include "JobActions.h"
+#include "Comm/Gcode.h"
 #include "ObjectModel/Files.h"
 #include "ObjectModel/Tree/Tree.h"
 #include "UI/Core/Model.h"
@@ -36,7 +37,7 @@ namespace UI::JobActions
 									}
 									if (!last.empty())
 									{
-										Xml::Services::sendGcode(fmt::format("M23 \"{:s}\"\nM24\n", last));
+										Xml::Services::sendGcode(fmt::format("M23 {:s}\nM24\n", Comm::quoted(last)));
 									}
 								});
 		Xml::Actions::addGlobal("job.ask_cancel",

@@ -8,6 +8,8 @@
 #include "UI/Core/Navigation.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Xml/Data/JobSource.h"
+#include "UI/Xml/Runtime/Services.h"
+#include "UI/Xml/View/Actions.h"
 #include "UI/Xml/View/XmlView.h"
 #include "test_utils/Dialogs.h"
 #include "test_utils/UiTestSuite.h"
@@ -15,6 +17,8 @@
 #include <filesystem>
 #include <fmt/format.h>
 #include <gtest/gtest.h>
+#include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 
@@ -142,6 +146,21 @@ TEST_F(TestJobWidget, AnEndedJobSaysHowUntilTheUserGoesBackToWhatIsReady)
 		lv_obj_find_by_name(lv_obj_find_by_name(view.getRootPtr(), "pages"), "back"), LV_EVENT_CLICKED, nullptr);
 	view.updateLayout();
 	EXPECT_TRUE(shows("job_ready"));
+}
+
+TEST_F(TestJobWidget, PrintAgainStartsTheLastJobWhateverItsName)
+{
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&sent](std::string_view gcode) { sent.emplace_back(gcode); });
+	// In a quoted G-code string, ' changes the case of the letter after it and " ends the string, unless doubled
+	load_model_data(
+		R"({"key":"job","flags":"v","result":{"lastFileName":"0:/gcodes/Bob's \"best\" bracket.gcode","lastDuration":60}})");
+	deliverModelEvents();
+	view.show();
+
+	UI::Xml::Actions::dispatch(view.getRootPtr(), "actions.job.print_again", "");
+	UI::Xml::Services::setGcodeSender(nullptr);
+	EXPECT_EQ(sent, std::vector<std::string>{"M23 \"0:/gcodes/Bob''s \"\"best\"\" bracket.gcode\"\nM24\n"});
 }
 
 TEST_F(TestJobWidget, ReadyShowsTheLastJobTheNewestJobsAndTheMacros)
