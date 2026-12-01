@@ -58,16 +58,16 @@ extern "C"
 	{
 		ZoneScoped;
 #if SIMULATION
-		if (!std::filesystem::remove("config.json"))
-		{
-			LOG_ERROR("Failed to remove config.json file");
-		}
+		constexpr const char* settings = "config.json";
 #else
-	if (!std::filesystem::remove("/etc/duetscreen.json"))
-	{
-		LOG_ERROR("Failed to remove /etc/duetscreen.json file");
-	}
+	constexpr const char* settings = "/etc/duetscreen.json";
 #endif
+		// An error code: this can't throw, and the rest is still erased if the settings can't be
+		std::error_code ec;
+		if (!std::filesystem::remove(settings, ec))
+		{
+			LOG_ERROR("Failed to remove {:s}: {:s}", settings, ec ? ec.message() : "it isn't there");
+		}
 		NetworkHelper::forgetAllNetworks();
 		UI::Xml::eraseUserLayouts();
 
