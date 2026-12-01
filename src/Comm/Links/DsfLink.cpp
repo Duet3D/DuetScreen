@@ -18,9 +18,6 @@ namespace Comm
 {
 	namespace
 	{
-		/** How long G-code may take to run (DSF answers once it has run: a long move, heating up), seconds */
-		constexpr uint16_t codeTimeout = 3600;
-
 		/** How long a file may take to come or go, seconds */
 		constexpr uint16_t fileTransferTimeout = 180;
 
@@ -239,21 +236,23 @@ namespace Comm
 	void DsfLink::sendGcode(std::string_view gcode)
 	{
 		ZoneScoped;
+		// Queued and answered at once, its response coming in the model's messages: answered once it has run, a code
+		// could wait on the next (a macro's alert, M291, waits for its answer, M292)
+		hv::QueryParams query;
+		query["async"] = "true";
 		m_http.send({.method = HTTP_POST,
 					 .path = "/machine/code",
-					 .timeout = codeTimeout,
+					 .query = std::move(query),
+					 .timeout = HTTP_TIMEOUT,
 					 .lane = HttpRequester::Lane::slow,
 					 .body = std::string(gcode)},
 					[gcode = std::string(gcode)](const HttpRequester::Response& response)
 					{
 						ZoneScopedN("sendGcode_cb");
-						const auto reply = HttpRequester::text(response);
-						if (!reply)
+						if (const auto reply = HttpRequester::text(response); !reply)
 						{
 							LOG_ERROR("Failed to send \"{:s}\": {:s}", gcode, reply.error().message);
-							return;
 						}
-						showResponse(*reply);
 					});
 	}
 

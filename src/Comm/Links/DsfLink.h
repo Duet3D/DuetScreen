@@ -6,13 +6,13 @@
  *   - GET /machine/connect starts a session; its key goes with every request (X-Session-Key)
  *   - the WebSocket /machine pushes the object model: the whole of it first, then a patch whenever something changes
  *     (objects carry only what changed; arrays carry every item, {} for one that didn't). Each message is answered
- *     "OK" before DSF sends the next, and "PING" keeps a quiet socket open. Nothing is polled. What DSF says other
- *     than a code's reply (M118 in a macro, say) comes in the model's messages, each shown as a response.
- *   - POST /machine/code runs G-code and answers with its response
+ *     "OK" before DSF sends the next, and "PING" keeps a quiet socket open. Nothing is polled. What DSF says (a
+ *     code's response, a macro's M118) comes in the model's messages, each shown as a response.
+ *   - POST /machine/code?async=true queues G-code and answers at once; its response comes in the model's messages
  *   - /machine/directory, /machine/fileinfo and /machine/file list, describe, read, write and delete files, with the
  *     field names RepRapFirmware uses; a thumbnail comes whole in its file's information, which holds every thumbnail
  * of the file, so it is fetched once for them all
- *   - G-code waits in a lane of its own (DSF answers once it has run), an emergency stop goes ahead of everything
+ *   - G-code is sent one request at a time, in order; an emergency stop goes ahead of everything
  *
  * The connection finds it is talking to DSF when rr_connect says so (see HttpLink.h).
  */

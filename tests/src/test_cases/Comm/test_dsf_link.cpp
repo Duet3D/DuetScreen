@@ -2,7 +2,8 @@
  * test_dsf_link.cpp
  *
  * Talking to a Duet with an SBC (src/Comm/Links/DsfLink.h), played by a local server that answers as DSF does: the
- * session, the object model pushed over the WebSocket, and what DSF says in the model's messages.
+ * session, the object model pushed over the WebSocket, what DSF says in the model's messages, and G-code, which DSF
+ * answers only once it has run, unless it is asked to answer at once.
  */
 
 #include "Comm/Links/DsfLink.h"
@@ -10,6 +11,8 @@
 #include "UI/Core/Model.h"
 #include "test_utils/LocalServer.h"
 #include "test_utils/TestSuite.h"
+#include <algorithm>
+#include <chrono>
 #include <expected>
 #include <fmt/format.h>
 #include <gtest/gtest.h>
@@ -26,7 +29,10 @@ namespace
 	using LocalServer::freePort;
 	using LocalServer::Tasks;
 
-	/** DSF, as far as the tests need it */
+	/**
+	 * DSF, as far as the tests need it. G-code sent to run before it is answered (not async) is answered once it has
+	 * run: a macro (M98) runs until an alert it shows (M291 S2) is answered with M292.
+	 */
 	class FakeDsf
 	{
 	  public:
@@ -37,6 +43,23 @@ namespace
 			m_http.GET("/machine/connect",
 					   [](HttpRequest*, HttpResponse* response)
 					   { return response->String(R"({"sessionKey":"key"})"); });
+			m_http.POST("/machine/code",
+						[this](const HttpContextPtr& context)
+						{
+							const std::string code = context->body();
+							std::lock_guard lock(m_mutex);
+							m_codes.push_back(code);
+							if (code.starts_with("M292"))
+							{
+								release(); // the alert is answered: the macro runs to its end
+							}
+							if (code.starts_with("M98") && context->param("async") != "true")
+							{
+								m_running.push_back(context);
+								return HTTP_STATUS_UNFINISHED; // answered once it has run
+							}
+							return static_cast<int>(HTTP_STATUS_OK);
+						});
 			m_socket.onopen = [this](const WebSocketChannelPtr& channel, const HttpRequestPtr&)
 			{
 				{
@@ -52,8 +75,15 @@ namespace
 			m_server.start();
 		}
 
-		/** Stop listening */
-		~FakeDsf() { m_server.stop(); }
+		/** Stop listening, once every code still running has been answered */
+		~FakeDsf()
+		{
+			{
+				std::lock_guard lock(m_mutex);
+				release();
+			}
+			m_server.stop();
+		}
 
 		/** Where it listens, as a link is given it */
 		std::string host() const { return fmt::format("127.0.0.1:{:d}", m_port); }
@@ -66,13 +96,32 @@ namespace
 			m_channel->send(json);
 		}
 
+		/** Whether a code starting `start` has been sent */
+		bool received(std::string_view start)
+		{
+			std::lock_guard lock(m_mutex);
+			return std::ranges::any_of(m_codes, [start](const std::string& code) { return code.starts_with(start); });
+		}
+
 	  private:
-		int m_port;					   // The port it listens on
-		hv::HttpService m_http;		   // Answers its HTTP endpoints
-		hv::WebSocketService m_socket; // Pushes the object model
-		hv::WebSocketServer m_server;  // Serves both
-		std::mutex m_mutex;			   // Guards m_channel: the server runs on a thread of its own
-		WebSocketChannelPtr m_channel; // The WebSocket open, once there is one
+		/** Answer the codes still running: they have run (m_mutex held) */
+		void release()
+		{
+			for (const HttpContextPtr& context : m_running)
+			{
+				context->send("", TEXT_PLAIN);
+			}
+			m_running.clear();
+		}
+
+		int m_port;							   // The port it listens on
+		hv::HttpService m_http;				   // Answers its HTTP endpoints
+		hv::WebSocketService m_socket;		   // Pushes the object model
+		hv::WebSocketServer m_server;		   // Serves both
+		std::mutex m_mutex;					   // Guards m_channel: the server runs on a thread of its own
+		WebSocketChannelPtr m_channel;		   // The WebSocket open, once there is one
+		std::vector<std::string> m_codes;	   // The G-code sent, oldest first
+		std::vector<HttpContextPtr> m_running; // The requests of codes still running, not yet answered
 	};
 
 	/** The responses shown (Comm::showResponse()), as they arrive on the model's event thread */
@@ -151,4 +200,21 @@ TEST_F(TestDsfLink, MessagesInTheModelAreShownAsResponses)
 				  {ResponseType::ERROR, "Error: M98: Macro file nope.g not found"},
 				  {ResponseType::WARNING, "Warning: Careful"},
 			  }));
+}
+
+TEST_F(TestDsfLink, AnAlertsAnswerIsntHeldBehindTheMacroShowingIt)
+{
+	FakeDsf dsf;
+	Comm::DsfLink link(dsf.host(), "", post());
+	open(link);
+
+	// A macro shows an alert that waits to be answered (M291 S2), so it runs until it is
+	link.sendGcode(R"(M98 P"0:/macros/alert.g")");
+	tasks.runUntil([&dsf] { return dsf.received("M98"); }, std::chrono::seconds(2));
+	ASSERT_TRUE(dsf.received("M98"));
+
+	// Its answer is sent while it runs
+	link.sendGcode("M292 S3");
+	tasks.runUntil([&dsf] { return dsf.received("M292"); }, std::chrono::seconds(2));
+	EXPECT_TRUE(dsf.received("M292"));
 }
