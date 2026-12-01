@@ -218,18 +218,28 @@ namespace Comm
 		ZoneScoped;
 		if (!reply)
 		{
-			// Tried again once the next live model has arrived
 			LOG_WARN("Fetching {:s} failed: {:s}", path, reply.error().message);
-			m_fetching = false;
-			m_fetchFailed = true;
+			fetchFailed();
+			return;
+		}
+		if (m_move)
+		{
+			moreAxesArrived(key, *reply);
+			return;
+		}
+		if (path == "move" && (*reply)["result"]["axes"].size() >= MAX_REPORTED_AXES)
+		{
+			// `move` holds the first MAX_REPORTED_AXES axes only: there may be more, which it is applied with
+			const size_t sent = (*reply)["result"]["axes"].size();
+			m_move = std::move(*reply);
+			fetch(key, "move.axes", sent);
 			return;
 		}
 		const auto patch = OM::Patch::fromReply(*reply);
 		if (!patch || patch->root().str() != path)
 		{
 			LOG_WARN("{:s} was asked for, but something else came: {:s}", path, reply->toJson());
-			m_fetching = false;
-			m_fetchFailed = true;
+			fetchFailed();
 			return;
 		}
 		m_tree.apply(*patch);
@@ -239,17 +249,51 @@ namespace Comm
 			fetch(key, path, patch->next()); // the firmware split the array: fetch on from where it stopped
 			return;
 		}
-		if (path == "move")
-		{
-			// `move` holds the first MAX_REPORTED_AXES axes only: there may be more
-			const size_t sent = patch->result()["axes"].size();
-			if (sent >= MAX_REPORTED_AXES)
-			{
-				fetch(key, "move.axes", sent);
-				return;
-			}
-		}
 		fetchDone(key);
+	}
+
+	void ModelSync::moreAxesArrived(const std::string& key, OM::Node& reply)
+	{
+		ZoneScoped;
+		if (reply["key"].text() != "move.axes" || !reply["result"].isArray())
+		{
+			LOG_WARN("move.axes was asked for, but something else came: {:s}", reply.toJson());
+			fetchFailed();
+			return;
+		}
+		OM::Node& axes = m_move->field("result").field("axes");
+		OM::Node& sent = reply.field("result");
+		const size_t first = axes.size(); // the parts come in order, each where the last stopped
+		for (size_t i = 0; i < sent.size(); i++)
+		{
+			axes.item(first + i) = std::move(sent.item(i));
+		}
+		if (const int64_t next = reply["next"].integer(0); next > 0)
+		{
+			fetch(key, "move.axes", static_cast<size_t>(next)); // the firmware split them: fetch on
+			return;
+		}
+
+		// Every axis is in: `move` is applied whole, as one change
+		const auto patch = OM::Patch::fromReply(*m_move);
+		m_move.reset();
+		if (!patch || patch->root().str() != "move")
+		{
+			LOG_WARN("move was asked for, but something else came");
+			fetchFailed();
+			return;
+		}
+		m_tree.apply(*patch);
+		fetchDone(key);
+	}
+
+	void ModelSync::fetchFailed()
+	{
+		ZoneScoped;
+		// Tried again once the next live model has arrived
+		m_move.reset();
+		m_fetching = false;
+		m_fetchFailed = true;
 	}
 
 	void ModelSync::fetchDone(const std::string& key)

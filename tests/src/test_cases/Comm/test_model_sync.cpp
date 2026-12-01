@@ -206,6 +206,58 @@ TEST_F(TestModelSync, AxesBeyondThoseInMoveAreFetchedFromMoveAxes)
 	EXPECT_EQ(tree.root().at("move.axes[6].letter").text(), "A");
 }
 
+TEST_F(TestModelSync, AxesBeyondThoseInMoveStayWhileMoveIsFetchedAgain)
+{
+	tree.want({"move"});
+	sync.pollNow();
+	link.answer(live(R"("move":1)"));
+	link.answerResult(R"({"axes":[{"letter":"X"},{"letter":"Y"},{"letter":"Z"},{"letter":"U"},{"letter":"V"}]})");
+	link.answer(R"({"key":"move.axes","flags":"vna5","result":[{"letter":"W"},{"letter":"A"}],"next":0})");
+	ASSERT_EQ(tree.root().at("move.axes").size(), 7u);
+
+	// The axes change (G10, M208, …): move is fetched again, the axes beyond the fifth after it
+	sync.pollNow();
+	link.answer(live(R"("move":2)"));
+	link.answerResult(R"({"axes":[{"letter":"X"},{"letter":"Y"},{"letter":"Z"},{"letter":"U"},{"letter":"V"}]})");
+	ASSERT_EQ(link.waiting(), std::vector<std::string>{"move.axes vna5"});
+	EXPECT_EQ(tree.root().at("move.axes").size(), 7u) << "the axes beyond the fifth don't vanish meanwhile";
+
+	link.answer(R"({"key":"move.axes","flags":"vna5","result":[{"letter":"W"},{"letter":"B"}],"next":0})");
+	EXPECT_TRUE(sync.idle());
+	ASSERT_EQ(tree.root().at("move.axes").size(), 7u);
+	EXPECT_EQ(tree.root().at("move.axes[6].letter").text(), "B");
+}
+
+TEST_F(TestModelSync, AxesSplitBeyondThoseInMoveAreAllFetchedBeforeMoveChanges)
+{
+	tree.want({"move"});
+	sync.pollNow();
+	link.answer(live(R"("move":1)"));
+	link.answerResult(R"({"axes":[{"letter":"X"},{"letter":"Y"},{"letter":"Z"},{"letter":"U"},{"letter":"V"}]})");
+	link.answer(R"({"key":"move.axes","flags":"vna5","result":[{"letter":"W"}],"next":6})");
+	EXPECT_EQ(link.waiting(), std::vector<std::string>{"move.axes vna6"}) << "fetched on where the firmware stopped";
+	EXPECT_EQ(tree.root().at("move").kind(), OM::Node::Kind::missing) << "nothing applied until every axis is in";
+	link.answer(R"({"key":"move.axes","flags":"vna6","result":[{"letter":"A"},{"letter":"B"}],"next":0})");
+	EXPECT_TRUE(sync.idle());
+	ASSERT_EQ(tree.root().at("move.axes").size(), 8u);
+	EXPECT_EQ(tree.root().at("move.axes[5].letter").text(), "W");
+	EXPECT_EQ(tree.root().at("move.axes[7].letter").text(), "B");
+}
+
+TEST_F(TestModelSync, MoveIsntAppliedWhenItsFurtherAxesCantBeFetched)
+{
+	tree.want({"move"});
+	sync.pollNow();
+	link.answer(live(R"("move":1)"));
+	link.answerResult(R"({"axes":[{"letter":"X"},{"letter":"Y"},{"letter":"Z"},{"letter":"U"},{"letter":"V"}]})");
+	link.fail();
+	EXPECT_EQ(tree.root().at("move").kind(), OM::Node::Kind::missing);
+
+	sync.pollNow();
+	link.answer(live(R"("move":1)"));
+	EXPECT_EQ(link.waiting(), std::vector<std::string>{"move vn"}) << "fetched again, from the start";
+}
+
 TEST_F(TestModelSync, AFailedFetchIsTriedAgainAfterTheNextLiveModel)
 {
 	tree.want({"fans"});

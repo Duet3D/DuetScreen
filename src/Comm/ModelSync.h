@@ -11,7 +11,8 @@
  *   - Detailed fetches go one after another, each as soon as the last is answered, so a whole model arrives in a few
  *     round trips rather than one per poll.
  *   - An array result the firmware splits (`next` > 0) is fetched on from where it stopped, whatever the key.
- *   - `move` holds only the first few axes: the rest are fetched from `move.axes`.
+ *   - `move` holds only the first few axes: the rest are fetched from `move.axes`, and `move` is applied with them
+ *     all, once they are in, so the axes beyond the first few don't vanish from the tree between the two replies.
  *
  * It runs on the connection's thread: everything here is called there, and the link's answers arrive there.
  */
@@ -123,6 +124,13 @@ namespace Comm
 		/** Part of a detailed fetch arrived (or didn't) */
 		void fetchArrived(const std::string& key, const std::string& path, std::expected<OM::Node, ReplyError> reply);
 
+		/** Part of the axes beyond those `move` holds arrived, as `reply`: add them to m_move, and apply it once all
+		 * are */
+		void moreAxesArrived(const std::string& key, OM::Node& reply);
+
+		/** A detailed fetch failed: it is tried again once the next live model has arrived */
+		void fetchFailed();
+
 		/** A detailed fetch is complete: the key is up to date as of the number it had when asked for */
 		void fetchDone(const std::string& key);
 
@@ -137,6 +145,7 @@ namespace Comm
 		uint64_t m_wantsVersion = 0;	   // The tree's wantsVersion() when m_wanted was read
 		std::vector<std::string> m_wanted; // The keys the tree wants, as of m_wantsVersion
 		std::optional<int64_t> m_fetchSeq; // The fetched key's number when its fetch started
+		std::optional<OM::Node> m_move;	   // The `move` reply, held while the axes beyond those it holds are fetched
 		std::map<std::string, KeyState, std::less<>> m_keys; // What is known of each key
 		std::optional<int64_t> m_replySeq;					 // `seqs.reply` when last seen
 	};
