@@ -16,7 +16,9 @@
 #include <algorithm>
 #include <filesystem>
 #include <fmt/format.h>
+#include <fmt/ranges.h>
 #include <gtest/gtest.h>
+#include <nlohmann/json.hpp>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -249,6 +251,29 @@ TEST_F(TestJobWidget, ARunningJobShowsItsStatusAndCanBeFoundAgain)
 	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(root, "last"), LV_OBJ_FLAG_HIDDEN)) << "it runs: nothing to repeat";
 	lv_obj_send_event(lv_obj_find_by_name(root, "current"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_TRUE(shows("dashboard_job_status"));
+}
+
+TEST_F(TestJobWidget, TheJobsLargeThumbnailIsAskedFor)
+{
+	// A job started elsewhere (from DWC, or a macro), so the screen hasn't asked for its thumbnails, has ended
+	ScriptedPrinter& printer = connectScriptedPrinter();
+	endJob(false);
+	view.show();
+	const nlohmann::json info = {
+		{"err", 0},
+		{"fileName", "0:/gcodes/test.gcode"},
+		{"size", 100},
+		{"lastModified", "2026-01-01T00:00:00"},
+		{"thumbnails",
+		 {{{"format", "png"}, {"width", 32}, {"height", 32}, {"offset", 100}, {"size", 100}},
+		  {{"format", "png"}, {"width", 300}, {"height", 300}, {"offset", 1000}, {"size", 100}}}}};
+	ASSERT_TRUE(printer.answer(R"(M36 "0:/gcodes/test.gcode")", info.dump()))
+		<< fmt::format("{}", fmt::join(printer.sent(), " | "));
+
+	// The widget shows the large one, so that is the one asked for
+	const std::vector<std::string> sent = printer.sent();
+	EXPECT_TRUE(std::ranges::contains(sent, std::string(R"(M36.1 P"0:/gcodes/test.gcode" S1000)")))
+		<< fmt::format("{}", fmt::join(sent, " | "));
 }
 
 TEST_F(TestJobWidget, WhileAJobRunsTheDialogSaysWhyNoneCanStartAndItCantBeDeleted)

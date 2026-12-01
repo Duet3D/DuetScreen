@@ -413,7 +413,7 @@ namespace UI::Xml
 			return;
 		}
 		m_thumbnail.set(FilesSource::thumbnail(file, Comm::FileInfoCache::ThumbnailSize::large));
-		Comm::FileInfoCache::get().requestThumbnail(file, Comm::FileInfoCache::ThumbnailSize::small); // unless kept
+		Comm::FileInfoCache::get().requestThumbnail(file, Comm::FileInfoCache::ThumbnailSize::large); // unless kept
 	}
 
 	void JobSource::thumbnailReceived(const std::string& file)
