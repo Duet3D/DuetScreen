@@ -83,59 +83,10 @@ namespace UI::Xml::Bundles
 			return ss.str();
 		}
 
-		/** Whether `entry` is a file whose name is `prefix`, anything, then `suffix` */
-		bool matches(const std::filesystem::directory_entry& entry,
-					 const std::string& prefix,
-					 const std::string& suffix)
+		/** Whether `name` is `prefix`, anything, then `suffix` */
+		bool matches(const std::string& name, const std::string& prefix, const std::string& suffix)
 		{
-			const std::string name = entry.path().filename().string();
-			return entry.is_regular_file() && name.size() >= prefix.size() + suffix.size() &&
-				   name.starts_with(prefix) && name.ends_with(suffix);
-		}
-
-		/**
-		 * Expand a manifest entry: a file, or a file name with a single `*` wildcard. If the folder holding the file
-		 * name is `**`, the wildcard is matched in the folder above it and every folder below that:
-		 * "components", "**" and "*.xml" joined by slashes is every XML file anywhere under components/. Sorted by
-		 * path.
-		 */
-		std::vector<std::filesystem::path> expand(const std::filesystem::path& root, const std::string& pattern)
-		{
-			const std::filesystem::path full = root / pattern;
-			const std::string filename = full.filename().string();
-			const size_t star = filename.find('*');
-			if (star == std::string::npos)
-			{
-				return {full};
-			}
-
-			const std::string prefix = filename.substr(0, star);
-			const std::string suffix = filename.substr(star + 1);
-			const std::filesystem::path dir = full.parent_path();
-			std::vector<std::filesystem::path> files;
-			std::error_code ec;
-			if (dir.filename() == "**")
-			{
-				for (const auto& entry : std::filesystem::recursive_directory_iterator(dir.parent_path(), ec))
-				{
-					if (matches(entry, prefix, suffix))
-					{
-						files.push_back(entry.path());
-					}
-				}
-			}
-			else
-			{
-				for (const auto& entry : std::filesystem::directory_iterator(dir, ec))
-				{
-					if (matches(entry, prefix, suffix))
-					{
-						files.push_back(entry.path());
-					}
-				}
-			}
-			std::sort(files.begin(), files.end());
-			return files;
+			return name.size() >= prefix.size() + suffix.size() && name.starts_with(prefix) && name.ends_with(suffix);
 		}
 
 		/** Loads bundles into a Result */
@@ -156,11 +107,13 @@ namespace UI::Xml::Bundles
 					loadBundle(dir, false);
 				}
 				// The changes made on the screen go last, over everything
-				const std::filesystem::path local = paths.user / Layouts::LOCAL_BUNDLE;
-				if (!paths.user.empty() && std::filesystem::exists(local / "manifest.json"))
+				const std::filesystem::path localManifest = paths.user / Layouts::LOCAL_BUNDLE / "manifest.json";
+				std::error_code ec;
+				if (!paths.user.empty() && std::filesystem::exists(localManifest, ec))
 				{
-					loadBundle(local, true);
+					loadBundle(localManifest.parent_path(), true);
 				}
+				addLookIssue(localManifest, ec);
 				return std::move(m_result);
 			}
 
@@ -172,25 +125,111 @@ namespace UI::Xml::Bundles
 				m_result.issues.push_back({file, std::move(message)});
 			}
 
-			/** The bundle directories in `dir` (those with a manifest), in name order, except the local bundle */
-			static std::vector<std::filesystem::path> userBundles(const std::filesystem::path& dir)
+			/** Record that `file` couldn't be looked at, unless `error` is only that it isn't there */
+			void addLookIssue(const std::filesystem::path& file, const std::error_code& error)
+			{
+				if (error && error != std::errc::no_such_file_or_directory)
+				{
+					addIssue(file, fmt::format("can't be looked at: {:s}", error.message()));
+				}
+			}
+
+			/**
+			 * The bundle directories in `dir` (those with a manifest), in name order, except the local bundle. One that
+			 * can't be looked at (a failing SD card) is reported and left out.
+			 */
+			std::vector<std::filesystem::path> userBundles(const std::filesystem::path& dir)
 			{
 				std::vector<std::filesystem::path> bundles;
 				std::error_code ec;
 				if (dir.empty() || !std::filesystem::is_directory(dir, ec))
 				{
+					addLookIssue(dir, ec);
 					return bundles;
 				}
-				for (const auto& entry : std::filesystem::directory_iterator(dir, ec))
+				for (auto it = std::filesystem::directory_iterator(dir, ec);
+					 !ec && it != std::filesystem::directory_iterator();
+					 it.increment(ec))
 				{
-					if (entry.is_directory() && entry.path().filename() != Layouts::LOCAL_BUNDLE &&
-						std::filesystem::exists(entry.path() / "manifest.json"))
+					if (it->path().filename() == Layouts::LOCAL_BUNDLE)
 					{
-						bundles.push_back(entry.path());
+						continue;
 					}
+					std::error_code lookError;
+					const bool folder = it->is_directory(lookError);
+					if (!folder)
+					{
+						addLookIssue(it->path(), lookError);
+						continue;
+					}
+					const std::filesystem::path manifest = it->path() / "manifest.json";
+					if (std::filesystem::exists(manifest, lookError))
+					{
+						bundles.push_back(it->path());
+					}
+					addLookIssue(manifest, lookError);
 				}
+				addLookIssue(dir, ec);
 				std::sort(bundles.begin(), bundles.end());
 				return bundles;
+			}
+
+			/**
+			 * Expand a manifest entry: a file, or a file name with a single `*` wildcard. If the folder holding the
+			 * file name is `**`, the wildcard is matched in the folder above it and every folder below that:
+			 * "components", "**" and "*.xml" joined by slashes is every XML file anywhere under components/. Sorted by
+			 * path. A folder or file that can't be looked at (a failing SD card) is reported and left out.
+			 */
+			std::vector<std::filesystem::path> expand(const std::filesystem::path& root, const std::string& pattern)
+			{
+				const std::filesystem::path full = root / pattern;
+				const std::string filename = full.filename().string();
+				const size_t star = filename.find('*');
+				if (star == std::string::npos)
+				{
+					return {full};
+				}
+
+				const std::filesystem::path dir = full.parent_path();
+				const bool everyFolderBelow = dir.filename() == "**";
+				std::vector<std::filesystem::path> files;
+				addMatching(everyFolderBelow ? dir.parent_path() : dir,
+							everyFolderBelow,
+							filename.substr(0, star),
+							filename.substr(star + 1),
+							files);
+				std::sort(files.begin(), files.end());
+				return files;
+			}
+
+			/**
+			 * Add to `files` the files in `dir` whose names are `prefix`, anything, then `suffix`
+			 * @param below Whether to look in every folder below `dir` too (not through links to folders)
+			 */
+			void addMatching(const std::filesystem::path& dir,
+							 bool below,
+							 const std::string& prefix,
+							 const std::string& suffix,
+							 std::vector<std::filesystem::path>& files)
+			{
+				std::error_code ec;
+				for (auto it = std::filesystem::directory_iterator(dir, ec);
+					 !ec && it != std::filesystem::directory_iterator();
+					 it.increment(ec))
+				{
+					std::error_code lookError;
+					if (below && it->is_directory(lookError) && !it->is_symlink(lookError))
+					{
+						// One at a time, so a folder that can't be read leaves out only what is in it
+						addMatching(it->path(), true, prefix, suffix, files);
+					}
+					else if (matches(it->path().filename().string(), prefix, suffix) && it->is_regular_file(lookError))
+					{
+						files.push_back(it->path());
+					}
+					addLookIssue(it->path(), lookError);
+				}
+				addLookIssue(dir, ec);
 			}
 
 			/**

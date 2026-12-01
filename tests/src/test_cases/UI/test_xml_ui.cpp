@@ -778,6 +778,35 @@ TEST_F(TestXmlUi, DoubleStarFolderFindsComponentsInEveryFolderBelow)
 	EXPECT_EQ(UI::Xml::findComponent("notes"), nullptr);
 }
 
+TEST_F(TestXmlUi, FilesAndFoldersThatCantBeLookedAtAreReportedAndTheRestLoaded)
+{
+	// Links to themselves can't be looked at (ELOOP), nor can a folder that can't be read (EACCES), as files on a
+	// failing SD card can't (EIO)
+	writeFile(bundleFile("manifest.json"), R"({"id": "test", "ui_api": "1.0", "components": ["components/**/*.xml"]})");
+	writeFile(bundleFile("components/fan_row.xml"), R"(<component><view extends="lv_obj"/></component>)");
+	writeFile(bundleFile("components/unread/fans.xml"), R"(<component><view extends="lv_obj"/></component>)");
+	fs::create_symlink("loop.xml", bundleFile("components/loop.xml"));
+	fs::permissions(bundleFile("components/unread"), fs::perms::none);
+	fs::create_symlink("loop", m_userDir / "loop");
+	fs::create_directories(m_userDir / UI::Xml::Layouts::LOCAL_BUNDLE);
+	fs::create_symlink("manifest.json", m_userDir / UI::Xml::Layouts::LOCAL_BUNDLE / "manifest.json");
+
+	EXPECT_NO_THROW(restartWithUserBundles());
+	fs::permissions(bundleFile("components/unread"), fs::perms::owner_all);
+
+	std::vector<std::string> reported;
+	for (const auto& issue : UI::Xml::getIssues())
+	{
+		reported.push_back(issue.file.lexically_relative(m_userDir).string());
+		EXPECT_NE(issue.message.find("can't be looked at"), std::string::npos) << issue.message;
+	}
+	std::ranges::sort(reported);
+	EXPECT_EQ(reported,
+			  (std::vector<std::string>{
+				  "local/manifest.json", "loop", "test/components/loop.xml", "test/components/unread"}));
+	EXPECT_EQ(UI::Xml::findComponent("fan_row")->bundle, "test");
+}
+
 TEST_F(TestXmlUi, TwoComponentsOfOneNameInABundleAreReported)
 {
 	writeFile(bundleFile("manifest.json"), R"({"id": "test", "ui_api": "1.0", "components": ["components/**/*.xml"]})");
