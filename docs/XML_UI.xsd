@@ -1512,6 +1512,7 @@
 			<xs:enumeration value="axis_tile_letter"/>
 			<xs:enumeration value="axis_tile_not_homed"/>
 			<xs:enumeration value="axis_tile_unhomed"/>
+			<xs:enumeration value="badge"/>
 			<xs:enumeration value="bar"/>
 			<xs:enumeration value="bar_indic"/>
 			<xs:enumeration value="bar_label"/>
@@ -1558,7 +1559,6 @@
 			<xs:enumeration value="chip_standby"/>
 			<xs:enumeration value="circle"/>
 			<xs:enumeration value="clip_corner"/>
-			<xs:enumeration value="console_btn_anim"/>
 			<xs:enumeration value="console_line"/>
 			<xs:enumeration value="console_line_command"/>
 			<xs:enumeration value="console_line_error"/>
@@ -3804,6 +3804,9 @@
 		</xs:attribute>
 		<xs:attribute name="flash_on" type="subject">
 			<xs:annotation><xs:documentation>Flash the button briefly, in its `user_1` state, whenever this subject changes, e.g. `source.response.count`; style the flash with `&lt;style … selector=&quot;user_1&quot;/&gt;`</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="badge_on" type="subject">
+			<xs:annotation><xs:documentation>Show a dot in the button's corner (the theme's `badge` style) whenever this subject changes, until the button is tapped or checked: e.g. `source.response.count` on the console's sidebar button, a reply waiting to be read</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_choice.attributes">
@@ -6493,8 +6496,8 @@
 		<xs:attribute name="icon" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `icon` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
-		<xs:attribute name="flash" type="xs:string">
-			<xs:annotation><xs:documentation>Prop `flash` (string)</xs:documentation></xs:annotation>
+		<xs:attribute name="badge" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `badge` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="status_bar_button.attributes">

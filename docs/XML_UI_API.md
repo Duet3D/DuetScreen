@@ -1586,6 +1586,7 @@ Also takes every `lv_obj` attribute.
 | `checkable` | "true" to make the button toggle its `checked` state when clicked |
 | `long_mode` | What the label does with text too long for it: wrap, dots, scroll, scroll_circular or clip |
 | `flash_on` | Flash the button briefly, in its `user_1` state, whenever this subject changes, e.g. `source.response.count`; style the flash with `<style … selector="user_1"/>` |
+| `badge_on` | Show a dot in the button's corner (the theme's `badge` style) whenever this subject changes, until the button is tapped or checked: e.g. `source.response.count` on the console's sidebar button, a reply waiting to be read |
 
 ### ds_choice
 
@@ -2937,7 +2938,7 @@ At its smallest, 458×278 px:
 
 #### page_console
 
-**Console**: Opens the console; flashes when the printer replies
+**Console**: Opens the console; shows a dot when the printer replies, until you open it
 
 In Navigation; placed in `sidebar`; component `sidebar_page_button` ([page_console.json](../assets/ui/widgets/navigation/page_console.json)).
 
@@ -3471,7 +3472,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`sidebar`](#home) |  |  | `home` | [sidebar.xml](../assets/ui/components/sidebar/sidebar.xml) |
 | `sidebar_button` |  | `label`, `icon`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `sidebar_button`, `sidebar_gcode` | [sidebar_button.xml](../assets/ui/components/sidebar/sidebar_button.xml) |
 | `sidebar_estop` |  |  | `estop` | [sidebar_estop.xml](../assets/ui/components/sidebar/sidebar_estop.xml) |
-| `sidebar_page_button` |  | `page`, `action`, `label_tag`, `icon`, `flash` | `page_console`, `page_control`, `page_files`, `page_home`, `page_settings` | [sidebar_page_button.xml](../assets/ui/components/sidebar/sidebar_page_button.xml) |
+| `sidebar_page_button` |  | `page`, `action`, `label_tag`, `icon`, `badge` | `page_console`, `page_control`, `page_files`, `page_home`, `page_settings` | [sidebar_page_button.xml](../assets/ui/components/sidebar/sidebar_page_button.xml) |
 | [`status_bar`](#home) |  |  | `home` | [status_bar.xml](../assets/ui/components/status_bar/status_bar.xml) |
 | `status_bar_button` |  | `label`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `status_button`, `status_gcode` | [status_bar_button.xml](../assets/ui/components/status_bar/status_bar_button.xml) |
 | `status_bar_factor_button` |  | `value`, `action` | `status_extrusion`, `status_speed` | [status_bar_factor_button.xml](../assets/ui/components/status_bar/status_bar_factor_button.xml) |
@@ -3761,7 +3762,7 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `slider_knob` | ![slider_knob](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/slider_knob.png) | radius=circle bg_color=0xffffff border_color=#primary border_width=3 |
 | `sidebar` |  | *(not set)* |
 | `sidebar_btn` |  | *(not set)* |
-| `console_btn_anim` |  | recolor=#secondary |
+| `badge` |  | width=18dpx height=18dpx radius=circle bg_color=#secondary bg_opa=100% border_color=#bg_dark border_width=2dpx border_opa=100% align=top_right x=-5dpx y=5dpx |
 | `estop` | ![estop](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/estop.png) | bg_color=0xf44336 text_color=0xffffff radius=circle |
 | `file` | ![file](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/file.png) | merge=btn merge=bg_light merge=border |
 | `folder` | ![folder](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/folder.png) | copy=btn border_color=#primary border_width=#border_width border_opa=100% border_side=full |

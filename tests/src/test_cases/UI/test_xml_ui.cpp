@@ -30,6 +30,7 @@
 #include "src/widgets/chart/lv_chart_private.h"
 #include "test_utils/Dialogs.h"
 #include "test_utils/UiTestSuite.h"
+#include "utils/StorageHelper.h"
 #include <algorithm>
 #include <filesystem>
 #include <fmt/ranges.h>
@@ -1402,6 +1403,74 @@ TEST_F(TestXmlUi, FlashingButtonCanBeDeleted)
 	auto& view = makeView("flash_screen");
 	static_cast<DialogPresenter&>(*view.getPresenter()).busy.set(1);
 	lv_tick_inc(100);
+	lv_timer_handler();
+
+	m_views.clear();
+	for (int i = 0; i < 10; i++)
+	{
+		lv_tick_inc(100);
+		lv_timer_handler();
+	}
+}
+
+TEST_F(TestXmlUi, ABadgeShowsWhenItsSubjectChangesUntilTheButtonIsTappedOrChecked)
+{
+	writeFile(bundleFile("manifest.json"), manifest());
+	writeFile(bundleFile("components/badge_screen.xml"), R"(
+		<component presenter="test_dialog">
+			<view extends="lv_obj" width="100%" height="100%">
+				<ds_button name="badged" text="Console" badge_on="presenter.busy"/>
+			</view>
+		</component>)");
+	restartWithUserBundles();
+	auto& view = makeView("badge_screen");
+	auto& busy = static_cast<DialogPresenter&>(*view.getPresenter()).busy;
+	lv_obj_t* button = find(view, "badged");
+	ASSERT_NE(button, nullptr);
+	lv_obj_t* badge = lv_obj_find_by_name(button, "badge");
+	ASSERT_NE(badge, nullptr);
+	EXPECT_TRUE(lv_obj_has_flag(badge, LV_OBJ_FLAG_HIDDEN)) << "Nothing new yet: its starting value isn't a change";
+
+	busy.set(busy.get() + 1);
+	EXPECT_FALSE(lv_obj_has_flag(badge, LV_OBJ_FLAG_HIDDEN));
+	lv_obj_update_layout(button);
+	lv_area_t dot;
+	lv_area_t edge;
+	lv_obj_get_coords(badge, &dot);
+	lv_obj_get_coords(button, &edge);
+	// In the button's top right corner, inside it
+	EXPECT_GT(dot.x1, (edge.x1 + edge.x2) / 2);
+	EXPECT_LE(dot.x2, edge.x2);
+	EXPECT_GE(dot.y1, edge.y1);
+	EXPECT_LT(dot.y1, (edge.y1 + edge.y2) / 2);
+
+	// Tapped: seen
+	lv_obj_send_event(button, LV_EVENT_CLICKED, nullptr);
+	EXPECT_TRUE(lv_obj_has_flag(badge, LV_OBJ_FLAG_HIDDEN));
+
+	// Checked (its page open): seen, and nothing new while it stays checked
+	busy.set(busy.get() + 1);
+	lv_obj_add_state(button, LV_STATE_CHECKED);
+	EXPECT_TRUE(lv_obj_has_flag(badge, LV_OBJ_FLAG_HIDDEN));
+	busy.set(busy.get() + 1);
+	EXPECT_TRUE(lv_obj_has_flag(badge, LV_OBJ_FLAG_HIDDEN));
+}
+
+TEST_F(TestXmlUi, AButtonCanBeDeletedAsItsBadgeFadesIn)
+{
+	// The badge's fade must end with the button, not carry on with a deleted one
+	StorageHelper::setData(ID_UI_ANIMATIONS_ENABLED, true);
+	writeFile(bundleFile("manifest.json"), manifest());
+	writeFile(bundleFile("components/badge_screen.xml"), R"(
+		<component presenter="test_dialog">
+			<view extends="lv_obj" width="100%" height="100%">
+				<ds_button name="badged" text="Console" badge_on="presenter.busy"/>
+			</view>
+		</component>)");
+	restartWithUserBundles();
+	auto& view = makeView("badge_screen");
+	static_cast<DialogPresenter&>(*view.getPresenter()).busy.set(1);
+	lv_tick_inc(50);
 	lv_timer_handler();
 
 	m_views.clear();

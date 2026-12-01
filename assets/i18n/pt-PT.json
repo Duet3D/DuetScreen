@@ -820,7 +820,7 @@
       "page_home_desc": "Abre o painel",
       "page_control_desc": "Abre os controlos: movimento, temperaturas, ventoinhas",
       "page_files_desc": "Abre os trabalhos e macros",
-      "page_console_desc": "Abre a consola; pisca quando a impressora responde",
+      "page_console_desc": "Abre a consola; mostra um ponto quando a impressora responde, até a abrir",
       "page_settings_desc": "Abre as definições",
       "estop_desc": "Arraste para parar a impressora de imediato",
       "tools": "Ferramentas e aquecedores",

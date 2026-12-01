@@ -820,7 +820,7 @@
       "page_home_desc": "Ouvre le tableau de bord",
       "page_control_desc": "Ouvre les commandes : mouvements, températures, ventilateurs",
       "page_files_desc": "Ouvre les travaux et les macros",
-      "page_console_desc": "Ouvre la console ; clignote quand l'imprimante répond",
+      "page_console_desc": "Ouvre la console ; affiche un point quand l'imprimante répond, jusqu'à son ouverture",
       "page_settings_desc": "Ouvre les paramètres",
       "estop_desc": "Faites glisser pour arrêter l'imprimante immédiatement",
       "tools": "Outils et chauffages",

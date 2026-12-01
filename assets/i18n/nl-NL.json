@@ -820,7 +820,7 @@
       "page_home_desc": "Opent het dashboard",
       "page_control_desc": "Opent de bediening: bewegen, temperaturen, ventilatoren",
       "page_files_desc": "Opent de opdrachten en macro's",
-      "page_console_desc": "Opent de console; knippert als de printer antwoordt",
+      "page_console_desc": "Opent de console; toont een stip als de printer antwoordt, tot je hem opent",
       "page_settings_desc": "Opent de instellingen",
       "estop_desc": "Sleep om de printer direct te stoppen",
       "tools": "Gereedschappen en verwarmingen",

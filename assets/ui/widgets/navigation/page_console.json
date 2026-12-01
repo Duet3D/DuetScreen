@@ -12,6 +12,6 @@
     "action": "actions.navigation.open",
     "label_tag": "tr.side_bar.console",
     "icon": "console.png",
-    "flash": "source.response.count"
+    "badge": "source.response.count"
   }
 }

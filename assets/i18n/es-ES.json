@@ -820,7 +820,7 @@
       "page_home_desc": "Abre el panel",
       "page_control_desc": "Abre los controles: movimiento, temperaturas, ventiladores",
       "page_files_desc": "Abre los trabajos y macros",
-      "page_console_desc": "Abre la consola; parpadea cuando responde la impresora",
+      "page_console_desc": "Abre la consola; muestra un punto cuando responde la impresora, hasta que la abras",
       "page_settings_desc": "Abre los ajustes",
       "estop_desc": "Arrastre para detener la impresora de inmediato",
       "tools": "Herramientas y calentadores",

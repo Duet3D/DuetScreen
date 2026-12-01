@@ -821,7 +821,7 @@
       "page_home_desc": "Apre la dashboard",
       "page_control_desc": "Apre i controlli: movimento, temperature, ventole",
       "page_files_desc": "Apre i lavori e le macro",
-      "page_console_desc": "Apre la console; lampeggia quando la stampante risponde",
+      "page_console_desc": "Apre la console; mostra un punto quando la stampante risponde, finché non la apri",
       "page_settings_desc": "Apre le impostazioni",
       "estop_desc": "Trascina per fermare subito la stampante",
       "tools": "Utensili e riscaldatori",

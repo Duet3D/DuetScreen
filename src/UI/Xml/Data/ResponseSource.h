@@ -2,7 +2,7 @@
  * ResponseSource.h
  *
  * Publishes that the printer replied, so a control can draw attention to the console, e.g.
- * `<ds_button flash_on="source.response.count"/>`
+ * `<ds_button badge_on="source.response.count"/>`
  *
  * The names it publishes are declared in fields(), and listed in the UI API reference (docs/XML_UI_API.md).
  */

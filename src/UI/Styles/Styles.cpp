@@ -305,7 +305,7 @@ namespace UI::Themes
 	static constexpr std::pair<const char*, Style ComponentStyles::*> s_componentStyleNames[] = {
 		{"sidebar", &ComponentStyles::sidebar},
 		{"sidebar_btn", &ComponentStyles::sidebar_btn},
-		{"console_btn_anim", &ComponentStyles::console_btn_anim},
+		{"badge", &ComponentStyles::badge},
 		{"estop", &ComponentStyles::estop},
 		{"file", &ComponentStyles::file},
 		{"folder", &ComponentStyles::folder},

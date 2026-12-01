@@ -369,7 +369,10 @@
 		<style name="slider_knob" radius="circle" bg_color="0xffffff" border_color="#primary" border_width="3"/>
 
 		<!-- DuetScreen components -->
-		<style name="console_btn_anim" recolor="#secondary"/>
+		<!-- A dot in a button's top corner, in the secondary accent: something new to see (ds_button badge_on), such
+			 as a reply waiting in the console -->
+		<style name="badge" width="18dpx" height="18dpx" radius="circle" bg_color="#secondary" bg_opa="100%"
+			   border_color="#bg_dark" border_width="2dpx" border_opa="100%" align="top_right" x="-5dpx" y="5dpx"/>
 
 		<!-- Console: a line is its time, then its text. Every line has an edge on the left, so their text lines up;
 			 it shows on a line that reports an outcome, in its colour (#success, #warning, #error), and warnings and

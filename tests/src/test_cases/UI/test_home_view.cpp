@@ -6,6 +6,7 @@
  */
 
 #include "Comm/Connection.h"
+#include "Comm/Responses.h"
 #include "Debug.h"
 #include "Hardware/Usb.h"
 #include "ObjectModel/Files.h"
@@ -4043,4 +4044,29 @@ TEST_F(TestHomeViewWithData, TheToolsTabGivesItsRoomBackWhenAToolWithASpindleIsD
 	// Deselected, the panel goes, and the room comes back
 	use("-1");
 	EXPECT_EQ(arranged(), roomy);
+}
+
+TEST_F(TestHomeView, AReplyPutsADotOnTheConsoleButtonUntilTheConsoleIsOpened)
+{
+	// Of the sidebar's buttons, only the console's has a badge
+	lv_obj_t* sidebar = lv_obj_find_by_name(lv_screen_active(), "sidebar");
+	ASSERT_NE(sidebar, nullptr);
+	lv_obj_t* badge = lv_obj_find_by_name(sidebar, "badge");
+	ASSERT_NE(badge, nullptr);
+	EXPECT_TRUE(lv_obj_has_flag(badge, LV_OBJ_FLAG_HIDDEN));
+
+	Model::get().post<EventType::Response>(ResponseType::INFO, std::string("ok"));
+	deliverModelEvents();
+	EXPECT_FALSE(lv_obj_has_flag(badge, LV_OBJ_FLAG_HIDDEN)) << "A reply waiting";
+	EXPECT_EQUAL_SCREENSHOT("home_view/console_view/reply_waiting.png");
+
+	UI::openScreen(std::string_view("console"), true);
+	deliverModelEvents(); // Navigation tells the sidebar which page is open
+	runTimers();
+	EXPECT_TRUE(lv_obj_has_flag(badge, LV_OBJ_FLAG_HIDDEN)) << "Read";
+
+	// A reply while the console is open is read as it comes
+	Model::get().post<EventType::Response>(ResponseType::INFO, std::string("ok"));
+	deliverModelEvents();
+	EXPECT_TRUE(lv_obj_has_flag(badge, LV_OBJ_FLAG_HIDDEN));
 }

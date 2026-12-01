@@ -831,7 +831,7 @@
       "page_home_desc": "Opens the dashboard",
       "page_control_desc": "Opens the controls: moving, temperatures, fans",
       "page_files_desc": "Opens the jobs and macros",
-      "page_console_desc": "Opens the console; flashes when the printer replies",
+      "page_console_desc": "Opens the console; shows a dot when the printer replies, until you open it",
       "page_settings_desc": "Opens the settings",
       "estop_desc": "Drag across to stop the printer at once",
       "tools": "Tools and heaters",

@@ -4,6 +4,8 @@
 
 #include "DsButton.h"
 #include "UI/Lvgl/LvAnim.h"
+#include "UI/Lvgl/Transitions.h"
+#include "UI/Styles/Styles.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/Runtime/Translations.h"
@@ -44,6 +46,11 @@ namespace UI::Xml
 				  {"flash_on",
 				   "Flash the button briefly, in its `user_1` state, whenever this subject changes, e.g. "
 				   "`source.response.count`; style the flash with `<style … selector=\"user_1\"/>`",
+				   AttributeKind::Subject},
+				  {"badge_on",
+				   "Show a dot in the button's corner (the theme's `badge` style) whenever this subject changes, "
+				   "until the button is tapped or checked: e.g. `source.response.count` on the console's sidebar "
+				   "button, a reply waiting to be read",
 				   AttributeKind::Subject}}},
 			xmlCreate,
 			xmlApply);
@@ -103,6 +110,12 @@ namespace UI::Xml
 		if (lv_subject_t* subject = findSubject(state, attrs, "flash_on"))
 		{
 			lv_subject_add_observer_obj(subject, flashObserverCb, root, button);
+		}
+
+		if (lv_subject_t* subject = findSubject(state, attrs, "badge_on"))
+		{
+			button->makeBadge();
+			lv_subject_add_observer_obj(subject, badgeObserverCb, root, button);
 		}
 
 		if (lv_subject_t* subject = findSubject(state, attrs, "bind_text"))
@@ -167,6 +180,59 @@ namespace UI::Xml
 		anim.setReverseDuration(200);
 		setState(LV_STATE_USER_1, true);
 		anim.start();
+	}
+
+	void DsButton::makeBadge()
+	{
+		if (m_badge != nullptr)
+		{
+			return;
+		}
+		// Placed by its style, in a corner, over the button's icon and text rather than among them
+		m_badge = std::make_unique<LvObj>(
+			[](lv_obj_t* parent)
+			{
+				lv_obj_t* obj = lv_obj_create(parent);
+				lv_obj_remove_style_all(obj);
+				return obj;
+			},
+			"badge",
+			*this);
+		m_badge->addStyle(Themes::getComponentStyles().badge);
+		m_badge->setFlag(LV_OBJ_FLAG_IGNORE_LAYOUT, true);
+		m_badge->setFlag(LV_OBJ_FLAG_CLICKABLE, false);
+		m_badge->setFlag(LV_OBJ_FLAG_HIDDEN, true);
+		addEventCallback(seenCb, LV_EVENT_CLICKED, this);
+		addEventCallback(seenCb, LV_EVENT_STATE_CHANGED, this);
+	}
+
+	void DsButton::badgeObserverCb(lv_observer_t* observer, lv_subject_t*)
+	{
+		auto* button = static_cast<DsButton*>(lv_observer_get_user_data(observer));
+		// Adding an observer reports the current value at once: that's not a change
+		if (!button->m_badgeArmed)
+		{
+			button->m_badgeArmed = true;
+			return;
+		}
+		// Checked, what it points to is in sight already (the console open, say)
+		if (button->hasState(LV_STATE_CHECKED) || !button->m_badge->hasFlag(LV_OBJ_FLAG_HIDDEN))
+		{
+			return;
+		}
+		button->m_badge->setFlag(LV_OBJ_FLAG_HIDDEN, false);
+		Transitions::fadeIn(*button->m_badge);
+	}
+
+	void DsButton::seenCb(lv_event_t* e)
+	{
+		auto* button = static_cast<DsButton*>(lv_event_get_user_data(e));
+		if (lv_event_get_code(e) == LV_EVENT_STATE_CHANGED && !button->hasState(LV_STATE_CHECKED))
+		{
+			return;
+		}
+		// A fade still under way carries on unseen; showing the badge again starts it afresh
+		button->m_badge->setFlag(LV_OBJ_FLAG_HIDDEN, true);
 	}
 
 	void DsButton::languageChangedCb(lv_event_t* e)

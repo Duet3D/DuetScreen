@@ -8,6 +8,7 @@
 
 #include "UI/Widgets/Buttons/Button.h"
 #include "helix_xml.h"
+#include <memory>
 #include <string>
 
 namespace UI::Xml
@@ -40,8 +41,19 @@ namespace UI::Xml
 		/** Fade a recolour in and out once, in the `user_1` state */
 		void flash();
 
-		std::string m_translationTag; // `translation_tag`, or empty if the text isn't translated
-		std::string m_textFormat;	  // `bind_text-fmt`, or empty for the plain value
-		bool m_flashArmed = false;	  // False until `flash_on` has reported its starting value
+		/** `badge_on` observer: show the badge on every change after the first notification, unless checked */
+		static void badgeObserverCb(lv_observer_t* observer, lv_subject_t* subject);
+
+		/** Tapped, or checked (its page opened, say): what the badge pointed to has been seen, so it goes */
+		static void seenCb(lv_event_t* e);
+
+		/** Make the badge, hidden, if there is none yet */
+		void makeBadge();
+
+		std::string m_translationTag;	// `translation_tag`, or empty if the text isn't translated
+		std::string m_textFormat;		// `bind_text-fmt`, or empty for the plain value
+		std::unique_ptr<LvObj> m_badge; // `badge_on`'s dot in the corner, a child of the button; null without it
+		bool m_flashArmed = false;		// False until `flash_on` has reported its starting value
+		bool m_badgeArmed = false;		// False until `badge_on` has reported its starting value
 	};
 } // namespace UI::Xml

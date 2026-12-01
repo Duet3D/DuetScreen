@@ -820,7 +820,7 @@
       "page_home_desc": "Öffnet das Dashboard",
       "page_control_desc": "Öffnet die Steuerung: Bewegen, Temperaturen, Lüfter",
       "page_files_desc": "Öffnet die Druckaufträge und Makros",
-      "page_console_desc": "Öffnet die Konsole; blinkt bei Antworten des Druckers",
+      "page_console_desc": "Öffnet die Konsole; zeigt einen Punkt bei Antworten des Druckers, bis sie geöffnet wird",
       "page_settings_desc": "Öffnet die Einstellungen",
       "estop_desc": "Zum sofortigen Stoppen des Druckers ziehen",
       "tools": "Werkzeuge und Heizungen",

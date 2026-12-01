@@ -281,7 +281,7 @@ namespace UI::Themes
 		/* Sidebar */
 		Style sidebar;				 // Sidebar style
 		Style sidebar_btn;			 // Sidebar button style
-		Style console_btn_anim;		 // Console button animation style
+		Style badge;				 // A dot in a button's corner: something to see (ds_button badge_on)
 		Style estop;				 // Emergency stop button style
 
 		/* Files */
