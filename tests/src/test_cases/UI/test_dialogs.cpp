@@ -18,7 +18,9 @@
 #include <fmt/format.h>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <iterator>
 #include <string>
+#include <string_view>
 #include <unistd.h>
 #include <vector>
 
@@ -58,6 +60,7 @@ namespace
 			f.field("long_headed", longHeaded, "Opens the dialog with widgets in its header and a title of its own");
 			f.field("long_title", longTitle, "That dialog's title");
 			f.field("wide", wide, "1 to show a wide widget in its header");
+			f.field("untitled_headed", untitledHeaded, "Opens the blocking dialog with widgets in its header only");
 			f.field("tall_headed", tallHeaded, "Opens the dialog taller than the room, with widgets in its header");
 		}
 
@@ -76,11 +79,12 @@ namespace
 		UI::Xml::StringSubject<128> longTitle{
 			"A title far too long to share its line with the widgets of the header beside it"};
 		UI::Xml::IntSubject wide;
+		UI::Xml::IntSubject untitledHeaded;
 		UI::Xml::IntSubject tallHeaded;
 		std::vector<std::string> calls;
 	};
 
-	/* The surface, two dialogs, a blocking one, a flush one, three with widgets in their headers and an alert */
+	/* The surface, two dialogs, a blocking one, a flush one, four with widgets in their headers and an alert */
 	constexpr std::string_view DIALOGS_SCREEN = R"(
 		<component presenter="test_dialogs">
 			<view extends="lv_obj" width="100%" height="100%" style_pad_all="0">
@@ -119,6 +123,12 @@ namespace
 						</ds_button>
 					</ds_dialog_header>
 					<lv_label name="text" text="Long"/>
+				</ds_dialog>
+				<ds_dialog name="untitled_headed" bind_open="presenter.untitled_headed" blocking="true">
+					<ds_dialog_header name="header_part">
+						<ds_button name="untitled_act" text="Act"/>
+					</ds_dialog_header>
+					<lv_label name="text" text="Untitled"/>
 				</ds_dialog>
 				<ds_dialog name="tall_headed" bind_open="presenter.tall_headed" bind_title="presenter.long_title">
 					<ds_dialog_header name="header_part">
@@ -327,6 +337,40 @@ TEST_F(DialogSurface, AStepsHeaderWidgetsShowInTheHeaderWhileItIsShown)
 	TestDialogs::tapHeader("close");
 	EXPECT_EQ(lv_obj_get_parent(lv_obj_get_parent(act)), headed);
 	EXPECT_EQ(lv_obj_get_index(lv_obj_get_parent(act)), 0);
+}
+
+TEST_F(DialogSurface, HeaderWidgetsStayInTheContentOfAChromeWithNoPlaceForThem)
+{
+	// An untitled blocking step has a header only for its widgets
+	show("dialogs_screen");
+	presenter().untitledHeaded.set(1);
+	lv_refr_now(nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("untitled_headed"), nullptr);
+	EXPECT_TRUE(chromeShows("header"));
+	EXPECT_EQ(lv_obj_get_parent(lv_obj_get_parent(TestDialogs::find("untitled_act"))), chrome("header_items"));
+	presenter().untitledHeaded.set(0);
+	m_view.reset();
+
+	// A chrome of the user's, written before steps had widgets for the header: there is no header to show
+	std::ifstream builtin("assets/ui/components/dialogs/dialog_host.xml");
+	std::string xml((std::istreambuf_iterator<char>(builtin)), std::istreambuf_iterator<char>());
+	const size_t start = xml.find("<lv_obj name=\"header_items\"");
+	ASSERT_NE(start, std::string::npos);
+	xml.erase(start, xml.find("</lv_obj>", start) + std::string_view("</lv_obj>").size() - start);
+	std::ofstream(m_userDir / "test" / "components" / "dialog_host.xml") << xml;
+	UI::Xml::deinit();
+	UI::Xml::init(UI::Xml::Paths{.builtin = "assets/ui", .user = m_userDir});
+	ASSERT_EQ(UI::Xml::findComponent("dialog_host")->bundle, "test");
+
+	show("dialogs_screen");
+	presenter().untitledHeaded.set(1);
+	lv_refr_now(nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("untitled_headed"), nullptr);
+	EXPECT_EQ(chrome("header_items"), nullptr);
+	EXPECT_FALSE(chromeShows("header")) << "nothing to show in it";
+	lv_obj_t* part = lv_obj_get_parent(TestDialogs::find("untitled_act"));
+	EXPECT_EQ(lv_obj_get_parent(part), TestDialogs::shownNamed("untitled_headed")) << "left in the content";
+	presenter().untitledHeaded.set(0);
 }
 
 TEST_F(DialogSurface, ATitleTooLongForTheHeaderWidgetsBesideItHasThemUnderIt)

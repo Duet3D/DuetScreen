@@ -824,11 +824,18 @@ namespace UI::Xml
 			return;
 		}
 		DialogStep* top = stack.back().step;
+		// Its widgets for the header only count where the chrome has a place for them; else they stay in the content
+		const auto headerPlace =
+			std::find_if(m_parts.begin(),
+						 m_parts.end(),
+						 [](const PartPlace& place) { return place.part == DialogParts::Part::header; });
+		const bool items =
+			headerPlace->place != nullptr && DialogParts::in(top->content(), DialogParts::Part::header) != nullptr;
 		m_presenter->show({.title = top->title(),
 						   .from = stack.size() > 1 ? stack[stack.size() - 2].step->title() : nullptr,
 						   .canGoBack = stack.size() > 1 && !top->blocking(),
 						   .canClose = !anyBlocking(stack),
-						   .items = DialogParts::in(top->content(), DialogParts::Part::header) != nullptr,
+						   .items = items,
 						   .flush = top->flush()});
 	}
 
