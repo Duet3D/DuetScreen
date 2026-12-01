@@ -1,16 +1,21 @@
 <!--
   The shown mesh's statistics, in the displayed unit: a label and its value a line each, so they take little room; or,
-  with no mesh shown, how to get one. The Bed tab shows them in its side column where there is room for them, else in
+  with no mesh shown, how to get one (or, where the bed can't be probed now, only that there is none). The Bed tab shows them in its side column where there is room for them, else in
   their dialog.
 
-  Fields:   presenter.stats.* (src/UI/Presenters/Control/Heightmap/HeightmapPresenter.h)
+  Fields:   presenter.stats.*, presenter.levelling_usable (src/UI/Presenters/Control/Heightmap/HeightmapPresenter.h)
 -->
 <component>
 	<view extends="lv_obj" width="100%" height="content" flex_flow="column" scrollable="false">
 		<style name="setting_row"/>
+		<!-- How to get one where the bed can be probed now; else only that there is none -->
 		<lv_label name="no_statistics" translation_tag="tr.heightmap.no_statistics" width="100%" long_mode="wrap">
 			<style name="setting_hint"/>
-			<bind_flag_if_eq subject="presenter.stats.shown" flag="hidden" ref_value="1"/>
+			<bind_flag_if cond="presenter.stats.shown eq 1 or presenter.levelling_usable eq 0" flag="hidden"/>
+		</lv_label>
+		<lv_label name="no_mesh_shown" translation_tag="tr.heightmap.no_mesh_shown" width="100%" long_mode="wrap">
+			<style name="setting_hint"/>
+			<bind_flag_if cond="presenter.stats.shown eq 1 or presenter.levelling_usable eq 1" flag="hidden"/>
 		</lv_label>
 		<lv_obj name="facts" width="100%" height="content" flex_flow="column" scrollable="false" style_pad_row="4">
 			<style name="pad_zero"/>

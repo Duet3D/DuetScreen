@@ -215,6 +215,7 @@
       "level": "Nivelar",
       "no_maps": "Ainda não há malhas guardadas: sonde a mesa para criar uma",
       "no_statistics": "Nenhuma malha para mostrar: sonde a mesa ou escolha uma malha guardada",
+      "no_mesh_shown": "Nenhuma malha para mostrar",
       "mesh": "Malha:",
       "no_mesh": "Nenhuma",
       "select_mesh": "Escolha uma malha"

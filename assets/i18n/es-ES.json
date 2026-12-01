@@ -215,6 +215,7 @@
       "level": "Nivelar",
       "no_maps": "Aún no hay mallas guardadas: sondea la cama para crear una",
       "no_statistics": "No hay malla que mostrar: sondea la cama o elige una malla guardada",
+      "no_mesh_shown": "No hay malla que mostrar",
       "mesh": "Malla:",
       "no_mesh": "Ninguna",
       "select_mesh": "Elige una malla"

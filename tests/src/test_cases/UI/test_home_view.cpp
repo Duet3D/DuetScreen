@@ -574,6 +574,20 @@ TEST_F(TestHomeView, ControlTabsFollowTheMachine)
 	EXPECT_EQ(control.getActiveTabIndex(), 4u);
 }
 
+TEST_F(TestHomeView, BedMeshWithNoMeshShownWhereTheBedCantBeProbedSaysOnlyThatThereIsNone)
+{
+	// Not connected: the Bed tab can neither probe nor list the saved meshes
+	load_model_data_from_file("tests/object_model/test_bench/model_sensors_v.json");
+	deliverModelEvents();
+	openControlTab(2);
+	lv_obj_t* page = UI::findView("heightmap")->getRootPtr();
+	lv_obj_t* noMesh = lv_obj_find_by_name(page, "no_mesh_shown");
+	ASSERT_NE(noMesh, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(noMesh, LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(page, "no_statistics"), LV_OBJ_FLAG_HIDDEN))
+		<< "no advice to probe it";
+}
+
 TEST_F(TestHomeView, ObjectCancelCanvasTitleTracksCurrentObject)
 {
 	openControlTab(3);
@@ -2313,6 +2327,7 @@ TEST_F(TestHomeViewWithData, BedMeshListsSavedMeshesShowsOneAndColoursIt)
 	lv_obj_t* noStatistics = lv_obj_find_by_name(page, "no_statistics");
 	ASSERT_NE(noStatistics, nullptr);
 	EXPECT_FALSE(lv_obj_has_flag(noStatistics, LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(page, "no_mesh_shown"), LV_OBJ_FLAG_HIDDEN));
 
 	// The mesh shown is picked from those saved in a choice dialog; this printer's own is shown at first
 	lv_obj_send_event(choice, LV_EVENT_CLICKED, nullptr);

@@ -215,6 +215,7 @@
       "level": "Niveler",
       "no_maps": "Aucun maillage enregistré : palpez le plateau pour en créer un",
       "no_statistics": "Aucun maillage à afficher : palpez le plateau ou choisissez un maillage enregistré",
+      "no_mesh_shown": "Aucun maillage à afficher",
       "mesh": "Maillage :",
       "no_mesh": "Aucun",
       "select_mesh": "Choisir un maillage"

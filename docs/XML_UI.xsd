@@ -2194,6 +2194,7 @@
 			<xs:enumeration value="tr.heightmap.min_error"/>
 			<xs:enumeration value="tr.heightmap.no_maps"/>
 			<xs:enumeration value="tr.heightmap.no_mesh"/>
+			<xs:enumeration value="tr.heightmap.no_mesh_shown"/>
 			<xs:enumeration value="tr.heightmap.no_statistics"/>
 			<xs:enumeration value="tr.heightmap.not_supported"/>
 			<xs:enumeration value="tr.heightmap.num_points"/>
