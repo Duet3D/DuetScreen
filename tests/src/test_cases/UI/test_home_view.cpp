@@ -1786,6 +1786,37 @@ TEST_F(TestHomeViewWithData, ToolsWidgetShowsToolsAsTheToolsTabDoes)
 	EXPECT_EQUAL_SCREENSHOT("home_view/dashboard/tools_tiles.png");
 }
 
+TEST_F(TestHomeViewWithData, ATouchAnywhereOnAToolsTileIsTheTiles)
+{
+	// The tools widget's tiles: their heaters' temperatures and bars, "In use", a name, …
+	deliverModelEvents();
+	lv_refr_now(nullptr);
+	const UI::Xml::DsFit* fit = UI::Xml::DsFit::of(lv_obj_find_by_name(dashboardToolList(), "fit"));
+	ASSERT_NE(fit, nullptr);
+	ASSERT_EQ(fit->chosen(), "tiles");
+	lv_obj_t* tiles = lv_obj_find_by_name(dashboardToolList(), "tiles");
+	ASSERT_NE(tiles, nullptr);
+	ASSERT_GT(lv_obj_get_child_count(tiles), 0u);
+
+	// Every point of each tile finds the tile, so a touch anywhere on it opens what it stands for
+	for (uint32_t i = 0; i < lv_obj_get_child_count(tiles); i++)
+	{
+		lv_obj_t* tile = lv_obj_get_child(tiles, static_cast<int32_t>(i));
+		lv_area_t area;
+		lv_obj_get_coords(tile, &area);
+		for (int32_t y = area.y1; y <= area.y2; y++)
+		{
+			for (int32_t x = area.x1; x <= area.x2; x++)
+			{
+				lv_point_t point{x, y};
+				lv_obj_t* found = lv_indev_search_obj(lv_screen_active(), &point);
+				ASSERT_EQ(found, tile) << "tile " << i << " at (" << x - area.x1 << ", " << y - area.y1 << ") finds "
+									   << (found != nullptr ? lv_obj_get_name(found) : "nothing");
+			}
+		}
+	}
+}
+
 TEST_F(TestHomeViewWithData, NoToolsRowOrTileReachesBeyondItsEdge)
 {
 	// The tool in use with two heaters (Dual drive): its row, with "In use", its state and its heaters, is the
