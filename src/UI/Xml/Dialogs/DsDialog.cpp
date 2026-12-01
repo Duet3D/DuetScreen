@@ -5,6 +5,7 @@
 #include "DsDialog.h"
 #include "Debug.h"
 #include "DialogHost.h"
+#include "UI/Styles/Styles.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/Binding/Constants.h"
@@ -91,7 +92,11 @@ namespace UI::Xml
 				   "nothing, for it and the steps under it (default false)"},
 				  {"alert",
 				   "\"true\" for an alert: shown before everything else, setting the user's dialog aside until it is "
-				   "answered; alerts wait their turn (default false)"}}},
+				   "answered; alerts wait their turn (default false)"},
+				  {"flush",
+				   "\"true\" for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no "
+				   "padding around it, so the rows reach the card's edges and their own padding lines them up with "
+				   "the title (default false)"}}},
 			xmlCreate,
 			xmlApply);
 	}
@@ -151,6 +156,12 @@ namespace UI::Xml
 		dialog->m_size.height = attrOr(attrs, "height", "content");
 		dialog->m_blocking = lv_xml_to_bool(attrOr(attrs, "blocking", "false"));
 		dialog->m_alert = lv_xml_to_bool(attrOr(attrs, "alert", "false"));
+		dialog->m_flush = lv_xml_to_bool(attrOr(attrs, "flush", "false"));
+		if (dialog->m_flush)
+		{
+			// Nor any padding of its own, which every widget has by default: its rows reach the body's edges
+			lv_obj_add_style(content, Themes::getLvglStyles().pad_zero, LV_PART_MAIN);
+		}
 		if (const char* value = lv_xml_get_value_of(attrs, "open_value"))
 		{
 			dialog->m_openValue = value;

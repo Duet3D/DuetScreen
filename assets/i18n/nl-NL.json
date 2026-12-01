@@ -214,6 +214,8 @@
       "level_bed_hint": "Voert bed.g uit (G32)",
       "level": "Uitlijnen",
       "no_maps": "Nog geen opgeslagen meshes: meet het bed om er een te maken",
+      "no_statistics": "Geen mesh om te tonen: meet het bed of kies een opgeslagen mesh",
+      "no_mesh_shown": "Geen mesh om te tonen",
       "mesh": "Mesh:",
       "no_mesh": "Geen",
       "select_mesh": "Kies een mesh"

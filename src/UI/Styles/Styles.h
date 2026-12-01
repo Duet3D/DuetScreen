@@ -374,8 +374,11 @@ namespace UI::Themes
 		Style dialog_title;		  // The step's title
 		Style dialog_from;		  // The title of the step it came from, under it
 		Style dialog_icon_button; // The back and close buttons
+		Style dialog_header_items; // A step's own widgets in the header (ds_dialog_header), before the close button
 		Style dialog_body;		  // Around the step's content
+		Style dialog_body_flush;  // Around a flush step's content (ds_dialog flush): nothing
 		Style dialog_footer;	  // A row of a step's buttons, its main one last
+		Style dialog_footer_flush; // Where a flush step's footer goes: the gap over it
 		Style dialog_button;	  // A button in that row
 		Style dialog_row;		  // A row of a list in a dialog (settings, choices): a rule under it
 		Style dialog_row_chosen;  // The value chosen in a list of choices
@@ -385,6 +388,7 @@ namespace UI::Themes
 		Style setting_section;	   // A group: its title over its box
 		Style setting_group;	   // A group's box of rows: its background shows in the gaps between them, as rules
 		Style setting_group_title; // The title over a group's box
+		Style setting_group_flush;	// A group's box that is a flush dialog's content, on top of setting_group
 		Style setting_group_danger; // A group whose actions can't be undone, on top of setting_group
 		Style setting_list;		   // Rows listed in a group's box (a ds_list), ruled as the box's own rows are
 		Style setting_row;		   // A row (ds_setting): its title and hint, then its control

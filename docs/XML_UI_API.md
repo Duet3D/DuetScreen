@@ -1065,7 +1065,8 @@ Used by `dialog_host`.
 | `presenter.from` | text | The title of the step it came from; empty on a dialog's first step |
 | `presenter.can_go_back` | int | 1 if the back button shows: a later step that isn't blocking |
 | `presenter.can_close` | int | 1 if the close button shows: no step of the dialog is blocking |
-| `presenter.header_shown` | int | 1 if the header has anything to show: a title, or a button (a blocking step without a title has none) |
+| `presenter.flush` | int | 1 if the step's content is flush (a ds_dialog's `flush`): rows reaching the card's edges, with no padding around them |
+| `presenter.header_shown` | int | 1 if the header has anything to show: a title, a button or the step's own widgets (a blocking step with neither a title nor a <ds_dialog_header> has none) |
 
 | Action | Description |
 | --- | --- |
@@ -1225,6 +1226,7 @@ Used by `heightmap`.
 | `presenter.stats.max` | text | Highest deviation in the displayed unit |
 | `presenter.stats.mean` | text | Mean error in the displayed unit |
 | `presenter.stats.rms` | text | RMS error in the displayed unit |
+| `presenter.stats.shown` | int | 1 if there are statistics to show: a mesh with points is shown |
 | `presenter.statistics_open` | int | 1 while the statistics' dialog is open (heightmap.open_statistics), which empties it |
 | `presenter.mode` | int | How values are coloured: 0 fixed (±0.25 mm), 1 auto (the map's own range) |
 | `presenter.levelling_usable` | int | 1 if the bed can be levelled or probed: connected and no job running |
@@ -1646,6 +1648,7 @@ Also takes every `lv_obj` attribute.
 | `height` | The card's height: `content` (default) to fit the content, scrolling once it reaches the room there is, or a percentage or pixels for a card of a set height whose content fills it |
 | `blocking` | "true" if it must be answered: no close or back button, and tapping outside or the back key do nothing, for it and the steps under it (default false) |
 | `alert` | "true" for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false) |
+| `flush` | "true" for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false) |
 
 ### ds_dialog_footer
 
@@ -1668,6 +1671,26 @@ Also takes every `lv_obj` attribute.
 ```
 
 ![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_dialog_footer.png)
+
+### ds_dialog_header
+
+What a dialog step has to say or do about all of it, written in a `<ds_dialog>` or a prompt: a row, shown in the card's header between the step's title and the close button while the step shows, e.g. the state of what the dialog is about and a button acting on it. Styled `dialog_header_items`.
+
+Also takes every `lv_obj` attribute.
+
+```xml
+<ds_dialog_header>
+	<lv_label name="in_use" translation_tag="tr.tools.in_use">
+		<style name="chip"/>
+	</lv_label>
+	<ds_button name="select" translation_tag="tr.tools.select">
+		<style name="dialog_button"/>
+		<style name="action_btn"/>
+	</ds_button>
+</ds_dialog_header>
+```
+
+![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_dialog_header.png)
 
 ### ds_dialog_host
 
@@ -2074,6 +2097,7 @@ Also takes every `lv_obj` attribute.
 | `note_tag` | Translation key for the note, e.g. who sets the settings; follows language changes |
 | `danger` | "true" for a group whose actions can't be undone, such as erasing every setting: the box is edged in the error colour (`setting_group_danger`) |
 | `fill` | "true" for a box that fills the group's height rather than its rows' (give the group a height, or flex_grow), e.g. for a list that scrolls in it |
+| `flush` | "true" for a group that is a flush dialog's content (`<ds_dialog flush>`), which titles it: the box has no edge or corners (`setting_group_flush`), its rows reaching the card's edges |
 
 ### ds_slider
 
@@ -3475,7 +3499,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `tools_tile` |  | `tap`, `tap_arg`, `shown`, `across` | `dashboard_tool_card`, `tools_summary`, `tools_tiles` | [tools_tile.xml](../assets/ui/components/control/tools/tools_tile.xml) |
 | `tools_tile_heater` |  | `heater`, `across` | `tools_tile` | [tools_tile_heater.xml](../assets/ui/components/control/tools/tools_tile_heater.xml) |
 | `tools_tiles` |  | `across`, `min_width` | `tools_overview` | [tools_tiles.xml](../assets/ui/components/control/tools/tools_tiles.xml) |
-| `tools_tool` |  | `compact`, `column` | `dashboard_tool_card`, `tool_dialogs`, `tools_list`, `tools_summary` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
+| `tools_tool` |  | `compact`, `column`, `dialog` | `dashboard_tool_card`, `tool_dialogs`, `tools_list`, `tools_summary` | [tools_tool.xml](../assets/ui/components/control/tools/tools_tool.xml) |
 | `tools_tool_heater` |  | `compact` | `tools_tool` | [tools_tool_heater.xml](../assets/ui/components/control/tools/tools_tool_heater.xml) |
 | `transfer_progress` |  |  | `usb_dialog` | [transfer_progress.xml](../assets/ui/components/common/transfer_progress.xml) |
 | `usb_dialog` |  |  | `home` | [usb_dialog.xml](../assets/ui/components/modals/usb_dialog.xml) |
@@ -3800,8 +3824,11 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `dialog_title` | ![dialog_title](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_title.png) | text_color=#text_header text_font=font_header |
 | `dialog_from` | ![dialog_from](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_from.png) | text_color=#text_muted text_font=font_subdued |
 | `dialog_icon_button` |  | width=40 height=40 pad_all=8 |
+| `dialog_header_items` | ![dialog_header_items](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_header_items.png) | width=content height=content layout=flex flex_flow=row flex_cross_place=center flex_track_place=center pad_all=0 pad_column=8 |
 | `dialog_body` |  | pad_hor=14 pad_ver=12 |
+| `dialog_body_flush` |  | pad_all=0 |
 | `dialog_footer` | ![dialog_footer](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_footer.png) | width=100% height=content layout=flex flex_flow=row flex_main_place=end pad_hor=14 pad_top=0 pad_bottom=12 pad_column=8 |
+| `dialog_footer_flush` | ![dialog_footer_flush](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_footer_flush.png) | pad_top=12 |
 | `dialog_button` |  | min_width=120 min_height=40 pad_hor=16 |
 | `dialog_row` | ![dialog_row](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_row.png) | min_height=44 pad_hor=4 pad_ver=4 pad_column=10 radius=0 bg_opa=0 border_side=bottom border_width=1 border_color=#border_muted border_opa=100% |
 | `dialog_row_chosen` | ![dialog_row_chosen](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/dialog_row_chosen.png) | text_color=#primary |
@@ -3809,6 +3836,7 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `setting_section` | ![setting_section](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_section.png) | width=100% height=content layout=flex flex_flow=column pad_all=0 pad_row=6 bg_opa=0 border_width=0 |
 | `setting_group` | ![setting_group](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_group.png) | width=100% height=content layout=flex flex_flow=column pad_all=0 pad_row=#border_width bg_color=#border_muted bg_opa=100% radius=#radius clip_corner=true border_color=#border_muted border_width=#border_width border_opa=100% |
 | `setting_group_title` | ![setting_group_title](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_group_title.png) | text_color=#text_muted text_font=font_emphasis text_letter_space=1 pad_left=4 |
+| `setting_group_flush` |  | radius=0 border_width=0 |
 | `setting_group_danger` |  | bg_color=#error border_color=#error |
 | `setting_list` | ![setting_list](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_list.png) | width=100% height=content layout=flex flex_flow=column pad_all=0 pad_row=#border_width bg_opa=0 border_width=0 |
 | `setting_row` | ![setting_row](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/setting_row.png) | width=100% min_height=56 pad_hor=14 pad_ver=8 pad_column=16 radius=0 bg_color=lighten(#bg, 0.025) bg_opa=100% border_width=0 |

@@ -3,9 +3,11 @@
   filament, if it takes any (tap to choose one to load; Unload only while one is loaded); and the speed it starts its spindle at, if it has one (− and
   + step it; tap it to type it), on a printer's tool too. Outlined while it is the tool in use. A gap in the tools (a
   null item) isn't shown. `compact` leaves out the filament and spindle rows. Nothing that would change the job can be
-  pressed while printing.
+  pressed while printing. In its dialog (modals/tool_dialogs.xml) it is the dialog's body: drawn flush, not outlined,
+  and without its name's row, the dialog titled with its name and selecting it from its header.
 
   Props:    compact  an expression, e.g. from tools_list.xml
+            dialog   an expression: it is its dialog's content
   Fields:   a row of om.tools: row.index (the tool number), row.name, row.state, row.heaters, row.filamentExtruder,
             row.spindle, row.spindleRpm
   Actions:  actions.tool.toggle, actions.filament.*, actions.spindle.set_rpm/slower/faster
@@ -17,6 +19,9 @@
 		<prop name="compact" type="string" default="0"/>
 		<!-- An expression: a share of its line, at least 260 wide, beside other cards (tools_list.xml) -->
 		<prop name="column" type="string" default="0"/>
+		<!-- An expression: the content of its dialog (modals/tool_dialogs.xml), a flush one, whose body it is, which
+			 says its name and whether it is in use, and selects it -->
+		<prop name="dialog" type="string" default="0"/>
 	</api>
 	<styles>
 		<style name="card_column" width="1" flex_grow="1" min_width="260"/>
@@ -24,15 +29,19 @@
 	<view extends="lv_obj" height="content" scrollable="false">
 		<style name="setting_group"/>
 		<bind_style_if name="card_column" cond="${column}"/>
+		<bind_style_if name="setting_group_flush" cond="${dialog}"/>
 		<style name="tool_selected" selector="checked"/>
 		<bind_flag_if_eq subject="row.exists" flag="hidden" ref_value="0"/>
-		<bind_state_if_eq subject="row.state|eq:active" state="checked" ref_value="1"/>
+		<!-- Outlined while in use; in its dialog, that would edge the dialog's body -->
+		<bind_state_if cond="row.state|eq:active eq 1 and not (${dialog})" state="checked"/>
 
-		<!-- The name keeps at least 100: on a narrow card, "In use" and the button go under it rather than squeeze it -->
+		<!-- The name keeps at least 100: on a narrow card, "In use" and the button go under it rather than squeeze it.
+			 Its dialog has them all already -->
 		<lv_obj name="header" height="content" flex_flow="row_wrap" scrollable="false"
 				style_flex_cross_place="center" style_flex_track_place="center">
 			<style name="setting_row"/>
 			<bind_style_if name="setting_row_compact" cond="${compact}"/>
+			<bind_flag_if cond="${dialog}" flag="hidden"/>
 			<lv_label name="name" bind_text="row.name|default:tr.temperature.default_tool_name:{row.index}"
 					  flex_grow="1" style_min_width="100" long_mode="dots">
 				<style name="text_header"/>

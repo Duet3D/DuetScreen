@@ -214,6 +214,8 @@
       "level_bed_hint": "Esegue bed.g (G32)",
       "level": "Livella",
       "no_maps": "Nessuna mesh salvata: tasta il piano per crearne una",
+      "no_statistics": "Nessuna mesh da mostrare: tasta il piano o scegli una mesh salvata",
+      "no_mesh_shown": "Nessuna mesh da mostrare",
       "mesh": "Mesh:",
       "no_mesh": "Nessuna",
       "select_mesh": "Scegli una mesh"

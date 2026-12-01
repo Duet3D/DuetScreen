@@ -574,6 +574,20 @@ TEST_F(TestHomeView, ControlTabsFollowTheMachine)
 	EXPECT_EQ(control.getActiveTabIndex(), 4u);
 }
 
+TEST_F(TestHomeView, BedMeshWithNoMeshShownWhereTheBedCantBeProbedSaysOnlyThatThereIsNone)
+{
+	// Not connected: the Bed tab can neither probe nor list the saved meshes
+	load_model_data_from_file("tests/object_model/test_bench/model_sensors_v.json");
+	deliverModelEvents();
+	openControlTab(2);
+	lv_obj_t* page = UI::findView("heightmap")->getRootPtr();
+	lv_obj_t* noMesh = lv_obj_find_by_name(page, "no_mesh_shown");
+	ASSERT_NE(noMesh, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(noMesh, LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(page, "no_statistics"), LV_OBJ_FLAG_HIDDEN))
+		<< "no advice to probe it";
+}
+
 TEST_F(TestHomeView, ObjectCancelCanvasTitleTracksCurrentObject)
 {
 	openControlTab(3);
@@ -2016,10 +2030,34 @@ TEST_F(TestHomeViewWithData, WithoutRoomForTheirCardsToolsBedsAndChambersAreTile
 		<< "the full card: its heaters' targets";
 	lv_refr_now(nullptr);
 	EXPECT_EQUAL_PICTURE("home_view/large_portrait/dialog_tool.png");
-	// Its controls work there as on the card: Select makes it the tool in use
-	lv_obj_send_event(lv_obj_find_by_name(toolDialog, "select"), LV_EVENT_CLICKED, nullptr);
+	// The dialog's title names the tool, so the card doesn't; beside the title, the dialog selects it
+	lv_obj_t* header = lv_obj_find_by_name(toolDialog, "header");
+	ASSERT_NE(header, nullptr);
+	EXPECT_TRUE(lv_obj_has_flag(header, LV_OBJ_FLAG_HIDDEN));
+	const auto beside = [](const char* name)
+	{ return lv_obj_find_by_name(lv_obj_find_by_name(TestDialogs::host().root(), "header_items"), name); };
+	ASSERT_NE(beside("select"), nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(beside("select"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(beside("deselect"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(beside("in_use"), LV_OBJ_FLAG_HIDDEN));
+	lv_obj_send_event(beside("select"), LV_EVENT_CLICKED, nullptr);
 	ASSERT_FALSE(sent.empty());
 	EXPECT_EQ(sent.back(), "T2\n");
+	UI::closeDialogs();
+
+	// The tool in use: beside its title, the dialog says so and deselects it. Its card isn't outlined there, as it is
+	// on the tab: the outline would edge the dialog's body
+	lv_obj_send_event(tile(0), LV_EVENT_CLICKED, nullptr);
+	toolDialog = TestDialogs::shownNamed("tool_dialog");
+	ASSERT_NE(toolDialog, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(beside("in_use"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_flag(beside("deselect"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(beside("select"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_state(lv_obj_get_parent(lv_obj_find_by_name(toolDialog, "header")), LV_STATE_CHECKED));
+	lv_refr_now(nullptr);
+	EXPECT_EQUAL_PICTURE("home_view/large_portrait/dialog_tool_in_use.png");
+	lv_obj_send_event(beside("deselect"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(sent.back(), "T-1\n");
 	UI::closeDialogs();
 
 	// The bed's tile opens its heater's row, with its state and targets
@@ -2359,6 +2397,11 @@ TEST_F(TestHomeViewWithData, BedMeshListsSavedMeshesShowsOneAndColoursIt)
 		R"({"type":"f","name":"textured.csv","size":400,"date":"2025-01-03T10:00:00"}],"next":0})"));
 	deliverModelEvents();
 	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(page, "no_maps"), LV_OBJ_FLAG_HIDDEN));
+	// No mesh is shown yet: rather than statistics of nothing, how to get one
+	lv_obj_t* noStatistics = lv_obj_find_by_name(page, "no_statistics");
+	ASSERT_NE(noStatistics, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(noStatistics, LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(page, "no_mesh_shown"), LV_OBJ_FLAG_HIDDEN));
 
 	// The mesh shown is picked from those saved in a choice dialog; this printer's own is shown at first
 	lv_obj_send_event(choice, LV_EVENT_CLICKED, nullptr);
@@ -2381,6 +2424,7 @@ TEST_F(TestHomeViewWithData, BedMeshListsSavedMeshesShowsOneAndColoursIt)
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(page, "detail")), "textured.csv")
 		<< "the mesh shown is named above it";
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(lv_obj_find_by_name(page, "points"), "value")), "9");
+	EXPECT_TRUE(lv_obj_has_flag(noStatistics, LV_OBJ_FLAG_HIDDEN));
 	EXPECT_EQUAL_SCREENSHOT("home_view/control_view/heightmap_fixed.png");
 
 	// Coloured by a fixed scale, or by the mesh's own range

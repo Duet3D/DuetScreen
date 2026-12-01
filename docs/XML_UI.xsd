@@ -53,6 +53,7 @@
 			<xs:enumeration value="presenter.failed"/>
 			<xs:enumeration value="presenter.file"/>
 			<xs:enumeration value="presenter.files"/>
+			<xs:enumeration value="presenter.flush"/>
 			<xs:enumeration value="presenter.from"/>
 			<xs:enumeration value="presenter.gcodes"/>
 			<xs:enumeration value="presenter.has_maps"/>
@@ -129,6 +130,7 @@
 			<xs:enumeration value="presenter.stats.min"/>
 			<xs:enumeration value="presenter.stats.points"/>
 			<xs:enumeration value="presenter.stats.rms"/>
+			<xs:enumeration value="presenter.stats.shown"/>
 			<xs:enumeration value="presenter.status"/>
 			<xs:enumeration value="presenter.surface"/>
 			<xs:enumeration value="presenter.swatches"/>
@@ -1295,6 +1297,7 @@
 			<xs:enumeration value="ds_cross"/>
 			<xs:enumeration value="ds_dialog"/>
 			<xs:enumeration value="ds_dialog_footer"/>
+			<xs:enumeration value="ds_dialog_header"/>
 			<xs:enumeration value="ds_dialog_host"/>
 			<xs:enumeration value="ds_drag_button"/>
 			<xs:enumeration value="ds_fit"/>
@@ -1573,10 +1576,13 @@
 			<xs:enumeration value="dialog"/>
 			<xs:enumeration value="dialog_backdrop"/>
 			<xs:enumeration value="dialog_body"/>
+			<xs:enumeration value="dialog_body_flush"/>
 			<xs:enumeration value="dialog_button"/>
 			<xs:enumeration value="dialog_footer"/>
+			<xs:enumeration value="dialog_footer_flush"/>
 			<xs:enumeration value="dialog_from"/>
 			<xs:enumeration value="dialog_header"/>
+			<xs:enumeration value="dialog_header_items"/>
 			<xs:enumeration value="dialog_icon_button"/>
 			<xs:enumeration value="dialog_row"/>
 			<xs:enumeration value="dialog_row_chosen"/>
@@ -1681,6 +1687,7 @@
 			<xs:enumeration value="setting_group"/>
 			<xs:enumeration value="setting_group_across"/>
 			<xs:enumeration value="setting_group_danger"/>
+			<xs:enumeration value="setting_group_flush"/>
 			<xs:enumeration value="setting_group_title"/>
 			<xs:enumeration value="setting_hint"/>
 			<xs:enumeration value="setting_list"/>
@@ -2187,6 +2194,8 @@
 			<xs:enumeration value="tr.heightmap.min_error"/>
 			<xs:enumeration value="tr.heightmap.no_maps"/>
 			<xs:enumeration value="tr.heightmap.no_mesh"/>
+			<xs:enumeration value="tr.heightmap.no_mesh_shown"/>
+			<xs:enumeration value="tr.heightmap.no_statistics"/>
 			<xs:enumeration value="tr.heightmap.not_supported"/>
 			<xs:enumeration value="tr.heightmap.num_points"/>
 			<xs:enumeration value="tr.heightmap.points"/>
@@ -3844,6 +3853,9 @@
 		<xs:attribute name="alert" type="xs:string">
 			<xs:annotation><xs:documentation>&quot;true&quot; for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false)</xs:documentation></xs:annotation>
 		</xs:attribute>
+		<xs:attribute name="flush" type="xs:string">
+			<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
+		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_drag_button.attributes">
 		<xs:attribute name="text" type="xs:string">
@@ -4138,6 +4150,9 @@
 		</xs:attribute>
 		<xs:attribute name="fill" type="xs:string">
 			<xs:annotation><xs:documentation>&quot;true&quot; for a box that fills the group's height rather than its rows' (give the group a height, or flex_grow), e.g. for a list that scrolls in it</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="flush" type="xs:string">
+			<xs:annotation><xs:documentation>&quot;true&quot; for a group that is a flush dialog's content (`&lt;ds_dialog flush&gt;`), which titles it: the box has no edge or corners (`setting_group_flush`), its rows reaching the card's edges</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_slider.attributes">
@@ -6982,6 +6997,9 @@
 		<xs:attribute name="column" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `column` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
+		<xs:attribute name="dialog" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `dialog` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="tools_tool_heater.attributes">
 		<xs:attribute name="compact" type="xs:string">
@@ -8237,6 +8255,14 @@
 	</xs:element>
 	<xs:element name="ds_dialog_footer">
 		<xs:annotation><xs:documentation>A dialog step's own buttons, written last in a `&lt;ds_dialog&gt;` or a prompt: a row, right-aligned, its main button last (style it `action_btn`). While the step shows they stay at the bottom of the card, below its content, which scrolls on its own. Styled `dialog_footer`. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ds_dialog_header">
+		<xs:annotation><xs:documentation>What a dialog step has to say or do about all of it, written in a `&lt;ds_dialog&gt;` or a prompt: a row, shown in the card's header between the step's title and the close button while the step shows, e.g. the state of what the dialog is about and a button acting on it. Styled `dialog_header_items`. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
@@ -11078,6 +11104,9 @@
 			</xs:attribute>
 			<xs:attribute name="alert" type="xs:string">
 				<xs:annotation><xs:documentation>&quot;true&quot; for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false)</xs:documentation></xs:annotation>
+			</xs:attribute>
+			<xs:attribute name="flush" type="xs:string">
+				<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
 			</xs:attribute>
 			<xs:attribute name="name" type="xs:string">
 				<xs:annotation><xs:documentation>Object name (for lv_obj_find_by_name or debugging)</xs:documentation></xs:annotation>
@@ -20886,6 +20915,9 @@
 			</xs:attribute>
 			<xs:attribute name="alert" type="xs:string">
 				<xs:annotation><xs:documentation>&quot;true&quot; for an alert: shown before everything else, setting the user's dialog aside until it is answered; alerts wait their turn (default false)</xs:documentation></xs:annotation>
+			</xs:attribute>
+			<xs:attribute name="flush" type="xs:string">
+				<xs:annotation><xs:documentation>&quot;true&quot; for content that is rows, as a settings group's drawn flush (`setting_group_flush`): no padding around it, so the rows reach the card's edges and their own padding lines them up with the title (default false)</xs:documentation></xs:annotation>
 			</xs:attribute>
 			<xs:attribute name="name" type="xs:string">
 				<xs:annotation><xs:documentation>Object name (for lv_obj_find_by_name or debugging)</xs:documentation></xs:annotation>

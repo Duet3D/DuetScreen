@@ -216,6 +216,8 @@
       "level_bed_hint": "Runs bed.g (G32)",
       "level": "Level",
       "no_maps": "No saved meshes yet: probe the bed to make one",
+      "no_statistics": "No mesh to show: probe the bed, or select a saved mesh",
+      "no_mesh_shown": "No mesh to show",
       "mesh": "Mesh:",
       "no_mesh": "None",
       "select_mesh": "Select a mesh"
