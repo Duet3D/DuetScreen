@@ -17,6 +17,7 @@ namespace UI::Xml
 {
 	SystemSource::SystemSource()
 		: DataSource("system")
+		, m_measure(std::chrono::seconds(1), [this] { update(); })
 	{
 #if USE_FIXED_TEST_STRINGS
 		m_firmware.set(_("settings.build_time", "vX.Y.Z", "YYYY-MM-DD", "HH:mm::ss"));
@@ -50,8 +51,9 @@ namespace UI::Xml
 
 	void SystemSource::onInit()
 	{
-		registerEventListener<EventType::FileInfo>([this](const std::string&) { update(); });
-		registerEventListener<EventType::ThumbnailData>([this](const std::string&) { update(); });
+		// Opening a folder brings hundreds of these, one after another: the cache is measured once they stop
+		registerEventListener<EventType::FileInfo>([this](const std::string&) { m_measure.call(); });
+		registerEventListener<EventType::ThumbnailData>([this](const std::string&) { m_measure.call(); });
 	}
 
 	void SystemSource::update()
