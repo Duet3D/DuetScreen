@@ -6,38 +6,20 @@
  */
 
 #include "Comm/Links/HttpRequester.h"
-#include <arpa/inet.h>
-#include <chrono>
-#include <deque>
+#include "test_utils/LocalServer.h"
 #include <fmt/format.h>
 #include <functional>
 #include <gtest/gtest.h>
 #include <hv/HttpServer.h>
 #include <mutex>
-#include <netinet/in.h>
 #include <optional>
 #include <string>
-#include <sys/socket.h>
-#include <thread>
-#include <unistd.h>
 #include <vector>
 
 namespace
 {
-	/** A local TCP port nothing listens on now, as the system picks one */
-	int freePort()
-	{
-		const int fd = ::socket(AF_INET, SOCK_STREAM, 0);
-		sockaddr_in address{};
-		address.sin_family = AF_INET;
-		address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-		address.sin_port = 0;
-		::bind(fd, reinterpret_cast<sockaddr*>(&address), sizeof(address));
-		socklen_t length = sizeof(address);
-		::getsockname(fd, reinterpret_cast<sockaddr*>(&address), &length);
-		::close(fd);
-		return ntohs(address.sin_port);
-	}
+	using LocalServer::freePort;
+	using LocalServer::Tasks;
 
 	/** A printer that takes uploads, keeping what it was sent */
 	class UploadServer
@@ -88,41 +70,6 @@ namespace
 		std::mutex m_mutex;			 // Guards what was received: the server answers on a thread of its own
 		std::string m_received;		 // The last upload's body
 		std::string m_contentLength; // Its Content-Length header
-	};
-
-	/** The connection's thread, played by the test: tasks posted to it run when it pumps them */
-	class Tasks
-	{
-	  public:
-		/** Post `task` (from any thread) */
-		void post(std::function<void()> task)
-		{
-			std::lock_guard lock(m_mutex);
-			m_tasks.push_back(std::move(task));
-		}
-
-		/** Run the tasks posted until `done`, for at most 10 s */
-		void runUntil(const std::function<bool()>& done)
-		{
-			const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(10);
-			while (!done() && std::chrono::steady_clock::now() < until)
-			{
-				std::deque<std::function<void()>> tasks;
-				{
-					std::lock_guard lock(m_mutex);
-					tasks.swap(m_tasks);
-				}
-				for (auto& task : tasks)
-				{
-					task();
-				}
-				std::this_thread::sleep_for(std::chrono::milliseconds(5));
-			}
-		}
-
-	  private:
-		std::mutex m_mutex;						   // Guards the tasks
-		std::deque<std::function<void()>> m_tasks; // Posted, not yet run
 	};
 } // namespace
 
