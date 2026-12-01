@@ -148,3 +148,19 @@ TEST_F(TestFileInfoCache, AThumbnailThePrinterCantSendIsntAskedForAgain)
 	Comm::Connection::get().process();
 	EXPECT_EQ(thumbnailRequests(printer), 1u);
 }
+
+TEST_F(TestFileInfoCache, AKeptFileThatCantBeLookedAtIsLeftOutAndTheRestRead)
+{
+	// What is kept about the printer, and a file that can't be looked at (a link to itself: ELOOP), as a file on a
+	// failing SD card can't (EIO)
+	const fs::path folder = cacheFolder() / "kept" / "TEST-PRINTER";
+	fs::create_directories(folder);
+	std::ofstream(folder / "benchy.json") << fileInfo();
+	fs::create_symlink("loop.json", folder / "loop.json");
+
+	OM::SetPrinterUniqueId("TEST-PRINTER");
+	std::optional<Comm::FileInfo> info;
+	EXPECT_NO_THROW(info = FileInfoCache::get().find(file));
+	EXPECT_TRUE(info);
+	OM::SetPrinterUniqueId("");
+}

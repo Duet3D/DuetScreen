@@ -99,7 +99,10 @@ namespace Comm
 					{"thumbnails", thumbnails}};
 		}
 
-		/** What is kept in `folder`: each file's information, by full path */
+		/**
+		 * What is kept in `folder`: each file's information, by full path. A file that can't be looked at (a failing
+		 * SD card) is left out: its information is asked for again.
+		 */
 		std::unordered_map<std::string, FileInfo> readKept(const std::filesystem::path& folder)
 		{
 			ZoneScoped;
@@ -109,8 +112,13 @@ namespace Comm
 				 !error && it != std::filesystem::recursive_directory_iterator();
 				 it.increment(error))
 			{
-				if (!it->is_regular_file() || it->path().extension() != ".json")
+				std::error_code typeError;
+				if (it->path().extension() != ".json" || !it->is_regular_file(typeError))
 				{
+					if (typeError)
+					{
+						LOG_WARN("Ignoring {:s}: {:s}", it->path().string(), typeError.message());
+					}
 					continue;
 				}
 				std::ifstream file(it->path());
@@ -127,6 +135,10 @@ namespace Comm
 				{
 					LOG_WARN("Ignoring {:s}: {:s}", it->path().string(), info.error().message);
 				}
+			}
+			if (error && error != std::errc::no_such_file_or_directory)
+			{
+				LOG_WARN("Couldn't read all of {:s}: {:s}", folder.string(), error.message());
 			}
 			return infos;
 		}
