@@ -7,6 +7,7 @@
 #include "UI/Xml/Binding/Globals.h"
 #include "UI/Xml/Binding/List.h"
 #include "UI/Xml/Binding/Names.h"
+#include "UI/Xml/Runtime/JsonFields.h"
 #include "UI/Xml/Runtime/Translations.h"
 #include "UI/Xml/View/Actions.h"
 #include <algorithm>
@@ -50,17 +51,35 @@ namespace UI::Xml
 		/** `json[key]` if it is a string, else `fallback`; sets `error` if it is there but isn't a string */
 		std::string stringOf(const nlohmann::json& json, const char* key, std::string& error, std::string fallback = {})
 		{
-			const auto it = json.find(key);
-			if (it == json.end())
-			{
-				return fallback;
-			}
-			if (!it->is_string())
+			std::optional<std::string> text = JsonFields::field<std::string>(json, key, fallback);
+			if (!text)
 			{
 				error = fmt::format("\"{:s}\" must be text", key);
 				return fallback;
 			}
-			return it->get<std::string>();
+			return std::move(*text);
+		}
+
+		/**
+		 * A setting's field `json[key]` if it is a T, else `fallback`; sets `error` if it is there but isn't a T
+		 * @param setting The setting's name, for the error
+		 * @param what What a T is, for the error (e.g. "a whole number")
+		 */
+		template <typename T>
+		T settingField(const nlohmann::json& json,
+					   const char* key,
+					   T fallback,
+					   std::string_view setting,
+					   std::string_view what,
+					   std::string& error)
+		{
+			const std::optional<T> value = JsonFields::field<T>(json, key, fallback);
+			if (!value)
+			{
+				error = fmt::format("setting \"{:s}\": \"{:s}\" must be {:s}", setting, key, what);
+				return fallback;
+			}
+			return *value;
 		}
 
 		/**
@@ -165,16 +184,25 @@ namespace UI::Xml
 			switch (setting.kind)
 			{
 			case SettingKind::Int:
-				setting.min = json.value("min", setting.min);
-				setting.max = json.value("max", setting.max);
+				setting.min = settingField(json, "min", setting.min, setting.name, "a whole number", error);
+				setting.max = settingField(json, "max", setting.max, setting.name, "a whole number", error);
+				if (!error.empty())
+				{
+					return setting;
+				}
 				if (setting.min > setting.max)
 				{
 					error = fmt::format("setting \"{:s}\": min is above max", setting.name);
 				}
 				break;
 			case SettingKind::Text:
-				setting.maxLength = json.value("max_length", setting.maxLength);
-				setting.constant = json.value("constant", false);
+				setting.maxLength =
+					settingField(json, "max_length", setting.maxLength, setting.name, "a whole number", error);
+				setting.constant = settingField(json, "constant", false, setting.name, "true or false", error);
+				if (!error.empty())
+				{
+					return setting;
+				}
 				break;
 			case SettingKind::Choice:
 				for (const auto& option : json.value("options", nlohmann::json::array()))

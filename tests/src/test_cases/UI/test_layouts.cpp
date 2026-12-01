@@ -191,6 +191,18 @@ TEST_F(TestLayouts, InvalidWidgetFilesSayWhatIsWrong)
 		widgetError(
 			R"({"slots": ["d"], "props": {"x": 1}, "settings": [{"name": "x", "kind": "bool", "default": false}]})"),
 		"setting \"x\" is given twice");
+
+	// Fields of the wrong type
+	EXPECT_EQ(widgetError(R"({"slots": ["d"], "settings": [{"name": "x", "kind": "int", "min": "1", "default": 1}]})"),
+			  "setting \"x\": \"min\" must be a whole number");
+	EXPECT_EQ(widgetError(R"({"slots": ["d"], "settings": [{"name": "x", "kind": "int", "max": [], "default": 1}]})"),
+			  "setting \"x\": \"max\" must be a whole number");
+	EXPECT_EQ(widgetError(
+				  R"({"slots": ["d"], "settings": [{"name": "x", "kind": "text", "max_length": "9", "default": ""}]})"),
+			  "setting \"x\": \"max_length\" must be a whole number");
+	EXPECT_EQ(
+		widgetError(R"({"slots": ["d"], "settings": [{"name": "x", "kind": "text", "constant": 1, "default": ""}]})"),
+		"setting \"x\": \"constant\" must be true or false");
 }
 
 TEST_F(TestLayouts, SettingsAcceptOnlyTheirValues)
@@ -306,6 +318,24 @@ TEST_F(TestLayouts, LayoutFilesOfAnUnknownFormatAreRejected)
 	EXPECT_EQ(error, "a free layout's \"width\" and \"height\" must give its area, in pixels");
 	EXPECT_FALSE(Layout::fromJson(json(R"({"format": 1, "kind": "strip", "items": []})"), error));
 	EXPECT_EQ(error, "\"slot\" must name the slot it is for");
+}
+
+TEST_F(TestLayouts, LayoutFieldsOfTheWrongTypeAreRejected)
+{
+	// A file edited by hand, or restored from a backup, may have any field of any type
+	std::string error;
+	EXPECT_FALSE(Layout::fromJson(json(R"({"format": 1, "slot": "s", "kind": 3, "items": []})"), error));
+	EXPECT_EQ(error, "\"kind\" must be \"free\" or \"strip\"");
+	EXPECT_FALSE(Layout::fromJson(
+		json(R"({"format": 1, "slot": "s", "kind": "free", "width": 1, "height": 1, "snap": "yes", "items": []})"),
+		error));
+	EXPECT_EQ(error, "\"snap\" must be true or false");
+	EXPECT_FALSE(Layout::fromJson(
+		json(R"({"format": 1, "slot": "s", "kind": "strip", "items": [{"id": 3, "widget": "fan"}]})"), error));
+	EXPECT_EQ(error, "each item's \"id\" must be text");
+	EXPECT_FALSE(Layout::fromJson(
+		json(R"({"format": 1, "slot": "s", "kind": "strip", "items": [{"widget": "fan", "locked": "no"}]})"), error));
+	EXPECT_EQ(error, "each item's \"locked\" must be true or false");
 }
 
 TEST_F(TestLayouts, RepairMovesOverlappingWidgetsAndKeepsThemInTheArea)
@@ -766,6 +796,9 @@ TEST_F(TestLayoutStore, SavedLayoutsAreListedLoadedAndDeletedByName)
 	// A file that isn't a saved layout says so
 	std::ofstream(folder / "Broken.json") << "{\"format\": 99}";
 	EXPECT_FALSE(Library::load("Broken", error));
+	EXPECT_NE(error.find("Broken"), std::string::npos);
+	std::ofstream(folder / "Broken.json") << R"({"format": "1", "layouts": []})";
+	EXPECT_FALSE(Library::load("Broken", error)) << "a format given as text isn't one";
 	EXPECT_NE(error.find("Broken"), std::string::npos);
 
 	EXPECT_TRUE(Library::remove("Mine"));

@@ -741,6 +741,29 @@ TEST_F(TestXmlUi, BundleForAnotherUiApiIsNotLoaded)
 	EXPECT_EQ(UI::Xml::findComponent("fan_row")->bundle, "duetscreen");
 }
 
+TEST_F(TestXmlUi, AManifestWithAFieldOfTheWrongTypeIsReportedNotLoaded)
+{
+	// A manifest edited by hand may have any field of any type
+	const std::vector<std::pair<std::string_view, std::string_view>> manifests = {
+		{R"({"id": 3, "ui_api": "1.0", "components": ["components/*.xml"]})", "\"id\" must be text"},
+		{R"({"id": "test", "ui_api": 1, "components": ["components/*.xml"]})", "\"ui_api\" must be text"},
+		{R"({"id": "test", "ui_api": "1.0", "components": "components/*.xml"})",
+		 "\"components\" must be a list of file patterns"},
+		{R"({"id": "test", "ui_api": "1.0", "layouts": [3]})", "\"layouts\" must be a list of file patterns"},
+	};
+	for (const auto& [text, issue] : manifests)
+	{
+		writeFile(bundleFile("manifest.json"), text);
+		writeFile(bundleFile("components/fan_row.xml"), R"(<component><view extends="lv_obj"/></component>)");
+		restartWithUserBundles();
+
+		ASSERT_EQ(UI::Xml::getIssues().size(), 1u) << text;
+		EXPECT_NE(UI::Xml::getIssues()[0].message.find(issue), std::string::npos)
+			<< text << ": " << UI::Xml::getIssues()[0].message;
+		EXPECT_EQ(UI::Xml::findComponent("fan_row")->bundle, "duetscreen") << text;
+	}
+}
+
 TEST_F(TestXmlUi, DoubleStarFolderFindsComponentsInEveryFolderBelow)
 {
 	writeFile(bundleFile("manifest.json"), R"({"id": "test", "ui_api": "1.0", "components": ["components/**/*.xml"]})");

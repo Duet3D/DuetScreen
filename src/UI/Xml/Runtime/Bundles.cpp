@@ -4,6 +4,7 @@
 
 #include "Bundles.h"
 #include "Debug.h"
+#include "JsonFields.h"
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/View/XmlPresenter.h"
 #include "XmlUi.h"
@@ -216,8 +217,33 @@ namespace UI::Xml::Bundles
 					return;
 				}
 
-				const std::string id = manifest.value("id", dir.filename().string());
-				const std::string api = manifest.value("ui_api", "");
+				const std::optional<std::string> idField =
+					JsonFields::field<std::string>(manifest, "id", dir.filename().string());
+				const std::optional<std::string> apiField = JsonFields::field<std::string>(manifest, "ui_api", "");
+				if (!idField || !apiField)
+				{
+					addIssue(manifestPath, !idField ? "\"id\" must be text" : "\"ui_api\" must be text, e.g. \"1.0\"");
+					return;
+				}
+				// The patterns each kind of file the bundle holds matches
+				using Patterns = std::optional<std::vector<std::string>>;
+				const Patterns themes = JsonFields::field<std::vector<std::string>>(manifest, "themes", {});
+				const Patterns components = JsonFields::field<std::vector<std::string>>(manifest, "components", {});
+				const Patterns widgets = JsonFields::field<std::vector<std::string>>(manifest, "widgets", {});
+				const Patterns layouts = JsonFields::field<std::vector<std::string>>(manifest, "layouts", {});
+				for (const auto& [kind, list] : {std::pair{"themes", &themes},
+												 std::pair{"components", &components},
+												 std::pair{"widgets", &widgets},
+												 std::pair{"layouts", &layouts}})
+				{
+					if (!*list)
+					{
+						addIssue(manifestPath, fmt::format("\"{:s}\" must be a list of file patterns", kind));
+						return;
+					}
+				}
+				const std::string& id = *idField;
+				const std::string& api = *apiField;
 				int major = -1;
 				std::sscanf(api.c_str(), "%d", &major);
 				if (major != UI_API_VERSION_MAJOR)
@@ -232,28 +258,28 @@ namespace UI::Xml::Bundles
 
 				LOG_INFO("Loading UI bundle '{:s}' from {:s}", id, dir.string());
 				m_bundleFiles.clear();
-				for (const auto& pattern : manifest.value("themes", std::vector<std::string>{}))
+				for (const auto& pattern : *themes)
 				{
 					for (const auto& file : expand(dir, pattern))
 					{
 						loadTheme(file);
 					}
 				}
-				for (const auto& pattern : manifest.value("components", std::vector<std::string>{}))
+				for (const auto& pattern : *components)
 				{
 					for (const auto& file : expand(dir, pattern))
 					{
 						loadComponent(file, id);
 					}
 				}
-				for (const auto& pattern : manifest.value("widgets", std::vector<std::string>{}))
+				for (const auto& pattern : *widgets)
 				{
 					for (const auto& file : expand(dir, pattern))
 					{
 						loadWidget(file, id);
 					}
 				}
-				for (const auto& pattern : manifest.value("layouts", std::vector<std::string>{}))
+				for (const auto& pattern : *layouts)
 				{
 					for (const auto& file : expand(dir, pattern))
 					{

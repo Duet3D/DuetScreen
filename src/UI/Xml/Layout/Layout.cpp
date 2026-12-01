@@ -3,6 +3,7 @@
  */
 
 #include "Layout.h"
+#include "UI/Xml/Runtime/JsonFields.h"
 #include <algorithm>
 #include <fmt/format.h>
 #include <set>
@@ -26,8 +27,7 @@ namespace UI::Xml
 		/** `json[key]` as an int if it is one, else `fallback` */
 		int32_t intOf(const nlohmann::json& json, const char* key, int32_t fallback)
 		{
-			const auto it = json.find(key);
-			return it != json.end() && it->is_number_integer() ? it->get<int32_t>() : fallback;
+			return JsonFields::field<int32_t>(json, key, fallback).value_or(fallback);
 		}
 
 		/**
@@ -127,7 +127,7 @@ namespace UI::Xml
 		}
 		layout.slot = slot->get<std::string>();
 
-		const std::string kind = json.value("kind", "");
+		const std::string kind = JsonFields::field<std::string>(json, "kind", "").value_or("");
 		if (kind == kindName(LayoutKind::Free))
 		{
 			layout.kind = LayoutKind::Free;
@@ -138,7 +138,13 @@ namespace UI::Xml
 				error = "a free layout's \"width\" and \"height\" must give its area, in pixels";
 				return std::nullopt;
 			}
-			layout.snap = json.value("snap", true);
+			const std::optional<bool> snap = JsonFields::field<bool>(json, "snap", true);
+			if (!snap)
+			{
+				error = "\"snap\" must be true or false";
+				return std::nullopt;
+			}
+			layout.snap = *snap;
 		}
 		else if (kind == kindName(LayoutKind::Strip))
 		{
@@ -176,14 +182,26 @@ namespace UI::Xml
 				error = "each item must be an object naming its \"widget\"";
 				return std::nullopt;
 			}
+			const std::optional<std::string> id = JsonFields::field<std::string>(entry, "id", "");
+			if (!id)
+			{
+				error = "each item's \"id\" must be text";
+				return std::nullopt;
+			}
+			const std::optional<bool> locked = JsonFields::field<bool>(entry, "locked", false);
+			if (!locked)
+			{
+				error = "each item's \"locked\" must be true or false";
+				return std::nullopt;
+			}
 			LayoutItem item;
-			item.id = entry.value("id", "");
+			item.id = *id;
 			item.widget = entry["widget"].get<std::string>();
 			item.x = intOf(entry, "x", item.x);
 			item.y = intOf(entry, "y", item.y);
 			item.w = intOf(entry, "w", item.w);
 			item.h = intOf(entry, "h", item.h);
-			item.locked = entry.value("locked", false);
+			item.locked = *locked;
 			const auto settings = entry.find("settings");
 			if (settings != entry.end() && settings->is_object())
 			{

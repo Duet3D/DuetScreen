@@ -4,6 +4,7 @@
 
 #include "LayoutLibrary.h"
 #include "LayoutStore.h"
+#include "UI/Xml/Runtime/JsonFields.h"
 #include <algorithm>
 #include <cctype>
 #include <fmt/format.h>
@@ -103,7 +104,7 @@ namespace UI::Xml::LayoutLibrary
 		std::stringstream text;
 		text << file.rdbuf();
 		const nlohmann::json json = nlohmann::json::parse(text.str(), nullptr, false, true);
-		if (json.is_discarded() || !json.is_object() || json.value("format", 0) != FORMAT ||
+		if (json.is_discarded() || !json.is_object() || JsonFields::field<int32_t>(json, "format", 0) != FORMAT ||
 			!json.contains("layouts") || !json["layouts"].is_array())
 		{
 			error = fmt::format("layout \"{:s}\" isn't a saved layout this firmware reads", name);
