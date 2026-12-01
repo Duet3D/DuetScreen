@@ -23,8 +23,9 @@ namespace Comm
 	/** Why a reply can't be used */
 	struct ReplyError
 	{
-		int32_t code = 0;	 // The firmware's "err", or 0 if the reply wasn't what was expected
-		std::string message; // What was wrong, for the log
+		int32_t code = 0;		 // The firmware's "err", or 0 if the reply wasn't what was expected
+		std::string message;	 // What was wrong, for the log
+		bool unanswered = false; // No reply came (none in time, the connection closed): asking again may get one
 	};
 
 	/** One item of a folder */

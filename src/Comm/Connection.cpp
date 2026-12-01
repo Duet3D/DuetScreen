@@ -299,7 +299,7 @@ namespace Comm
 				ZoneScopedN("ask_cb");
 				if (m_state != State::connected || !m_link)
 				{
-					handler(std::unexpected(ReplyError{.message = "not connected to the printer"}));
+					handler(std::unexpected(ReplyError{.message = "not connected to the printer", .unanswered = true}));
 					return;
 				}
 				ask(*m_link, std::move(handler));

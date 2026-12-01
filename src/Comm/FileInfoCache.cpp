@@ -542,12 +542,15 @@ namespace Comm
 												return; // forgotten
 											}
 										}
-										const auto fail = [&](std::string_view why)
+										// `again`: the printer didn't answer, so it may yet, when the image is next
+										// wanted
+										const auto fail = [&](std::string_view why, bool again = false)
 										{
 											LOG_WARN("No thumbnail for {:s}: {:s}", fetch->job.path, why);
 											fetch->writer->finish();
 											std::error_code error;
 											std::filesystem::remove(fetch->temporary, error);
+											if (!again)
 											{
 												std::lock_guard lock(m_mutex);
 												m_failed.insert(fetch->image.string());
@@ -556,7 +559,7 @@ namespace Comm
 										};
 										if (!piece)
 										{
-											fail(piece.error().message);
+											fail(piece.error().message, piece.error().unanswered);
 											return;
 										}
 										if (piece->offset != offset)

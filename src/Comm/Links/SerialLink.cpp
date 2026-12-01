@@ -39,7 +39,7 @@ namespace Comm
 		/** Why a request still waiting when the link closed has no reply */
 		ReplyError closedError()
 		{
-			return ReplyError{.message = "the connection closed"};
+			return ReplyError{.message = "the connection closed", .unanswered = true};
 		}
 	} // namespace
 
@@ -388,8 +388,9 @@ namespace Comm
 		const std::optional<uint32_t> line = sendLine(command);
 		if (!line)
 		{
-			handler(std::unexpected(m_closed ? closedError()
-											 : ReplyError{.message = fmt::format("couldn't send {:s}", command)}));
+			handler(std::unexpected(
+				m_closed ? closedError()
+						 : ReplyError{.message = fmt::format("couldn't send {:s}", command), .unanswered = true}));
 			return;
 		}
 		// The acknowledgement goes on the command's channel: only there does its reply follow the command
@@ -456,7 +457,8 @@ namespace Comm
 		for (Pending& request : expired)
 		{
 			LOG_WARN("No reply to \"{:s}\"", request.command);
-			request.handler(std::unexpected(ReplyError{.message = fmt::format("no reply to {:s}", request.command)}));
+			request.handler(std::unexpected(
+				ReplyError{.message = fmt::format("no reply to {:s}", request.command), .unanswered = true}));
 		}
 	}
 
@@ -516,8 +518,9 @@ namespace Comm
 		const std::optional<uint32_t> line = sendLine(command, channel);
 		if (!line)
 		{
-			handler(std::unexpected(m_closed ? closedError()
-											 : ReplyError{.message = fmt::format("couldn't send {:s}", command)}));
+			handler(std::unexpected(
+				m_closed ? closedError()
+						 : ReplyError{.message = fmt::format("couldn't send {:s}", command), .unanswered = true}));
 			return;
 		}
 		m_pending.emplace(*line,

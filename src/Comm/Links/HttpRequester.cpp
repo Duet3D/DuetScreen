@@ -19,13 +19,13 @@ namespace Comm
 		/** Why a request given up by close() has no response */
 		ReplyError closedError()
 		{
-			return ReplyError{.message = "the connection closed"};
+			return ReplyError{.message = "the connection closed", .unanswered = true};
 		}
 
 		/** Why a request has no response, for want of one */
 		ReplyError noResponse()
 		{
-			return ReplyError{.message = "no response from the printer"};
+			return ReplyError{.message = "no response from the printer", .unanswered = true};
 		}
 
 		/** How much of a file is read and sent at a time */

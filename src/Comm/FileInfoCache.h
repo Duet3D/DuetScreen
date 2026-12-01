@@ -163,13 +163,13 @@ namespace Comm
 		/** Keep `info` with the printer's files */
 		void save(const FileInfo& info) const;
 
-		mutable TracyLockable(std::mutex, m_mutex);			 // Guards everything below
-		std::unordered_map<std::string, FileInfo> m_infos;	 // What is known, by full path
-		std::string m_loadedFor;							 // The printer whose kept files m_infos holds
-		std::unordered_set<std::string> m_failed;			 // Images that couldn't be fetched: not asked for again
-		std::deque<Job> m_jobs;								 // Waiting, next first
-		std::optional<Job> m_running;						 // Asked for and not yet answered
-		bool m_startScheduled = false;						 // startNext() is due later (while printing)
+		mutable TracyLockable(std::mutex, m_mutex);		   // Guards everything below
+		std::unordered_map<std::string, FileInfo> m_infos; // What is known, by full path
+		std::string m_loadedFor;						   // The printer whose kept files m_infos holds
+		std::unordered_set<std::string> m_failed;		   // Images the printer couldn't give, or that couldn't be kept
+		std::deque<Job> m_jobs;							   // Waiting, next first
+		std::optional<Job> m_running;					   // Asked for and not yet answered
+		bool m_startScheduled = false;					   // startNext() is due later (while printing)
 		std::chrono::steady_clock::time_point m_lastStarted; // When the last job started
 		uint64_t m_generation = 0;			   // Counts forget()s: answers to what was forgotten are dropped
 		std::filesystem::path m_keptRoot;	   // Where each printer's folder is
