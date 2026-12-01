@@ -6,7 +6,7 @@
  *
  *   - urgent:  sent at once, ahead of everything and whatever is in flight (an emergency stop)
  *   - normal:  a few at a time, in turn (the object model, file information, thumbnails)
- *   - ordered: one at a time, so they arrive in the order sent (DSF's G-code)
+ *   - ordered: one at a time, so they arrive in the order sent (G-code)
  *   - slow:    one at a time (files coming or going), so they never hold up the other lanes, and the printer is still
  *              heard from, and G-code still sent, meanwhile
  *

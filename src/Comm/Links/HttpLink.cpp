@@ -138,16 +138,21 @@ namespace Comm
 		ZoneScoped;
 		hv::QueryParams query;
 		query["gcode"] = gcode;
-		m_http.getJson("/rr_gcode",
-					   std::move(query),
-					   [gcode = std::string(gcode)](std::expected<OM::Node, ReplyError> json)
-					   {
-						   ZoneScopedN("sendGcode_cb");
-						   if (!json)
-						   {
-							   LOG_ERROR("Failed to send \"{:s}\": {:s}", gcode, json.error().message);
-						   }
-					   });
+		// One at a time: two in flight on two connections could reach the Duet in either order
+		m_http.send({.path = "/rr_gcode",
+					 .query = std::move(query),
+					 .timeout = HTTP_TIMEOUT,
+					 .lane = HttpRequester::Lane::ordered},
+					[gcode = std::string(gcode)](const HttpRequester::Response& response)
+					{
+						ZoneScopedN("sendGcode_cb");
+						const auto json = HttpRequester::text(response).and_then([](const std::string& body)
+																				 { return HttpRequester::json(body); });
+						if (!json)
+						{
+							LOG_ERROR("Failed to send \"{:s}\": {:s}", gcode, json.error().message);
+						}
+					});
 	}
 
 	void HttpLink::emergencyStop()

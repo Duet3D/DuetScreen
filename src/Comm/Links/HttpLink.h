@@ -5,8 +5,9 @@
  * rr_connect for a session, rr_model for the object model, rr_gcode and rr_reply for G-code and its responses,
  * rr_filelist, rr_fileinfo, rr_thumbnail, rr_download, rr_upload and rr_delete for files.
  *
- * Only a couple of requests are in flight at once (RepRapFirmware has only a few HTTP sessions), with files coming
- * and going in a lane of their own and an emergency stop ahead of everything (see HttpRequester.h).
+ * Only a couple of requests are in flight at once (RepRapFirmware has only a few HTTP sessions), with G-code sent one
+ * request at a time so it arrives in order, files coming and going in a lane of their own and an emergency stop ahead
+ * of everything (see HttpRequester.h).
  *
  * A Duet with an SBC answers rr_connect too (DSF emulates it), and says so: the connection then talks to it through
  * DSF's own API instead (DsfLink.h).
