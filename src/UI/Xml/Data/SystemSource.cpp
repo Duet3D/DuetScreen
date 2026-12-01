@@ -9,6 +9,7 @@
 #include "i18n/i18n.h"
 #include "utils/UnitSystem.h"
 #include "utils/UpgradeHelper.h"
+#include "utils/utils.h"
 #include "version.h"
 #include <filesystem>
 
@@ -66,20 +67,17 @@ namespace UI::Xml
 		cacheSize = 10uz * 1024uz;				 // 10 KB
 		cacheFiles = 100u;
 #else
-		const auto space = std::filesystem::space("/");
-		total = space.capacity;
-		used = space.capacity - space.available;
-		if (std::filesystem::exists(NVS_FOLDER))
+		// Error codes: what can't be looked at (a failing SD card), or goes while it is measured, isn't counted
+		std::error_code ec;
+		const auto space = std::filesystem::space("/", ec);
+		if (!ec)
 		{
-			for (const auto& entry : std::filesystem::recursive_directory_iterator(NVS_FOLDER))
-			{
-				if (entry.is_regular_file())
-				{
-					cacheSize += entry.file_size();
-					cacheFiles++;
-				}
-			}
+			total = space.capacity;
+			used = space.capacity - space.available;
 		}
+		const utils::FolderSize cache = utils::folderSize(NVS_FOLDER);
+		cacheSize = cache.bytes;
+		cacheFiles = cache.files;
 #endif
 		m_storageInfo.set(_("settings.storage_info_format",
 							Units::formatBytes(used),

@@ -9,6 +9,7 @@
 #define JNI_LOGIC_UTILS_H_
 
 #include <cstdarg>
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -51,6 +52,19 @@ namespace utils
 	std::string toUpper(std::string_view text);
 
 	std::string readFileToString(std::filesystem::path file);
+
+	/** How much a folder holds (see folderSize()) */
+	struct FolderSize
+	{
+		std::uintmax_t bytes = 0; // Total size of its files
+		size_t files = 0;		  // How many files
+	};
+
+	/**
+	 * The size of the files in `folder` and every folder below it (not through links to folders). What can't be
+	 * looked at (a failing SD card), or goes while it is measured, isn't counted; nothing throws.
+	 */
+	FolderSize folderSize(const std::filesystem::path& folder);
 } // namespace utils
 
 #endif /* JNI_LOGIC_UTILS_H_ */

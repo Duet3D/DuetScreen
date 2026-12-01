@@ -3,6 +3,10 @@
 
 #include "Debug.h"
 #include "utils/utils.h"
+#include <filesystem>
+#include <fmt/format.h>
+#include <fstream>
+#include <unistd.h>
 
 TEST(Utils, BoundInt)
 {
@@ -70,4 +74,31 @@ TEST(Utils, ToUpper)
 	EXPECT_EQ(utils::toUpper("niño, œuvre, łódź"), "NIÑO, ŒUVRE, ŁÓDŹ");
 	EXPECT_EQ(utils::toUpper("Straße 2 °C"), "STRAßE 2 °C") << "ß has no capital here";
 	EXPECT_EQ(utils::toUpper("日本"), "日本") << "other scripts are left as they are";
+}
+
+TEST(Utils, FolderSizeCountsWhatCanBeLookedAt)
+{
+	namespace fs = std::filesystem;
+	const fs::path folder = fs::temp_directory_path() / fmt::format("duetscreen-folder-size-{:d}", getpid());
+	fs::remove_all(folder);
+	fs::create_directories(folder / "below");
+	fs::create_directories(folder / "unread");
+	std::ofstream(folder / "three") << "abc";
+	std::ofstream(folder / "below" / "five") << "abcde";
+	std::ofstream(folder / "unread" / "seven") << "abcdefg";
+	// A link to itself can't be looked at (ELOOP), nor can a folder that can't be read (EACCES), as files on a
+	// failing SD card can't (EIO)
+	fs::create_symlink("loop", folder / "loop");
+	fs::permissions(folder / "unread", fs::perms::none);
+
+	utils::FolderSize size;
+	EXPECT_NO_THROW(size = utils::folderSize(folder));
+	EXPECT_EQ(size.bytes, 8u);
+	EXPECT_EQ(size.files, 2u);
+
+	// A folder that isn't there holds nothing
+	EXPECT_EQ(utils::folderSize(folder / "none").files, 0u);
+
+	fs::permissions(folder / "unread", fs::perms::owner_all);
+	fs::remove_all(folder);
 }

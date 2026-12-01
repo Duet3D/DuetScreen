@@ -171,6 +171,35 @@ namespace utils
 		return buffer.str();
 	}
 
+	FolderSize folderSize(const std::filesystem::path& folder)
+	{
+		FolderSize size;
+		std::error_code ec;
+		// A folder at a time, so one that can't be read leaves out only what is in it
+		for (auto it = std::filesystem::directory_iterator(folder, ec);
+			 !ec && it != std::filesystem::directory_iterator();
+			 it.increment(ec))
+		{
+			std::error_code lookError;
+			if (it->is_directory(lookError) && !it->is_symlink(lookError))
+			{
+				const FolderSize below = folderSize(it->path());
+				size.bytes += below.bytes;
+				size.files += below.files;
+			}
+			else if (it->is_regular_file(lookError))
+			{
+				const std::uintmax_t bytes = it->file_size(lookError);
+				if (!lookError)
+				{
+					size.bytes += bytes;
+					size.files++;
+				}
+			}
+		}
+		return size;
+	}
+
 	namespace
 	{
 		/** The capital of code point `c`, or `c` if it has none here (see toUpper()) */
