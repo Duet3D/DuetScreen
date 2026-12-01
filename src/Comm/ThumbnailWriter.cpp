@@ -32,7 +32,13 @@ namespace Comm
 		{
 			return false;
 		}
-		std::filesystem::create_directories(path.parent_path());
+		std::error_code error;
+		std::filesystem::create_directories(path.parent_path(), error);
+		if (error)
+		{
+			LOG_WARN("Couldn't make {:s} for a thumbnail: {:s}", path.parent_path().string(), error.message());
+			return false;
+		}
 		m_qoiFormat = info.format == "qoi";
 		m_width = info.width;
 		m_height = info.height;

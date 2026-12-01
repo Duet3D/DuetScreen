@@ -141,7 +141,13 @@ namespace Comm
 			{
 				error.clear();
 				std::filesystem::copy_file(from, to, std::filesystem::copy_options::overwrite_existing, error);
-				std::filesystem::remove(from);
+				// Copied, it is moved, even if what is left behind can't be removed
+				std::error_code removeError;
+				std::filesystem::remove(from, removeError);
+				if (removeError)
+				{
+					LOG_WARN("Couldn't remove {:s}: {:s}", from.string(), removeError.message());
+				}
 			}
 			return !error;
 		}
