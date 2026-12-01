@@ -341,15 +341,6 @@ TEST_F(TestOmTree, TheSchemaListsEveryFieldOfTheRecordedResponses)
 		"job.build.m486Names", "job.build.m486Numbers", "seqs", "state.thisActive", "volumes[].partitionSize"};
 	OM::Schema schema;
 	ASSERT_TRUE(schema.load("assets/object_model/schema.json"));
-	load_model_data_from_file("tests/object_model/5_axis/model_all_d99f.json");
-	for (const auto& folder : {"5_axis", "test_bench", "job", "m291"})
-	{
-		for (const auto& entry : std::filesystem::directory_iterator(std::string("tests/object_model/") + folder))
-		{
-			load_model_data_from_file(entry.path().string());
-		}
-	}
-
 	std::set<std::string> missing;
 	std::function<void(const Node&, const Path&, const std::string&)> walk;
 	walk = [&](const Node& node, const Path& path, const std::string& written)
@@ -372,7 +363,18 @@ TEST_F(TestOmTree, TheSchemaListsEveryFieldOfTheRecordedResponses)
 				walk(child, path.field(name), written.empty() ? std::string(name) : written + "." + std::string(name));
 			});
 	};
+	// Each response is looked at as it is loaded: a later one can replace an object, taking fields an earlier one
+	// gave, and the files come in whatever order the filesystem lists them
+	load_model_data_from_file("tests/object_model/5_axis/model_all_d99f.json");
 	walk(Tree::get().root(), Path(), "");
+	for (const auto& folder : {"5_axis", "test_bench", "job", "m291"})
+	{
+		for (const auto& entry : std::filesystem::directory_iterator(std::string("tests/object_model/") + folder))
+		{
+			load_model_data_from_file(entry.path().string());
+			walk(Tree::get().root(), Path(), "");
+		}
+	}
 	EXPECT_EQ(missing, unlisted);
 }
 
