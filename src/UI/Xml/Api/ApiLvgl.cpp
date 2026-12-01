@@ -118,11 +118,14 @@ namespace UI::Xml::Api
 	{
 		std::vector<std::filesystem::path> files;
 		std::error_code listError;
-		for (const auto& entry : std::filesystem::directory_iterator(dir, listError))
+		// increment() with the error code: a range-for's ++ throws when the folder can't be read on
+		for (auto it = std::filesystem::directory_iterator(dir, listError);
+			 !listError && it != std::filesystem::directory_iterator();
+			 it.increment(listError))
 		{
-			if (entry.path().extension() == ".xml")
+			if (it->path().extension() == ".xml")
 			{
-				files.push_back(entry.path());
+				files.push_back(it->path());
 			}
 		}
 		if (listError)
