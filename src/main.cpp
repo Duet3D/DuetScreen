@@ -119,7 +119,8 @@ int main(int argc, char** argv)
 
 	{
 		ZoneScopedN("Comm::init");
-		std::filesystem::create_directories("/tmp/thumbnails");
+		std::error_code ec; // If it can't be made, thumbnails aren't kept (FileInfoCache tries again for each)
+		std::filesystem::create_directories("/tmp/thumbnails", ec);
 		OM::Followers::start();
 		Comm::usbInit();
 	}

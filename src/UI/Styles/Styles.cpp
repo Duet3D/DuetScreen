@@ -1243,13 +1243,22 @@ namespace UI::Themes
 	{
 		ZoneScoped;
 		std::vector<std::string> sets;
-		for (const auto& entry : std::filesystem::directory_iterator(ASSETS_FOLDER "icons/"))
+		// Error codes: an icon set that can't be looked at (a failing SD card) is left out, not a crash
+		std::error_code ec;
+		for (auto it = std::filesystem::directory_iterator(ASSETS_FOLDER "icons/", ec);
+			 !ec && it != std::filesystem::directory_iterator();
+			 it.increment(ec))
 		{
-			if (!entry.is_directory())
+			std::error_code typeError;
+			if (!it->is_directory(typeError))
 				continue;
-			if (entry.path().filename() == "examples" || entry.path().filename() == "hardware_test")
+			if (it->path().filename() == "examples" || it->path().filename() == "hardware_test")
 				continue;
-			sets.push_back(entry.path().filename().string());
+			sets.push_back(it->path().filename().string());
+		}
+		if (ec)
+		{
+			LOG_ERROR("Couldn't read all of " ASSETS_FOLDER "icons/: {:s}", ec.message());
 		}
 		// The default first, then the others by name: directories are listed in no particular order
 		std::sort(sets.begin(),
@@ -1280,7 +1289,8 @@ namespace UI::Themes
 	{
 		ZoneScoped;
 		std::string path = getIconPath(icon_name);
-		return std::filesystem::exists(path);
+		std::error_code ec; // One that can't be looked at (a failing SD card) isn't there to show
+		return std::filesystem::exists(path, ec);
 	}
 
 #if DEBUG_BORDERS

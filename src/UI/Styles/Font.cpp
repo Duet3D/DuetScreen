@@ -68,14 +68,18 @@ namespace UI::FontManager
 		LOG_INFO("Initializing Font Manager...");
 		s_fontManager = lv_font_manager_create(8);
 
-		std::filesystem::directory_iterator dir_iter(FONTS_FOLDER);
-		for (const auto& entry : dir_iter)
+		// Error codes: a font that can't be looked at (a failing SD card) is left out, not a crash at startup
+		std::error_code ec;
+		for (auto it = std::filesystem::directory_iterator(FONTS_FOLDER, ec);
+			 !ec && it != std::filesystem::directory_iterator();
+			 it.increment(ec))
 		{
-			if (!entry.is_regular_file())
+			std::error_code typeError;
+			if (!it->is_regular_file(typeError))
 			{
 				continue;
 			}
-			const auto& path = entry.path();
+			const auto& path = it->path();
 			const std::string name = path.stem().string();
 
 			bool success = false;
@@ -103,6 +107,10 @@ namespace UI::FontManager
 
 			LOG_VERBOSE("Loaded font: {:s}", name);
 			s_loadedFontNames.push_back(name);
+		}
+		if (ec)
+		{
+			LOG_ERROR("Couldn't read all of {:s}: {:s}", FONTS_FOLDER, ec.message());
 		}
 
 		std::string selected_font(StorageHelper::getData(ID_FONT));

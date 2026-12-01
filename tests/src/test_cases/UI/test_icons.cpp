@@ -8,12 +8,15 @@
 #include "Configuration.h"
 #include "UI/Styles/Styles.h"
 #include <filesystem>
+#include <fmt/format.h>
 #include <fstream>
 #include <gtest/gtest.h>
 #include <regex>
 #include <set>
 #include <sstream>
 #include <string>
+#include <unistd.h>
+#include <vector>
 
 namespace
 {
@@ -105,6 +108,17 @@ TEST(TestIcons, EverySetHasTheSameIcons)
 	{
 		EXPECT_EQ(icons(set), expected) << "icon set " << set << " differs from " << DEFAULT_ICON_SET;
 	}
+}
+
+TEST(TestIcons, AnIconSetThatCantBeLookedAtIsLeftOut)
+{
+	// A link to itself can't be looked at (ELOOP), as a folder on a failing SD card can't (EIO)
+	const std::filesystem::path loop = fmt::format("assets/icons/loop-{:d}", getpid());
+	std::filesystem::create_symlink(loop.filename(), loop);
+	std::vector<std::string> sets;
+	EXPECT_NO_THROW(sets = UI::Themes::getIconSets());
+	std::filesystem::remove(loop);
+	EXPECT_EQ(sets, UI::Themes::getIconSets());
 }
 
 TEST(TestIcons, EveryIconTheUiNamesIsInEverySet)

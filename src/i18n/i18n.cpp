@@ -80,29 +80,38 @@ namespace i18n
 		ZoneScoped;
 		LOG_DBG("Refreshing language files...");
 		s_languages.clear();
-		std::ranges::for_each(std::filesystem::directory_iterator(LANG_DIR),
-							  [](const auto& entry)
-							  {
-								  auto& path = entry.path();
-								  if (entry.is_regular_file() && path.extension() == LANG_FILE_EXT)
-								  {
-									  std::string lang_code = path.stem().string();
-									  nlohmann::json contents = parseLanguageFile(path);
-									  if (contents.is_null())
-									  {
-										  LOG_DBG("Skipping invalid language file: {:s}", path.c_str());
-										  return;
-									  }
+		// Error codes: a language file that can't be looked at (a failing SD card) is left out, not a crash
+		std::error_code ec;
+		for (auto it = std::filesystem::directory_iterator(LANG_DIR, ec);
+			 !ec && it != std::filesystem::directory_iterator();
+			 it.increment(ec))
+		{
+			const auto& path = it->path();
+			std::error_code typeError;
+			if (path.extension() != LANG_FILE_EXT || !it->is_regular_file(typeError))
+			{
+				continue;
+			}
+			std::string lang_code = path.stem().string();
+			nlohmann::json contents = parseLanguageFile(path);
+			if (contents.is_null())
+			{
+				LOG_DBG("Skipping invalid language file: {:s}", path.c_str());
+				continue;
+			}
 
-									  std::string readable = getLanguageReadableName(contents);
-									  if (readable.empty())
-									  {
-										  LOG_WARN("Language file {:s} missing readable name, skipping", path.c_str());
-										  return;
-									  }
-									  s_languages[lang_code] = readable;
-								  }
-							  });
+			std::string readable = getLanguageReadableName(contents);
+			if (readable.empty())
+			{
+				LOG_WARN("Language file {:s} missing readable name, skipping", path.c_str());
+				continue;
+			}
+			s_languages[lang_code] = readable;
+		}
+		if (ec)
+		{
+			LOG_ERROR("Couldn't read all of {:s}: {:s}", LANG_DIR, ec.message());
+		}
 	}
 
 	const std::map<language_code_t, language_readable_t>& getAvailableLanguages()
@@ -120,7 +129,8 @@ namespace i18n
 		ZoneScoped;
 		LOG_INFO("Setting language to {:s}", lang);
 		std::filesystem::path lang_file = fmt::format(LANG_DIR "/{:s}" LANG_FILE_EXT, lang);
-		if (!std::filesystem::exists(lang_file))
+		std::error_code ec;
+		if (!std::filesystem::exists(lang_file, ec))
 		{
 			LOG_ERROR("Language file not found: {:s}", lang);
 			return false;
