@@ -4,7 +4,8 @@
  * Reading the fields of a bundle's JSON files (its manifest, widget files and layout files) the one way: a field may
  * be missing, or there with the wrong type, as a file edited by hand or restored from a backup may well have it.
  * nlohmann's value() throws when a field is there with another type; field() says so instead, so the file can be
- * reported as a load issue.
+ * reported as a load issue. A whole number too big for its field counts as another type, not as the value get() would
+ * cut it down to.
  */
 
 #pragma once
@@ -16,11 +17,12 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace UI::Xml::JsonFields
 {
-	/** Whether `json` holds a T: text, a whole number, true or false, or a list of text */
+	/** Whether `json` holds a T: text, a whole number that fits in T, true or false, or a list of text */
 	template <typename T>
 	bool holds(const nlohmann::json& json)
 	{
@@ -40,7 +42,12 @@ namespace UI::Xml::JsonFields
 		else
 		{
 			static_assert(std::is_integral_v<T>, "a field is text, a whole number, true or false, or a list of text");
-			return json.is_number_integer();
+			// One too big for T would be cut down to another value by get<T>()
+			if (json.is_number_unsigned())
+			{
+				return std::in_range<T>(json.get<uint64_t>());
+			}
+			return json.is_number_integer() && std::in_range<T>(json.get<int64_t>());
 		}
 	}
 

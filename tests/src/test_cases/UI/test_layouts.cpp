@@ -336,6 +336,15 @@ TEST_F(TestLayouts, LayoutFieldsOfTheWrongTypeAreRejected)
 	EXPECT_FALSE(Layout::fromJson(
 		json(R"({"format": 1, "slot": "s", "kind": "strip", "items": [{"widget": "fan", "locked": "no"}]})"), error));
 	EXPECT_EQ(error, "each item's \"locked\" must be true or false");
+
+	// A whole number too big for its field is no more one of its values than text is
+	EXPECT_FALSE(Layout::fromJson(json(R"({"format": 4294967297, "slot": "s", "kind": "strip", "items": []})"), error))
+		<< "not format 1";
+	const auto layout = Layout::fromJson(json(R"({"format": 1, "slot": "s", "kind": "free", "width": 900,
+		"height": 500, "items": [{"id": "a", "widget": "fan", "w": 4294967396, "h": 100}]})"),
+										 error);
+	ASSERT_TRUE(layout) << error;
+	EXPECT_EQ(layout->items[0].w, LayoutItem{}.w) << "not 100: as if it weren't given, as any width that isn't one";
 }
 
 TEST_F(TestLayouts, RepairMovesOverlappingWidgetsAndKeepsThemInTheArea)
