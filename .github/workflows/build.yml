@@ -25,6 +25,10 @@ jobs:
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        # Steps in a container job run under sh unless told otherwise; the scripts use bash features
+        shell: bash
     env:
       # Jobs run as root inside the container, which Buildroot refuses without this
       FORCE_UNSAFE_CONFIGURE: 1
@@ -228,7 +232,6 @@ jobs:
           DUETSCREEN_SRC="../DuetScreen" DUETSCREEN_PRESET="T113-Release" make
 
       - name: Prepare artifacts
-        shell: bash
         run: |
           mkdir artifacts
           cp ./buildroot-duetscreen/output/images/sdcard.img ./artifacts/
@@ -244,7 +247,6 @@ jobs:
           DUETSCREEN_SRC="../DuetScreen" DUETSCREEN_PRESET="T113-Release_with_profiling" make duetscreen-reconfigure
 
       - name: Add profiling artifact
-        shell: bash
         run: |
           cd DuetScreen
           scripts/create_upgrade.py
