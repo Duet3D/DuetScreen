@@ -64,7 +64,7 @@ The image installs the Python requirements into `/opt/venv`, which the image put
 
 If a folder named `buildroot-duetscreen` exists in the parent directory of this repository, the devcontainer setup automatically bind mounts it at `/workspaces/buildroot-duetscreen`.
 
-The scripts find it there (the image sets `BUILDROOT_WORKSPACE`), and the remote debug configurations through `${config:buildroot_path}`, which is set to `/workspaces/buildroot-duetscreen`.
+The scripts find it there, beside this repository, and the remote debug configurations through `${config:buildroot_path}`, which is set to `/workspaces/buildroot-duetscreen`.
 
 If the sibling checkout is missing, `buildroot_path` still points at `/workspaces/buildroot-duetscreen`, which will not exist. The T113 build, deploy and remote debug tasks then fail with an error about a missing working directory. The post-create step prints a warning when this happens — clone `buildroot-duetscreen` next to this repository and rebuild the devcontainer to fix it.
 

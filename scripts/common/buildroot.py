@@ -16,7 +16,7 @@ from pathlib import Path
 from common.project import ROOT, run
 
 BUILDROOT = Path(os.environ.get('BUILDROOT_WORKSPACE') or ROOT.parent / 'buildroot-duetscreen')
-"""The Buildroot tree: $BUILDROOT_WORKSPACE, as the devcontainer sets it, else beside this repository."""
+"""The Buildroot tree: $BUILDROOT_WORKSPACE, else beside this repository, as the devcontainer and CI have it."""
 
 DEFCONFIG = 'duet3d_duetscreen_defconfig'
 """The configuration of the screen's firmware."""
