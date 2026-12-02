@@ -26,7 +26,8 @@
         "GitHub.vscode-pull-request-github",
         "redhat.vscode-xml",
         "ms-python.python",
-        "ms-python.autopep8"
+        "ms-python.autopep8",
+        "github.vscode-github-actions"
       ],
       "settings": {
         "buildroot_path": "/workspaces/buildroot-duetscreen",
