@@ -196,18 +196,6 @@ jobs:
           echo "EOF" >> $GITHUB_ENV
           echo "EOF" >> $GITHUB_OUTPUT
       
-      - name: Get Source Branch
-        id: branch
-        working-directory: DuetScreen
-        run: |
-          TAG_SHA=$(git rev-parse ${{ github.ref }})
-          echo "Tag SHA: $TAG_SHA"
-          BRANCHES=$(git branch -r --contains $TAG_SHA)
-          echo "Git branches containing tag:"
-          echo "$BRANCHES"
-          BRANCH=$($BRANCHES | grep -v "HEAD detached" | head -n1 | tr -d '* ' | sed 's/^  origin\///' | xargs)
-          echo "SOURCE_BRANCH=${BRANCH}" >> $GITHUB_ENV
-
       - name: Build DuetScreen
         working-directory: buildroot-duetscreen
         env:
