@@ -1,0 +1,78 @@
+<!--
+  The extruder panel: extrude or retract with the current tool, by the feed distance and at the feed rate chosen
+  below. The buttons are disabled while the tool is too cold or a job is running. In the roomiest arrangement that
+  fits its size (a ds_fit): full (each value between - and +, over its presets), or compact (each a row showing the
+  value, opening its dialog, value_selector_dialogs.xml).
+
+  Data:     source.extruder.* (src/UI/Xml/Data/ExtruderSource.h), shared by every extruder panel
+  Actions:  actions.extruder.extrude, actions.extruder.retract; actions.selector.* for the values, typed on the shared
+            number pad or chosen in their dialogs
+-->
+<component>
+	<styles>
+		<!-- Full, the buttons take three parts of the height to each selector's five; compact, what the rows leave -->
+		<style name="buttons_full" flex_grow="3"/>
+		<style name="buttons_compact" flex_grow="1"/>
+	</styles>
+
+	<view extends="lv_obj" flex_flow="column"
+		  style_flex_main_place="start" style_flex_cross_place="start" style_flex_track_place="start">
+		<!-- What it is in pads it: the card it is in, or (on the Temperature tab) the card it is styled as -->
+		<style name="pad_zero"/>
+		<ds_fit name="controls" arrangements="full compact" must_fit="controls distance_selector feedrate_selector"
+				width="100%" flex_grow="1" flex_flow="column" scrollable="false">
+			<style name="pad_zero"/>
+			<style name="pad_gap"/>
+			<lv_obj name="buttons" width="100%" height="1" style_min_height="56" flex_flow="row" scrollable="false">
+				<style name="pad_zero"/>
+				<style name="pad_gap"/>
+				<style name="buttons_full"/>
+				<bind_style_if name="buttons_compact" cond="fit.compact"/>
+				<ds_button name="retract" translation_tag="tr.extrude.retract" icon="retract.png" width="1"
+						   flex_grow="1" height="100%">
+					<style name="action_btn"/>
+					<bind_state_if_eq subject="source.extruder.retract_usable" state="disabled" ref_value="0"/>
+					<action trigger="clicked" name="actions.extruder.retract"/>
+				</ds_button>
+				<ds_button name="extrude" translation_tag="tr.extrude.extrude" icon="extrude.png" width="1"
+						   flex_grow="1" height="100%">
+					<style name="action_btn"/>
+					<bind_state_if_eq subject="source.extruder.extrude_usable" state="disabled" ref_value="0"/>
+					<action trigger="clicked" name="actions.extruder.extrude"/>
+				</ds_button>
+			</lv_obj>
+
+			<!-- Full: each value between - and +, over its presets -->
+			<value_selector name="distance_selector" selector="extruder.distance" title="source.extruder.distance.title"
+							value="source.extruder.distance.value" choices="source.extruder.distance.choices"
+							width="100%" height="1" flex_grow="5">
+				<bind_flag_if cond="fit.compact" flag="hidden"/>
+			</value_selector>
+			<value_selector name="feedrate_selector" selector="extruder.feedrate" title="source.extruder.feedrate.title"
+							value="source.extruder.feedrate.value" choices="source.extruder.feedrate.choices"
+							width="100%" height="1" flex_grow="5">
+				<bind_flag_if cond="fit.compact" flag="hidden"/>
+			</value_selector>
+
+			<!-- Compact: each a row showing the value, opening its dialog -->
+			<lv_obj name="rows" width="100%" height="content" flex_flow="column" scrollable="false">
+				<style name="setting_group"/>
+				<bind_flag_if cond="fit.full" flag="hidden"/>
+				<ds_setting name="distance_row" bind_title="source.extruder.distance.title">
+					<style name="setting_row_compact"/>
+					<ds_button name="value" bind_text="source.extruder.distance.text">
+						<style name="setting_control"/>
+						<action trigger="clicked" name="actions.selector.open" arg="extruder.distance"/>
+					</ds_button>
+				</ds_setting>
+				<ds_setting name="feedrate_row" bind_title="source.extruder.feedrate.title">
+					<style name="setting_row_compact"/>
+					<ds_button name="value" bind_text="source.extruder.feedrate.text">
+						<style name="setting_control"/>
+						<action trigger="clicked" name="actions.selector.open" arg="extruder.feedrate"/>
+					</ds_button>
+				</ds_setting>
+			</lv_obj>
+		</ds_fit>
+	</view>
+</component>

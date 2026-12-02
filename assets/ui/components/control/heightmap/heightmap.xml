@@ -1,0 +1,173 @@
+<!--
+  The Bed mesh tab, and the `heightmap` widget. On the left, the mesh shown, named above it as the Objects tab names
+  the object being printed, with its colour scale. On the right: probing the bed (G29) and levelling it (G32); the
+  mesh shown, picked from those saved on the printer in a choice dialog, beside whether the printer uses it (Load,
+  Unload); how values are coloured, fixed or the mesh's own range; and the shown mesh's statistics, in the displayed
+  unit (heightmap_statistics.xml). In the roomiest arrangement that fits (a ds_fit): short of room, probing,
+  levelling, the colours and the statistics are a box of rows, the statistics opening their dialog; in a portrait
+  view, under the map, so it is as square as it can be.
+
+  Fields and actions: src/UI/Presenters/Control/Heightmap/HeightmapPresenter.h
+-->
+<component presenter="heightmap">
+	<styles>
+		<!-- Side by side (full, compact): the map takes the width the side column leaves, at least enough to read; in a
+			 portrait view it needs nearly all of it, so it goes over the side column, as square as it can be -->
+		<style name="side_by_side" layout="flex" flex_flow="row"/>
+		<style name="map" width="1" height="100%" flex_grow="1" min_width="340" min_height="240"/>
+		<style name="map_portrait" min_width="90%"/>
+		<style name="side" width="38%" min_width="260" height="100%" flex_grow="0"/>
+		<!-- Compact: holding a box of rows, each opening what it is about, the side column needs less -->
+		<style name="side_compact" width="30%" min_width="200"/>
+		<!-- Stacked: the map over the side column, which is as tall as what it holds; the map the rest -->
+		<style name="stacked" flex_flow="column"/>
+		<style name="map_stacked" width="100%" height="1"/>
+		<style name="side_stacked" width="100%" min_width="0" height="content"/>
+	</styles>
+
+	<view extends="lv_obj" width="100%" height="100%" scrollable="false">
+		<style name="bg_dark"/>
+		<style name="pad_zero"/>
+		<!--
+		  The roomiest arrangement that fits: full (every panel open beside the map), panels (the statistics a row
+		  opening their dialog), compact (beside the map, one box of rows: probing, levelling, the colours and the
+		  statistics), or stacked (compact, under the map). The map mustn't be narrower than its least, nor anything overflow across, nor the side
+		  column scroll.
+		-->
+		<ds_fit name="arrangement" arrangements="full panels compact stacked" must_fit="arrangement.x heightmap.x side"
+				width="100%" height="100%" scrollable="false" style_pad_all="0">
+			<style name="bg_dark"/>
+			<style name="side_by_side"/>
+			<bind_style_if name="stacked" cond="fit.stacked"/>
+
+			<ds_heatmap name="heightmap" bind_surface="presenter.surface" title_tag="tr.heightmap.mesh"
+						title_style="text_emphasis" bind_detail="presenter.file">
+				<style name="map"/>
+				<bind_style_if name="map_portrait" cond="size.portrait"/>
+				<bind_style_if name="map_stacked" cond="fit.stacked"/>
+				<style name="card"/>
+			</ds_heatmap>
+
+			<lv_obj name="side" flex_flow="column" scrollable="false">
+				<style name="side"/>
+				<bind_style_if name="side_compact" cond="fit.compact"/>
+				<bind_style_if name="side_stacked" cond="fit.stacked"/>
+				<style name="card"/>
+				<style name="pad_gap"/>
+
+				<!-- Compact or stacked: probing, levelling, the colours and the statistics, a row each -->
+				<lv_obj name="compact_side" width="100%" height="content" flex_flow="column" scrollable="false">
+					<style name="setting_group"/>
+					<bind_flag_if cond="fit.full or fit.panels" flag="hidden"/>
+					<ds_setting name="probe_row" title_tag="tr.heightmap.probe_bed">
+						<style name="setting_row_compact"/>
+						<ds_button name="mesh_bed_level" translation_tag="tr.heightmap.probe">
+							<style name="action_btn"/>
+							<bind_state_if_eq subject="presenter.levelling_usable" state="disabled" ref_value="0"/>
+							<action trigger="clicked" name="actions.gcode.send" arg="G29"/>
+						</ds_button>
+					</ds_setting>
+					<ds_setting name="level_row" title_tag="tr.heightmap.level_bed">
+						<style name="setting_row_compact"/>
+						<ds_button name="true_bed_level" translation_tag="tr.heightmap.level">
+							<bind_state_if_eq subject="presenter.levelling_usable" state="disabled" ref_value="0"/>
+							<action trigger="clicked" name="actions.gcode.send" arg="G32"/>
+						</ds_button>
+					</ds_setting>
+					<ds_setting name="colours_row" title_tag="tr.heightmap.colours">
+						<style name="setting_row_compact"/>
+						<heightmap_colours name="options"/>
+					</ds_setting>
+					<ds_setting name="statistics_row" title_tag="tr.heightmap.last_probe">
+						<style name="setting_row_compact"/>
+						<chevron/>
+						<action trigger="clicked" name="presenter.heightmap.open_statistics"/>
+					</ds_setting>
+				</lv_obj>
+
+				<ds_setting_group name="probe" title_tag="tr.heightmap.probe_group" width="100%">
+					<bind_flag_if cond="not (fit.full or fit.panels)" flag="hidden"/>
+					<ds_setting name="probe_bed" title_tag="tr.heightmap.probe_bed"
+								hint_tag="tr.heightmap.probe_bed_hint">
+						<ds_button name="mesh_bed_level" translation_tag="tr.heightmap.probe">
+							<style name="action_btn"/>
+							<bind_state_if_eq subject="presenter.levelling_usable" state="disabled" ref_value="0"/>
+							<action trigger="clicked" name="actions.gcode.send" arg="G29"/>
+						</ds_button>
+					</ds_setting>
+					<ds_setting name="level_bed" title_tag="tr.heightmap.level_bed"
+								hint_tag="tr.heightmap.level_bed_hint">
+						<ds_button name="true_bed_level" translation_tag="tr.heightmap.level">
+							<bind_state_if_eq subject="presenter.levelling_usable" state="disabled" ref_value="0"/>
+							<action trigger="clicked" name="actions.gcode.send" arg="G32"/>
+						</ds_button>
+					</ds_setting>
+				</ds_setting_group>
+				<ds_setting_group name="saved" title_tag="tr.heightmap.saved" width="100%">
+					<!-- The mesh shown (tap to pick another of those saved; until one is, a prompt to), and whether the
+						 printer uses it. The group's title says what it is -->
+					<lv_obj name="shown" height="content" flex_flow="row" scrollable="false"
+							style_flex_cross_place="center" style_flex_track_place="center">
+						<style name="setting_row"/>
+						<bind_flag_if_eq subject="presenter.has_maps" flag="hidden" ref_value="0"/>
+						<ds_choice name="choice" title_tag="tr.heightmap.saved" bind_options="presenter.map_options"
+								   bind_selected="presenter.shown_index" bind_text="presenter.choice_text" width="1"
+								   flex_grow="1">
+							<action trigger="value_confirmed" name="presenter.heightmap.show"/>
+						</ds_choice>
+						<ds_button name="load" bind_text="presenter.shown_load_text" height="content"
+								   style_min_width="content">
+							<style name="action_btn"/>
+							<bind_style name="btn_checked" subject="presenter.shown_loaded" ref_value="1"/>
+							<bind_flag_if_eq subject="presenter.shown_index" flag="hidden" ref_value="-1"/>
+							<bind_state_if_eq subject="presenter.levelling_usable" state="disabled" ref_value="0"/>
+							<action trigger="clicked" name="presenter.heightmap.toggle"/>
+						</ds_button>
+					</lv_obj>
+					<lv_obj name="no_maps" height="content" scrollable="false">
+						<style name="setting_row"/>
+						<bind_flag_if_eq subject="presenter.has_maps" flag="hidden" ref_value="1"/>
+						<lv_label name="text" translation_tag="tr.heightmap.no_maps" width="100%">
+							<style name="setting_hint"/>
+						</lv_label>
+					</lv_obj>
+				</ds_setting_group>
+
+				<ds_setting_group name="colours" title_tag="tr.heightmap.colours" width="100%">
+					<bind_flag_if cond="not (fit.full or fit.panels)" flag="hidden"/>
+					<!-- Just the choice: the group's title says what it is -->
+					<lv_obj name="scale" height="content" scrollable="false">
+						<style name="setting_row"/>
+						<heightmap_colours name="options" width="100%"/>
+					</lv_obj>
+				</ds_setting_group>
+
+				<ds_setting_group name="statistics" title_tag="tr.heightmap.last_probe" width="100%">
+					<bind_flag_if cond="not fit.full" flag="hidden"/>
+					<heightmap_statistics name="table"/>
+				</ds_setting_group>
+				<!-- Panels: the statistics a row, where the table was -->
+				<lv_obj name="statistics_box" width="100%" height="content" flex_flow="column" scrollable="false">
+					<style name="setting_group"/>
+					<bind_flag_if cond="not fit.panels" flag="hidden"/>
+					<ds_setting name="statistics_row" title_tag="tr.heightmap.last_probe">
+						<style name="setting_row_compact"/>
+						<chevron/>
+						<action trigger="clicked" name="presenter.heightmap.open_statistics"/>
+					</ds_setting>
+				</lv_obj>
+			</lv_obj>
+		</ds_fit>
+
+		<!-- The statistics, where the side column has no room for them -->
+		<ds_dialog name="statistics_dialog" bind_open="presenter.statistics_open" title_tag="tr.heightmap.last_probe"
+				   width="50%" height="content" flush="true">
+			<!-- The box is the dialog's body -->
+			<lv_obj name="box" width="100%" height="content" scrollable="false">
+				<style name="setting_group"/>
+				<style name="setting_group_flush"/>
+				<heightmap_statistics name="table"/>
+			</lv_obj>
+		</ds_dialog>
+	</view>
+</component>

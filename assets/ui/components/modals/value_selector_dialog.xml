@@ -1,0 +1,31 @@
+<!--
+  A value selector (value_selector.xml) in a dialog, titled with its title: for a view with no room for its presets,
+  which shows a button opening it instead (actions.selector.open). Each selector's is hosted once, by
+  value_selector_dialogs.xml. It has the speed factor dialog's look: − and + either
+  side of the value, and the presets under them, on as many lines as they need.
+
+      <value_selector_dialog name="distance_dialog" selector="jog.distance" open="source.jog.distance.open"
+                             title="source.jog.distance.title" value="source.jog.distance.value"
+                             choices="source.jog.distance.choices"/>
+
+  Props:    selector, title, value, choices: as value_selector's; open: the name of the selector's `open`
+            (src/UI/Xml/View/ValueSelector.h)
+
+  Closed by the user, it empties its `open` subject itself.
+-->
+<component>
+	<api>
+		<prop name="selector" type="string"/>
+		<prop name="open" type="string"/>
+		<prop name="title" type="string"/>
+		<prop name="value" type="string"/>
+		<prop name="choices" type="string"/>
+	</api>
+
+	<view extends="ds_dialog" bind_open="$open" bind_title="$title" width="70%" flex_flow="column" scroll_dir="ver">
+		<value_selector name="selector" selector="$selector" title="$title" value="$value" choices="$choices"
+						hide_title="true" width="100%" height="content">
+			<style name="pad_zero"/>
+		</value_selector>
+	</view>
+</component>

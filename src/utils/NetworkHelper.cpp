@@ -69,17 +69,17 @@ namespace NetworkHelper
 #if T113
 		namespace fs = std::filesystem;
 		const fs::path netClass{"/sys/class/net"};
-		if (!fs::exists(netClass))
-			return {};
-
-		for (const auto& entry : fs::directory_iterator(netClass))
+		// Error codes throughout: an interface that can't be looked at is passed over, not a crash
+		std::error_code ec;
+		for (auto it = fs::directory_iterator(netClass, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
 		{
-			const auto name = entry.path().filename().string();
+			const auto name = it->path().filename().string();
 			// Skip loopback
 			if (name == "lo")
 				continue;
 			// A wireless interface has a "wireless" or "phy80211" subdirectory
-			if (fs::exists(entry.path() / "wireless") || fs::exists(entry.path() / "phy80211"))
+			std::error_code lookError;
+			if (fs::exists(it->path() / "wireless", lookError) || fs::exists(it->path() / "phy80211", lookError))
 			{
 				LOG_INFO("Discovered wireless interface: {:s}", name);
 				return name;
@@ -116,17 +116,18 @@ namespace NetworkHelper
 #if T113
 		namespace fs = std::filesystem;
 		const fs::path netClass{"/sys/class/net"};
-		if (!fs::exists(netClass))
-			return {};
-
+		// Error codes throughout: an interface that can't be looked at is passed over, not a crash
+		std::error_code ec;
 		std::string fallbackInterface;
-		for (const auto& entry : fs::directory_iterator(netClass))
+		for (auto it = fs::directory_iterator(netClass, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
 		{
-			const auto name = entry.path().filename().string();
+			const auto name = it->path().filename().string();
 			if (name == "lo")
 				continue;
 
-			const bool isWireless = fs::exists(entry.path() / "wireless") || fs::exists(entry.path() / "phy80211");
+			std::error_code lookError;
+			const bool isWireless =
+				fs::exists(it->path() / "wireless", lookError) || fs::exists(it->path() / "phy80211", lookError);
 			if (isWireless)
 				continue;
 
@@ -362,7 +363,8 @@ namespace NetworkHelper
 		bool wpaReady = false;
 		while (std::chrono::steady_clock::now() < deadline)
 		{
-			if (std::filesystem::exists(ctrlSocketPath))
+			std::error_code ec; // A socket that can't be looked at isn't ready yet
+			if (std::filesystem::exists(ctrlSocketPath, ec))
 			{
 				wpaReady = true;
 				break;
@@ -381,7 +383,8 @@ namespace NetworkHelper
 			std::this_thread::sleep_for(s_enablePollInterval);
 		}
 
-		if (!wpaReady && !std::filesystem::exists(ctrlSocketPath))
+		std::error_code ec;
+		if (!wpaReady && !std::filesystem::exists(ctrlSocketPath, ec))
 		{
 			LOG_ERROR("wpa_supplicant control socket {:s} did not appear within timeout", ctrlSocketPath);
 			return false;
@@ -567,10 +570,11 @@ namespace NetworkHelper
 		ZoneScoped;
 		LOG_INFO("Scanning for WiFi networks");
 #if SIMULATION
-		std::vector<WiFiNetwork> networks = {{.ssid = "Network 1", .signal_level = 100, .id = 1, .connected = true},
-											 {.ssid = "Network 2", .signal_level = 75, .id = 2, .connected = false},
-											 {.ssid = "Network 3", .signal_level = 50, .id = 3, .connected = false},
-											 {.ssid = "Network 4", .signal_level = 25, .id = -1, .connected = false}};
+		std::vector<WiFiNetwork> networks = {
+			{.ssid = "Network 1", .signal_level = -48, .id = 1, .connected = true, .secured = true},
+			{.ssid = "Network 2", .signal_level = -61, .id = 2, .connected = false, .secured = true},
+			{.ssid = "Network 3", .signal_level = -72, .id = 3, .connected = false, .secured = false},
+			{.ssid = "Network 4", .signal_level = -84, .id = -1, .connected = false, .secured = true}};
 		return networks;
 #else
 		std::vector<WiFiNetwork> networks;
@@ -609,6 +613,8 @@ namespace NetworkHelper
 					network.ssid = ssid;
 					network.signal_level = std::stoi(signal);
 					network.id = -1;
+					network.secured = flags.find("WPA") != std::string::npos ||
+									  flags.find("WEP") != std::string::npos || flags.find("SAE") != std::string::npos;
 
 					// Check if this is a known network
 					for (const WiFiNetwork& known : knownNetworks)
@@ -745,7 +751,9 @@ namespace NetworkHelper
 		cmd = fmt::format("SET_NETWORK {:d} ssid \"{:s}\"", networkId, ssid);
 		sendCommand(cmd);
 
-		cmd = fmt::format("SET_NETWORK {:d} psk \"{:s}\"", networkId, password);
+		// An open network takes no password
+		cmd = password.empty() ? fmt::format("SET_NETWORK {:d} key_mgmt NONE", networkId)
+							   : fmt::format("SET_NETWORK {:d} psk \"{:s}\"", networkId, password);
 		sendCommand(cmd);
 
 		cmd = fmt::format("ENABLE_NETWORK {}", networkId);
@@ -805,5 +813,13 @@ namespace NetworkHelper
 			}
 		}
 		LOG_ERROR("Network \"{:s}\" not found in known networks", ssid);
+	}
+
+	void forgetAllNetworks()
+	{
+		ZoneScoped;
+		LOG_INFO("Forgetting every network");
+		sendCommand("REMOVE_NETWORK all");
+		sendCommand("SAVE_CONFIG");
 	}
 } // namespace NetworkHelper

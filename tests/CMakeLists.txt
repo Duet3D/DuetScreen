@@ -48,6 +48,9 @@ target_include_directories(DuetScreen.tests PRIVATE
 target_compile_definitions(lvgl PUBLIC
     LV_USE_TEST=1
     LV_USE_TEST_SCREENSHOT_COMPARE=1
+    # LVGL replaces a reference it can't read (one too big for its heap) with what was drawn, and passes. The tests
+    # compare pictures themselves (test_utils/utils.cpp); anything else must fail instead
+    LV_TEST_SCREENSHOT_CREATE_REFERENCE_IMAGE=0
     LV_BUILD_TEST=1
     REF_IMGS_PATH="./tests/ref_imgs/"
 )
@@ -57,19 +60,12 @@ target_link_libraries(DuetScreen.tests PRIVATE
     GTest::gtest_main
 )
 
-# Link tests with core library and force-load only theme registration archive.
-if(APPLE)
-  target_link_libraries(DuetScreen.tests PRIVATE DuetScreen.lib DuetScreen.themes)
-  target_link_options(DuetScreen.tests PRIVATE "-Wl,-force_load,$<TARGET_FILE:DuetScreen.themes>")
-elseif(MSVC)
-  target_link_libraries(DuetScreen.tests PRIVATE DuetScreen.lib DuetScreen.themes)
-  target_link_options(DuetScreen.tests PRIVATE "/WHOLEARCHIVE:$<TARGET_FILE:DuetScreen.themes>")
-else()
-  target_link_libraries(DuetScreen.tests PRIVATE
-      DuetScreen.lib
-      -Wl,--whole-archive DuetScreen.themes -Wl,--no-whole-archive
-  )
-endif()
+# Link tests with the core library.
+target_link_libraries(DuetScreen.tests PRIVATE DuetScreen.lib)
+
+# Pictures are compared with libpng (test_utils/utils.cpp), outside LVGL's heap
+find_package(PNG REQUIRED)
+target_link_libraries(DuetScreen.tests PRIVATE PNG::PNG)
 
 # Use compiler-provided __BASE_FILE__ which expands to the primary source file.
 # Also remap the project source prefix to produce relative paths in macros.

@@ -1,0 +1,30 @@
+<!--
+  A gauge's value and its unit, e.g. "61.2 °C", as large as fits the gauge it is in (unless `grow` is false): in a
+  <ds_fit arrangements="huge large normal">, which the gauges (gauge_value.xml, gauge_arc.xml, gauge_bar.xml) put
+  around it with the part it must fit.
+
+  Props:    text  the value as shown (a name)    unit  its unit (a name)
+            grow  an expression: whether the value grows to the room there is
+  Fields:   fit.huge, fit.large of the <ds_fit> it is in
+-->
+<component>
+	<api>
+		<prop name="text" type="string" default="''"/>
+		<prop name="unit" type="string" default="''"/>
+		<prop name="grow" type="string" default="1"/>
+	</api>
+
+	<view extends="lv_obj" width="content" height="content" flex_flow="row" style_flex_cross_place="end"
+		  clickable="false" scrollable="false">
+		<style name="pad_zero"/>
+		<lv_label name="value" bind_text="$text">
+			<style name="widget_value"/>
+			<!-- The value is the gauge's point, so it is as large as fits -->
+			<bind_style_if name="widget_value_large" cond="(${grow}) and fit.large"/>
+			<bind_style_if name="widget_value_huge" cond="(${grow}) and fit.huge"/>
+		</lv_label>
+		<lv_label name="unit" bind_text="$unit" style_pad_bottom="3">
+			<style name="widget_detail"/>
+		</lv_label>
+	</view>
+</component>

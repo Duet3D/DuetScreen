@@ -1,0 +1,18 @@
+<!--
+  Which way an axis' arrows jog it, a row (ds_setting) of the General settings page: its letter, which arrow is its
+  forward one (up, or right for X), and what that arrow jogs, "Z+" or "Z−", side by side where they fit. Choosing "Z−"
+  swaps its arrows on the Move tab and every jog widget, so up moves up what the user sees, e.g. a bed that drops as Z
+  rises. Kept as a setting of the screen.
+
+  Fields:   a row of source.axes.all (src/UI/Xml/Data/AxesSource.h)
+  Actions:  actions.move.reverse_jog (src/UI/Presenters/Control/Move/MoveActions.h)
+-->
+<component>
+	<view extends="ds_setting" bind_title="row.letter" bind_hint="row.direction_hint">
+		<ds_choice name="choice" title_tag="tr.settings.groups.jog_directions" bind_options="row.directions"
+				   bind_selected="row.reversed" side_by_side="true">
+			<style name="setting_value"/>
+			<action trigger="value_confirmed" name="actions.move.reverse_jog"/>
+		</ds_choice>
+	</view>
+</component>

@@ -1,0 +1,14 @@
+<!--
+  A button of the customise toolbar (customise.xml): its icon and name. Side by side, the buttons share their group's
+  width; one above another, on a portrait screen, they are all as wide as the widest.
+-->
+<component>
+	<styles>
+		<style name="beside" width="1" flex_grow="1" min_width="content"/>
+		<style name="above" width="100%" flex_grow="0"/>
+	</styles>
+	<view extends="ds_button">
+		<style name="beside"/>
+		<bind_style_if name="above" cond="size.portrait"/>
+	</view>
+</component>

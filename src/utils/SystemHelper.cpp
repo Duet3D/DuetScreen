@@ -87,6 +87,18 @@ namespace SystemHelper
 		return fmt::format("{:s}{:s}{:s}", s_systemCtrlPath, enabled ? "S" : "", getServiceName(service));
 	}
 
+	/** Whether the script `path` is there; one that can't be looked at (a failing SD card) is logged and isn't */
+	[[maybe_unused]] static bool scriptExists(const std::string& path)
+	{
+		std::error_code ec;
+		const bool exists = std::filesystem::exists(path, ec);
+		if (ec)
+		{
+			LOG_ERROR("Can't look at {}: {}", path, ec.message());
+		}
+		return exists;
+	}
+
 	bool startService(const Services service)
 	{
 		ZoneScoped;
@@ -99,7 +111,7 @@ namespace SystemHelper
 		}
 
 		const auto script = getServicePath(service, isServiceEnabled(service));
-		if (!std::filesystem::exists(script))
+		if (!scriptExists(script))
 		{
 			LOG_WARN("Start failed: script not found: {}", script);
 			return false;
@@ -122,7 +134,7 @@ namespace SystemHelper
 		}
 
 		const auto script = getServicePath(service, isServiceEnabled(service));
-		if (!std::filesystem::exists(script))
+		if (!scriptExists(script))
 		{
 			LOG_WARN("Stop failed: script not found: {}", script);
 			return false;
@@ -139,7 +151,7 @@ namespace SystemHelper
 		LOG_INFO("Restarting service: {}", getServiceName(service));
 #if T113
 		const auto script = getServicePath(service, isServiceEnabled(service));
-		if (!std::filesystem::exists(script))
+		if (!scriptExists(script))
 		{
 			LOG_WARN("Restart failed: script not found: {}", script);
 			return false;
@@ -158,11 +170,11 @@ namespace SystemHelper
 		const auto disabled = getServicePath(service, /*enabled*/ false);
 		const auto enabled = getServicePath(service, /*enabled*/ true);
 		std::error_code ec;
-		if (std::filesystem::exists(enabled))
+		if (scriptExists(enabled))
 		{
 			return true; // already enabled
 		}
-		if (!std::filesystem::exists(disabled))
+		if (!scriptExists(disabled))
 		{
 			LOG_WARN("Enable failed: script not found: {}", disabled);
 			return false;
@@ -187,11 +199,11 @@ namespace SystemHelper
 		const auto enabled = getServicePath(service, /*enabled*/ true);
 		const auto disabled = getServicePath(service, /*enabled*/ false);
 		std::error_code ec;
-		if (std::filesystem::exists(disabled))
+		if (scriptExists(disabled))
 		{
 			return true; // already disabled
 		}
-		if (!std::filesystem::exists(enabled))
+		if (!scriptExists(enabled))
 		{
 			LOG_WARN("Disable failed: script not found: {}", enabled);
 			return false;
@@ -234,12 +246,12 @@ namespace SystemHelper
 		LOG_DBG("Checking if service is enabled: {}", getServiceName(service));
 #if T113
 		const auto enabled = getServicePath(service, /*enabled*/ true);
-		if (std::filesystem::exists(enabled))
+		if (scriptExists(enabled))
 		{
 			return true;
 		}
 
-		if (std::filesystem::exists(getServicePath(service, /*enabled*/ false)))
+		if (scriptExists(getServicePath(service, /*enabled*/ false)))
 		{
 			return false;
 		}

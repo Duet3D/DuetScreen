@@ -1,0 +1,34 @@
+<!--
+  How the tool in use's spindle starts: its quick speeds, the one set checked, and its direction, if it can turn in
+  reverse. The Tools tab shows them in the spindle's panel where there is room (tools_current.xml), else in their
+  dialog (tools.xml).
+
+  Data:     source.spindle.* (src/UI/Xml/Data/SpindleSource.h)
+  Actions:  actions.spindle.preset (from a row of source.spindle.presets), actions.spindle.direction
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="content" flex_flow="column" scrollable="false">
+		<style name="setting_list"/>
+		<lv_obj name="speeds" height="content" scrollable="false">
+			<style name="setting_row"/>
+			<bind_flag_if_eq subject="source.spindle.presets_shown" flag="hidden" ref_value="0"/>
+			<ds_list name="presets" list="source.spindle.presets" item="tools_spindle_preset" width="100%"
+					 flow="row_wrap">
+				<style name="setting_options"/>
+			</ds_list>
+		</lv_obj>
+		<!-- The choice beside its title, or under it where they don't fit on a line -->
+		<ds_setting name="direction" title_tag="tr.spindle.direction">
+			<bind_flag_if_eq subject="source.spindle.can_reverse" flag="hidden" ref_value="0"/>
+			<lv_obj name="options" width="100%">
+				<style name="setting_options"/>
+				<option_button name="forward" translation_tag="tr.spindle.forward" flex_grow="1"
+							   subject="source.spindle.reverse" value="0" action="actions.spindle.direction"
+							   arg="forward"/>
+				<option_button name="reverse" translation_tag="tr.spindle.reverse" flex_grow="1"
+							   subject="source.spindle.reverse" value="1" action="actions.spindle.direction"
+							   arg="reverse"/>
+			</lv_obj>
+		</ds_setting>
+	</view>
+</component>

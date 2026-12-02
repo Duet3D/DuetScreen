@@ -7,7 +7,11 @@
  */
 
 #include "Reset.h"
+#include "Comm/Connection.h"
 #include "Debug.h"
+#include "UI/Xml/Runtime/XmlUi.h"
+#include "tracy/Tracy.hpp"
+#include "utils/NetworkHelper.h"
 #include "utils/SystemHelper.h"
 
 #include <cstdlib>
@@ -25,6 +29,8 @@ extern "C"
 	 */
 	void Restart() noexcept
 	{
+		ZoneScoped;
+		Comm::Connection::get().stop(); // the port closed properly, everything waiting told
 #if SIMULATION
 		exit(EXIT_SUCCESS);
 #else
@@ -37,27 +43,33 @@ extern "C"
 	 */
 	void Reboot() noexcept
 	{
+		ZoneScoped;
+		Comm::Connection::get().stop(); // the port closed properly, everything waiting told
 #if !SIMULATION
 		reboot(RB_AUTOBOOT);
 #endif
 	}
 
 	/**
-	 * @brief Reset any user customizations and reset the hardware
+	 * @brief Erase every setting, the WiFi networks the screen has joined and the layouts made or saved on it, then
+	 * restart
 	 */
 	void EraseAndRestart() noexcept
 	{
+		ZoneScoped;
 #if SIMULATION
-		if (!std::filesystem::remove("config.json"))
-		{
-			LOG_ERROR("Failed to remove config.json file");
-		}
+		constexpr const char* settings = "config.json";
 #else
-	if (!std::filesystem::remove("/etc/duetscreen.json"))
-	{
-		LOG_ERROR("Failed to remove /etc/duetscreen.json file");
-	}
+	constexpr const char* settings = "/etc/duetscreen.json";
 #endif
+		// An error code: this can't throw, and the rest is still erased if the settings can't be
+		std::error_code ec;
+		if (!std::filesystem::remove(settings, ec))
+		{
+			LOG_ERROR("Failed to remove {:s}: {:s}", settings, ec ? ec.message() : "it isn't there");
+		}
+		NetworkHelper::forgetAllNetworks();
+		UI::Xml::eraseUserLayouts();
 
 		Restart();
 	}

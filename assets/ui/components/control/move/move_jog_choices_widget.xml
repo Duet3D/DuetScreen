@@ -1,0 +1,38 @@
+<!--
+  The `jog_choices` widget (widgets/motion/jog_choices.json): how far and how fast a jog goes, as the Move tab shows
+  them (move_jog_choices.xml), a row each with its presets; where the widget is too small for those, a row each
+  showing the value, opening its dialog (value_selector_dialogs.xml).
+
+  Data:     the global source.jog.* (src/UI/Xml/Data/JogSource.h)
+  Actions:  actions.selector.open; the presets' own
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" scrollable="false">
+		<style name="pad_zero"/>
+		<ds_fit name="fit" arrangements="presets rows" must_fit="fit distances.x feedrates.x" width="100%"
+				height="100%" scrollable="false">
+			<style name="pad_zero"/>
+			<move_jog_choices name="presets">
+				<bind_flag_if cond="fit.rows" flag="hidden"/>
+			</move_jog_choices>
+			<lv_obj name="rows" width="100%" height="content" flex_flow="column" scrollable="false">
+				<style name="setting_group"/>
+				<bind_flag_if cond="fit.presets" flag="hidden"/>
+				<ds_setting name="distance" title_tag="tr.move.step">
+					<style name="setting_row_compact"/>
+					<ds_button name="value" bind_text="source.jog.distance.text">
+						<style name="setting_control"/>
+						<action trigger="clicked" name="actions.selector.open" arg="jog.distance"/>
+					</ds_button>
+				</ds_setting>
+				<ds_setting name="feedrate" title_tag="tr.move.speed">
+					<style name="setting_row_compact"/>
+					<ds_button name="value" bind_text="source.jog.feedrate.text">
+						<style name="setting_control"/>
+						<action trigger="clicked" name="actions.selector.open" arg="jog.feedrate"/>
+					</ds_button>
+				</ds_setting>
+			</lv_obj>
+		</ds_fit>
+	</view>
+</component>

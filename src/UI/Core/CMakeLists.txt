@@ -1,6 +1,7 @@
 target_sources(
   DuetScreen.lib
   PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/Debounced.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Model.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Navigation.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Presenter.cpp

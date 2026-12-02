@@ -1,0 +1,15 @@
+<!--
+  Which coordinates the positions are in: the workplace's, with its offsets (G54 to G59), or the machine's (G53). The
+  positions shown above follow it, and so does a move to a position typed in (actions.move.set_position).
+
+  Data:     source.settings.machine_position_mode (declared in src/UI/Presenters/Control/Move/MoveActions.cpp)
+  Actions:  actions.settings.set (in settings_choice.xml)
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="content">
+		<style name="setting_group"/>
+		<!-- Buttons side by side where they fit, else a list -->
+		<settings_choice name="coordinates" title_tag="tr.move.coordinates" hint_tag="tr.move.coordinates_hint"
+						 setting="machine_position_mode" side_by_side="true"/>
+	</view>
+</component>
