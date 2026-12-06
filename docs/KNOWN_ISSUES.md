@@ -10,4 +10,3 @@ Bugs and limits that are known and not yet fixed, each with what happens, when, 
 - **Many comments in the code don't follow the [Doxygen rules](devel/CODE_RULES.md#comments)**: members documented with trailing `//` comments, `@brief`, parameters and return values left undocumented, summaries without a full stop. They are to be refactored, in changes of their own.
 - **The pictures in [XML_UI_API.md](XML_UI_API.md)** come from tests fed recorded object models, not the simulated Duet that other docs pictures use.
 - **`scripts/generate_gifs.py` rewrites every GIF** each run, rather than only those whose frames changed beyond a tolerance.
-- **[DEBUGGING.md](devel/DEBUGGING.md#running-the-profiler) links tracy's build instructions as `manual/tracy.md`**, which tracy doesn't have; its manual is `manual/tracy.tex`.

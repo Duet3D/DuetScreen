@@ -60,7 +60,7 @@ The profiler must be the same version as the Tracy client built into DuetScreen,
 
 A macOS build and the command line tools (`tracy-capture`, `tracy-csvexport`, …) are on Tracy's [releases page](https://github.com/wolfpld/tracy/releases).
 
-The profiler can also be built from the submodule, following Tracy's [build instructions](../../libraries/tracy/manual/tracy.md#buildingserver):
+The profiler can also be built from the submodule, following *Building the server* in Tracy's manual ([tracy.tex](../../libraries/tracy/manual/tracy.tex), or the `tracy.pdf` of each release):
 
 ```bash
 cd libraries/tracy
