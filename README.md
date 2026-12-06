@@ -26,8 +26,6 @@ The touchscreen UI for the [Duet3D screen](https://docs.duet3d.com/Duet3D_hardwa
 
 <img src="docs/images/showcase/themes.gif" width="49%" alt="The Industrial theme chosen and switched to dark, its colours changed, then the Filled icons"> <img src="docs/images/showcase/portrait.gif" width="49%" alt="The screen turned to portrait, with the sidebar along the bottom">
 
-The [changelog](CHANGELOG.md) shows every feature in motion.
-
 ## Requirements
 
 - A Duet3D screen
