@@ -1,22 +1,16 @@
 #!/usr/bin/env python3
 # pyright: strict
 """
-Manage i18n translation files for DuetScreen.
+Check the translation files in assets/i18n against en-GB.json, the reference, and keep them in step.
 
-Uses en-GB.json as the reference file. For each other translation file:
-  1. Removes keys not present in the reference.
-  2. Reports missing keys (use --show-missing to list them).
-  3. Validates that values have the same number of formatting `{}` braces.
-  4. Optionally prompts for translations of missing keys (--interactive).
+For each other language it reports the keys it lacks, the keys en-GB.json doesn't have, and the
+translations whose formatting placeholders ({}) differ in number from the English, and exits with 1 if
+any language has any of them. It changes a file only when asked to.
 
-Usage:
-  scripts/manage_translations.py [OPTIONS]
-
-Options:
-  --show-missing    List every missing key per language file.
-  --interactive     Prompt to enter translations for missing keys.
-  --dry-run         Report changes without writing files.
-  --file LANG       Process only the specified language file (e.g. de-DE.json).
+    scripts/manage_translations.py                      report
+    scripts/manage_translations.py --show-keys          and list each missing and extra key, as CI does
+    scripts/manage_translations.py --remove-extra       delete the keys en-GB.json doesn't have
+    scripts/manage_translations.py -i -f de-DE.json     ask for German's missing translations
 """
 
 from __future__ import annotations
