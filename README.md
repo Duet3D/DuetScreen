@@ -9,13 +9,13 @@ The touchscreen UI for the [Duet3D screen](https://docs.duet3d.com/Duet3D_hardwa
 
 ## Features
 
-- **Your own dashboard.** Add, move and resize widgets on the screen itself. Widgets fit their content to the space they get. Save layouts by name, and put buttons in the status bar and sidebar.
+- **Your own dashboard.** Add, move and resize widgets on the screen itself. Widgets fit their content to the space they get. Save layouts by name, and put buttons in the status bar and sidebar. Custom widgets can be created and shared via XML.
 - **Jobs.** Start a job from the dashboard and follow it there. Change speed, babystep, pause or cancel from the job status.
 - **Control.** Move and jog, tools and heaters with material presets, spindles, fans, bed meshes and object cancelling. Tabs appear only for parts the machine has.
 - **Files.** Browse and search jobs and macros. Upload files from a USB drive to the printer.
 - **Console.** Send G-code, with a searchable G-code reference.
 - **Printer prompts and E-stop.** M291 prompts and the E-stop work from any page.
-- **Your look.** Eight themes with light and dark modes, most with editable colours. Three icon styles, portrait mode, a larger UI size and seven languages.
+- **Your look.** Eight themes with light and dark modes, most with editable colours. Three icon styles, portrait mode, a larger UI size and seven languages. Custom themes can be created and shared via XML.
 - **Connections.** USB, WiFi, Ethernet or UART to a standalone Duet; the DSF API to a Duet with an SBC.
 
 <img src="docs/images/showcase/customise.gif" width="49%" alt="Customising a tool changer's dashboard: the temperature graph removed, the tools list resized, and heater gauges added beside it"> <img src="docs/images/showcase/job_controls.gif" width="49%" alt="The speed factor, babystepping, pausing, resuming and cancelling from the job status">
