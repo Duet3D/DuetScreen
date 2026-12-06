@@ -80,13 +80,18 @@ namespace TestDialogs
 		}
 	}
 
+	/** The name of the number pad's key for `key`: a digit, '.' or '-' (the sign key) */
+	inline std::string padKey(char key)
+	{
+		return key == '-' ? "sign" : key == '.' ? "key_dot" : std::string("key_") + key;
+	}
+
 	/** Type `keys` on the number pad shown, a key at a time ('-' is the sign key), without confirming */
 	inline void typeOnPad(std::string_view keys)
 	{
 		for (const char key : keys)
 		{
-			const std::string name = key == '-' ? "sign" : key == '.' ? "key_dot" : std::string("key_") + key;
-			tap(name.c_str());
+			tap(padKey(key).c_str());
 		}
 	}
 

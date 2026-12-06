@@ -97,6 +97,7 @@ Everything is done with the Python scripts in [scripts/](../scripts); the VS Cod
 | `format.py` | Formats the code with clang-format, or LVGL's with `--lvgl` |
 | `create_upgrade.py` | Makes the update archive `out/DuetScreen.tar.gz` |
 | `release_notes.py` | Prints a release's notes |
+| `generate_gifs.py` | Films the storyboard tests and makes the GIFs of the screen in use in `docs/images/showcase/` (see [Showcase GIFs](#showcase-gifs)) |
 | `manage_translations.py` | Checks the translations against `en-GB.json` |
 | `generate_*.py` | Make the icon sets, the LVGL wrappers, the object model schema and the console's G-codes |
 | `get_object_model_data.py` | Saves a Duet's object model for the tests |
@@ -468,6 +469,20 @@ EXPECT_NEAR(OM::Tree::get().root().at("heat.heaters[0].current").number(), 60.0,
 ```
 
 Recorded object models in `tests/object_model/` remain the way to test against a real Duet's exact replies. The simulator's own tests are in [test_simulator.cpp](../tests/src/test_cases/Simulator/test_simulator.cpp), its page's in [test_simulator_settings.cpp](../tests/src/test_cases/UI/test_simulator_settings.cpp).
+
+### Showcase GIFs
+
+The animated pictures of the screen in use, in `docs/images/showcase/` (the changelog shows them), are made from storyboard tests in [tests/src/test_cases/UI/Showcase/](../tests/src/test_cases/UI/Showcase), a file for each part of the UI: the dashboard, Control, Files, the console and Settings. Each uses the home screen as a person does, connected to the simulated Duet, with the UI's animations on: a finger (a pink ring) glides to what it taps, presses it and lets go, drags widgets and sliders, types on the keyboard and the number pad, and swipes or flicks lists to scroll them. Waiting for the printer (heating, printing) is a time-lapse. [Storyboard](../tests/src/test_utils/Storyboard.h) runs the UI's time 40 ms (a frame) at a time.
+
+Run as any other test, a storyboard films nothing and only checks that its story still works. With `DUETSCREEN_SHOWCASE` naming a folder, each frame that differs from the one before is written there, with how long it shows in `frames.json`. `scripts/generate_gifs.py` builds the tests, films every storyboard afresh into `out/showcase/`, emptied first (each in a process of its own, as CTest runs them, several at once), and makes a GIF of each. A storyboard whose screen turns has frames of both shapes; its GIF centres each on a canvas that holds either.
+
+```bash
+scripts/generate_gifs.py                       # build, film and make every GIF
+scripts/generate_gifs.py --skip-configure      # without configuring CMake first
+scripts/generate_gifs.py --skip-filming move   # only move.gif, from the frames last filmed
+```
+
+Run it again whenever the screens it shows change, and look at the GIFs before committing them. A new GIF is a new `TEST_F` on a showcase suite ([ShowcaseSuite](../tests/src/test_utils/ShowcaseSuite.h)) that starts with `story("<name>")`; the fixture's `tap()`, `drag()`, `scrollTo()`, `type()`, `typeOnPad()` and `wait()` film as they go. What a test does before `story()` (starting a job to show, heating) isn't filmed. A storyboard can't film what LVGL's test display can't do: choosing a rotation in Settings rotates the display, so the portrait storyboard gives the display the portrait resolution instead.
 
 ### Hardware Testing
 

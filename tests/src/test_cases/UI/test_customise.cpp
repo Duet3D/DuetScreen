@@ -19,6 +19,7 @@
 #include "UI/Xml/View/XmlView.h"
 #include "i18n/i18n.h"
 #include "test_utils/Dialogs.h"
+#include "test_utils/Touch.h"
 #include "test_utils/UiTestSuite.h"
 #include <array>
 #include <filesystem>
@@ -28,6 +29,10 @@
 #include <unistd.h>
 
 namespace fs = std::filesystem;
+using TestTouch::drag;
+using TestTouch::middleOf;
+using TestTouch::read;
+using TestTouch::tap;
 namespace Layouts = UI::Xml::Layouts;
 using UI::Xml::Layout;
 
@@ -286,39 +291,6 @@ class TestCustomiseHome : public UiTestSuite
 
 	/** Lay the screen out */
 	static void update() { lv_obj_update_layout(lv_screen_active()); }
-
-	/** Let the pointer report where it is */
-	static void read()
-	{
-		lv_indev_read(lv_test_indev_get_indev(LV_INDEV_TYPE_POINTER));
-		update();
-	}
-
-	/** The middle of `obj` on the screen */
-	static lv_point_t middleOf(lv_obj_t* obj)
-	{
-		lv_area_t area;
-		lv_obj_get_coords(obj, &area);
-		return {(area.x1 + area.x2) / 2, (area.y1 + area.y2) / 2};
-	}
-
-	/** Touch `from`, drag to `to` in small steps, and let go */
-	static void drag(lv_point_t from, lv_point_t to)
-	{
-		lv_test_mouse_move_to(from.x, from.y);
-		lv_test_mouse_press();
-		read();
-		for (int step = 1; step <= 10; step++)
-		{
-			lv_test_mouse_move_to(from.x + (to.x - from.x) * step / 10, from.y + (to.y - from.y) * step / 10);
-			read();
-		}
-		lv_test_mouse_release();
-		read();
-	}
-
-	/** Tap `point` */
-	static void tap(lv_point_t point) { drag(point, point); }
 
 	/** Tap the toolbar's button called `name` */
 	void tapToolbar(const char* name) const { tap(middleOf(lv_obj_find_by_name(toolbar(), name))); }

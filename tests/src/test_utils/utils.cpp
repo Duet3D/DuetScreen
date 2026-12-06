@@ -14,34 +14,6 @@
 
 namespace
 {
-	/** A picture: its size, then its pixels row by row, each red, green and blue */
-	struct Picture
-	{
-		uint32_t width = 0;	 //!< In pixels
-		uint32_t height = 0; //!< In pixels
-		std::vector<uint8_t> rgb;
-	};
-
-	/** The display, drawn now */
-	Picture drawDisplay()
-	{
-		lv_obj_invalidate(lv_screen_active());
-		lv_refr_now(nullptr);
-		const lv_draw_buf_t* buffer = lv_display_get_buf_active(nullptr);
-		Picture picture{buffer->header.w, buffer->header.h, {}};
-		picture.rgb.reserve(size_t{picture.width} * picture.height * 3);
-		for (uint32_t y = 0; y < picture.height; y++)
-		{
-			const uint8_t* row = buffer->data + size_t{y} * buffer->header.stride;
-			for (uint32_t x = 0; x < picture.width; x++)
-			{
-				const uint8_t* pixel = row + size_t{x} * 4; // Blue, green, red, unused
-				picture.rgb.insert(picture.rgb.end(), {pixel[2], pixel[1], pixel[0]});
-			}
-		}
-		return picture;
-	}
-
 	/** The picture in the PNG file at `path`; nullopt if it can't be read */
 	std::optional<Picture> readPicture(const std::filesystem::path& path)
 	{
@@ -63,23 +35,6 @@ namespace
 		return picture;
 	}
 
-	/** Save `picture` as the PNG file `path`, making its folders if they're missing; whether it was saved */
-	bool writePicture(const Picture& picture, const std::filesystem::path& path)
-	{
-		std::filesystem::create_directories(path.parent_path());
-		png_image image{};
-		image.version = PNG_IMAGE_VERSION;
-		image.width = picture.width;
-		image.height = picture.height;
-		image.format = PNG_FORMAT_RGB;
-		if (png_image_write_to_file(&image, path.c_str(), 0, picture.rgb.data(), 0, nullptr) == 0)
-		{
-			LOG_ERROR("{:s} can't be written: {:s}", path.string(), image.message);
-			return false;
-		}
-		return true;
-	}
-
 	/** Where the picture that differs from reference `reference` is saved: beside it, with an `_err` suffix */
 	std::filesystem::path errPath(const std::filesystem::path& reference)
 	{
@@ -88,6 +43,41 @@ namespace
 		return err;
 	}
 } // namespace
+
+Picture drawDisplay()
+{
+	lv_obj_invalidate(lv_screen_active());
+	lv_refr_now(nullptr);
+	const lv_draw_buf_t* buffer = lv_display_get_buf_active(nullptr);
+	Picture picture{buffer->header.w, buffer->header.h, {}};
+	picture.rgb.reserve(size_t{picture.width} * picture.height * 3);
+	for (uint32_t y = 0; y < picture.height; y++)
+	{
+		const uint8_t* row = buffer->data + size_t{y} * buffer->header.stride;
+		for (uint32_t x = 0; x < picture.width; x++)
+		{
+			const uint8_t* pixel = row + size_t{x} * 4; // Blue, green, red, unused
+			picture.rgb.insert(picture.rgb.end(), {pixel[2], pixel[1], pixel[0]});
+		}
+	}
+	return picture;
+}
+
+bool writePicture(const Picture& picture, const std::filesystem::path& path)
+{
+	std::filesystem::create_directories(path.parent_path());
+	png_image image{};
+	image.version = PNG_IMAGE_VERSION;
+	image.width = picture.width;
+	image.height = picture.height;
+	image.format = PNG_FORMAT_RGB;
+	if (png_image_write_to_file(&image, path.c_str(), 0, picture.rgb.data(), 0, nullptr) == 0)
+	{
+		LOG_ERROR("{:s} can't be written: {:s}", path.string(), image.message);
+		return false;
+	}
+	return true;
+}
 
 bool comparePicture(const char* path)
 {

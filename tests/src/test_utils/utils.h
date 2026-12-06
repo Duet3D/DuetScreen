@@ -10,7 +10,10 @@
 #include "Debug.h"
 #include "UI/Core/Model.h"
 #include "lvgl/lvgl.h"
+#include <cstdint>
+#include <filesystem>
 #include <gtest/gtest.h>
+#include <vector>
 
 #define HOR_RES 1024
 #define VER_RES 600
@@ -19,6 +22,20 @@
 #  define EXPECT_EQUAL_PICTURE(path) TEST_IGNORE_MESSAGE("Requires LV_COLOR_DEPTH 32");
 #  define EXPECT_EQUAL_SCREENSHOT(path) TEST_IGNORE_MESSAGE("Requires LV_COLOR_DEPTH 32");
 #else
+/** A picture: its size, then its pixels row by row, each red, green and blue */
+struct Picture
+{
+	uint32_t width = 0;		  //!< In pixels
+	uint32_t height = 0;	  //!< In pixels
+	std::vector<uint8_t> rgb; //!< Red, green and blue of each pixel, a row at a time
+};
+
+/** The display, drawn now */
+Picture drawDisplay();
+
+/** Save `picture` as the PNG file `path`, making its folders if they're missing; whether it was saved */
+bool writePicture(const Picture& picture, const std::filesystem::path& path);
+
 /**
  * Compare the display with reference image `path` (under tests/ref_imgs/), whatever the display's size. A missing
  * reference is created; one that can't be read fails; a picture that differs from it, in its pixels or its size, is
