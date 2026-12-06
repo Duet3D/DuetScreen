@@ -210,6 +210,20 @@ It is built only with the `DUETSCREEN_DUET_SIMULATOR` CMake option, which is on 
   - `--no-start` leaves DuetScreen stopped; `scripts/screen.py <ip_address> start` starts it.
 7. Alternatively, you can start a remote debug session using the `Remote Debug DuetScreen` configuration. This will start the code and attach gdb to it.
 
+### When the screen does something the tests don't
+
+First suspect a stale object file in Buildroot's build of DuetScreen: copying the sources keeps their modification times, so a file edited just after a build was copied can look older than its object file and is not rebuilt. Check the object file in `buildroot-duetscreen/output/build/duetscreen-HEAD/out/build/<preset>/` (with `objdump`) for the new code, and build with `scripts/build.py --clean --deploy <ip_address>`.
+
+On a running screen (over SSH):
+
+- Touches can be injected by writing 16-byte `input_event` structs to `/dev/input/event1` (the gt9xxnew touch panel, multitouch protocol A, 1024x600).
+- The screen's contents are in `/dev/fb0`: 1024x1200 BGRA, a stride of 4096 bytes, the top half shown.
+- `gdbserver --attach :3000 $(pidof DuetScreen)` attaches to it; on the host, `gdb-multiarch` on `output/target/usr/bin/DuetScreen` has its symbols but not its types.
+- To compare a second build without replacing the installed one, run it with its assets and settings bind-mounted over `/etc/assets` and `/etc/duetscreen.json`, and `umount` them afterwards. The screen's busybox has no `timeout`.
+- Never write the USB PHY attributes under `/sys/devices/platform/soc*/4200000.ehci1-controller/` on a running screen: doing so has hung it until it was power cycled.
+
+Code built only for the screen (`T113`) can be syntax-checked without the cross toolchain by compiling it with the `Simulation` preset's `compile_commands.json`, adding `-DT113=1 -DSIMULATION=0` and dropping the precompiled header flags.
+
 ## Software Bill of Materials (SBOM)
 
 CMake can emit an [SPDX 3.0.1](https://spdx.dev/) Software Bill of Materials describing the
@@ -294,6 +308,7 @@ Where:
 - `<type>` is the type of change being made. Valid types are:
   - `feat`: A new feature
   - `fix`: A bug fix
+  - `perf`: A change that makes something faster or use less memory
   - `docs`: Documentation changes
   - `refactor`: Code changes that neither fix a bug nor add a feature
   - `test`: Adding or updating tests
@@ -344,6 +359,8 @@ Where:
 Running `scripts/manage_translations.py` will check for missing translation keys in the language files and prompt the user to enter translations for any missing keys. This can be used to easily keep the language files up to date with the code.
 Use `scripts/manage_translations.py --help` for more information on how to use the script.
 
+When a change adds, renames or removes a key in `en-GB.json`, it makes the same change in every other language file, keeping each translation's formatting placeholders in step with the English, and is checked with `scripts/manage_translations.py --show-keys`, which only reports (CI runs it too). An action offered to users needs its `tr.actions.*` title in every language.
+
 The console's G-codes and their descriptions (`gcodes` in the language files) are made by `scripts/generate_gcodes.py` from [MonacoTokens](https://github.com/Duet3D/MonacoTokens), the G-code dictionary of Duet Web Control's editor. It keeps a language's own translation of a description.
 
 ### Icons and icon sets
@@ -382,6 +399,28 @@ The above sections describe how to add assets to the project which will then be 
 ## Testing
 
 The project is setup to use Google Test (gtest) for unit testing.
+
+### What a change is tested with
+
+- New behaviour comes with tests in the same change, and a fixed bug with a test that failed before the fix. Cover the success case, the boundaries, and at least one failure or edge where the code has one.
+- Aim for more than 80 % coverage of the changed code (`scripts/run_tests.py --coverage` writes `tests/report/index.html`). A change that falls short says why, and which paths are untested.
+- Test UI with screenshots (`EXPECT_EQUAL_SCREENSHOT`, below), and every arrangement a layout or dialog can choose, not only the default.
+- Look at every new or changed reference image before accepting it: nothing may be cut off, and compare it with the reference it replaces (`git show HEAD:<png>`), not only with what looks right.
+
+### Test pitfalls
+
+- Run tests through `scripts/run_tests.py` or `ctest`, which give each test a process of its own. Several tests in one process (`DuetScreen.tests` run directly) leak state into each other: tabs, the simulated Duet's connection, settings (which then appear twice in `docs/XML_UI_API.md`). Regenerate pictures and docs only from such runs.
+- `XmlUiApi.ReferenceIsUpToDate` rewrites `docs/XML_UI_API.md` and fails once when it differs, and can exceed CTest's 30 s timeout under load: run it alone.
+- Test sources are found when CMake configures, in DuetScreen and in LVGL's own tests: configure again after adding a test file.
+- `EXPECT_EQUAL_SCREENSHOT` returns from the test when it fails, so the rest of the test doesn't run.
+- The app has an input group and tests don't. A crash about focus or deleting widgets needs one in the test to show up: see `TestHomeView.TappingASortOrderSortsByIt`.
+- Change settings in tests with `SettingsSource::set`; a setting changed in storage directly isn't seen.
+- Don't call `Model::get()` before `lv_init()` (for example in a fixture's constructor): the model loses its tick timer and graphs never sample.
+- glibc reuses freed memory at once, so comparing widget pointers doesn't tell whether a widget was built again.
+- Run UI tests from the repository root: assets are found relative to it.
+- AddressSanitizer (`-DASAN=ON`) only applies to Debug builds. A Release build with it on isn't sanitised; use valgrind there.
+- To prove a picture test can fail, replace its reference with a black PNG. To make a filesystem call fail, a symlink to itself gives `ELOOP` and `chmod 000` gives `EACCES`.
+- Delete failed pictures with `find tests/ref_imgs -name "*_err.png" -delete`, never `*_err*`, which also matches references such as `bg_color_error.png`.
 
 ### UI testing (image comparison)
 The UI has image-based regression tests that render components/views and compare them against validated reference images.
@@ -483,6 +522,8 @@ scripts/generate_gifs.py --skip-filming move   # only move.gif, from the frames 
 ```
 
 Run it again whenever the screens it shows change, and look at the GIFs before committing them. A new GIF is a new `TEST_F` on a showcase suite ([ShowcaseSuite](../../tests/src/test_utils/ShowcaseSuite.h)) that starts with `story("<name>")`; the fixture's `tap()`, `drag()`, `scrollTo()`, `type()`, `typeOnPad()` and `wait()` film as they go. What a test does before `story()` (starting a job to show, heating) isn't filmed. A storyboard can't film what LVGL's test display can't do: choosing a rotation in Settings rotates the display, so the portrait storyboard gives the display the portrait resolution instead.
+
+Every picture of the UI in the docs is filmed like this, against the simulated Duet, and a GIF where it shows something being used. Tests fed recorded object models (`tests/object_model/`) make strange-looking screens, so user docs never link the screenshots in `tests/ref_imgs/`.
 
 ### Hardware Testing
 
