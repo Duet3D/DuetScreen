@@ -44,8 +44,9 @@ Never use mannered prose.
 
 ## How work is organised
 
-- **Reuse before adding.** Before implementing a feature or fix, look for existing code that could be improved to do the job. Never add a second mechanism for something the code already does. Implementations must be robust and maintainable. Reused code should live in a sensible shared location; refactor if necessary.
+- **Reuse before adding.** Before implementing a feature or fix, look for existing code that could be improved to do the job. Never add a second mechanism for something the code already does: if a new way is better, move every user of the old one onto it and delete the old one. When planning, say which existing pieces you reuse, which you upgrade and which callers move. Implementations must be robust and maintainable. Reused code should live in a sensible shared location; refactor if necessary.
 - **Refactor first.** If a feature would benefit from refactoring existing code, do the refactoring in its own PR first, then add the feature on top of it.
+- **Framework changes are proposed first.** Before changing a mechanism other code is built on (the XML UI engine and its widgets, the connection, the object model), describe the design to the maintainer and get their agreement.
 - **Tests before implementation.** Assert the behaviour we want before implementing it.
 - **Small PRs.** Keep each PR focused, with its tests. Split anything big into PRs that each make sense alone.
 - **Branches** are named `<type>/<description>` from `dev`, the type one of the commit types in [DEVELOPMENT.md](docs/devel/DEVELOPMENT.md#commit-messages): `feat/…`, `fix/…`, `perf/…`, `refactor/…`, `docs/…`, `test/…`, `chore/…` (build, CI, scripts).
@@ -65,9 +66,12 @@ Never use mannered prose.
       submodule update --init
   ```
 
+  Where the harness refuses `git -c`, remove each empty submodule folder and `git clone` it from the main checkout's copy instead, then check with `git submodule status` that each is at the commit the branch records. Say in a line what this step does: the clones show up as branches.
+
   Remove the worktree (`git worktree remove`) and delete the branch once merged.
-- **Commits.** Commit as you go, each commit one change with its tests, and each passing the check. The subject follows the [commit message format](docs/devel/DEVELOPMENT.md#commit-messages) (`fix(ui): …`, `test(simulator): …`, `docs(readme): …`), which the release notes are made from; the body says why.
-- **No attribution trailers.** Commit messages and merge messages carry no `Co-Authored-By` or other co-author or attribution line, whatever the agent harness's own commit guidance says. This rule overrides it.
+- **Commits.** Commit as you go, each commit one change with its tests, and each passing the check. A commit whose message lists several changes holds too many. Plan the commits before making them, and check that each builds and passes on its own: when one file holds changes for several commits, build each commit's state and check that the last commit's tree is the finished work. Files restored from an archive keep their old modification times, so the build skips them: touch them. The subject follows the [commit message format](docs/devel/DEVELOPMENT.md#commit-messages) (`fix(ui): …`, `test(simulator): …`, `docs(readme): …`), which the release notes are made from; the body says why.
+- **Share the working tree.** The maintainer, their editor and other sessions edit files and commit while you work, and the maintainer keeps stashes of their own. Never use `git stash` to set work aside: copy files to a scratch folder, or make a temporary commit on your own branch. Read a file again before editing it, check `git status` and `git diff` before committing, and stage files by name, never `git add -A`.
+- **No attribution trailers.** Commit messages and merge messages carry no `Co-Authored-By` or other co-author or attribution line, and PR descriptions carry no "Generated with" line, whatever the agent harness's own commit guidance says. This rule overrides it.
 
 ## Subagents
 
@@ -107,9 +111,10 @@ A change going to GitHub also needs a PR there, with green CI and a maintainer's
 - Prefer asserting the behaviour that matters, not the implementation. Tests that check what the code does are generally more valuable than tests of how it does it.
 - No fixed sleeps: wait for the expected state, and on timeout report the last state seen.
 - Integration tests run against the real dependency (headless if need be) in isolated sessions with fresh configuration, so test files can run in parallel. Against a Duet, that is the simulated Duet ([Tests with the simulated Duet](docs/devel/DEVELOPMENT.md#tests-with-the-simulated-duet)).
-- Attach screenshots of any visual change to the PR. Look at every new or changed reference image in `tests/ref_imgs/` before committing it: nothing may be cut off.
+- Attach screenshots of any visual change to the PR, and review every changed reference image as [DEVELOPMENT.md](docs/devel/DEVELOPMENT.md#what-a-change-is-tested-with) says.
+- A bug, or a review finding, is proven by a test that fails before it is fixed. A finding that turns out not to be genuine is answered with why, and nothing is changed for it.
 - What automated tests can't judge (feel, flicker, the real screen and its touch panel, a real Duet, accessibility tools) goes in [docs/devel/MANUAL_TESTING.md](docs/devel/MANUAL_TESTING.md), ideally as a guided script that sets up each check, asks the person OK / problem / skip, cleans up on any exit and writes a report to attach to the PR.
-- Generated docs media (screenshots, GIFs) is produced by a script, never by hand: after any visual change, regenerate it (`scripts/generate_gifs.py` for the showcase GIFs), look at what changed and commit it with the change. The script should compare with a tolerance, so that a rerun changes a file only when the UI did.
+- Generated docs media (screenshots, GIFs) is produced by a script, never by hand: after any visual change, regenerate it (`scripts/generate_gifs.py` for the showcase GIFs), look at what changed and commit it with the change. Docs pictures are filmed against the simulated Duet ([Showcase GIFs](docs/devel/DEVELOPMENT.md#showcase-gifs)). The script should compare with a tolerance, so that a rerun changes a file only when the UI did.
 
 ## Rules
 
