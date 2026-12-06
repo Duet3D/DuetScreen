@@ -27,7 +27,7 @@ builds DuetScreen with Buildroot, copies it (without its debug symbols) and the 
 
 `scripts/screen.py <ip_address>` controls DuetScreen on a screen: `start`, `stop`, `gdbserver` (for remote debugging, see [Debugging](DEBUGGING.md)), `push assets` (only the assets) and `push config` (replaces its settings with `config.json`).
 
-`scripts/create_upgrade.py` makes the update archive, `out/DuetScreen.tar.gz`, from what Buildroot last built, which a screen installs from its settings or a USB drive; `--skip-binary` leaves DuetScreen out, to update only the assets. Other ways to put assets on a screen are in [Assets](ASSETS.md#adding-assets-to-the-duetscreen).
+`scripts/create_upgrade.py` makes the update archive, `out/DuetScreen.tar.gz`, from what Buildroot last built, which a screen installs from its settings or a USB drive; `--skip-binary` leaves DuetScreen out, to update only the assets. Other ways to put assets on a screen are in [Assets](ASSETS.md#putting-assets-on-a-screen).
 
 ## Hardware tests
 
