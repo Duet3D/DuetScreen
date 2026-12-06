@@ -564,5 +564,8 @@ assets/splash.png
 # CI
 .devcontainer/docker-compose.buildroot.yml
 
+# Worktrees, one per branch (see AGENTS.md)
+.worktrees/
+
 # Claude
 .claude/*
