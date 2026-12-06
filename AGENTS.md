@@ -12,7 +12,7 @@ How AI agents (and the people working with them) organise, check and merge work 
 | Worktrees | `.worktrees/` (ignored by git) |
 | Agent rules | `AGENTS.md` (this file; `CLAUDE.md` imports it) |
 | User docs | [README.md](README.md) and [docs/](docs) |
-| Developer docs | [docs/devel/](docs/devel): [DEVELOPMENT.md](docs/devel/DEVELOPMENT.md) to build and test, [CODE_RULES.md](docs/devel/CODE_RULES.md) for the code; [docs/XML_UI.md](docs/XML_UI.md) for the UI |
+| Developer docs | [docs/devel/](docs/devel): [DEVELOPMENT.md](docs/devel/DEVELOPMENT.md) to build and test (an index of the pages), [CODE_RULES.md](docs/devel/CODE_RULES.md) for the code; [docs/XML_UI.md](docs/XML_UI.md) for the UI |
 | Decisions log | [docs/devel/DECISIONS.md](docs/devel/DECISIONS.md) |
 | Decisions waiting for the maintainer | [docs/devel/QUESTIONS.md](docs/devel/QUESTIONS.md) |
 | Open bugs and limits | [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) |
@@ -110,11 +110,11 @@ A change going to GitHub also needs a PR there, with green CI and a maintainer's
 
 - Prefer asserting the behaviour that matters, not the implementation. Tests that check what the code does are generally more valuable than tests of how it does it.
 - No fixed sleeps: wait for the expected state, and on timeout report the last state seen.
-- Integration tests run against the real dependency (headless if need be) in isolated sessions with fresh configuration, so test files can run in parallel. Against a Duet, that is the simulated Duet ([Tests with the simulated Duet](docs/devel/DEVELOPMENT.md#tests-with-the-simulated-duet)).
-- Attach screenshots of any visual change to the PR, and review every changed reference image as [DEVELOPMENT.md](docs/devel/DEVELOPMENT.md#what-a-change-is-tested-with) says.
+- Integration tests run against the real dependency (headless if need be) in isolated sessions with fresh configuration, so test files can run in parallel. Against a Duet, that is the simulated Duet ([Tests with the simulated Duet](docs/devel/TESTING.md#tests-with-the-simulated-duet)).
+- Attach screenshots of any visual change to the PR, and review every changed reference image as [TESTING.md](docs/devel/TESTING.md#what-a-change-is-tested-with) says.
 - A bug, or a review finding, is proven by a test that fails before it is fixed. A finding that turns out not to be genuine is answered with why, and nothing is changed for it.
 - What automated tests can't judge (feel, flicker, the real screen and its touch panel, a real Duet, accessibility tools) goes in [docs/devel/MANUAL_TESTING.md](docs/devel/MANUAL_TESTING.md), ideally as a guided script that sets up each check, asks the person OK / problem / skip, cleans up on any exit and writes a report to attach to the PR.
-- Generated docs media (screenshots, GIFs) is produced by a script, never by hand: after any visual change, regenerate it (`scripts/generate_gifs.py` for the showcase GIFs), look at what changed and commit it with the change. Docs pictures are filmed against the simulated Duet ([Showcase GIFs](docs/devel/DEVELOPMENT.md#showcase-gifs)). The script should compare with a tolerance, so that a rerun changes a file only when the UI did.
+- Generated docs media (screenshots, GIFs) is produced by a script, never by hand: after any visual change, regenerate it (`scripts/generate_gifs.py` for the showcase GIFs), look at what changed and commit it with the change. Docs pictures are filmed against the simulated Duet ([Showcase GIFs](docs/devel/TESTING.md#showcase-gifs)). The script should compare with a tolerance, so that a rerun changes a file only when the UI did.
 
 ## Rules
 

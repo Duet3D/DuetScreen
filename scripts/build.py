@@ -5,7 +5,7 @@
 What is built, and whether as Release or Debug, chooses the CMake preset (CMakePresets.json), or
 --preset names it. The simulator and the tests are built here, in out/build/<preset>. The screen's
 DuetScreen is cross-compiled by Buildroot, which has its toolchain: it is cloned beside this repository
-(see docs/devel/DEVELOPMENT.md), or BUILDROOT_WORKSPACE says where. --image goes on to make the SD card image of
+(see docs/devel/SCREEN.md), or BUILDROOT_WORKSPACE says where. --image goes on to make the SD card image of
 the whole firmware, and --deploy puts DuetScreen and the assets on a screen over SSH and restarts it
 there, copying only the files that differ from the screen's, and removing the assets no longer in
 assets/. Both build for the screen without --screen.

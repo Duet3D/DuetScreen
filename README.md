@@ -50,7 +50,7 @@ To update, put `DuetScreen.tar.gz` from a release on a USB drive and plug it in.
 | [Updating](docs/UPDATING.md) | Online, USB drive and recovery updates; when to reflash |
 | [Configuration](docs/CONFIGURATION.md) | Setting the screen up from `duetscreen.json`; copying settings between screens |
 | [Known issues](docs/KNOWN_ISSUES.md) | Bugs and limits not yet fixed, and ways around them |
-| [Development](docs/devel/DEVELOPMENT.md) | Building, the simulator, tests, logs, profiling, commit messages |
+| [Development](docs/devel/DEVELOPMENT.md) | Setting up, the simulator, building for the screen, tests, debugging, assets, commit messages |
 | [XML UI](docs/XML_UI.md) | How the UI is written, and how to change or add screens, widgets and themes |
 
 ## Contributing

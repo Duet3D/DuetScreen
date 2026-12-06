@@ -7,7 +7,7 @@ The rules for DuetScreen's code. The code runs on an embedded target (the T113) 
 - `src/Comm/`: the connection to the Duet. One connection thread (`Connection`) talks over a link (`Links/`: `SerialLink` for USB and UART, `HttpLink` for a standalone Duet, `DsfLink` for one with an SBC), which uses a port (`Ports/`: USB, UART, the simulated Duet). `ModelSync` keeps the object model up to date; `FileInfoCache` and `ThumbnailWriter` keep file information and thumbnails.
 - `src/ObjectModel/`: the printer's state. `Tree/` holds every object model field received; the rest is built from it (alerts, printer status, the file lists, the height map).
 - `src/UI/`: the screen, written in XML loaded at runtime. [src/UI/README.md](../../src/UI/README.md) gives its folders, and [XML_UI.md](../XML_UI.md) how the XML, data sources, presenters and widgets fit together.
-- `src/Simulator/`: the simulated Duet ([DEVELOPMENT.md](DEVELOPMENT.md#the-simulated-duet)).
+- `src/Simulator/`: the simulated Duet ([SIMULATOR.md](SIMULATOR.md#the-simulated-duet)).
 - `src/Hardware/`, `src/utils/`: the screen's hardware and system (display, GPIO, network, storage, updates).
 - `libraries/`: third-party code, each set up in its own `libraries/*.cmake`; `lvgl` and `helix-xml` are forks.
 - Settings are kept in the settings file through [Storage.h](../../src/Storage.h); keys are paths split on `:` (`ui:move:selected_feedrate`), so a new key can't go under one that holds an array.
@@ -69,7 +69,7 @@ struct HeaterTargets
 
 ## Performance and memory
 
-- Measure first, and optimise only hotspots. Profile release builds: Tracy's zones inflate debug timings ([DEVELOPMENT.md](DEVELOPMENT.md#tracing)).
+- Measure first, and optimise only hotspots. Profile release builds: Tracy's zones inflate debug timings ([DEBUGGING.md](DEBUGGING.md#tracing)).
 - Prefer stack and static storage, and preallocate buffers. No allocation in hot paths, render callbacks, interrupt handlers or logging.
 - Prefer contiguous containers (`std::array`, `std::vector` with `reserve`, `std::pmr` on a preallocated arena) and, for small sets, a sorted `std::vector` with binary search over node-based containers.
 - `std::string_view` for text you don't own.
@@ -90,7 +90,7 @@ struct HeaterTargets
 - Code that measures in `LV_EVENT_SIZE_CHANGED` or `LV_EVENT_LAYOUT_CHANGED` depends on the order LVGL lays things out. For final sizes use `lv_obj_request_layout_completed()` and `LV_EVENT_UPDATE_LAYOUT_COMPLETED`.
 - LVGL lays out nothing hidden: measure after showing.
 - LVGL sends `LV_EVENT_DELETE` to a parent before its children, and `LV_EVENT_LEAVE` only to the last pressed object.
-- Deleting the focused object moves focus, which scrolls it into view, which lays out, which runs `SIZE_CHANGED` callbacks in the middle of the delete. The app has an input group; tests have none unless they make one ([DEVELOPMENT.md](DEVELOPMENT.md#testing)).
+- Deleting the focused object moves focus, which scrolls it into view, which lays out, which runs `SIZE_CHANGED` callbacks in the middle of the delete. The app has an input group; tests have none unless they make one ([TESTING.md](TESTING.md#test-pitfalls)).
 - A style transition eases towards a property's default (black, for colours) when a state leaves the property unset: only transition properties that every state sets.
 - In left-to-right layouts `scroll_left` and `scroll_top` are only the scroll offset; content beyond the start doesn't show in them.
 - Use LVGL's animations as LVGL is designed to do them. Don't force one it isn't designed for.
