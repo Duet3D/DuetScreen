@@ -35,25 +35,16 @@ Everything is done with the Python scripts in [scripts/](../../scripts); the VS 
 What more than one script uses is in `scripts/common/`, and what the build runs, not a person, is in `scripts/internal/`. All of them are checked by pyright in strict mode (`pyright`, as CI does). With [argcomplete](https://github.com/kislyuk/argcomplete), installed with `requirements.txt`, the scripts tab-complete their options and values, such as the presets: source the file for your shell from its startup file, `scripts/completions/duetscreen.bash` from `.bashrc`, `scripts/completions/duetscreen.zsh` from `.zshrc` after `compinit`, or `scripts/completions/duetscreen.fish` from `config.fish`. The devcontainer does this for all three.
 
 ## Commit messages
-Commit messages should be in the following format:
+
+The release notes are made from the commit messages (`scripts/release_notes.py`), so each subject is written:
+
 ```
-<type>(<scope>): <short description>
+<type>(<scope>): <what changed>
 ```
 
-Where:
-- `<type>` is the type of change being made. Valid types are:
-  - `feat`: A new feature
-  - `fix`: A bug fix
-  - `perf`: A change that makes something faster or use less memory
-  - `docs`: Documentation changes
-  - `refactor`: Code changes that neither fix a bug nor add a feature
-  - `test`: Adding or updating tests
-  - `chore`: Changes that are neither a bug fix nor a feature (eg. build scripts, CI/CD, etc.)
-- `<scope>` is the area of the code being changed. This can be a specific module
-  - Typically this would be the name of a directory in `src/` or `assets/` (eg. `UI`, `Network`, `i18n`, etc.)
-  - If the change affects multiple areas of the code, use the scope that is most relevant
-- `<short description>` is a brief description of the change being made. This should be written in the imperative mood (eg. "Add feature" not "Added feature" or "Adds feature").
-  - Multi-line descriptions are allowed but require a blank line between the short description and the long description.
+- `<type>` is one of `feat` (a new feature), `fix` (a bug fix), `perf` (faster, or less memory), `refactor` (neither, the behaviour unchanged), `docs`, `test` or `chore` (build, CI, scripts, anything else). The release notes list each type under its own heading.
+- `<scope>` is the area changed, in lower case, as the release notes show it in bold: a part of the UI (`move`, `dialogs`, `settings`), a part of the code (`comm`, `xml-ui`, `simulator`) or of the repository (`scripts`, `devel`).
+- `<what changed>` is in the imperative: "add", not "added" or "adds".
+- The body, after a blank line, says why.
 
-> [!WARNING]
-> The commit message format is used to automatically generate the changelog for the project. Pull Requests that do not follow this format may be rejected.
+Pull requests whose commits don't follow this may be rejected. How agents commit and merge is in [AGENTS.md](../../AGENTS.md#how-work-is-organised).
