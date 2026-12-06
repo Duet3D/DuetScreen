@@ -30,7 +30,7 @@ Everything is done with the Python scripts in [scripts/](../../scripts); the VS 
 | `manage_translations.py` | Checks the translations against `en-GB.json` |
 | `generate_*.py` | Make the icon sets, the LVGL wrappers, the object model schema and the console's G-codes |
 | `get_object_model_data.py` | Saves a Duet's object model for the tests |
-| `install_prerequisites.py` | Installs what is needed outside the devcontainer |
+| `install_prerequisites.py` | Installs what the devcontainer has on a machine without it (CI's macOS build) |
 
 What more than one script uses is in `scripts/common/`, and what the build runs, not a person, is in `scripts/internal/`. All of them are checked by pyright in strict mode (`pyright`, as CI does). With [argcomplete](https://github.com/kislyuk/argcomplete), installed with `requirements.txt`, the scripts tab-complete their options and values, such as the presets: source the file for your shell from its startup file, `scripts/completions/duetscreen.bash` from `.bashrc`, `scripts/completions/duetscreen.zsh` from `.zshrc` after `compinit`, or `scripts/completions/duetscreen.fish` from `config.fish`. The devcontainer does this for all three.
 
