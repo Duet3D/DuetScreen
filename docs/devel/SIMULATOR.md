@@ -41,7 +41,7 @@ Over the network needs nothing more. Over USB, the host has to let the container
          - /dev/ttyACM0:/dev/ttyACM0
    ```
 
-The device must exist when the container starts: one plugged in later isn't seen until the container restarts. Alternatively, run the simulator on the host.
+The device must exist when the container starts: one plugged in later isn't seen until the container restarts.
 
 ## The simulated Duet
 

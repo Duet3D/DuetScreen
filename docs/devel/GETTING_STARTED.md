@@ -37,15 +37,3 @@ The image has the build tools, `gcc-15` and the Python requirements, installed i
 A `buildroot-duetscreen` folder beside the repository is mounted at `/workspaces/buildroot-duetscreen`, where the scripts look for it and where the `buildroot_path` setting the screen's debug configurations use points. Without it, building for the screen, deploying and remote debugging fail with an error about a missing working directory, and the post-create step warns about it: clone it beside the repository and rebuild the container.
 
 The tasks and debug configurations that talk to a screen ask for its IP address when they run, and remember it.
-
-## Working outside the devcontainer
-
-- Create the virtualenv with [scripts/install_prerequisites.py](../../scripts/install_prerequisites.py), which also installs the native dependencies and `gcc-15`, and activate it (`source env/bin/activate`) before starting VS Code, so the tasks and presets find its `python3` and `cmake`.
-- The scripts look for Buildroot beside the repository, or where `BUILDROOT_WORKSPACE` says.
-- The debug configurations for the screen use `${config:buildroot_path}`, which only the devcontainer sets. Set it in `.vscode/settings.json`, or they stop with an unresolvable-variable error:
-
-  ```json
-  {
-      "buildroot_path": "/absolute/path/to/buildroot-duetscreen"
-  }
-  ```

@@ -28,8 +28,7 @@ Notes:
 
 - This needs CMake 4.3 or newer. The pinned version is in [requirements.txt](../../requirements.txt)
   and the presets use whichever `cmake` is first on `PATH`: `/opt/venv/bin/cmake` in the
-  devcontainer, or `env/bin/cmake` outside it once the virtualenv created by
-  [scripts/install_prerequisites.py](../../scripts/install_prerequisites.py) is activated. On CMake 4.3 and 4.4
+  devcontainer. On CMake 4.3 and 4.4
   the commands sit behind an experimental feature gate, so configuring prints a
   `CMake Warning (experimental)` per document; `-Wno-experimental` silences them.
 - Only dependency **licences** are stated by hand, in

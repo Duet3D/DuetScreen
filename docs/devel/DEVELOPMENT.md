@@ -4,7 +4,7 @@ How to work on DuetScreen. Each part has a page of its own:
 
 | Page | Covers |
 | --- | --- |
-| [Getting started](GETTING_STARTED.md) | The devcontainer, VS Code, and working outside the container |
+| [Getting started](GETTING_STARTED.md) | The devcontainer and VS Code |
 | [Simulator](SIMULATOR.md) | Building and running DuetScreen on a PC, and the simulated Duet |
 | [The screen](SCREEN.md) | Building DuetScreen for the screen, deploying it, and the hardware tests |
 | [Testing](TESTING.md) | What a change is tested with, the screenshot tests, tests with the simulated Duet, the showcase GIFs |
