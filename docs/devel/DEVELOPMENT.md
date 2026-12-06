@@ -80,13 +80,13 @@ The scripts look for Buildroot beside this repository, or where `BUILDROOT_WORKS
 }
 ```
 
-The tasks and presets call `python3` and `cmake` from `PATH`. Outside the container, create the virtualenv with [scripts/install_prerequisites.py](../scripts/install_prerequisites.py) and activate it (`source env/bin/activate`) before starting VS Code, so they resolve to it.
+The tasks and presets call `python3` and `cmake` from `PATH`. Outside the container, create the virtualenv with [scripts/install_prerequisites.py](../../scripts/install_prerequisites.py) and activate it (`source env/bin/activate`) before starting VS Code, so they resolve to it.
 
 The screen's IP address is no longer a setting — the tasks and launch configurations prompt for it when they run, and remember it.
 
 ## Scripts
 
-Everything is done with the Python scripts in [scripts/](../scripts); the VS Code tasks run them. Each explains itself with `--help`.
+Everything is done with the Python scripts in [scripts/](../../scripts); the VS Code tasks run them. Each explains itself with `--help`.
 
 | Script | What it does |
 | --- | --- |
@@ -186,7 +186,7 @@ Without a Duet to hand, connect to the simulated one: **Settings > Connection > 
 
 While connected to it, **Settings > Connection > Simulated Duet** opens its page, where you choose what it is: a preset to start from (single tool printer, IDEX, tool changer, CNC mill, laser cutter), then each axis, heater, extruder, tool (its heaters, extruders and fans), fan, sensor, spindle and job on its SD card, to edit, add or remove. It can also misbehave, to see how the screen copes: stop answering, be unplugged, answer late, report a status it isn't in (halted, off, …), or show a message box of any mode. What it is is kept with the settings (`simulator` in the settings file); how it behaves starts afresh each time.
 
-It is built only with the `DUETSCREEN_DUET_SIMULATOR` CMake option, which is on by default in simulation, developer mode and test builds, and off in a release build for the screen; without it, its connection method and page are hidden. Its code is in [src/Simulator](../src/Simulator) (`Config` what it is, `Machine` the machine, `Simulator` the connection); the page is [settings_simulator.xml](../assets/ui/components/settings/settings_simulator.xml), with `source.simulator.*`, `source.settings.simulator_*` and `actions.simulator.*` (see [XML_UI_API.md](XML_UI_API.md)).
+It is built only with the `DUETSCREEN_DUET_SIMULATOR` CMake option, which is on by default in simulation, developer mode and test builds, and off in a release build for the screen; without it, its connection method and page are hidden. Its code is in [src/Simulator](../../src/Simulator) (`Config` what it is, `Machine` the machine, `Simulator` the connection); the page is [settings_simulator.xml](../../assets/ui/components/settings/settings_simulator.xml), with `source.simulator.*`, `source.settings.simulator_*` and `actions.simulator.*` (see [XML_UI_API.md](../XML_UI_API.md)).
 
 ## Building for the Duet3D screen
 1. Clone the [buildroot-duetscreen](https://github.com/Duet3D/buildroot-duetscreen) project next to this repository.
@@ -238,17 +238,17 @@ library the executable links, including system libraries found through `pkg-conf
 
 Notes:
 
-- This needs CMake 4.3 or newer. The pinned version is in [requirements.txt](../requirements.txt)
+- This needs CMake 4.3 or newer. The pinned version is in [requirements.txt](../../requirements.txt)
   and the presets use whichever `cmake` is first on `PATH`: `/opt/venv/bin/cmake` in the
   devcontainer, or `env/bin/cmake` outside it once the virtualenv created by
-  [scripts/install_prerequisites.py](../scripts/install_prerequisites.py) is activated. On CMake 4.3 and 4.4
+  [scripts/install_prerequisites.py](../../scripts/install_prerequisites.py) is activated. On CMake 4.3 and 4.4
   the commands sit behind an experimental feature gate, so configuring prints a
   `CMake Warning (experimental)` per document; `-Wno-experimental` silences them.
 - Only dependency **licences** are stated by hand, in
-  [cmake/DuetScreenSbom.cmake](../cmake/DuetScreenSbom.cmake) — nothing upstream publishes them in
+  [cmake/DuetScreenSbom.cmake](../../cmake/DuetScreenSbom.cmake) — nothing upstream publishes them in
   a machine-readable form. Versions and origins are always derived, so they cannot go stale:
   fetched libraries read the `DUETSCREEN_<NAME>_GIT_TAG` / `_URL` variables set next to their
-  `FetchContent_Declare` in [libraries/](../libraries/), and the `lvgl` and `tracy` submodules use
+  `FetchContent_Declare` in [libraries/](../../libraries/), and the `lvgl` and `tracy` submodules use
   `git describe` and the remote URL of the checkout. Bumping a dependency therefore updates the
   SBOM on the same line. Linking a new library without declaring its licence fails the configure
   step rather than putting wrong metadata in the SBOM.
@@ -330,7 +330,7 @@ Where:
 - To add a new language, create a new JSON file in the `assets/i18n/` directory with the appropriate structure and name.
 - Translation keys support nesting using objects of arbitrary depth. For example, the key `parent_key.child_key` can be used to access the translation for `child_key` under `parent_key`.
 - Some translations may include formatting placeholders. The [fmt](https://github.com/fmtlib/fmt) library is used for string formatting. A good reference for the formatting syntax can be found [here](https://hackingcpp.com/cpp/libs/fmt.html).
-  - The [en-GB.json](../assets/i18n/en-GB.json) file contains the reference implementation for all formatting placeholders. If the order of the placeholders needs to be changed for a specific language, this can be done by changing the order of the placeholders in the translation string and adding the appropriate index to the placeholder.
+  - The [en-GB.json](../../assets/i18n/en-GB.json) file contains the reference implementation for all formatting placeholders. If the order of the placeholders needs to be changed for a specific language, this can be done by changing the order of the placeholders in the translation string and adding the appropriate index to the placeholder.
   ```json
   {
     "example": "This is an example of a placeholder: {:s}, and another one: {:d}",
@@ -444,7 +444,7 @@ The script serves the review page on `127.0.0.1` and opens it with your browser;
 - A changed screenshot can **update the reference** [Y] or **keep the old reference** [N]. A reference the run created (because none existed) can be **kept** [Y] or **deleted** [N] so the next run writes it again. **Accept all undecided** [A] says yes to the rest, and [U] clears a decision.
 - Nothing changes on disk until you press **Finish**. Anything left undecided stays as the test run wrote it. Ctrl+C in the terminal cancels the review without changing anything.
 
-![Example of a failed UI test](images/DEVELOPMENT/ui_test_example.png)
+![Example of a failed UI test](../images/DEVELOPMENT/ui_test_example.png)
 
 To answer in the terminal instead, for example over SSH or from an agent, pass `--compare-mode cli`. `--compare-only` skips configuring, building and running, and reviews the `*_err` images already in `tests/ref_imgs/`. `--review-port <port>` fixes the page's port, if you forward it yourself.
 
@@ -459,7 +459,7 @@ To answer in the terminal instead, for example over SSH or from an agent, pass `
 
 ### Tests with the simulated Duet
 
-A test can connect to the simulated Duet (see above) instead of feeding it recorded object models, when what matters is how the screen and a Duet work together. It runs only when the test says, so tests are repeatable: `TestSuite` ([TestSuite.h](../tests/src/test_utils/TestSuite.h)) has `connectSimulator(config)` (a preset, or a `Sim::Config` of the test's own), `pollSimulator()` (poll it as the screen does, every key read), `sendToSimulator(gcode)` and `simulate(time)` (let time pass, then poll). Every test starts disconnected from it, as the default preset.
+A test can connect to the simulated Duet (see above) instead of feeding it recorded object models, when what matters is how the screen and a Duet work together. It runs only when the test says, so tests are repeatable: `TestSuite` ([TestSuite.h](../../tests/src/test_utils/TestSuite.h)) has `connectSimulator(config)` (a preset, or a `Sim::Config` of the test's own), `pollSimulator()` (poll it as the screen does, every key read), `sendToSimulator(gcode)` and `simulate(time)` (let time pass, then poll). Every test starts disconnected from it, as the default preset.
 
 ```cpp
 connectSimulator();
@@ -468,11 +468,11 @@ simulate(std::chrono::seconds(300));
 EXPECT_NEAR(OM::Tree::get().root().at("heat.heaters[0].current").number(), 60.0, 0.5);
 ```
 
-Recorded object models in `tests/object_model/` remain the way to test against a real Duet's exact replies. The simulator's own tests are in [test_simulator.cpp](../tests/src/test_cases/Simulator/test_simulator.cpp), its page's in [test_simulator_settings.cpp](../tests/src/test_cases/UI/test_simulator_settings.cpp).
+Recorded object models in `tests/object_model/` remain the way to test against a real Duet's exact replies. The simulator's own tests are in [test_simulator.cpp](../../tests/src/test_cases/Simulator/test_simulator.cpp), its page's in [test_simulator_settings.cpp](../../tests/src/test_cases/UI/test_simulator_settings.cpp).
 
 ### Showcase GIFs
 
-The animated pictures of the screen in use, in `docs/images/showcase/` (the README and changelog show them), are made from storyboard tests in [tests/src/test_cases/UI/Showcase/](../tests/src/test_cases/UI/Showcase), a file for each part of the UI: the dashboard, Control, Files, the console and Settings. Each uses the home screen as a person does, connected to the simulated Duet, with the UI's animations on: a finger (a pink ring) glides to what it taps, presses it and lets go, drags widgets and sliders, types on the keyboard and the number pad, and swipes or flicks lists to scroll them. Waiting for the printer (heating, printing) is a time-lapse. [Storyboard](../tests/src/test_utils/Storyboard.h) runs the UI's time 40 ms (a frame) at a time.
+The animated pictures of the screen in use, in `docs/images/showcase/` (the README and changelog show them), are made from storyboard tests in [tests/src/test_cases/UI/Showcase/](../../tests/src/test_cases/UI/Showcase), a file for each part of the UI: the dashboard, Control, Files, the console and Settings. Each uses the home screen as a person does, connected to the simulated Duet, with the UI's animations on: a finger (a pink ring) glides to what it taps, presses it and lets go, drags widgets and sliders, types on the keyboard and the number pad, and swipes or flicks lists to scroll them. Waiting for the printer (heating, printing) is a time-lapse. [Storyboard](../../tests/src/test_utils/Storyboard.h) runs the UI's time 40 ms (a frame) at a time.
 
 Run as any other test, a storyboard films nothing and only checks that its story still works. With `DUETSCREEN_SHOWCASE` naming a folder, each frame that differs from the one before is written there, with how long it shows in `frames.json`. `scripts/generate_gifs.py` builds the tests, films every storyboard afresh into `out/showcase/`, emptied first (each in a process of its own, as CTest runs them, several at once), and makes a GIF of each. A storyboard whose screen turns has frames of both shapes; its GIF centres each on a canvas that holds either.
 
@@ -482,7 +482,7 @@ scripts/generate_gifs.py --skip-configure      # without configuring CMake first
 scripts/generate_gifs.py --skip-filming move   # only move.gif, from the frames last filmed
 ```
 
-Run it again whenever the screens it shows change, and look at the GIFs before committing them. A new GIF is a new `TEST_F` on a showcase suite ([ShowcaseSuite](../tests/src/test_utils/ShowcaseSuite.h)) that starts with `story("<name>")`; the fixture's `tap()`, `drag()`, `scrollTo()`, `type()`, `typeOnPad()` and `wait()` film as they go. What a test does before `story()` (starting a job to show, heating) isn't filmed. A storyboard can't film what LVGL's test display can't do: choosing a rotation in Settings rotates the display, so the portrait storyboard gives the display the portrait resolution instead.
+Run it again whenever the screens it shows change, and look at the GIFs before committing them. A new GIF is a new `TEST_F` on a showcase suite ([ShowcaseSuite](../../tests/src/test_utils/ShowcaseSuite.h)) that starts with `story("<name>")`; the fixture's `tap()`, `drag()`, `scrollTo()`, `type()`, `typeOnPad()` and `wait()` film as they go. What a test does before `story()` (starting a job to show, heating) isn't filmed. A storyboard can't film what LVGL's test display can't do: choosing a rotation in Settings rotates the display, so the portrait storyboard gives the display the portrait resolution instead.
 
 ### Hardware Testing
 
@@ -574,7 +574,7 @@ This allows the performance and timing of the program to be analysed in real tim
 
 All log messages are also sent to tracy for easy viewing and filtering.
 
-![alt text](images/DEVELOPMENT/tracy.png)
+![alt text](../images/DEVELOPMENT/tracy.png)
 
 Tracy can be used when simulating on PC or when running on the physical Duet3D screen.
 
@@ -585,21 +585,21 @@ Tracy can be used when simulating on PC or when running on the physical Duet3D s
 > Tracy support is only enabled in `Debug` builds by default. For remote deployment, use the `Release_with_profiling` build type in the `Deploy DuetScreen - SSH` task — this uses the `T113-Release_with_profiling` preset which enables both `DUETSCREEN_ENABLE_PROFILING` and `DUETSCREEN_ENABLE_LV_PROFILING`. To enable profiling manually in any other build, set those cmake cache variables to `ON`.
 
 #### Running the tracy profiler
-The tracy profiler (the server that DuetScreen connects to) must be the same version as the tracy client built into DuetScreen, currently **0.15.0** (the [libraries/tracy/](../libraries/tracy/) submodule). Prebuilt copies of the matching profiler are included in [tools/](../tools/):
+The tracy profiler (the server that DuetScreen connects to) must be the same version as the tracy client built into DuetScreen, currently **0.15.0** (the [libraries/tracy/](../../libraries/tracy/) submodule). Prebuilt copies of the matching profiler are included in [tools/](../../tools/):
 
 | Platform | Profiler |
 |---|---|
-| Windows | [tools/win32/tracy-profiler.exe](../tools/win32/tracy-profiler.exe) |
-| Linux (x86_64) | [tools/linux/tracy-profiler-x86_64.AppImage](../tools/linux/tracy-profiler-x86_64.AppImage) |
+| Windows | [tools/win32/tracy-profiler.exe](../../tools/win32/tracy-profiler.exe) |
+| Linux (x86_64) | [tools/linux/tracy-profiler-x86_64.AppImage](../../tools/linux/tracy-profiler-x86_64.AppImage) |
 
 On Linux run the AppImage directly:
 ```bash
 ./tools/linux/tracy-profiler-x86_64.AppImage
 ```
 
-A macOS build, and the command line tools (`tracy-capture`, `tracy-csvexport`, ...), can be downloaded from the [tracy releases page](https://github.com/wolfpld/tracy/releases). When the submodule is updated, replace the binaries in [tools/](../tools/) with the ones from the matching release.
+A macOS build, and the command line tools (`tracy-capture`, `tracy-csvexport`, ...), can be downloaded from the [tracy releases page](https://github.com/wolfpld/tracy/releases). When the submodule is updated, replace the binaries in [tools/](../../tools/) with the ones from the matching release.
 
-The profiler can also be built from source in the [libraries/tracy/](../libraries/tracy/) directory, following the [tracy build instructions](../libraries/tracy/manual/tracy.md#buildingserver):
+The profiler can also be built from source in the [libraries/tracy/](../../libraries/tracy/) directory, following the [tracy build instructions](../../libraries/tracy/manual/tracy.md#buildingserver):
 ```bash
 cd libraries/tracy
 cmake -B ./profiler/build -S ./profiler -DCMAKE_BUILD_TYPE=Release -DLEGACY=1

@@ -16,7 +16,7 @@ services:
       - type: bind
         source: ..
         target: /workspaces/DuetScreen
-      # Host X11 socket. See docs/DEVELOPMENT.md for the one-off `xhost` step.
+      # Host X11 socket. See docs/devel/DEVELOPMENT.md for the one-off `xhost` step.
       - type: bind
         source: /tmp/.X11-unix
         target: /tmp/.X11-unix
