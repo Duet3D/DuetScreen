@@ -316,6 +316,8 @@ A dialog written in XML is a `<ds_dialog>` whose subject says whether it is open
 
 When the user leaves it without answering (close, back, tapping outside, or a button raising `actions.dialog.close`) it empties its subject (0, or empty text) and then raises `dismissed`, for anything else closing it should do. `width` and `height` are the card's: `height="content"` (the default) fits the content and scrolls once it fills the room; a set height lets the content fill the card. A step's own buttons go in its `<ds_dialog_footer>`, a row, right-aligned, its main one last: the card keeps it at the bottom, under the content, however far that is scrolled.
 
+A question that follows from something in an open dialog (confirming *Home X* from an axis's number pad, deleting a file from the file dialog) is asked while the dialog is still open, so it becomes the dialog's next step: back returns to the dialog, and answering it does what was asked and then closes the dialog. Never close the dialog first and open the question as a new one. A test checks it with `TestDialogs::host().shownSteps()`.
+
 What code asks the user, it asks with a *prompt* ([Prompts.h](../src/UI/Xml/Dialogs/Prompts.h)): a number (`Prompts::askNumber`), digits and dots such as an IP address (`askText`), one of a list of values (`askChoice`) or a yes or no question (`askQuestion`). Each is a step of its own, an XML component in `dialogs/` with a presenter of its own, and hands its answer to a callback once it has gone, so the callback may ask the next. A `ds_slider` with `numberpad="true"` asks for a number when its value is tapped; inside a dialog the number pad is the dialog's next step. A prompt given an `asker` goes when that widget does, so a callback that uses a presenter is safe:
 
 ```cpp
@@ -342,6 +344,28 @@ An action's name says where it is: `presenter.<action>` is the presenter of the 
 `arg` may contain placeholders: `{event.value}` is the edited value, and any other `{name}` is the current value of that subject, looked up from where the `<action>` is written. In a fan row, `arg="M106 P{row.index} S{event.value}"`.
 
 The global actions, and each presenter's, are listed with what they take in the [reference](XML_UI_API.md#global-actions). Global actions are registered with `Actions::addGlobal()` and, like presenters, last for the life of the program. A group's actions are added in `<Group>Actions.cpp`, so the name says where to look: `actions.heater.toggle` is in [HeaterActions.cpp](../src/UI/Presenters/Control/Temperature/HeaterActions.cpp), `actions.factors.speed` in [FactorsActions.cpp](../src/UI/Presenters/Modals/FactorsActions.cpp), `actions.gcode.send` in [GcodeActions.cpp](../src/UI/Xml/Runtime/GcodeActions.cpp); the reference lists each with its file, and a test keeps the rule.
+
+
+### Layout pitfalls
+
+What LVGL's layouts and helix-xml do that surprises:
+
+- A `%` width or `max_width` inside a content-sized box collapses, and its labels wrap a word to a line.
+- In a `row_wrap` container a `flex_grow` item counts as 0 wide when lines break, and a growing item whose minimum is wider than the whole line gets a width of 0 or 1. Keep growing items' minimum sizes below the room they have.
+- LVGL never wraps a content-width flex container.
+- A `ds_button` sized by `flex_grow` needs `style_min_width="content"`, or its 100% label collapses.
+- A list item that is a content-sized box holding a 100%-wide button can hang the layout: make the button the item's root.
+- Centring with flex clips what overflows on the left; put a `flex_pad` on each side instead.
+- Grid and flex keep the gap beside a hidden item. Space with padding on a wrapper, or margins, where items hide.
+- A border takes layout space: lines that must align keep an invisible edge when they show none.
+- A dotted `lv_label` needs a fixed height, or it wraps instead.
+- A `style_*` attribute on the widget beats a style bound with `bind_style_if_*`: put both states in `<styles>`.
+- A component-local `<style>` can't use theme constants (`#primary` resolves once, at load, and never follows the theme); the lint reports it. Use a theme style. A style made with `copy="card"` doesn't follow a theme's later changes to `card`, so themes restyle it too.
+- Inside a longer attribute value a prop is written `${prop}`; `$prop` works only as the whole value.
+- Converters can't be chained, and `|format` gives empty text below 0 (RRF's "none").
+- `<ds_scope>` builds its item beside itself, not inside, and has no `row.index` or `row.exists`.
+- In a `<ds_list>` that shares lines (`item_min_width`), the list sets each item's minimum height, so an item's own `min_height` is ignored (put it on a child), and nothing in an item may `flex_grow`.
+- A `<ds_fit>` inside another chooses for each arrangement the outer one tries. After adding one, check that none is still waiting a frame later (`DsFit::waiting()`). Zero a `<ds_fit>`'s padding with `style_pad_all`, not a `pad_zero` style.
 
 ## Layouts and widgets
 
