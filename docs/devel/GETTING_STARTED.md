@@ -1,44 +1,24 @@
 # Getting started
 
-This project is developed and tested in the included devcontainer on Ubuntu 24.04 LTS. The supported setup is VS Code + Docker via the files in `.devcontainer/`.
+DuetScreen is developed in the devcontainer in `.devcontainer/` (Ubuntu 24.04), with VS Code. CI builds and tests in the same image. Other setups may work, but only this one is documented and supported.
 
-It might be possible to develop on other Linux distributions or operating systems, or to work outside the devcontainer, but that is not the primary workflow documented here.
+## What the host needs
 
-Clone the project and the related sub modules:
+- Linux, or Windows with WSL2. On Windows, use Docker Desktop's WSL2 backend and open the repository from inside the WSL2 filesystem: the devcontainer runs a `bash` script on the host before it starts, and the simulator's window needs the host's X11 socket, and neither is there when the folder is opened from Windows.
+- Docker Engine (Linux) or Docker Desktop (Windows).
+- VS Code with the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension. The container installs the others it uses (C/C++, CMake Tools, LLDB, the XML and Python extensions).
+
+## Getting the code
+
+DuetScreen uses Git submodules (LVGL, helix-xml, Tracy), so clone it with them:
 
 ```bash
 git clone --recursive https://github.com/Duet3D/DuetScreen.git
 ```
-or
-```bash
-git clone --recursive git@github.com:Duet3D/DuetScreen.git
-```
 
-> [!WARNING]
-> The project uses Git Submodules. When cloning the project or checking out a branch/commit, make sure to run `git submodule update --init --recursive` to ensure that the submodules are checked out to the correct commit.
+After checking out another branch or commit, run `git submodule update --init --recursive` so the submodules match it.
 
-The devcontainer installs the required build tools, Python dependencies, and `gcc-15` automatically. You only need to install `gcc-15` yourself if you deliberately build the simulation outside the devcontainer.
-
-## Setting up VSCode
-
-The project is set up to use VS Code as the development environment. The project uses CMake and can be built entirely from a CLI, but the intended workflow is to do that from inside the devcontainer.
-
-The following host tools are required:
-- A Linux host, or Windows with WSL2
-  - On Windows, use Docker Desktop with the WSL2 backend and open this repository from inside the WSL2 filesystem. The devcontainer setup runs a `bash` script on the host before the container is created, and the GUI simulation needs the host X11 socket, neither of which are available when opening the folder from Windows directly.
-- Docker Engine (Linux) or Docker Desktop with the WSL2 backend (Windows)
-- VS Code
-
-The following VS Code extensions are required on the host:
-- [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
-- [CMake Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools)
-- [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-
-These extensions are recommended but not required:
-- [Smart File Templates](https://marketplace.visualstudio.com/items?itemName=TrevorNesbitt.smart-file-templates)
-- [LLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb)
-
-If you want to upload or debug code running on the physical screen, clone [buildroot-duetscreen](https://github.com/Duet3D/buildroot-duetscreen) as a sibling of this repository before opening the devcontainer:
+To build for the screen, deploy to it or debug on it, also clone [buildroot-duetscreen](https://github.com/Duet3D/buildroot-duetscreen) beside this repository, before opening the devcontainer:
 
 ```text
 parent-folder/
@@ -46,38 +26,26 @@ parent-folder/
 └── buildroot-duetscreen/
 ```
 
-When the folder layout matches this structure, the devcontainer automatically bind mounts `../buildroot-duetscreen` to `/workspaces/buildroot-duetscreen` and the existing T113 tasks work without extra VS Code settings.
+## Opening the devcontainer
 
-## Devcontainer
+1. Open the `DuetScreen` folder in VS Code.
+2. Run **Dev Containers: Reopen in Container**.
+3. Wait for the post-create step to finish.
 
-This repository includes a devcontainer under `.devcontainer/` for Linux development in Docker.
+The image has the build tools, `gcc-15` and the Python requirements, installed in `/opt/venv`, which is first on `PATH`: `python3` and `cmake` are the venv's without activating anything. The scripts tab-complete in bash, zsh and fish ([Scripts](DEVELOPMENT.md#scripts)).
 
-1. Clone this repository with submodules.
-2. Optionally clone `buildroot-duetscreen` next to it if you need T113 build, deploy, or remote debug tasks.
-3. Open the `DuetScreen` folder in VS Code.
-4. Run `Dev Containers: Reopen in Container`.
-5. Wait for the post-create setup to finish.
+A `buildroot-duetscreen` folder beside the repository is mounted at `/workspaces/buildroot-duetscreen`, where the scripts look for it and where the `buildroot_path` setting the screen's debug configurations use points. Without it, building for the screen, deploying and remote debugging fail with an error about a missing working directory, and the post-create step warns about it: clone it beside the repository and rebuild the container.
 
-The image installs the Python requirements into `/opt/venv`, which the image puts first on `PATH`. `python3`, `cmake` and `astyle` therefore resolve to it without activating a virtualenv; there is no `env/` in the workspace.
+The tasks and debug configurations that talk to a screen ask for its IP address when they run, and remember it.
 
-If a folder named `buildroot-duetscreen` exists in the parent directory of this repository, the devcontainer setup automatically bind mounts it at `/workspaces/buildroot-duetscreen`.
+## Working outside the devcontainer
 
-The scripts find it there, beside this repository, and the remote debug configurations through `${config:buildroot_path}`, which is set to `/workspaces/buildroot-duetscreen`.
+- Create the virtualenv with [scripts/install_prerequisites.py](../../scripts/install_prerequisites.py), which also installs the native dependencies and `gcc-15`, and activate it (`source env/bin/activate`) before starting VS Code, so the tasks and presets find its `python3` and `cmake`.
+- The scripts look for Buildroot beside the repository, or where `BUILDROOT_WORKSPACE` says.
+- The debug configurations for the screen use `${config:buildroot_path}`, which only the devcontainer sets. Set it in `.vscode/settings.json`, or they stop with an unresolvable-variable error:
 
-If the sibling checkout is missing, `buildroot_path` still points at `/workspaces/buildroot-duetscreen`, which will not exist. The T113 build, deploy and remote debug tasks then fail with an error about a missing working directory. The post-create step prints a warning when this happens — clone `buildroot-duetscreen` next to this repository and rebuild the devcontainer to fix it.
-
-You do not need to run `scripts/install_prerequisites.py` when using the devcontainer. It also sets up tab completion of the scripts in bash, zsh and fish (see [Scripts](DEVELOPMENT.md#scripts)).
-
-### Working outside the devcontainer
-
-The scripts look for Buildroot beside this repository, or where `BUILDROOT_WORKSPACE` says. The launch configurations that debug the physical screen reference `${config:buildroot_path}`. The devcontainer sets this automatically; outside the container you must set it yourself or they abort with an unresolvable-variable error. Create `.vscode/settings.json` with at least:
-
-```json
-{
-    "buildroot_path": "/absolute/path/to/buildroot-duetscreen"
-}
-```
-
-The tasks and presets call `python3` and `cmake` from `PATH`. Outside the container, create the virtualenv with [scripts/install_prerequisites.py](../../scripts/install_prerequisites.py) and activate it (`source env/bin/activate`) before starting VS Code, so they resolve to it.
-
-The screen's IP address is no longer a setting — the tasks and launch configurations prompt for it when they run, and remember it.
+  ```json
+  {
+      "buildroot_path": "/absolute/path/to/buildroot-duetscreen"
+  }
+  ```
