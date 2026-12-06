@@ -5,7 +5,7 @@ DuetScreen for the screen (a T113) is cross-compiled by [buildroot-duetscreen](h
 ## Setting up, once
 
 1. Clone buildroot-duetscreen beside this repository, on its `master` branch, and reopen the devcontainer, which mounts it ([Getting started](GETTING_STARTED.md#getting-the-code)).
-2. Build Buildroot once, by building the SD card image: `scripts/build.py --image`. The first build takes a long time. Until then there is no cross toolchain, nor the `arm-none-linux-gnueabihf-gdb` that remote debugging uses: the post-create step only configures Buildroot (`make duet3d_duetscreen_defconfig`).
+2. Build Buildroot once, by building the SD card image: `scripts/build.py --image`. The first build takes a long time. Until then there is no cross toolchain, nor the `arm-none-linux-gnueabihf-gdb` that remote debugging of a release build uses: the post-create step only configures Buildroot (`make duet3d_duetscreen_defconfig`).
 3. Enable SSH on the screen: put a file called `ssh` in the root of the microSD card before its first boot, and set a password or an `authorized_keys` file ([BOOT.md](https://github.com/Duet3D/buildroot-duetscreen/blob/master/BOOT.md#ssh)).
 
 ## Building and deploying

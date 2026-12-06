@@ -1,15 +1,15 @@
 # Debugging
 
-> [!NOTE]
-> Debugging can be used as an easy way to configure and build the program even if you don't want to use the breakpoint debugging.
+## With gdb
 
-The program can be debugged using gdb when running as a simulation or on the physical hardware. lldb can also be used instead of gdb for simulation debugging if preferred.
+| Configuration | Debugs |
+| --- | --- |
+| **Debug DuetScreen** | the simulator: builds the preset chosen in CMake Tools and starts it under gdb (**Debug DuetScreen - LLDB** under lldb) |
+| **Debug GTest**, **Debug GTest (filter prompt)** | the tests, all of them or those a filter picks |
+| **Remote Debug DuetScreen** | DuetScreen on a screen: starts it there under gdbserver (`scripts/screen.py <ip_address> gdbserver`) and attaches `gdb-multiarch` to it. Deploy a Debug build first: `scripts/build.py --deploy <ip_address> --debug --no-start` |
+| **Remote Debug DuetScreen - Release** | a release build on a screen, with Buildroot's `arm-none-linux-gnueabihf-gdb` |
 
-VSCode has been configured for both of these scenarios.
-- To debug the simulation, select the `Debug DuetScreen` configuration in VSCode and start debugging.
-- To debug the code running on the physical hardware, select the `Remote Debug DuetScreen` configuration in VSCode and start debugging.
-  - This will start the code and attach gdb to it.
-  - Deploy a `Debug` build first (`scripts/build.py --deploy <ip_address> --debug`). The configuration stops the code running on the screen before it starts it under gdbserver.
+Breakpoints need a Debug build: the `Simulation` preset (`scripts/build.py --debug`) or `T113-Debug`.
 
 ## When the screen does something the tests don't
 
@@ -26,90 +26,42 @@ On a running screen (over SSH):
 Code built only for the screen (`T113`) can be syntax-checked without the cross toolchain by compiling it with the `Simulation` preset's `compile_commands.json`, adding `-DT113=1 -DSIMULATION=0` and dropping the precompiled header flags.
 
 ## Logs
-The code generates logs that are output to 3 places:
-1. The console
-2. A log file:
-    - The log file is located in the `/var/log/` directory on the Duet3D screen.
-    - The log file is located in the working directory when starting the simulation on PC.
-    - The log file is called `DuetScreen.log`.
-    - The log file is rotated after it exceeds a certain size (~5-10MB).
-3. The GUI:
-  - This needs to be enabled in the GUI settings.
-  - Only `WARN` and `ERROR` messages are shown in the GUI to prevent lag.
 
-### Log levels
-The log levels are as follows:
-- `VERBOSE`: All messages are shown. This is useful for very fine grained debugging but should generally not be needed.
-- `DEBUG`: Debug messages are shown. This is useful for general debugging.
-- `INFO`: Informational messages are shown. This is useful for general information.
-- `WARN`: Warning messages are shown. These represent issues that may require attention.
-- `ERROR`: Error messages are shown. These represent when something has failed unexpectedly (ie a network request).
-- `FATAL`: Fatal messages are shown. These represent events that the program cannot recover from.
+DuetScreen logs to:
 
-All messages more severe than the selected log level are shown. For example, if the log level is set to `WARN`, then all `WARN` and `ERROR` messages are shown.
+- **The terminal** it runs in.
+- **A file**, `DuetScreen.log`: in the working directory for the simulator, in `/var/log/` on a screen. It is rotated at 10 MB (5 MB on a screen), keeping `DuetScreen.1.log` and `DuetScreen.2.log`. Copy a screen's with `scp root@<ip_address>:/var/log/DuetScreen.log .`.
+- **The console page**, from `INFO` up, when **Settings > Developer > Log system messages to the console** is on. It can slow the screen down.
+- **Tracy**, in builds with profiling ([Tracing](#tracing)), under its Messages tab, filtered there with comma-separated filters.
 
+**Settings > Developer > Log level** sets the least severe level logged, from `VERBOSE`, `DEBUG`, `INFO`, `WARN`, `ERROR` and `FATAL`: `WARN` logs warnings, errors and fatal errors.
 
 ### Filtering logs
-If you want to view the logs with a GUI, you can follow the instructions in [Tracing](#tracing) to use the tracy profiler. The logs are available under the "Messages" tab in tracy. This works for both simulation and code running on the Duet3D screen (if `DUETSCREEN_ENABLE_PROFILING` is `ON`). Comma separated filters can be applied to the logs in tracy.
 
-If you want to filter the logs and have the output as text, you can use the `scripts/filter_logs.py` script.
+At `DEBUG` and `VERBOSE` lines come too fast to read, so filter them with `scripts/filter_logs.py`. Each filter is a case-insensitive regular expression, and a line matching any of them is shown, coloured by level with the matches highlighted. It reads the simulator's logs in the working directory, oldest first, or a screen's over SSH:
 
-When using `DEBUG` and `VERBOSE` log levels, the logs are generated too fast to be useful. Since you generally only want to see the logs from a part of the code, you can use the `scripts/filter_logs.py` script to filter the logs.
-
-This script works for both the simulation and code running on the Duet3D screen.
-
-Arguments:
-- `--follow`, `-f`: Follow the log file. This will show new log messages as they are added to the file. The code will not exit until the user presses `Ctrl+C`.
-- `--remote`, `-r`: The IP address of a Duet3D screen to read the log files from, over SSH.
-- `--output`, `-o`: An optional output file. If not specified, the output will be printed to the console.
-- `filters`: all remaining arguments are used as filters. Multiple filters can be used. The filters are case insensitive and space separated. To use a filter with spaces, use quotes. For example: `"My Filter"`.
-
-Examples:
 ```bash
-# Follow the log file from a Duet3D screen with IP address 192.168.0.20, filter the logs for "My Filter" and "Another Filter", and output to a file called filtered.log
-scripts/filter_logs.py --follow --remote 192.168.0.20 --output filtered.log "My Filter" "Another Filter"
-
-# Filter the local log files for "My Filter" and "Another Filter", output just to the console
-scripts/filter_logs.py "My Filter" "Another Filter"
+scripts/filter_logs.py Connection Model                 # lines mentioning either
+scripts/filter_logs.py --follow "\[ERROR\]"             # errors as they are logged
+scripts/filter_logs.py -r <ip_address> -f -o out.log    # follow a screen's log into a file
 ```
 
-### Download logs from the Duet3D screen
-1. Enable SSH on the Duet3D screen
-2. Run `scp root@<ip_address>:/var/log/DuetScreen.log .` to download the log file to the current directory.
+## Tracing
 
-### Tracing
-Tracing support has been incorporated into the program using [tracy](https://github.com/wolfpld/tracy.git).
+[Tracy](https://github.com/wolfpld/tracy) shows what DuetScreen spends its time on, live, without stopping it, and every log message (its Messages tab). It costs little, and only while a profiler is connected. It is built in by the presets with profiling, which turn on `DUETSCREEN_ENABLE_PROFILING` and `DUETSCREEN_ENABLE_LV_PROFILING`: `Simulation`, `T113-Debug` and `T113-Release_with_profiling` (`scripts/build.py --deploy <ip_address> --profiling`). Measure timings with the release one: Tracy's zones inflate a debug build's.
 
-This allows the performance and timing of the program to be analysed in real time without using breakpoints or pausing the program. The tracy profiler adds minimal overhead to the DuetScreen program and is only active when a tracy server is connected.
+![Tracy profiling DuetScreen](../images/DEVELOPMENT/tracy.png)
 
-All log messages are also sent to tracy for easy viewing and filtering.
+To profile a screen, the PC running the profiler must be on the same network.
 
-![alt text](../images/DEVELOPMENT/tracy.png)
+### Running the profiler
 
-Tracy can be used when simulating on PC or when running on the physical Duet3D screen.
+The profiler must be the same version as the Tracy client built into DuetScreen, currently **0.15.0** (the [libraries/tracy/](../../libraries/tracy/) submodule). [tools/](../../tools/) has prebuilt copies of it: [tools/linux/tracy-profiler-x86_64.AppImage](../../tools/linux/tracy-profiler-x86_64.AppImage), run directly, and [tools/win32/tracy-profiler.exe](../../tools/win32/tracy-profiler.exe). When the submodule is updated, replace them with the matching release's.
 
-> [!NOTE]
-> The screen must be connected to the same network as the machine running the tracy server.
+A macOS build and the command line tools (`tracy-capture`, `tracy-csvexport`, …) are on Tracy's [releases page](https://github.com/wolfpld/tracy/releases).
 
-> [!NOTE]
-> Tracy support is only enabled in `Debug` builds by default. For remote deployment, use the `Release_with_profiling` build type in the `Deploy DuetScreen - SSH` task — this uses the `T113-Release_with_profiling` preset which enables both `DUETSCREEN_ENABLE_PROFILING` and `DUETSCREEN_ENABLE_LV_PROFILING`. To enable profiling manually in any other build, set those cmake cache variables to `ON`.
+The profiler can also be built from the submodule, following Tracy's [build instructions](../../libraries/tracy/manual/tracy.md#buildingserver):
 
-#### Running the tracy profiler
-The tracy profiler (the server that DuetScreen connects to) must be the same version as the tracy client built into DuetScreen, currently **0.15.0** (the [libraries/tracy/](../../libraries/tracy/) submodule). Prebuilt copies of the matching profiler are included in [tools/](../../tools/):
-
-| Platform | Profiler |
-|---|---|
-| Windows | [tools/win32/tracy-profiler.exe](../../tools/win32/tracy-profiler.exe) |
-| Linux (x86_64) | [tools/linux/tracy-profiler-x86_64.AppImage](../../tools/linux/tracy-profiler-x86_64.AppImage) |
-
-On Linux run the AppImage directly:
-```bash
-./tools/linux/tracy-profiler-x86_64.AppImage
-```
-
-A macOS build, and the command line tools (`tracy-capture`, `tracy-csvexport`, ...), can be downloaded from the [tracy releases page](https://github.com/wolfpld/tracy/releases). When the submodule is updated, replace the binaries in [tools/](../../tools/) with the ones from the matching release.
-
-The profiler can also be built from source in the [libraries/tracy/](../../libraries/tracy/) directory, following the [tracy build instructions](../../libraries/tracy/manual/tracy.md#buildingserver):
 ```bash
 cd libraries/tracy
 cmake -B ./profiler/build -S ./profiler -DCMAKE_BUILD_TYPE=Release -DLEGACY=1
