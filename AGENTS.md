@@ -12,7 +12,7 @@ How AI agents (and the people working with them) organise, check and merge work 
 | Worktrees | `.worktrees/` (ignored by git) |
 | Agent rules | `AGENTS.md` (this file; `CLAUDE.md` imports it) |
 | User docs | [README.md](README.md) and [docs/](docs) |
-| Developer docs | [docs/devel/](docs/devel), starting with [DEVELOPMENT.md](docs/devel/DEVELOPMENT.md); the rules for the code are in [.github/copilot-instructions.md](.github/copilot-instructions.md) |
+| Developer docs | [docs/devel/](docs/devel): [DEVELOPMENT.md](docs/devel/DEVELOPMENT.md) to build and test, [CODE_RULES.md](docs/devel/CODE_RULES.md) for the code; [docs/XML_UI.md](docs/XML_UI.md) for the UI |
 | Decisions log | [docs/devel/DECISIONS.md](docs/devel/DECISIONS.md) |
 | Decisions waiting for the maintainer | [docs/devel/QUESTIONS.md](docs/devel/QUESTIONS.md) |
 | Open bugs and limits | [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) |
@@ -32,7 +32,7 @@ How AI agents (and the people working with them) organise, check and merge work 
 Each kind of knowledge has one home, and docs link rather than repeat each other:
 
 - [README.md](README.md) and [docs/](docs): how to install, upgrade, configure and use DuetScreen. Everything an end user needs to know.
-- [docs/devel/](docs/devel): how to build, test, package and try changes, and the rules to follow.
+- [docs/devel/](docs/devel): how to build, test, package and try changes ([DEVELOPMENT.md](docs/devel/DEVELOPMENT.md)), and the rules for the code ([CODE_RULES.md](docs/devel/CODE_RULES.md)). How the UI is written is in [docs/XML_UI.md](docs/XML_UI.md), since people customising their screen need it too.
 - `AGENTS.md`: agent-specific rules on top of the user and developer docs. It links to the other docs as needed.
 - [docs/devel/DECISIONS.md](docs/devel/DECISIONS.md): the decisions log.
 - [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) and [docs/devel/QUESTIONS.md](docs/devel/QUESTIONS.md), as in the table above.
