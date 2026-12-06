@@ -49,12 +49,13 @@ To update, put `DuetScreen.tar.gz` from a release on a USB drive and plug it in.
 | [Setup](docs/SETUP.md) | Flashing, power, connecting by USB, network or UART, WiFi, USB ports |
 | [Updating](docs/UPDATING.md) | Online, USB drive and recovery updates; when to reflash |
 | [Configuration](docs/CONFIGURATION.md) | Setting the screen up from `duetscreen.json`; copying settings between screens |
+| [Known issues](docs/KNOWN_ISSUES.md) | Bugs and limits not yet fixed, and ways around them |
 | [Development](docs/devel/DEVELOPMENT.md) | Building, the simulator, tests, logs, profiling, commit messages |
 | [XML UI](docs/XML_UI.md) | How the UI is written, and how to change or add screens, widgets and themes |
 
 ## Contributing
 
-Contributions are welcome. Start with [Development](docs/devel/DEVELOPMENT.md) and follow its [commit message format](docs/devel/DEVELOPMENT.md#commit-messages).
+Contributions are welcome. Start with [Development](docs/devel/DEVELOPMENT.md) and follow its [commit message format](docs/devel/DEVELOPMENT.md#commit-messages). Agents, and the people working with them, also follow [AGENTS.md](AGENTS.md).
 
 ## License
 
