@@ -78,12 +78,19 @@ bool Storyboard::filmed()
 	return folder != nullptr && *folder != '\0';
 }
 
+void Storyboard::runFrame()
+{
+	// Under the UI's lock, as the screen's main loop runs them: threads of the screen's change the UI under it
+	UI_LOCK();
+	lv_tick_inc(static_cast<uint32_t>(FRAME.count()));
+	lv_timer_handler();
+}
+
 void Storyboard::play(std::chrono::milliseconds time)
 {
 	for (std::chrono::milliseconds played{0}; played < time; played += FRAME)
 	{
-		lv_tick_inc(static_cast<uint32_t>(FRAME.count()));
-		lv_timer_handler();
+		runFrame();
 		film(FRAME);
 	}
 }
@@ -93,8 +100,7 @@ void Storyboard::playUntilStill(std::chrono::milliseconds longest)
 	int still = 0; // Frames in a row like the one before
 	for (std::chrono::milliseconds played{0}; played < longest && !(filmed() && still >= 2); played += FRAME)
 	{
-		lv_tick_inc(static_cast<uint32_t>(FRAME.count()));
-		lv_timer_handler();
+		runFrame();
 		still = film(FRAME) ? 0 : still + 1;
 	}
 }
