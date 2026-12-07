@@ -8,9 +8,11 @@
 
 #  include "Comm/Connection.h"
 #  include "Simulator/Simulator.h"
+#  include "UI/Core/Model.h"
 #  include "UI/Xml/Data/PrinterModel.h"
 #  include "test_utils/Dialogs.h"
 #  include "test_utils/ShowcaseSuite.h"
+#  include "utils/UpgradeHelper.h"
 #  include <chrono>
 #  include <filesystem>
 #  include <fmt/format.h>
@@ -81,6 +83,52 @@ TEST_F(TestShowcaseFiles, UploadFromAUsbDrive)
 	settle();
 	EXPECT_EQ(TestDialogs::text("upload_text"), "gear.gcode is now in Jobs");
 	hold(std::chrono::milliseconds(3000));
+}
+
+/**
+ * A release's update on a USB drive, checked and installed from the drive's files. A drive with both of a release's
+ * updates: DuetScreen.tar.gz, for the system on the microSD card, and nand_update.tar.gz, for the internal flash. It
+ * ends as a screen does before it restarts: the simulation says it succeeded instead, which isn't filmed.
+ */
+TEST_F(TestShowcaseFiles, InstallAnUpdateFromAUsbDrive)
+{
+	story("usb_update");
+	const std::filesystem::path drive = plugInUsbDrive();
+	writeArchive(drive / "DuetScreen.tar.gz",
+				 {{"pre-update", "#!/bin/sh\n"}, {"post-update", "#!/bin/sh\n"}, {"usr/bin/DuetScreen", "elf"}});
+	writeArchive(drive / "nand_update.tar.gz",
+				 {{"zImage", "kernel"}, {"rootfs.ubi", "ubi"}, {"post-update", "#!/bin/sh\n"}});
+	// Dated alike, so the pictures don't change from day to day
+	for (const auto& entry : std::filesystem::directory_iterator(drive))
+	{
+		using namespace std::chrono;
+		std::filesystem::last_write_time(entry.path(),
+										 clock_cast<file_clock>(sys_days{2025y / March / 18} + 18h + 21min));
+	}
+	deliverModelEvents(); // The drive plugged in
+
+	bool updated = false;
+	Model::get().addEventListener<EventType::UpdateResult>([&updated](const UpgradeHelper::UpgradeInfo&)
+														   { updated = true; });
+
+	openTab(USB);
+	tap(lv_obj_get_parent(labelWithText(in("files_usb", "rows") ? in("files_usb", "rows") : in("files_usb", "tiles"),
+										"DuetScreen.tar.gz")));
+	ASSERT_NE(TestDialogs::shownNamed("usb_dialog"), nullptr);
+	// Checked on a thread of its own, quicker than a frame
+	waitUnfilmed([] { return !lv_obj_has_state(TestDialogs::find("install"), LV_STATE_DISABLED); });
+	settle();
+	EXPECT_EQ(TestDialogs::text("update_text"), "An update for this screen: installing it restarts the screen.");
+	hold(std::chrono::milliseconds(1500));
+
+	tap(TestDialogs::find("install"));
+	ASSERT_NE(TestDialogs::shownNamed("usb_install_dialog"), nullptr);
+	end();
+
+	m_board.reset(); // What the simulation does next isn't filmed
+	waitUnfilmed([&updated] { return updated; });
+	EXPECT_TRUE(updated);
+	EXPECT_TRUE(std::filesystem::exists(drive / "upgraded"));
 }
 
 /** The jobs: shown as tiles or a list, sorted by date, searched for by name, and one opened to start */
