@@ -29,6 +29,8 @@ builds DuetScreen with Buildroot, copies it (without its debug symbols) and the 
 
 `scripts/create_upgrade.py` makes the update archive, `out/DuetScreen.tar.gz`, from what Buildroot last built, which a screen installs from its settings or a USB drive; `--skip-binary` leaves DuetScreen out, to update only the assets. Other ways to put assets on a screen are in [Assets](ASSETS.md#putting-assets-on-a-screen).
 
+Building the SD card image also makes buildroot-duetscreen's `output/images/update.tar.gz`, which releases carry as `nand_update.tar.gz`: it writes the screen's whole system to its NAND flash ([The internal flash](../UPDATING.md#the-internal-flash-nand)). buildroot-duetscreen's [genimage.sh](https://github.com/Duet3D/buildroot-duetscreen/blob/master/board/duet3d/duetscreen/scripts/genimage.sh) packs it, and its [post-update](https://github.com/Duet3D/buildroot-duetscreen/blob/master/board/duet3d/duetscreen/bin/post-update) script, run by the update service once the archive is unpacked, writes the NAND partitions `/dev/mtd0` to `/dev/mtd4` (the layout is in [genimage.cfg](https://github.com/Duet3D/buildroot-duetscreen/blob/master/board/duet3d/duetscreen/scripts/genimage.cfg)), and only on a screen started from the microSD card. The archive has no `buildroot_version`, so neither the update service nor DuetScreen's check compares it with the screen's system.
+
 ## Hardware tests
 
 The hardware tests check a screen's board works:
