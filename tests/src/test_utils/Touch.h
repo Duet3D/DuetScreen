@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "UI/Lvgl/LvObj.h"
 #include "lvgl/lvgl.h"
 #include <cmath>
 #include <functional>
@@ -16,6 +17,7 @@ namespace TestTouch
 	/** Let the pointer report where it is, and lay the screen out */
 	inline void read()
 	{
+		UI_LOCK(); // as the screen's main loop reads it: threads of the screen's change the UI under it
 		lv_indev_read(lv_test_indev_get_indev(LV_INDEV_TYPE_POINTER));
 		lv_obj_update_layout(lv_screen_active());
 	}

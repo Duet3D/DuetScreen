@@ -98,6 +98,8 @@ void UiTestSuite::deliverModelEvents()
 
 void UiTestSuite::runTimers()
 {
+	// Under the UI's lock, as the screen's main loop runs them: threads of the screen's change the UI under it
+	UI_LOCK();
 	for (int i = 0; i < 30; i++)
 	{
 		lv_tick_inc(20);

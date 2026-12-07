@@ -69,6 +69,9 @@ class Storyboard
 	void flick(lv_point_t from, lv_point_t to);
 
   private:
+	/** Run the UI's time on by a frame */
+	static void runFrame();
+
 	/**
 	 * Film the screen as the next frame, shown for `time`; a frame like the last makes the last show longer
 	 * @return whether the frame differed from the last (false if not filmed)

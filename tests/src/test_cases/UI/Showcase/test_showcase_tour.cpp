@@ -51,7 +51,7 @@ TEST_F(TestShowcaseTour, EveryPage)
 
 	visit(sidebarButton("console"));
 
-	visit(sidebarButton("settings")); // General
+	visit(sidebarButton("settings"));		  // General
 	for (const size_t tab : {1u, 2u, 3u, 4u}) // Display, Notifications, Connection, System
 	{
 		visit(tabButton("settings", tab));
