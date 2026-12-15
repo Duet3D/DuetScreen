@@ -400,6 +400,7 @@
       "enable_adb": "ADB",
       "enable_ssh": "SSH",
       "enable_system_monitor": "System monitor",
+      "highlight_refreshes": "Highlight refreshed areas",
       "firmware_version": "DuetScreen",
       "buildroot_version": "Buildroot",
       "font": "Font",
@@ -544,7 +545,8 @@
         "erase": "Settings, WiFi networks and layouts go back to the defaults, then DuetScreen restarts",
         "system_logging": "Can slow the screen down",
         "advanced": "Adds the USB-C port and update rate to Connection",
-        "hardware_test": "Checks the display, buzzer, drives and more, step by step"
+        "hardware_test": "Checks the display, buzzer, drives and more, step by step",
+        "highlight_refreshes": "Outlines each area of the screen as it is redrawn"
       },
       "advanced": "Advanced"
     },

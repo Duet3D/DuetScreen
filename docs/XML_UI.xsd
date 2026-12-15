@@ -397,6 +397,7 @@
 			<xs:enumeration value="source.settings.error_notifications_stay"/>
 			<xs:enumeration value="source.settings.font"/>
 			<xs:enumeration value="source.settings.font_options"/>
+			<xs:enumeration value="source.settings.highlight_refreshes"/>
 			<xs:enumeration value="source.settings.icon_set"/>
 			<xs:enumeration value="source.settings.icon_set_options"/>
 			<xs:enumeration value="source.settings.keyboard_layout"/>
@@ -2381,6 +2382,7 @@
 			<xs:enumeration value="tr.settings.groups.update_backup"/>
 			<xs:enumeration value="tr.settings.groups.wifi"/>
 			<xs:enumeration value="tr.settings.hardware_test"/>
+			<xs:enumeration value="tr.settings.highlight_refreshes"/>
 			<xs:enumeration value="tr.settings.hints.advanced"/>
 			<xs:enumeration value="tr.settings.hints.backup"/>
 			<xs:enumeration value="tr.settings.hints.cache"/>
@@ -2389,6 +2391,7 @@
 			<xs:enumeration value="tr.settings.hints.customise"/>
 			<xs:enumeration value="tr.settings.hints.erase"/>
 			<xs:enumeration value="tr.settings.hints.hardware_test"/>
+			<xs:enumeration value="tr.settings.hints.highlight_refreshes"/>
 			<xs:enumeration value="tr.settings.hints.job_progress"/>
 			<xs:enumeration value="tr.settings.hints.jog_right"/>
 			<xs:enumeration value="tr.settings.hints.jog_up"/>

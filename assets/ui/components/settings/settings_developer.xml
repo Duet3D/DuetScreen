@@ -25,6 +25,8 @@
 							 hint_tag="tr.settings.hints.advanced" setting="advanced_settings"/>
 			<settings_toggle name="enable_second_usb_channel" title_tag="tr.settings.enable_second_usb_channel"
 							 setting="second_usb_channel"/>
+			<settings_toggle name="highlight_refreshes" title_tag="tr.settings.highlight_refreshes"
+							 hint_tag="tr.settings.hints.highlight_refreshes" setting="highlight_refreshes"/>
 		</ds_setting_group>
 
 		<ds_setting_group name="tools" title_tag="tr.settings.groups.tools">

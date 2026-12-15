@@ -46,6 +46,14 @@ scripts/filter_logs.py --follow "\[ERROR\]"             # errors as they are log
 scripts/filter_logs.py -r <ip_address> -f -o out.log    # follow a screen's log into a file
 ```
 
+## Seeing what is redrawn
+
+**Settings > Developer > Highlight refreshed areas** outlines and tints each area of the screen for a moment when it is redrawn, in every build: on the simulator, and on a screen without deploying anything else. Use it to find what is redrawn for nothing, or more of the screen than changed. The colour changes with each refresh, so an area that is redrawn all the time flickers.
+
+- An area is what LVGL redraws, which is often larger than what looks different. Areas that overlap may be joined into one, and when more than 32 change at once the whole screen is redrawn.
+- Highlighting costs time of its own, since each area is redrawn again to remove its highlight. Turn it off before measuring anything ([Tracing](#tracing)) or reading the system monitor.
+- The system monitor and the mouse cursor are drawn on the screen too, so they are highlighted as they change and move.
+
 ## Tracing
 
 [Tracy](https://github.com/wolfpld/tracy) shows what DuetScreen spends its time on, live, without stopping it, and every log message (its Messages tab). It costs little, and only while a profiler is connected. It is built in by the presets with profiling, which turn on `DUETSCREEN_ENABLE_PROFILING` and `DUETSCREEN_ENABLE_LV_PROFILING`: `Simulation`, `T113-Debug` and `T113-Release_with_profiling` (`scripts/build.py --deploy <ip_address> --profiling`). Measure timings with the release one: Tracy's zones inflate a debug build's.

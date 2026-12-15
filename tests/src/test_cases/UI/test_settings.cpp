@@ -6,6 +6,7 @@
 
 #include "ObjectModel/JobProgressSource.h"
 #include "Storage.h"
+#include "UI/Core/RefreshHighlight.h"
 #include "UI/Styles/Theme.h"
 #include "UI/Xml/Data/DataSources.h"
 #include "UI/Xml/Data/SettingsSource.h"
@@ -174,6 +175,22 @@ TEST_F(TestDeveloperSettings, TogglesAreStoredAndBuildOnlyOptionsHidden)
 			  !DEVELOPER_MODE);
 	EXPECT_EQ(lv_obj_has_flag(lv_obj_find_by_name(tab.getRootPtr(), "debug_borders"), LV_OBJ_FLAG_HIDDEN),
 			  !DEBUG_BORDERS);
+}
+
+TEST_F(TestDeveloperSettings, HighlightingRefreshesIsStoredAndTakesEffectAtOnce)
+{
+	const bool original = StorageHelper::getData(ID_HIGHLIGHT_REFRESHES);
+	setSetting("highlight_refreshes", 0);
+	lv_obj_t* toggle = lv_obj_find_by_name(lv_obj_find_by_name(tab.getRootPtr(), "highlight_refreshes"), "switch");
+	ASSERT_NE(toggle, nullptr);
+	for (const bool on : {true, false})
+	{
+		lv_obj_set_state(toggle, LV_STATE_CHECKED, on);
+		lv_obj_send_event(toggle, LV_EVENT_VALUE_CHANGED, nullptr);
+		EXPECT_EQ(StorageHelper::getData(ID_HIGHLIGHT_REFRESHES), on);
+		EXPECT_EQ(UI::RefreshHighlight::isShown(), on);
+	}
+	StorageHelper::setData(ID_HIGHLIGHT_REFRESHES, original);
 }
 
 TEST_F(TestDisplaySettings, DarkModeShowsForAThemeWhosePaletteCanChange)

@@ -401,6 +401,7 @@
       "enable_adb": "ADB",
       "enable_ssh": "SSH",
       "enable_system_monitor": "Systeemmonitor",
+      "highlight_refreshes": "Ververste gebieden markeren",
       "firmware_version": "DuetScreen",
       "font": "Lettertype",
       "icons": "Pictogrammen",
@@ -543,7 +544,8 @@
         "erase": "Instellingen, wifi-netwerken en indelingen worden teruggezet, daarna herstart DuetScreen",
         "system_logging": "Kan het scherm vertragen",
         "advanced": "Voegt de USB-C-poort en de verversingssnelheid toe aan Verbinding",
-        "hardware_test": "Controleert het scherm, de zoemer, de schijven en meer, stap voor stap"
+        "hardware_test": "Controleert het scherm, de zoemer, de schijven en meer, stap voor stap",
+        "highlight_refreshes": "Omlijnt elk gebied van het scherm wanneer het opnieuw wordt getekend"
       },
       "advanced": "Geavanceerd"
     },

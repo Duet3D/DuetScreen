@@ -7,6 +7,7 @@
 #include "Configuration.h"
 #include "Debug.h"
 #include "Storage.h"
+#include "UI/Core/RefreshHighlight.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Xml/Data/SettingsSource.h"
 #include "i18n/i18n.h"
@@ -82,6 +83,15 @@ namespace UI::DeveloperSettings
 							{
 								StorageHelper::setData(ID_ENABLE_UI_LOGGING, on != 0);
 								Log::EnableUiLogging(on != 0);
+							}});
+		Xml::Settings::add({.name = "highlight_refreshes",
+							.description = "1 if each area of the screen is highlighted as it is redrawn",
+							.read = [] { return StorageHelper::getData(ID_HIGHLIGHT_REFRESHES) ? 1 : 0; },
+							.write =
+								[](int32_t on)
+							{
+								StorageHelper::setData(ID_HIGHLIGHT_REFRESHES, on != 0);
+								RefreshHighlight::show(on != 0);
 							}});
 		// In every build, so the UI API is the same in all; source.system.* says whether each does anything
 		Xml::Settings::add({.name = "debug_borders",

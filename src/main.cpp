@@ -15,6 +15,7 @@
 #include "ObjectModel/Followers.h"
 #include "ObjectModel/PrinterStatus.h"
 #include "UI/Core/Navigation.h"
+#include "UI/Core/RefreshHighlight.h"
 #include "UI/Presenters/Presenters.h"
 #include "UI/Styles/Font.h"
 #include "UI/Styles/Styles.h"
@@ -569,6 +570,8 @@ static lv_display_t* hal_init(int32_t w, int32_t h)
 #  endif
 	}
 #endif
+
+	UI::RefreshHighlight::show(StorageHelper::getData(ID_HIGHLIGHT_REFRESHES));
 
 	return disp;
 }

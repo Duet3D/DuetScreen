@@ -401,6 +401,7 @@
       "enable_adb": "ADB",
       "enable_ssh": "SSH",
       "enable_system_monitor": "Moniteur système",
+      "highlight_refreshes": "Surligner les zones actualisées",
       "firmware_version": "DuetScreen",
       "font": "Police",
       "icons": "Icônes",
@@ -543,7 +544,8 @@
         "erase": "Les réglages, les réseaux WiFi et les dispositions reviennent aux valeurs par défaut, puis DuetScreen redémarre",
         "system_logging": "Peut ralentir l'écran",
         "advanced": "Ajoute le port USB-C et la fréquence d’actualisation à Connexion",
-        "hardware_test": "Vérifie l'affichage, le buzzer, les lecteurs et plus, étape par étape"
+        "hardware_test": "Vérifie l'affichage, le buzzer, les lecteurs et plus, étape par étape",
+        "highlight_refreshes": "Encadre chaque zone de l'écran lorsqu'elle est redessinée"
       },
       "advanced": "Avancé"
     },

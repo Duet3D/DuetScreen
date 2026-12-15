@@ -569,6 +569,7 @@ From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
 | `source.settings.advanced_settings` | int | 1 if advanced settings are shown (actions.settings.set) |
 | `source.settings.second_usb_channel` | int | 1 if the second USB channel is used (actions.settings.set) |
 | `source.settings.system_logging` | int | 1 if system messages are logged to the console (actions.settings.set) |
+| `source.settings.highlight_refreshes` | int | 1 if each area of the screen is highlighted as it is redrawn (actions.settings.set) |
 | `source.settings.debug_borders` | int | 1 if debug borders are shown (builds with debug borders) (actions.settings.set) |
 | `source.settings.ssh` | int | 1 if ssh is on (developer mode builds) (actions.settings.set) |
 | `source.settings.adb` | int | 1 if adb is on (developer mode builds) (actions.settings.set) |
