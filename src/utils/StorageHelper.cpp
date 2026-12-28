@@ -1,6 +1,6 @@
 #include "StorageHelper.h"
-#include <cstdio>
-#include <unistd.h>
+#include "utils/SafeFile.h"
+#include <mutex>
 
 #if T113
 static std::string filename_ = "/etc/duetscreen.json";
@@ -25,25 +25,18 @@ bool StorageHelper::setConfigFile(std::string_view filename)
 bool StorageHelper::save()
 {
 	ZoneScoped;
-	nlohmann::json j(data_);
-	auto json_string = j.dump(2);
-	LOG_DBG("Saving config.json:\n{:s}", json_string);
+	// An update installed from a USB drive saves from its own thread: one file is written at a time
+	static std::mutex saving;
+	const std::lock_guard lock(saving);
+	const std::string json_string = data_.dump(2);
+	LOG_DBG("Saving {:s}:\n{:s}", filename_, json_string);
 
-	FILE* file = fopen(filename_.c_str(), "w");
-	if (!file)
+	std::string error;
+	if (!utils::replaceFile(filename_, json_string, error))
 	{
+		LOG_ERROR("Couldn't save the settings: {:s}", error);
 		return false;
 	}
-
-	if (fwrite(json_string.c_str(), 1, json_string.length(), file) != json_string.length())
-	{
-		fclose(file);
-		return false;
-	}
-
-	fflush(file);
-	fsync(fileno(file));
-	fclose(file);
 	return true;
 }
 
@@ -55,42 +48,26 @@ bool StorageHelper::load()
 	{
 		return false;
 	}
-	nlohmann::json j;
-	try
+	nlohmann::json j = nlohmann::json::parse(file, nullptr, false);
+	file.close();
+	if (!j.is_object()) // Not JSON (which is "discarded"), or something else, such as a list
 	{
-		file >> j;
+		LOG_ERROR("{:s} doesn't hold settings: starting with the defaults", filename_);
+		return clear();
 	}
-	catch (const std::exception& e)
-	{
-		printf("Error reading JSON file\n");
-		file.close();
-		std::ofstream recreate_file(filename_);
-		if (!recreate_file.is_open())
-		{
-			return false;
-		}
-		recreate_file << "{}";
-		recreate_file.close();
-		j = nlohmann::json::object();
-	}
-	data_ = j.get<std::map<std::string, nlohmann::json>>();
-	if (file.is_open())
-	{
-		file.close();
-	}
+	data_ = std::move(j);
 	return true;
 }
 
 bool StorageHelper::clear()
 {
 	ZoneScoped;
-	data_.clear();
+	data_ = nlohmann::json::object();
 	return save();
 }
 
 std::string StorageHelper::dump()
 {
 	ZoneScoped;
-	nlohmann::json j(data_);
-	return j.dump(2);
+	return data_.dump(2);
 }

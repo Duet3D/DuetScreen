@@ -5,14 +5,11 @@
 #include "LayoutStore.h"
 #include "Debug.h"
 #include "UI/Xml/Runtime/XmlUi.h"
+#include "utils/SafeFile.h"
 #include <algorithm>
-#include <cerrno>
-#include <cstring>
-#include <fcntl.h>
 #include <fstream>
 #include <map>
 #include <sstream>
-#include <unistd.h>
 
 namespace UI::Xml::Layouts
 {
@@ -95,51 +92,6 @@ namespace UI::Xml::Layouts
 			}
 		}
 
-		/** Write all of `text` to `path` and flush it to the card */
-		bool writeAndSync(const std::filesystem::path& path, std::string_view text, std::string& error)
-		{
-			const int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-			if (fd < 0)
-			{
-				error = fmt::format("can't write {:s}: {:s}", path.string(), std::strerror(errno));
-				return false;
-			}
-			size_t written = 0;
-			while (written < text.size())
-			{
-				const ssize_t n = ::write(fd, text.data() + written, text.size() - written);
-				if (n < 0)
-				{
-					if (errno == EINTR)
-					{
-						continue;
-					}
-					error = fmt::format("can't write {:s}: {:s}", path.string(), std::strerror(errno));
-					::close(fd);
-					return false;
-				}
-				written += static_cast<size_t>(n);
-			}
-			const bool synced = ::fsync(fd) == 0;
-			if (::close(fd) != 0 || !synced)
-			{
-				error = fmt::format("can't save {:s}: {:s}", path.string(), std::strerror(errno));
-				return false;
-			}
-			return true;
-		}
-
-		/** Flush the directory `dir`'s entries (a rename in it) to the card */
-		void syncDirectory(const std::filesystem::path& dir)
-		{
-			const int fd = ::open(dir.c_str(), O_RDONLY | O_DIRECTORY);
-			if (fd >= 0)
-			{
-				::fsync(fd);
-				::close(fd);
-			}
-		}
-
 		/**
 		 * Create `dir` and any folders above it that are missing, and flush each new folder's entry to the card: a
 		 * file synced into a folder whose own entry was never written is lost with the folder at a power cut
@@ -165,28 +117,8 @@ namespace UI::Xml::Layouts
 			}
 			for (auto it = missing.rbegin(); it != missing.rend(); ++it)
 			{
-				syncDirectory(it->parent_path().empty() ? std::filesystem::path(".") : it->parent_path());
+				utils::syncFolder(it->parent_path());
 			}
-			return true;
-		}
-
-		/** Write `text` to a temporary file beside `file`, then rename it over `file` */
-		bool replace(const std::filesystem::path& file, std::string_view text, std::string& error)
-		{
-			std::filesystem::path temporary = file;
-			temporary += ".tmp";
-			if (!writeAndSync(temporary, text, error))
-			{
-				return false;
-			}
-			std::error_code ec;
-			std::filesystem::rename(temporary, file, ec);
-			if (ec)
-			{
-				error = fmt::format("can't replace {:s}: {:s}", file.string(), ec.message());
-				return false;
-			}
-			syncDirectory(file.parent_path());
 			return true;
 		}
 
@@ -429,7 +361,7 @@ namespace UI::Xml::Layouts
 			auto old = readFile(file);
 			std::filesystem::path backup = file;
 			backup += ".bak";
-			if (!old || !replace(backup, *old, error))
+			if (!old || !utils::replaceFile(backup, *old, error))
 			{
 				if (error.empty())
 				{
@@ -438,7 +370,7 @@ namespace UI::Xml::Layouts
 				return false;
 			}
 		}
-		return replace(file, text, error);
+		return utils::replaceFile(file, text, error);
 	}
 
 	bool removeSafely(const std::filesystem::path& dir, std::string& error)
@@ -460,7 +392,7 @@ namespace UI::Xml::Layouts
 			error = fmt::format("can't delete {:s}: {:s}", dir.string(), ec.message());
 			return false;
 		}
-		syncDirectory(dir.parent_path().empty() ? std::filesystem::path(".") : dir.parent_path());
+		utils::syncFolder(dir.parent_path());
 		return true;
 	}
 } // namespace UI::Xml::Layouts
