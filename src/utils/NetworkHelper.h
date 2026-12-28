@@ -98,4 +98,7 @@ namespace NetworkHelper
 
 	/// Forget every network the screen has joined, as erasing every setting does.
 	void forgetAllNetworks();
+
+	/// A wpa_supplicant command as the log may show it: without the value a SET_NETWORK gives, as it can be a password.
+	[[nodiscard]] std::string commandToLog(std::string_view command);
 } // namespace NetworkHelper

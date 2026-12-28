@@ -250,6 +250,22 @@ namespace NetworkHelper
 #endif
 	}
 
+	std::string commandToLog(std::string_view command)
+	{
+		// SET_NETWORK <network> <setting> <value>
+		constexpr std::string_view setNetwork = "SET_NETWORK ";
+		if (command.starts_with(setNetwork))
+		{
+			const size_t setting = command.find(' ', setNetwork.size());
+			const size_t value = setting == std::string_view::npos ? setting : command.find(' ', setting + 1);
+			if (value != std::string_view::npos)
+			{
+				return std::string(command.substr(0, value)) + " ...";
+			}
+		}
+		return std::string(command);
+	}
+
 	static std::string sendCommand(const std::string& cmd)
 	{
 		ZoneScoped;
@@ -257,25 +273,26 @@ namespace NetworkHelper
 #if T113
 		if (!initWPAControl())
 		{
-			LOG_ERROR("Failed to initialize wpa_supplicant control interface, could not send command: {:s}", cmd);
+			LOG_ERROR("Failed to initialize wpa_supplicant control interface, could not send command: {:s}",
+					  commandToLog(cmd));
 			return "";
 		}
 
-		LOG_DBG("Sending command: {:s}", cmd);
+		LOG_DBG("Sending command: {:s}", commandToLog(cmd));
 		char buf[4096];
 		size_t len = sizeof(buf) - 1;
 
 		int ret = wpa_ctrl_request(s_ctrl_conn, cmd.c_str(), cmd.length(), buf, &len, nullptr);
 		if (ret < 0)
 		{
-			LOG_ERROR("Failed to send command: {:s}", cmd);
+			LOG_ERROR("Failed to send command: {:s}", commandToLog(cmd));
 			return "";
 		}
 
 		buf[len] = '\0';
 		return std::string(buf);
 #else
-		LOG_DBG("Simulating sending command: {:s}", cmd);
+		LOG_DBG("Simulating sending command: {:s}", commandToLog(cmd));
 		return "";
 #endif
 	}
