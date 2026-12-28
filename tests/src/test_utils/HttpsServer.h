@@ -70,10 +70,12 @@ class HttpsServer
 		X509_gmtime_adj(X509_getm_notBefore(x509), from);
 		X509_gmtime_adj(X509_getm_notAfter(x509), until);
 		X509_set_pubkey(x509, pair);
-		X509_NAME* subject = X509_get_subject_name(x509);
+		X509_NAME* subject = X509_NAME_new(); // Not the certificate's own, which OpenSSL 4 gives to read only
 		X509_NAME_add_entry_by_txt(
 			subject, "CN", MBSTRING_ASC, reinterpret_cast<const unsigned char*>(name.c_str()), -1, -1, 0);
+		X509_set_subject_name(x509, subject);
 		X509_set_issuer_name(x509, subject);
+		X509_NAME_free(subject);
 		X509_EXTENSION* names = X509V3_EXT_conf_nid(nullptr, nullptr, NID_subject_alt_name, ("DNS:" + name).c_str());
 		X509_add_ext(x509, names, -1);
 		X509_EXTENSION_free(names);
