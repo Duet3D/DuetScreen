@@ -17,7 +17,6 @@
 #include "version.h"
 #include <sys/stat.h>
 
-#include <hv/requests.h>
 #include <nlohmann/json.hpp>
 #include <zlib.h>
 
@@ -70,6 +69,7 @@ namespace UpgradeHelper
 		{
 			std::string tag;
 			std::string downloadUrl;
+			std::string digest; ///< Its hash, e.g. "sha256:<hexadecimal>"; empty if GitHub gives none
 		};
 
 		static std::optional<ParsedVersion> parseVersionComponents(std::string_view version)
@@ -222,29 +222,23 @@ namespace UpgradeHelper
 			return 0;
 		}
 
-		static std::optional<GithubReleaseInfo> getNewestGithubReleaseWithUpgradeAsset()
+		/**
+		 * The newest release (or prerelease) with an update for the screen.
+		 *
+		 * @param source Where releases are listed
+		 * @return The release, or none if there isn't one or the list can't be had
+		 */
+		static std::optional<GithubReleaseInfo> getNewestGithubReleaseWithUpgradeAsset(const ReleaseSource& source)
 		{
-			HttpRequest req;
-			req.method = HTTP_GET;
-			req.scheme = "https";
-			req.host = "api.github.com";
-			req.path = "/repos/Duet3D/DuetScreen/releases"; // includes releases and prereleases, newest first
-			req.headers["Accept"] = "application/vnd.github.v3+json";
-			req.headers["User-Agent"] = "DuetScreenUpgradeHelper";
-			req.timeout = HTTP_TIMEOUT;
-
-			req.DumpUrl();
-
-			hv::HttpClient cli;
-			HttpResponse response;
-			cli.send(&req, &response);
-			if (response.status_code != HTTP_STATUS_OK)
+			const std::expected<std::string, std::string> list =
+				Https::get(source.releases, {.timeout = std::chrono::seconds(HTTP_TIMEOUT), .trusted = source.trusted});
+			if (!list)
 			{
-				LOG_WARN("Failed to fetch GitHub releases list: HTTP {:d}", (int)response.status_code);
+				LOG_WARN("Failed to fetch GitHub releases list: {:s}", list.error());
 				return std::nullopt;
 			}
 
-			auto payload = nlohmann::json::parse(response.body, nullptr, false);
+			auto payload = nlohmann::json::parse(*list, nullptr, false);
 			if (payload.is_discarded() || !payload.is_array())
 			{
 				LOG_WARN("Failed to parse GitHub releases response or unexpected format");
@@ -288,6 +282,10 @@ namespace UpgradeHelper
 					GithubReleaseInfo info;
 					info.tag = release["tag_name"].get<std::string>();
 					info.downloadUrl = asset["browser_download_url"].get<std::string>();
+					if (const auto digest = asset.find("digest"); digest != asset.end() && digest->is_string())
+					{
+						info.digest = digest->get<std::string>();
+					}
 					return info;
 				}
 			}
@@ -978,64 +976,56 @@ namespace UpgradeHelper
 		return true;
 	}
 
+	std::expected<void, std::string> downloadLatestRelease(const std::filesystem::path& to, const ReleaseSource& source)
+	{
+		ZoneScoped;
+		const std::optional<GithubReleaseInfo> release = getNewestGithubReleaseWithUpgradeAsset(source);
+		if (!release)
+		{
+			return std::unexpected("the latest release can't be found");
+		}
+		const std::expected<std::string, std::string> update = Https::get(
+			release->downloadUrl, {.timeout = std::chrono::seconds(HTTP_TIMEOUT * 6), .trusted = source.trusted});
+		if (!update)
+		{
+			return std::unexpected(update.error());
+		}
+		if (release->digest.empty())
+		{
+			LOG_WARN("GitHub gives no hash of {:s}'s update: not checking it", release->tag);
+		}
+		else if (release->digest != "sha256:" + Https::sha256(*update))
+		{
+			return std::unexpected("what was downloaded isn't what was released");
+		}
+
+		std::ofstream file(to, std::ios::binary);
+		if (!file.is_open())
+		{
+			return std::unexpected(fmt::format("{:s} can't be written", to.string()));
+		}
+		file.write(update->data(), static_cast<std::streamsize>(update->size()));
+		file.close();
+		// One made for another system is left to the update service, which refuses it and says what to do
+		if (checkUpdate(to).verdict == UpdateCheck::Verdict::NotAnUpdate)
+		{
+			return std::unexpected("what was downloaded isn't an update");
+		}
+		LOG_DBG("Downloaded {:s} to {:s}", release->tag, to.string());
+		return {};
+	}
+
 	bool upgradeFromGithubLatest()
 	{
 		ZoneScoped;
 		LOG_INFO("Attempting upgrade from GitHub latest release");
-
 		removeTmpFile();
-
-		auto releaseInfo = getNewestGithubReleaseWithUpgradeAsset();
-		if (!releaseInfo.has_value())
+		if (const std::expected<void, std::string> downloaded = downloadLatestRelease(TMP_FILEPATH); !downloaded)
 		{
-			LOG_ERROR("Unable to determine latest GitHub release asset");
+			LOG_ERROR("Couldn't download the update: {:s}", downloaded.error());
+			removeTmpFile();
 			return false;
 		}
-
-		std::string downloadUrl = releaseInfo->downloadUrl;
-
-		// Parse download URL (expecting https://host/path)
-		const std::string httpsPrefix = "https://";
-		if (downloadUrl.rfind(httpsPrefix, 0) == 0)
-			downloadUrl = downloadUrl.substr(httpsPrefix.size());
-		auto slashPos = downloadUrl.find('/');
-		if (slashPos == std::string::npos)
-		{
-			LOG_ERROR("Invalid download URL: {:s}", downloadUrl);
-			return false;
-		}
-		std::string host = downloadUrl.substr(0, slashPos);
-		std::string path = downloadUrl.substr(slashPos);
-
-		HttpRequest req2;
-		req2.method = HTTP_GET;
-		req2.scheme = "https";
-		req2.host = host;
-		req2.path = path;
-		req2.headers["User-Agent"] = "DuetScreenUpgradeHelper";
-		req2.timeout = HTTP_TIMEOUT * 6; // give more time for download
-
-		req2.DumpUrl();
-
-		HttpResponse r2;
-		hv::HttpClient cli2;
-		cli2.send(&req2, &r2);
-		if (r2.status_code != HTTP_STATUS_OK)
-		{
-			LOG_ERROR("Failed to download asset: HTTP {:d}", (int)r2.status_code);
-			return false;
-		}
-
-		std::ofstream file(TMP_FILEPATH, std::ios::binary);
-		if (!file.is_open())
-		{
-			LOG_ERROR("Failed to create file \"" TMP_FILEPATH "\"");
-			return false;
-		}
-		file.write(r2.body.data(), r2.body.size());
-		file.close();
-		LOG_DBG("Downloaded asset to " TMP_FILEPATH);
-
 		return upgradeFromTmp();
 	}
 
@@ -1043,7 +1033,7 @@ namespace UpgradeHelper
 	{
 		ZoneScoped;
 
-		auto releaseInfo = getNewestGithubReleaseWithUpgradeAsset();
+		auto releaseInfo = getNewestGithubReleaseWithUpgradeAsset({});
 		if (!releaseInfo.has_value())
 		{
 			return std::nullopt;
