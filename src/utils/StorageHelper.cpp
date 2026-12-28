@@ -1,4 +1,5 @@
 #include "StorageHelper.h"
+#include <algorithm>
 #include <cstdio>
 #include <unistd.h>
 
@@ -27,7 +28,7 @@ bool StorageHelper::save()
 	ZoneScoped;
 	nlohmann::json j(data_);
 	auto json_string = j.dump(2);
-	LOG_DBG("Saving config.json:\n{:s}", json_string);
+	LOG_DBG("Saving {:s}", filename_); // Not what it holds: the Duet's password is in it
 
 	FILE* file = fopen(filename_.c_str(), "w");
 	if (!file)
@@ -88,9 +89,16 @@ bool StorageHelper::clear()
 	return save();
 }
 
-std::string StorageHelper::dump()
+std::string StorageHelper::dumpToShare()
 {
 	ZoneScoped;
-	nlohmann::json j(data_);
-	return j.dump(2);
+	nlohmann::json shared(data_);
+	std::string path = "/" + std::string(ID_DUET_PASSWORD.id);
+	std::ranges::replace(path, ':', '/');
+	const nlohmann::json::json_pointer password(path);
+	if (shared.contains(password))
+	{
+		shared.at(password.parent_pointer()).erase(password.back());
+	}
+	return shared.dump(2);
 }
