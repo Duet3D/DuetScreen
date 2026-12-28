@@ -400,7 +400,8 @@ namespace UpgradeHelper
 			std::optional<std::string> buildrootVersion; // Its buildroot_version, if it has one
 		};
 
-		/** A tar header's number at `field`, `length` bytes: octal, or GNU's base-256 for a large one */
+		/** A tar header's number at `field`, `length` bytes: octal, or GNU's base-256 for a large one; none if it is
+		 * neither, or too large */
 		std::optional<uint64_t> tarNumber(const char* field, size_t length)
 		{
 			if ((static_cast<unsigned char>(field[0]) & 0x80) != 0)
@@ -408,6 +409,10 @@ namespace UpgradeHelper
 				uint64_t value = static_cast<unsigned char>(field[0]) & 0x7F;
 				for (size_t i = 1; i < length; i++)
 				{
+					if (value >> 56 != 0)
+					{
+						return std::nullopt; // Larger than can be held
+					}
 					value = (value << 8) | static_cast<unsigned char>(field[i]);
 				}
 				return value;
@@ -446,6 +451,9 @@ namespace UpgradeHelper
 		{
 			return std::string(field, strnlen(field, length));
 		}
+
+		constexpr uint64_t maxEntrySize = 1ULL << 40; ///< The largest file an update may say it holds: 1 TiB, far over
+		constexpr uint64_t maxEntryText = 64 * 1024;  ///< The longest name or version one may hold, read into memory
 
 		/** Read the next `length` bytes of `archive`, or skip them (`into` null); false if it ends first */
 		bool readArchive(gzFile archive, uint64_t length, std::string* into)
@@ -488,7 +496,8 @@ namespace UpgradeHelper
 					break;
 				}
 				const std::optional<uint64_t> size = tarNumber(header.data() + 124, 12);
-				if (!tarHeaderValid(header) || !size)
+				// A size that can't be is refused before it is rounded up, which would wrap around to a small one
+				if (!tarHeaderValid(header) || !size || *size > maxEntrySize)
 				{
 					break;
 				}
@@ -496,6 +505,10 @@ namespace UpgradeHelper
 				const char type = header[156];
 				if (type == 'L')
 				{
+					if (*size > maxEntryText)
+					{
+						break;
+					}
 					std::string name;
 					if (!readArchive(archive, padded, &name))
 					{
@@ -522,6 +535,10 @@ namespace UpgradeHelper
 				const bool regular = type == '0' || type == '\0';
 				if (name == "buildroot_version" && regular)
 				{
+					if (*size > maxEntryText)
+					{
+						break;
+					}
 					std::string data;
 					if (!readArchive(archive, padded, &data))
 					{

@@ -9,11 +9,17 @@
 #include "test_utils/Permissions.h"
 #include "test_utils/TestSuite.h"
 #include "utils/UpgradeHelper.h"
+#include <algorithm>
+#include <array>
 #include <chrono>
+#include <cstdio>
 #include <fstream>
 #include <future>
 #include <gtest/gtest.h>
 #include <string>
+#include <string_view>
+#include <utility>
+#include <zlib.h>
 
 using UpgradeHelper::UpdateCheck;
 using Verdict = UpgradeHelper::UpdateCheck::Verdict;
@@ -37,6 +43,23 @@ class TestUpgradeHelper : public TestSuite
 		const std::filesystem::path path = folder() / "DuetScreen.tar.gz";
 		writeArchive(path, files);
 		return path;
+	}
+
+	/** Write a tar header alone, saying what follows it is `size`: the 12 bytes of the field, as they are */
+	static void writeHeader(gzFile archive, std::string_view name, char type, std::string_view size)
+	{
+		std::array<char, 512> header{};
+		std::ranges::copy(name, header.begin());
+		std::ranges::copy(size, header.begin() + 124);
+		header[156] = type;
+		std::fill_n(header.begin() + 148, 8, ' ');
+		unsigned sum = 0;
+		for (char c : header)
+		{
+			sum += static_cast<unsigned char>(c);
+		}
+		std::snprintf(header.data() + 148, 8, "%06o", sum);
+		gzwrite(archive, header.data(), header.size());
 	}
 
 	/** A folder of the test's own */
@@ -98,6 +121,32 @@ TEST_F(TestUpgradeHelper, AnythingElseIsNotAnUpdate)
 	EXPECT_EQ(UpgradeHelper::checkUpdate(cut, "2025.02.1").verdict, Verdict::NotAnUpdate);
 
 	EXPECT_EQ(UpgradeHelper::checkUpdate(folder() / "missing.tar.gz", "2025.02.1").verdict, Verdict::NotAnUpdate);
+}
+
+TEST_F(TestUpgradeHelper, AnArchiveThatLiesAboutASizeIsNotAnUpdate)
+{
+	// Sizes in base-256: one that wraps around to 0 once rounded up to whole blocks, one too large for 64 bits, one
+	// that is only far too large, and in octal more text than a version or a name can be
+	const std::string wraps = "\x80" + std::string(3, '\0') + std::string(8, '\xff');
+	const std::string tooLarge = "\x80\x01" + std::string(10, '\0');
+	const std::string huge = "\x80" + std::string(3, '\0') + "\x7f" + std::string(7, '\0');
+	const std::string longText = "00001000000"; // 256 KiB
+	for (const auto& [name, type] : {std::pair{"buildroot_version", '0'}, std::pair{"././@LongLink", 'L'}})
+	{
+		for (const std::string& size : {wraps, tooLarge, huge, longText})
+		{
+			const std::filesystem::path path = folder() / "lies.tar.gz";
+			gzFile archive = gzopen(path.c_str(), "wb");
+			ASSERT_NE(archive, nullptr);
+			writeHeader(archive, "pre-update", '0', "00000000000");
+			writeHeader(archive, name, type, size);
+			const std::string rest(300 * 1024, '\0'); // The longer text's data, then the end
+			gzwrite(archive, rest.data(), static_cast<unsigned>(rest.size()));
+			gzclose(archive);
+			EXPECT_EQ(UpgradeHelper::checkUpdate(path, "2025.02.1").verdict, Verdict::NotAnUpdate)
+				<< name << ", size " << testing::PrintToString(size);
+		}
+	}
 }
 
 TEST_F(TestUpgradeHelper, OnlyTarGzFilesLookLikeUpdates)
