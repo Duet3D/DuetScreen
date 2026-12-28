@@ -18,6 +18,7 @@
 #include "i18n/i18n.h"
 #include "utils/StorageHelper.h"
 #include "utils/UnitSystem.h"
+#include "utils/utils.h"
 #include <charconv>
 #include <fmt/format.h>
 #include <string>
@@ -89,11 +90,11 @@ namespace UI::MoveActions
 				return;
 			}
 			// M120/M121 keep the printer's movement mode as it was
-			Xml::Services::sendGcode(
-				fmt::format("M120\nG91\nG1 {:s}{:g} F{:g}\nM121\n",
-							Xml::PrinterModel::axisGcode(letter),
-							Units::convertDisplayedDistanceToDuetUnits((positive ? 1.0f : -1.0f) * *distance),
-							*feedrate));
+			Xml::Services::sendGcode(fmt::format(
+				"M120\nG91\nG1 {:s}{:s} F{:s}\nM121\n",
+				Xml::PrinterModel::axisGcode(letter),
+				utils::gcodeNumber(Units::convertDisplayedDistanceToDuetUnits((positive ? 1.0f : -1.0f) * *distance)),
+				utils::gcodeNumber(*feedrate)));
 		}
 
 		/** Whether the printer is a delta, whose towers home together rather than one axis at a time */
@@ -202,11 +203,12 @@ namespace UI::MoveActions
 						   .onMove =
 							   [letter, machine, feedrate](float value)
 						   {
-							   Xml::Services::sendGcode(fmt::format("M120\nG90\n{:s}G1 {:s}{:g} F{:g}\nM121\n",
-																	machine ? "G53 " : "",
-																	Xml::PrinterModel::axisGcode(letter),
-																	Units::convertDisplayedDistanceToDuetUnits(value),
-																	*feedrate));
+							   Xml::Services::sendGcode(
+								   fmt::format("M120\nG90\n{:s}G1 {:s}{:s} F{:s}\nM121\n",
+											   machine ? "G53 " : "",
+											   Xml::PrinterModel::axisGcode(letter),
+											   utils::gcodeNumber(Units::convertDisplayedDistanceToDuetUnits(value)),
+											   utils::gcodeNumber(*feedrate)));
 						   },
 						   .asker = asker};
 			}

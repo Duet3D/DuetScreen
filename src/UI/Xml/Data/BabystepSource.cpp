@@ -10,6 +10,7 @@
 #include "UI/Xml/Runtime/Services.h"
 #include "i18n/i18n.h"
 #include "utils/UnitSystem.h"
+#include "utils/utils.h"
 #include <fmt/format.h>
 
 namespace UI::Xml
@@ -63,8 +64,9 @@ namespace UI::Xml
 	void BabystepSource::step(int direction) const
 	{
 		// The step is in the displayed unit; M290 takes the Duet's (G20/G21), as moves do
-		Services::sendGcode(fmt::format(
-			"M290 S{:g}", Units::convertDisplayedDistanceToDuetUnits(static_cast<float>(direction) * m_step.value())));
+		Services::sendGcode(fmt::format("M290 S{:s}",
+										utils::gcodeNumber(Units::convertDisplayedDistanceToDuetUnits(
+											static_cast<float>(direction) * m_step.value()))));
 	}
 
 	void BabystepSource::openDialog()

@@ -146,7 +146,8 @@ namespace UI::Xml
 				return;
 			}
 			const double rpm = std::round(PrinterModel::tool(used->tool)["spindleRpm"].number());
-			gcode = fmt::format("{:s} P{:d} S{:g}\n", reverse(used->spindle) ? "M4" : "M3", used->spindle, rpm);
+			gcode = fmt::format(
+				"{:s} P{:d} S{:s}\n", reverse(used->spindle) ? "M4" : "M3", used->spindle, utils::gcodeNumber(rpm));
 		}
 		Services::sendGcode(gcode);
 	}

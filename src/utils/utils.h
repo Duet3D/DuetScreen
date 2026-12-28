@@ -45,6 +45,17 @@ namespace utils
 	std::string formatFloat(double value, int maxDecimals = 6);
 
 	/**
+	 * A number as G-code takes it.
+	 *
+	 * Plain decimals, to 0.0001: never with an exponent, whose E RepRapFirmware reads as the extruder's axis, nor
+	 * rounded to six digits, as `{:g}` gives it.
+	 *
+	 * @param value Number to write
+	 * @return Its text, e.g. "1234.567"
+	 */
+	std::string gcodeNumber(double value);
+
+	/**
 	 * `text` (UTF-8) in capitals, e.g. a heading drawn in capitals whatever its translation. Letters of the scripts
 	 * the screen's languages use (ASCII, Latin-1 and Latin Extended-A) are changed; any other character, and one
 	 * with no capital of its own such as ß, is left as it is.

@@ -65,7 +65,8 @@ namespace UI::SpindleActions
 			{
 				const float top = spindle->max > 0 ? spindle->max : std::numeric_limits<float>::max();
 				const float rpm = std::clamp(spindle->rpm + static_cast<float>(steps) * SPEED_STEP, 0.0f, top);
-				Xml::Services::sendGcode(fmt::format("M568 P{:d} F{:g}\n", spindle->tool, std::round(rpm)));
+				Xml::Services::sendGcode(
+					fmt::format("M568 P{:d} F{:s}\n", spindle->tool, utils::gcodeNumber(std::round(rpm))));
 			}
 		}
 
@@ -99,7 +100,10 @@ namespace UI::SpindleActions
 					 .max = spindle->max > 0 ? spindle->max : 100000,
 					 .value = spindle->rpm,
 					 .onConfirm = [tool = spindle->tool](float rpm)
-					 { Xml::Services::sendGcode(fmt::format("M568 P{:d} F{:g}\n", tool, std::round(rpm))); }});
+					 {
+						 Xml::Services::sendGcode(
+							 fmt::format("M568 P{:d} F{:s}\n", tool, utils::gcodeNumber(std::round(rpm))));
+					 }});
 			});
 		Xml::Actions::addGlobal("spindle.faster",
 								"Turn the spindle of the tool numbered `arg` 1000 rpm faster from now on (M568 F)",

@@ -11,6 +11,7 @@
 #include "UI/Xml/Runtime/Services.h"
 #include "i18n/i18n.h"
 #include "utils/UnitSystem.h"
+#include "utils/utils.h"
 #include <fmt/format.h>
 
 namespace UI::Xml
@@ -111,8 +112,9 @@ namespace UI::Xml
 	{
 		// Relative extrusion (M83) inside M120/M121, so the printer's own mode is kept
 		Services::sendGcode(
-			fmt::format("M120\nM83\nG1 E{:g} F{:g}\nM121\n",
-						Units::convertDisplayedDistanceToDuetUnits(static_cast<float>(direction) * m_distance.value()),
-						Units::convertDisplayedSpeedToDuetUnits(m_feedrate.value())));
+			fmt::format("M120\nM83\nG1 E{:s} F{:s}\nM121\n",
+						utils::gcodeNumber(Units::convertDisplayedDistanceToDuetUnits(static_cast<float>(direction) *
+																					  m_distance.value())),
+						utils::gcodeNumber(Units::convertDisplayedSpeedToDuetUnits(m_feedrate.value()))));
 	}
 } // namespace UI::Xml
