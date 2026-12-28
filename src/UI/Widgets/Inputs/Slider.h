@@ -152,9 +152,9 @@ namespace UI
 		bool m_arcShape = false;		// Whether the arc is shown rather than the bar (setArcShape())
 		lv_coord_t m_trackMinWidth = 0; // The bar's track's least length, pixels; set in init()
 
-		float m_min;
-		float m_max;
-		float m_value;
+		float m_min = 0.0f;   ///< The range's bottom
+		float m_max = 100.0f; ///< The range's top; LVGL's own default until setRange()
+		float m_value = 0.0f; ///< The value; 0 until one is set
 		float m_defaultValue = std::numeric_limits<float>::quiet_NaN();
 		int m_displayDecimals = 2;
 		bool m_focused = false;
