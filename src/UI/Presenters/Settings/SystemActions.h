@@ -13,4 +13,11 @@ namespace UI::SystemActions
 {
 	/** Register the system actions as global actions. Call once at startup. */
 	void registerAll();
+
+	/**
+	 * Upgrade the screen to the latest release on GitHub, in the background.
+	 *
+	 * A message says that it is being installed, and another if it can't be.
+	 */
+	void upgradeFromGithub();
 } // namespace UI::SystemActions

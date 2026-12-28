@@ -6,6 +6,7 @@
 #include "Debug.h"
 #include "UI/Core/Model.h"
 #include "UI/Core/Navigation.h"
+#include "UI/Presenters/Settings/SystemActions.h"
 #include "UI/Xml/Data/PrinterModel.h"
 #include "UI/Xml/Runtime/Services.h"
 #include "i18n/i18n.h"
@@ -490,7 +491,7 @@ namespace UI
 	void NotificationsPresenter::newGithubUpdateAvailable(const std::string& latestVersion)
 	{
 		offerUpdate(_("message.update_available_github_text", latestVersion, FIRMWARE_VERSION),
-					[]() { UpgradeHelper::upgradeFromGithubLatest(); });
+					[]() { SystemActions::upgradeFromGithub(); });
 	}
 
 	void NotificationsPresenter::handleUpdateResult(const UpgradeHelper::UpgradeInfo& info)

@@ -101,7 +101,17 @@ namespace UpgradeHelper
 	[[nodiscard]] std::expected<void, std::string> downloadLatestRelease(const std::filesystem::path& to,
 																		 const ReleaseSource& source = {});
 
-	bool upgradeFromGithubLatest();
+	/**
+	 * Install the newest release's update, prereleases included, from a thread of its own.
+	 *
+	 * It is downloaded as downloadLatestRelease() says, then installed as one from a USB drive is: see
+	 * installFromUsb(). Only one is installed at a time.
+	 *
+	 * @param failed Told, on that thread, why it couldn't be downloaded or started
+	 * @param source Where the releases are
+	 * @return Whether it was started; `false` if one is under way already, and @p failed isn't told
+	 */
+	bool installFromGithub(std::function<void(std::string why)> failed, ReleaseSource source = {});
 	[[nodiscard]] std::optional<std::string> checkForUpdate();
 
 	// Start monitoring for upgrade failure/warning files

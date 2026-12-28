@@ -741,6 +741,19 @@ namespace UpgradeHelper
 		return true;
 	}
 
+	/** Write `contents` to `file`; what went wrong if it isn't all there, as when the disk is full */
+	static std::expected<void, std::string> writeWhole(const std::filesystem::path& file, const std::string& contents)
+	{
+		std::ofstream out(file, std::ios::binary);
+		out.write(contents.data(), static_cast<std::streamsize>(contents.size()));
+		out.close(); // Fails if the last of it couldn't be written
+		if (!out)
+		{
+			return std::unexpected(fmt::format("{:s} couldn't be written: the disk may be full", file.string()));
+		}
+		return {};
+	}
+
 	static bool copyFileFromUsb(const std::string& filePath)
 	{
 		ZoneScoped;
@@ -963,14 +976,12 @@ namespace UpgradeHelper
 					LOG_ERROR("Failed to download file \"{:s}\" from Duet: {:s}", filePath, contents.error().message);
 					return;
 				}
-				std::ofstream file(TMP_FILEPATH, std::ios::binary);
-				if (!file.is_open())
+				if (const std::expected<void, std::string> written = writeWhole(TMP_FILEPATH, *contents); !written)
 				{
-					LOG_ERROR("Failed to create file \"" TMP_FILEPATH "\"");
+					LOG_ERROR("Couldn't save the update from the Duet: {:s}", written.error());
+					removeTmpFile();
 					return;
 				}
-				file.write(contents->data(), static_cast<std::streamsize>(contents->size()));
-				file.close();
 				upgradeFromTmp();
 			});
 		return true;
@@ -999,13 +1010,10 @@ namespace UpgradeHelper
 			return std::unexpected("what was downloaded isn't what was released");
 		}
 
-		std::ofstream file(to, std::ios::binary);
-		if (!file.is_open())
+		if (std::expected<void, std::string> written = writeWhole(to, *update); !written)
 		{
-			return std::unexpected(fmt::format("{:s} can't be written", to.string()));
+			return written;
 		}
-		file.write(update->data(), static_cast<std::streamsize>(update->size()));
-		file.close();
 		// One made for another system is left to the update service, which refuses it and says what to do
 		if (checkUpdate(to).verdict == UpdateCheck::Verdict::NotAnUpdate)
 		{
@@ -1015,18 +1023,42 @@ namespace UpgradeHelper
 		return {};
 	}
 
-	bool upgradeFromGithubLatest()
+	bool installFromGithub(std::function<void(std::string why)> failed, ReleaseSource source)
 	{
 		ZoneScoped;
-		LOG_INFO("Attempting upgrade from GitHub latest release");
-		removeTmpFile();
-		if (const std::expected<void, std::string> downloaded = downloadLatestRelease(TMP_FILEPATH); !downloaded)
+		static std::atomic<bool> installing{false};
+		if (installing.exchange(true))
 		{
-			LOG_ERROR("Couldn't download the update: {:s}", downloaded.error());
-			removeTmpFile();
+			LOG_INFO("The update from GitHub is being installed already");
 			return false;
 		}
-		return upgradeFromTmp();
+		std::thread(
+			[failed = std::move(failed), source = std::move(source)]
+			{
+				tracy::SetThreadName("GitHub update");
+				LOG_INFO("Attempting upgrade from GitHub latest release");
+				removeTmpFile();
+				std::expected<void, std::string> started = downloadLatestRelease(TMP_FILEPATH, source);
+				if (!started)
+				{
+					removeTmpFile();
+				}
+				else if (!upgradeFromTmp())
+				{
+					started = std::unexpected("the update service couldn't be started");
+				}
+				installing = false; // It can be tried again
+				if (!started)
+				{
+					LOG_ERROR("Couldn't install the update from GitHub: {:s}", started.error());
+					if (failed)
+					{
+						failed(std::move(started.error()));
+					}
+				}
+			})
+			.detach();
+		return true;
 	}
 
 	std::optional<std::string> checkForUpdate()

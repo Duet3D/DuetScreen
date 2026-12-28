@@ -210,3 +210,37 @@ TEST_F(TestUpgradeHelper, AReleaseIsDownloadedOnlyIfItIsWhole)
 	ASSERT_FALSE(cut);
 	EXPECT_NE(cut.error().find("isn't an update"), std::string::npos) << cut.error();
 }
+
+TEST_F(TestUpgradeHelper, ADownloadThatDoesntFitFailsSayingSo)
+{
+	// /dev/full takes no bytes, as a full disk
+	const auto downloaded = download(utils::readFileToString(update("")), "", "/dev/full");
+	ASSERT_FALSE(downloaded);
+	EXPECT_NE(downloaded.error().find("couldn't be written"), std::string::npos) << downloaded.error();
+}
+
+TEST_F(TestUpgradeHelper, AnUpdateFromGithubDoesntHoldUpTheScreen)
+{
+	// GitHub doesn't answer until the test says so, then has no releases
+	std::promise<void> answer;
+	hv::HttpService service;
+	service.GET("/releases",
+				[ready = answer.get_future().share()](HttpRequest*, HttpResponse* response)
+				{
+					ready.wait_for(std::chrono::seconds(10));
+					return response->String("[]");
+				});
+	const HttpsServer server(service, folder() / "github");
+	const UpgradeHelper::ReleaseSource source{.releases = server.url("/releases"), .trusted = server.certificate()};
+
+	std::promise<std::string> why;
+	std::future<std::string> failed = why.get_future();
+	EXPECT_TRUE(
+		UpgradeHelper::installFromGithub([&why](std::string reason) { why.set_value(std::move(reason)); }, source));
+	EXPECT_EQ(failed.wait_for(std::chrono::seconds(0)), std::future_status::timeout) << "it waited for the answer";
+	EXPECT_FALSE(UpgradeHelper::installFromGithub(nullptr, source)) << "one at a time";
+
+	answer.set_value();
+	ASSERT_EQ(failed.wait_for(std::chrono::seconds(10)), std::future_status::ready);
+	EXPECT_NE(failed.get().find("can't be found"), std::string::npos);
+}

@@ -65,17 +65,6 @@ namespace UI::SystemActions
 			Model::get().post<EventType::Response>(ResponseType::SUCCESS, _("settings.cache_cleared"));
 		}
 
-		/** `actions.system.upgrade_from_github` */
-		void upgradeFromGithub(const Xml::ActionArgs&)
-		{
-			LOG_INFO("User requested upgrade from GitHub latest release");
-			if (!UpgradeHelper::upgradeFromGithubLatest())
-			{
-				LOG_ERROR("Upgrade from GitHub latest failed to start");
-				Model::get().post<EventType::Response>(ResponseType::ERROR, _("settings.upgrade_from_github_failed"));
-			}
-		}
-
 		/** `actions.system.send_config` */
 		void sendConfig(const Xml::ActionArgs&)
 		{
@@ -90,6 +79,16 @@ namespace UI::SystemActions
 				});
 		}
 	} // namespace
+
+	void upgradeFromGithub()
+	{
+		LOG_INFO("User requested upgrade from GitHub latest release");
+		// Said whether it starts or is under way already: nothing else shows it while it downloads
+		Model::get().post<EventType::Response>(ResponseType::INFO, _("usb.installing"));
+		UpgradeHelper::installFromGithub(
+			[](const std::string&)
+			{ Model::get().post<EventType::Response>(ResponseType::ERROR, _("settings.upgrade_from_github_failed")); });
+	}
 
 	void registerAll()
 	{
@@ -117,7 +116,7 @@ namespace UI::SystemActions
 								clearCache);
 		Xml::Actions::addGlobal("system.upgrade_from_github",
 								"Upgrade to the latest release on GitHub, reporting an error if it fails to start",
-								upgradeFromGithub);
+								[](const Xml::ActionArgs&) { upgradeFromGithub(); });
 		Xml::Actions::addGlobal("system.send_config",
 								"Back the screen's settings up to the Duet, as duetscreen.json in its system folder, "
 								"and say whether it worked",
