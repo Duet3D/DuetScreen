@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include "utils/Https.h"
+#include <expected>
 #include <filesystem>
 #include <functional>
 #include <optional>
@@ -78,6 +80,27 @@ namespace UpgradeHelper
 	void offerUpdatesOnUsbDrives();
 
 	bool upgradeFromDuet();
+
+	/** Where the releases are: GitHub, but in tests. */
+	struct ReleaseSource
+	{
+		std::string releases = "https://api.github.com/repos/Duet3D/DuetScreen/releases"; ///< Their list, newest first
+		std::filesystem::path trusted = Https::authorities(); ///< Certificate authorities trusted, a PEM file
+	};
+
+	/**
+	 * Download the newest release's update, prereleases included.
+	 *
+	 * It is taken only from the servers asked for (see Https::get()), and only if it is whole: it has the hash GitHub
+	 * gives for it, and is an update archive. It waits for the download: call it away from the UI's thread.
+	 *
+	 * @param to File to write it to; what is left there after a failure isn't to be used
+	 * @param source Where the releases are
+	 * @return Nothing, or why it can't be had
+	 */
+	[[nodiscard]] std::expected<void, std::string> downloadLatestRelease(const std::filesystem::path& to,
+																		 const ReleaseSource& source = {});
+
 	bool upgradeFromGithubLatest();
 	[[nodiscard]] std::optional<std::string> checkForUpdate();
 

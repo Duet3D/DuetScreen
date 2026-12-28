@@ -50,3 +50,11 @@ Assets go out with DuetScreen in each update archive. To change a screen's asset
 - `scripts/screen.py <ip_address> push assets` syncs them over SSH, copying only the changed files, and restarts DuetScreen.
 - `scripts/create_upgrade.py --skip-binary` makes an update archive of only the assets, installed from the screen's settings. It deletes the screen's assets before copying the new ones.
 - Or copy them to `/etc/assets/` on the screen's SD card from a PC that reads ext4.
+
+## Certificate authorities
+
+`assets/certs/ca-certificates.crt` lists the certificate authorities the screen trusts when it looks for updates on GitHub, as its own system has none. It is Mozilla's list (licensed under MPL 2.0), as Ubuntu's `ca-certificates` package gives it. Authorities change over the years, and the screen can't update itself from GitHub once GitHub uses one that isn't there (a USB drive still can), so bring it up to date before a release. In the devcontainer, once its image has been rebuilt:
+
+```sh
+cp /etc/ssl/certs/ca-certificates.crt assets/certs/
+```
