@@ -123,7 +123,12 @@ class StorageHelper
 		return value;
 	}
 
-	static std::string dump();
+	/**
+	 * The settings as the text of a settings file, to keep somewhere others can read it.
+	 *
+	 * @return Every setting stored, but the Duet's password
+	 */
+	static std::string dumpToShare();
 
   private:
 	inline static nlohmann::json data_;

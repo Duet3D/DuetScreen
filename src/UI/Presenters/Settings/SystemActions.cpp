@@ -81,7 +81,7 @@ namespace UI::SystemActions
 		{
 			Comm::Connection::get().writeFile(
 				fmt::format("{:s}/duetscreen.json", OM::Directories::GetSystemDirectory()),
-				Comm::FileContents::bytes(StorageHelper::dump()),
+				Comm::FileContents::bytes(StorageHelper::dumpToShare()),
 				[](std::expected<void, Comm::ReplyError> saved)
 				{
 					Model::get().post<EventType::Response>(saved ? ResponseType::SUCCESS : ResponseType::ERROR,
@@ -119,8 +119,8 @@ namespace UI::SystemActions
 								"Upgrade to the latest release on GitHub, reporting an error if it fails to start",
 								upgradeFromGithub);
 		Xml::Actions::addGlobal("system.send_config",
-								"Back the screen's settings up to the Duet, as duetscreen.json in its system folder, "
-								"and say whether it worked",
+								"Back the screen's settings, but the Duet's password, up to the Duet, as "
+								"duetscreen.json in its system folder, and say whether it worked",
 								sendConfig);
 		Xml::Actions::addGlobal(
 			"system.hardware_test", "Open the hardware test", [](const Xml::ActionArgs&) { startHardwareTest(); });
