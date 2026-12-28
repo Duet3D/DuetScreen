@@ -3365,6 +3365,35 @@ TEST_F(TestHomeView, AlertAnswersThePrinter)
 	UI::Xml::Services::setGcodeSender(nullptr);
 }
 
+TEST_F(TestHomeViewWithData, ANumberTypedIsSentWithEveryDigitAndNoExponent)
+{
+	// {:g} would round the first to 1234.57 and write the second as 1.23457e+06, whose E is an axis to the printer
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	openControlTab(0);
+	load_model_data(R"({"key":"","flags":"d99f","result":{"move":{"axes":[{"homed":true,"min":0,"max":5000}]}}})"
+					"\n");
+	deliverModelEvents();
+	lv_obj_t* tiles = lv_obj_find_by_name(lv_obj_find_by_name(UI::findView("move")->getRootPtr(), "positions"), "list");
+	ASSERT_NE(tiles, nullptr);
+	lv_obj_send_event(lv_obj_get_child(tiles, 0), LV_EVENT_CLICKED, nullptr);
+	TestDialogs::enterOnPad("1234.567");
+	ASSERT_FALSE(sent.empty());
+	EXPECT_NE(sent.back().find("G1 X1234.567 F"), std::string::npos) << sent.back();
+
+	sent.clear();
+	load_model_data(R"({"key":"state","flags":"vn","result":{"messageBox":{"axisControls":null,"cancelButton":false,)"
+					R"("choices":null,"default":5,"max":10000000,"message":"m","min":0,"mode":6,"seq":42,"timeout":0,)"
+					R"("title":"t"}}})"
+					"\n");
+	notifications().newAlertData(alertInObjectModel());
+	TestDialogs::tap("clear");
+	TestDialogs::typeOnPad("1234567");
+	TestDialogs::tap("ok");
+	EXPECT_EQ(sent, (std::vector<std::string>{"M292 R{1234567} S42\n"}));
+	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
 namespace
 {
 	/** Whether `obj` and every widget it is in are shown */

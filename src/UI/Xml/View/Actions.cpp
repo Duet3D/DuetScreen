@@ -111,7 +111,7 @@ namespace UI::Xml
 				std::optional<std::string> replacement;
 				if (name == EVENT_VALUE)
 				{
-					replacement = value ? std::optional(fmt::format("{:g}", *value)) : std::nullopt;
+					replacement = value ? std::optional(utils::gcodeNumber(*value)) : std::nullopt;
 				}
 				else
 				{

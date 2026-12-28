@@ -108,7 +108,8 @@ namespace UI
 						   "M292 R{{{:d}}} S{:d}", static_cast<int32_t>(std::lround(m_alertPad.value())), seq));
 					   break;
 				   case OM::Alert::Mode::NumberFloat:
-					   Xml::Services::sendGcode(fmt::format("M292 R{{{:g}}} S{:d}", m_alertPad.value(), seq));
+					   Xml::Services::sendGcode(
+						   fmt::format("M292 R{{{:s}}} S{:d}", utils::gcodeNumber(m_alertPad.value()), seq));
 					   break;
 				   case OM::Alert::Mode::Text:
 				   {
@@ -154,7 +155,8 @@ namespace UI
 				   {
 					   return;
 				   }
-				   Xml::Services::sendGcode(fmt::format("M120\nG91\nG1 {:c}{:g} F300\nM121", row->letter, *distance));
+				   Xml::Services::sendGcode(
+					   fmt::format("M120\nG91\nG1 {:c}{:s} F300\nM121", row->letter, utils::gcodeNumber(*distance)));
 			   });
 		action("alert.input",
 			   "The text edited (`value_changed` on its text box): keep it, and set `alert.warning` and `alert.ok`",

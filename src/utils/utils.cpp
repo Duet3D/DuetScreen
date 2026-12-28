@@ -157,6 +157,11 @@ namespace utils
 		return std::string(text);
 	}
 
+	std::string gcodeNumber(double value)
+	{
+		return formatFloat(value, 4);
+	}
+
 	std::string readFileToString(std::filesystem::path file)
 	{
 		ZoneScoped;

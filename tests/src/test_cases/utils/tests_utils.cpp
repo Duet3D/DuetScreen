@@ -66,6 +66,15 @@ TEST(Utils, FormatFloat)
 	EXPECT_EQ(utils::formatFloat(1.26, 1), "1.3");
 }
 
+TEST(Utils, GcodeNumbersHaveEveryDigitAndNoExponent)
+{
+	EXPECT_EQ(utils::gcodeNumber(1234.567), "1234.567");
+	EXPECT_EQ(utils::gcodeNumber(1234567.0f), "1234567");
+	EXPECT_EQ(utils::gcodeNumber(0.00002), "0");
+	EXPECT_EQ(utils::gcodeNumber(-0.05f), "-0.05") << "a float's own error isn't shown";
+	EXPECT_EQ(utils::gcodeNumber(6000), "6000");
+}
+
 TEST(Utils, ToUpper)
 {
 	EXPECT_EQ(utils::toUpper("Language and keyboard"), "LANGUAGE AND KEYBOARD");
