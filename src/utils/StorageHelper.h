@@ -50,6 +50,10 @@ class StorageHelper
 			const std::size_t next = id.find(':', pos);
 			const std::string_view segment =
 				(next == std::string_view::npos) ? id.substr(pos) : id.substr(pos, next - pos);
+			if (!current->is_object())
+			{
+				*current = nlohmann::json::object(); // Not there yet, or not the group it should be
+			}
 			current = &(*current)[segment];
 			if (next == std::string_view::npos)
 			{
@@ -104,8 +108,7 @@ class StorageHelper
 				if constexpr (std::is_enum_v<typename T::value_type>)
 				{
 					const auto val = jval.get<std::underlying_type_t<typename T::value_type>>();
-					return magic_enum::enum_cast<typename T::value_type>(val).value_or(
-						detail::resolve_default(key));
+					return magic_enum::enum_cast<typename T::value_type>(val).value_or(detail::resolve_default(key));
 				}
 				else
 				{
@@ -126,5 +129,5 @@ class StorageHelper
 	static std::string dump();
 
   private:
-	inline static nlohmann::json data_;
+	inline static nlohmann::json data_ = nlohmann::json::object();
 };
