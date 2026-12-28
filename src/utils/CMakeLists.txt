@@ -4,6 +4,7 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/csv.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/DisplayHelper.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/GpioHelper.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/Https.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/NetworkHelper.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/StorageHelper.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/SystemHelper.cpp

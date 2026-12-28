@@ -6,13 +6,22 @@
  */
 
 #include "ObjectModel/Files.h"
+#include "test_utils/HttpsServer.h"
 #include "test_utils/Permissions.h"
 #include "test_utils/TestSuite.h"
+#include "utils/Https.h"
 #include "utils/UpgradeHelper.h"
+#include "utils/utils.h"
+#include <algorithm>
+#include <array>
 #include <chrono>
+#include <cstdio>
+#include <expected>
 #include <fstream>
 #include <future>
 #include <gtest/gtest.h>
+#include <memory>
+#include <nlohmann/json.hpp>
 #include <string>
 
 using UpgradeHelper::UpdateCheck;
@@ -21,6 +30,41 @@ using Verdict = UpgradeHelper::UpdateCheck::Verdict;
 class TestUpgradeHelper : public TestSuite
 {
   protected:
+	/**
+	 * Have `service` play GitHub: a release whose update is `contents`, with the hash `digest` (none if empty)
+	 * @param server Told where it is, once it is started
+	 */
+	static void release(hv::HttpService& service,
+						const std::unique_ptr<HttpsServer>& server,
+						const std::string& contents,
+						const std::string& digest)
+	{
+		service.GET("/releases",
+					[&server, digest](HttpRequest*, HttpResponse* response)
+					{
+						nlohmann::json asset = {{"name", "DuetScreen.tar.gz"},
+												{"browser_download_url", server->url("/download")}};
+						asset["digest"] = digest.empty() ? nlohmann::json() : nlohmann::json(digest);
+						const nlohmann::json releases = {{{"tag_name", "v9.0.0"}, {"assets", {asset}}}};
+						return response->String(releases.dump());
+					});
+		service.GET("/download",
+					[contents](HttpRequest*, HttpResponse* response) { return response->String(contents); });
+	}
+
+	/** Download the update a release holds, `contents` with the hash `digest`, to `to` */
+	static std::expected<void, std::string> download(const std::string& contents,
+													 const std::string& digest,
+													 const std::filesystem::path& to = folder() / "got.tar.gz")
+	{
+		hv::HttpService service;
+		std::unique_ptr<HttpsServer> server;
+		release(service, server, contents, digest);
+		server = std::make_unique<HttpsServer>(service, folder() / "github");
+		return UpgradeHelper::downloadLatestRelease(
+			to, {.releases = server->url("/releases"), .trusted = server->certificate()});
+	}
+
 	/** An update archive as scripts/create_upgrade.py makes one, for system `buildroot` (none if empty) */
 	std::filesystem::path update(const std::string& buildroot)
 	{
@@ -148,4 +192,55 @@ TEST_F(TestUpgradeHelper, AnUpdateThatCantBeCopiedFromTheDriveFailsSayingSo)
 	ASSERT_EQ(failed.wait_for(std::chrono::seconds(10)), std::future_status::ready);
 	EXPECT_NE(failed.get().find("couldn't be copied"), std::string::npos);
 	std::filesystem::permissions(file, std::filesystem::perms::owner_all);
+}
+
+TEST_F(TestUpgradeHelper, AReleaseIsDownloadedOnlyIfItIsWhole)
+{
+	const std::string contents = utils::readFileToString(update(""));
+	const std::string digest = "sha256:" + Https::sha256(contents);
+	const auto whole = download(contents, digest);
+	ASSERT_TRUE(whole) << whole.error();
+	EXPECT_EQ(utils::readFileToString(folder() / "got.tar.gz"), contents);
+	EXPECT_TRUE(download(contents, "")) << "a release GitHub gives no hash of";
+
+	const auto changed = download(contents + "x", digest);
+	ASSERT_FALSE(changed);
+	EXPECT_NE(changed.error().find("isn't what was released"), std::string::npos) << changed.error();
+	const auto cut = download(contents.substr(0, contents.size() / 2), "");
+	ASSERT_FALSE(cut);
+	EXPECT_NE(cut.error().find("isn't an update"), std::string::npos) << cut.error();
+}
+
+TEST_F(TestUpgradeHelper, ADownloadThatDoesntFitFailsSayingSo)
+{
+	// /dev/full takes no bytes, as a full disk
+	const auto downloaded = download(utils::readFileToString(update("")), "", "/dev/full");
+	ASSERT_FALSE(downloaded);
+	EXPECT_NE(downloaded.error().find("couldn't be written"), std::string::npos) << downloaded.error();
+}
+
+TEST_F(TestUpgradeHelper, AnUpdateFromGithubDoesntHoldUpTheScreen)
+{
+	// GitHub doesn't answer until the test says so, then has no releases
+	std::promise<void> answer;
+	hv::HttpService service;
+	service.GET("/releases",
+				[ready = answer.get_future().share()](HttpRequest*, HttpResponse* response)
+				{
+					ready.wait_for(std::chrono::seconds(10));
+					return response->String("[]");
+				});
+	const HttpsServer server(service, folder() / "github");
+	const UpgradeHelper::ReleaseSource source{.releases = server.url("/releases"), .trusted = server.certificate()};
+
+	std::promise<std::string> why;
+	std::future<std::string> failed = why.get_future();
+	EXPECT_TRUE(
+		UpgradeHelper::installFromGithub([&why](std::string reason) { why.set_value(std::move(reason)); }, source));
+	EXPECT_EQ(failed.wait_for(std::chrono::seconds(0)), std::future_status::timeout) << "it waited for the answer";
+	EXPECT_FALSE(UpgradeHelper::installFromGithub(nullptr, source)) << "one at a time";
+
+	answer.set_value();
+	ASSERT_EQ(failed.wait_for(std::chrono::seconds(10)), std::future_status::ready);
+	EXPECT_NE(failed.get().find("can't be found"), std::string::npos);
 }
